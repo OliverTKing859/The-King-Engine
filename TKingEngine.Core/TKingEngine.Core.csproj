@@ -8,7 +8,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
-    <ProjectReference Include="..\TKingEngine.Composition\TKingEngine.Composition.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
                       OutputItemType="Analyzer"
@@ -16,8 +15,8 @@
   </ItemGroup>
 
   <ItemGroup>
-	<InternalsVisibleTo Include="TKingEngine.Root" />
     <InternalsVisibleTo Include="TKingEngine.Modules" />
+    <InternalsVisibleTo Include="TKingEngine.Composition" />
     <InternalsVisibleTo Include="TKingEngine.Test" />
   </ItemGroup>
 </Project>

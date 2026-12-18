@@ -1,6 +1,9 @@
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Mesh.Element;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Modules.Mesh.Manager;
 
 namespace TKingEngine.Modules.Mesh.Facade

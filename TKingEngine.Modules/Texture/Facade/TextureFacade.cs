@@ -3,7 +3,7 @@ using TKingEngine.API.Module.Texture.Format;
 
 using TKingEngine.Modules.Texture.Manager;
 
-using TextureData = TKingEngine.Composition.Modules.Contracts.Rendering.Texture;
+using TextureData = TKingEngine.Internal.Texture.Data.Texture;
 
 namespace TKingEngine.Modules.Texture.Facade
 {

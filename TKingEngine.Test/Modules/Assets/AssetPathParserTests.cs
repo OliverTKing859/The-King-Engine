@@ -1,4 +1,4 @@
-using AssetPathParser = TKingEngine.Composition.Modules.Contracts.Assets.AssetPathParser;
+using AssetPathParser = TKingEngine.Internal.Assets.AssetPathParser;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Assets;

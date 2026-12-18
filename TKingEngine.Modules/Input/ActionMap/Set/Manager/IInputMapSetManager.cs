@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Map.Handle;
+using TKingEngine.API.Module.Input.Map.Handle;
 
 using TKingEngine.Modules.Input.Map.Set;
 

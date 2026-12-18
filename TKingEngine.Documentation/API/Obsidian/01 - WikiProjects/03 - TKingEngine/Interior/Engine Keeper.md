@@ -122,10 +122,10 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 ## 🛡️ TKE001 — Keine konkreten Peer-Modulabhängigkeiten
 
 **Schutzabsicht**
-Module kommunizieren über Verträge, nicht über Implementierungen. Eine Domäne darf die interne Struktur einer anderen Domäne nicht kennen.
+Module kommunizieren über explizite, eigentümerseitig deklarierte Serviceverträge, nicht über konkrete Peer-Implementierungen.
 
 **Erkannte Verletzung**
-Ein Modul referenziert einen Typ, der zu einer fremden Moduldomäne gehört – als Typ, Cast, `is`, Objektcreation oder Attribut – ohne dass dieser Typ ein freigegebener Composition- oder API-Vertrag ist.
+Ein Modul referenziert einen Typ einer fremden Moduldomäne – als Typ, Cast, `is`, Objektcreation oder Attribut – sofern es kein Interface mit `ModuleServiceContractAttribute` ist, dessen Provider oder Consumer das betreffende Modul ausdrücklich aufführt.
 
 **Warum problematisch**
 Direkte Implementierungsabhängigkeiten unterlaufen die Modulgrenzen. Eine Änderung innerhalb der fremden Domäne beeinflusst andere Module unerwartet. Zirkuläre Abhängigkeiten und Ownership-Fragen entstehen, und ein Modul kann über einen konkreten Typ die Lifetime eines Schwestermoduls erreichen.
@@ -150,22 +150,22 @@ services.TryGet<IWindowInputServices>(out IWindowInputServices window);
 Der Vertrag ist mit Provider und erlaubten Consumern deklariert:
 
 ```csharp
-[ModuleServiceContract("Window", "Input")]
-internal interface IWindowInputServices { /* ... */ }
+    [ModuleServiceContract("Window", "Input")]
+    internal interface IWindowInputServices { /* ... */ }
 ```
 
 **Technische Durchsetzung**
-`ModuleBoundaryAnalyzer` bestimmt für jeden referenzierten Typ die owning Moduldomäne über Namespace-Zuordnung und den `IModule`-Vertrag. Referenzen aus demselben Modul sind erlaubt. Meldet `TKE001` mit Severity `Error`. Geprüft durch `ModuleReferenceToConcretePeerIsAnError`.
+`ModuleBoundaryAnalyzer` bestimmt die owning Moduldomäne über Namespace-Zuordnung und `IModule`. Direkte Peer-Implementierungen bleiben verboten; ein Service-Interface darf nur entsprechend Provider-/Consumer-Policy über die Modulgrenze gehen. Meldet `TKE001` mit Severity `Error`. Geprüft durch `ModuleReferenceToConcretePeerIsAnError` und die Service-Contract-Tests.
 
 ---
 
-## 🛡️ TKE002 — Root-Modulzugriff nur im Registrierungsbereich
+## 🛡️ TKE002 — Root referenziert keine Module
 
 **Schutzabsicht**
-Die Modulregistrierung ist die einzige Stelle, die Modulimplementierungen erzeugt und verwendet. Die Laufzeitkoordination arbeitet ausschließlich mit Verträgen.
+Root besitzt keinen direkten Zugriff auf das Modules-Projekt. Es startet die Composition-Schicht; ausschließlich Composition registriert und instanziiert Module.
 
 **Erkannte Verletzung**
-Root-Code außerhalb der Registrierungsgrenze referenziert eine `IModule`-Implementierung oder ruft ein Mitglied eines modul-owned Typs auf.
+Quellcode in `TKingEngine.Root` referenziert ein Modul oder einen Modul-owned Typ. Es gibt in Root keine Registrierungsausnahme.
 
 **Warum problematisch**
 Die Wurzel wird zum direkten Konsumenten von Modulinternals. Damit übernimmt sie Verantwortung, die nicht ihre ist, und die Komposition wird von konkreten Implementierungen abhängig statt von Verträgen.
@@ -188,10 +188,10 @@ services.Register<IRendererModuleServices>(renderer);
 services.TryGet<IEngineDiagnosticsSink>(out IEngineDiagnosticsSink sink);
 ```
 
-Die Kompositionswurzel hält einen Vertrags-Record, keine Modulimplementierungen.
+Die Composition-Assembly enthält den konkreten Registrar. Root sieht ausschließlich deren Einstiegs-/Build-Oberfläche und keine Module-Implementierungen.
 
 **Technische Durchsetzung**
-`ModuleBoundaryAnalyzer` prüft Typreferenzen und Member-Zugriffe in der Root-Assembly und erlaubt sie nur innerhalb des Typs `ModuleRegistration`. Meldet `TKE002`. Geprüft durch `RootCanInstantiateConcreteModulesInsideModuleRegistration` und `RootCannotReferenceOrDisposeConcreteModuleResourcesOutsideRegistration`. Ein zusätzlicher Architekturtest prüft, dass die Wurzel keine Modulnamespace-Referenzen, `.Manager` oder `.Facade` enthält.
+`ModuleBoundaryAnalyzer` meldet konkrete Modulreferenzen in Root als `TKE002`; die Registrierungsausnahme wurde entfernt. `LayerConcordanceAnalyzer`/TKE019 verbietet Root zusätzlich Referenzen auf Modules, Graphics und Core. `ProjectPurityArchitectureTests.RootUsesCompositionWithoutDirectCoreGraphicsOrModulesReferences` prüft direkte `.csproj`-Referenzen anhand der Assembly-/Projektidentität.
 
 ---
 
@@ -596,12 +596,12 @@ EngineLoop loop = /* ... */;
 
 ```csharp
 // Erlaubt: öffentlicher Einstieg und öffentliche Verträge.
-Engine.Start(game);
+    EngineIgniter.Ignite(game);
 IGraphics graphics = context.Graphics;
 ```
 
 **Technische Durchsetzung**
-`ArchitectureBoundaryAnalyzer` prüft alle Assemblys außerhalb des Engine-Namensraums: Typreferenzen und die vollständige Liste der referenzierten Assemblys am Kompilierungsende. Meldet `TKE014`. Geprüft durch `GamesMayUseTheRootEngineEntryPointButNotOtherRootImplementations` und `GameProjectCannotReferenceAnImplementationAssemblyEvenWhenUnused`. Über das NuGet-Paket der Vertragsschicht gilt dieselbe Grenze auch für externe Consumer.
+`ArchitectureBoundaryAnalyzer` prüft alle Assemblys außerhalb des Engine-Namensraums: Typreferenzen und die vollständige Liste der referenzierten Assemblys am Kompilierungsende. Meldet `TKE014`. Geprüft durch `GamesMayUseTheRootIgniterButNotOtherRootImplementations` und `GameProjectCannotReferenceAnImplementationAssemblyEvenWhenUnused`. Über das NuGet-Paket der Vertragsschicht gilt dieselbe Grenze auch für externe Consumer.
 
 ---
 
@@ -743,11 +743,11 @@ Ein Typ einer für die kompilierte Assembly verbotenen Engine-Assembly wird refe
 | `API` | Internal, Composition, Core, Graphics, Infrastructure, Modules, Root, Assets |
 | `Internal` | Composition, Core, Graphics, Infrastructure, Modules, Root, Assets |
 | `Graphics` | Composition, Core, Infrastructure, Modules, Root, Assets |
-| `Composition` | Core, Infrastructure, Modules, Root, Assets |
+| `Composition` | Root, Assets |
 | `Infrastructure` | Composition, Core, Modules, Root, Assets |
-| `Core` | Graphics, Infrastructure, Modules, Root, Assets |
-| `Modules` | Root, Assets |
-| `Root` | – (Orchestrierung darf alle Schichten sehen) |
+| `Core` | Composition, Graphics, Infrastructure, Modules, Root, Assets |
+| `Modules` | Composition, Root, Assets |
+| `Root` | Core, Graphics, Modules |
 
 **Warum problematisch**
 Ohne erzwungene Richtung werden untere Schichten von Laufzeit- oder Domänenwissen durchseucht: Core würde zum Sammelbecken, die Vertragssicht verlöre ihre Portabilität, und Backend-Wechsel erreichten Schichten, die nichts von Backends wissen dürfen.
@@ -764,10 +764,10 @@ internal sealed class EngineLoop
 ```
 
 **Korrekte Vorgehensweise**
-Die referenzierte Schicht bleibt unterhalb der kompilierten Schicht; Kommunikation nach oben läuft über Composition-Verträge, die im zulässigen Bereich liegen.
+`Composition` ist die obere Modul-Integrationsschicht und darf `Core`, `Graphics`, `Infrastructure` und `Modules` zusammenführen. `Modules` und `Core` hängen nicht zurück von `Composition`. Root verwendet Composition als einzige Modul-Integrationsgrenze und darf weder Core-, Graphics- noch Modules-Typen referenzieren.
 
 **Technische Durchsetzung**
-`LayerConcordanceAnalyzer` prüft in jeder eingebundenen Engine-Assembly die besitzende Assembly jedes referenzierten Typs gegen die Matrix. Meldet `TKE019` mit Severity `Error`. Geprüft durch `CoreCannotReferenceModuleOwnedTypes`, `ModulesCannotReferenceRootTypes` und `CoreMayReferenceAllowedLowerLayers`.
+`LayerConcordanceAnalyzer` prüft in jeder eingebundenen Engine-Assembly die besitzende Assembly jedes referenzierten Typs gegen die Matrix. Meldet `TKE019` mit Severity `Error`. Ergänzend prüft `DirectProjectReferencesFollowTheEngineLayerGraph` die Projektdateien; `RootUsesCompositionWithoutDirectCoreGraphicsOrModulesReferences` hält die Root-Grenze explizit fest. Typreferenztests umfassen Core→Modules, Modules→Root, Composition→Modules/Core und Root→Modules/Core/Graphics.
 
 > **Grenze der statischen Prüfung:** Es werden nur Typreferenzen geprüft, keine Assembly-Referenzlisten. MSBuild übt alle transitiven Projektreferenzen an den Compiler durch – ein Compile-Ende-Check würde Fehlalarme erzeugen (Core erhält Graphics transitiv über Composition, ohne einen Typ zu verwenden). Die Richtung **direkter** Projektreferenzen wird stattdessen durch den Architekturtest `DirectProjectReferencesFollowTheEngineLayerGraph` auf Build-Ebene erzwungen.
 
@@ -848,6 +848,43 @@ Architekturtest `MathematicsHasNoEngineDependenciesAtAll` prüft Projektreferenz
 
 ---
 
+## 🛡️ TKE024 — Jedes Modul besitzt einen Contracts-Ordner
+
+**Schutzabsicht**
+Jedes Modul hat einen festen Ort für seine eigenen Verträge. Diese Struktur hängt nicht davon ab, ob das Modul heute schon Peer-Serviceverträge benötigt.
+
+**Erkannte Verletzung**
+Eine Modulklasse im Projekt `TKingEngine.Modules` besitzt unter ihrem Modulverzeichnis keine `Contracts`-C#-Quelldatei.
+
+**Warum problematisch**
+Ohne festen Vertragsort werden spätere Modulgrenzen uneinheitlich; Entwickler legen neue Verträge dann leicht in zentralen Sammelbereichen oder im Implementierungsordner ab. Ein heute abhängigkeitfreies Modul soll nicht erst beim ersten Peer-Vertrag strukturell umgebaut werden müssen.
+
+**Beispiel**
+
+```text
+Modules/Audio/AudioModule.cs
+```
+
+führt zu `TKE024`, wenn `Modules/Audio/Contracts/` keine C#-Quelldatei enthält.
+
+**Korrekte Vorgehensweise**
+
+```text
+Modules/Audio/AudioModule.cs
+Modules/Audio/Contracts/Contracts.cs
+```
+
+Der Ordner darf zunächst nur einen Namespace-Platzhalter enthalten:
+
+```csharp
+namespace TKingEngine.Modules.Audio.Contracts;
+```
+
+**Technische Durchsetzung**
+`ModuleBoundaryAnalyzer` (`TKE024`, Fehler) prüft beim Build der Modules-Assembly, ob für jedes Modul eine Quelldatei unter dessen `Contracts`-Pfad kompiliert wird. Positive und negative Analyzer-Tests stehen in `ModuleBoundaryAnalyzerTests`.
+
+---
+
 # 🧊 Zurückgestellt
 
 ## ⚠️ TKE009 — Anforderungen bestimmen die Modulkomposition
@@ -922,7 +959,12 @@ TKingEngine.Root.csproj
 
 ```text
 TKingEngine.Internal/Composition/ModuleArchitectureAttributes.cs
-TKingEngine.Composition/Modules/Contracts/ModuleServiceContracts.cs
+TKingEngine.Core/Module/IModule.cs
+TKingEngine.Core/Module/Lifecycle/*Module.cs
+TKingEngine.Core/Services/IService*.cs
+TKingEngine.Modules/<Module>/Contracts/*Contracts.cs
+TKingEngine.Internal/Assets/IAssetLoader.cs
+TKingEngine.Internal/Shader/Binary/IShaderBinarySource.cs
 ```
 
 ### 🧪 Prüfungen

@@ -4,10 +4,15 @@ using TKingEngine.API.Module.Texture;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Graphics.Binding.Resource;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 
-using TextureData = TKingEngine.Composition.Modules.Contracts.Rendering.Texture;
+
+using TextureData = TKingEngine.Internal.Texture.Data.Texture;
+
+using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Texture.Manager
 {

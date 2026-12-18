@@ -1,4 +1,4 @@
-﻿using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.Asset;
 
 namespace TKingEngine.Modules.Shader.Manager
 {

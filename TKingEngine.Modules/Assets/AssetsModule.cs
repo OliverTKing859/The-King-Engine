@@ -1,16 +1,18 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Assets;
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Assets;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Internal.Assets;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 
 using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;
 using TKingEngine.Modules.Assets.Registry;
+
+using TKingEngine.Modules.Assets.Contracts;
+using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Assets
 {
@@ -55,10 +57,11 @@ namespace TKingEngine.Modules.Assets
     ///
     ///     <para>
     ///         🧱 <i>Related classes and interfaces:</i>
-    ///         <seealso cref=""/>
+        ///         <seealso cref="IAssetLoader"/>
+        ///         <seealso cref="IAssetsServices"/>
     ///     </para>
     /// </remarks>
-    internal sealed class AssetsModule : IModule, IAssetsModuleServices, IAssetLoader
+    internal sealed class AssetsModule : IModule, IAssetsServices, IAssetLoader
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -74,8 +77,9 @@ namespace TKingEngine.Modules.Assets
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Assets";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = [];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         /// </summary>
@@ -329,9 +333,9 @@ namespace TKingEngine.Modules.Assets
             );
         }
 
-        IAssets IAssetsModuleServices.Assets => Assets;
+        IAssets IAssetsServices.Assets => Assets;
 
-        IAssetLoader IAssetsModuleServices.Loader => Loader;
+        IAssetLoader IAssetsServices.Loader => Loader;
 
         string? IAssetLoader.ResolveAssetPath(string path) => Loader.ResolveAssetPath(path);
         byte[] IAssetLoader.LoadBinaryAsset(string path) => Loader.LoadBinaryAsset(path);

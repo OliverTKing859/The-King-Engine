@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Loader;
@@ -8,7 +8,10 @@ using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 using InternalStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 
 namespace TKingEngine.Modules.Shader.Facade

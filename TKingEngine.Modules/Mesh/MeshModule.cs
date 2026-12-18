@@ -1,32 +1,37 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Modules.Mesh.Facade;
 using TKingEngine.Modules.Mesh.Manager;
+
+using TKingEngine.Modules.Mesh.Contracts;
 
 namespace TKingEngine.Modules.Mesh
 {
     /// <summary>
     ///     Integriert das Mesh-Subsystem in die Root-Komposition und verbindet Mesh-Fassade, Manager und GraphicsDevice.
     /// </summary>
-    internal sealed class MeshModule : IModule, IMeshModuleServices, IMeshRenderDataProvider
+    internal sealed class MeshModule : IModule, IMeshServices, IMeshRenderDataProvider
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(MeshModule);
 
         public string Name => "Mesh";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Graphics"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal
-                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
-                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+                ? TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public IMeshManager Manager { get; private set; } = null!;
 

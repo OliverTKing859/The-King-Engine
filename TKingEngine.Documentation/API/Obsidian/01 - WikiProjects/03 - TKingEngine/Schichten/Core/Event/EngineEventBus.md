@@ -1,7 +1,7 @@
 ---
 Datum: 26.07.2026
 Siehe auch:
-  - "[[EngineBootstrapper]]"
+  - "[[EngineCompositionBuilder]]"
 tags:
   - Core
   - Documentation
@@ -19,10 +19,10 @@ Das `EngineEventBus`-System stellt einen synchronen, entkoppelten Publish/Subscr
 ### ❓ Wo befindet sich diese Klasse?
 
 - **Engine Layer**: `Abstractions` / `Core`
-    
+
 
 - **Namespace**: `TKingEngine.Abstractions.Core.Event` (`IEventBus`) / `TKingEngine.Core.Events` (`EngineEventBus`)
-    
+
 
 ### ❓ Warum existiert diese Klasse?
 
@@ -31,15 +31,15 @@ Die Klasse existiert als leichtgewichtiger Pub/Sub-Event-Bus, um eine entkoppelt
 ### ❓ Welche Beziehungen hat die Klasse zu anderen Klassen?
 
 - **Verträge / Schnittstellen**:
-    
+
     - `IEventBus` – *Schnittstelle für den Pub/Sub-Nachrichtenmechanismus.*
-        
+
 
 
 - **Klasseneigenschaften**:
-    
+
     - `sealed` (Kann nicht vererbt werden).
-        
+
 
 ### ❓ Warum wurde diese Architektur entschieden?
 
@@ -66,57 +66,57 @@ Der `EventBus` verwaltet eine interne Zuordnungstabelle (`Dictionary<Type, objec
 ### ❓ Welche Prozesse führt sie aus?
 
 1. **Subscribe:** Prüft, ob für den Typ `T` bereits eine Liste existiert; falls nicht, wird eine neue `List<Action<T>>` angelegt. Fügt den übergebenen `handler` hinzu, sofern dieser nicht bereits enthalten ist.
-    
+
 2. **Publish:** Liest die Handler-Liste für den Typ `T` aus. Falls vorhanden, wird ein Array-Snapshot (`list.ToArray()`) erstellt und anschließend sequentiell über alle Handler iteriert und das `eventData`-Struct übergeben.
-    
+
 3. **Unsubscribe:** Entfernt den übergebenen `handler` aus der Liste für den Typ `T`. Sinkt die Anzahl der Handler auf `0`, wird der Eintrag für diesen Typ aus dem Dictionary gelöscht.
-    
+
 4. **Clear:** Leert das gesamte Dictionary und entfernt alle registrierten Abonnements.
 
 - **Was darf sie nicht tätigen?**: Nicht im Quellcode definiert.
-    
+
 
 - **Macht sie für eine andere Klasse Aufgaben oder für sich?**: Sie stellt eine zentrale Infrastruktur-Dienstleistung zur Nachrichtenweiterleitung für das Gesamtsystem bereit.
-    
+
 
 ### ❓ Welche Verantwortungen besitzt die Klasse?
 
 - **Verantwortlich für**:
-    
+
     - Verwalten von Event-Abonnements basierend auf `struct`-Typen.
-        
+
     - Synchrones Zustellen von Events an registrierte Empfänger.
-        
+
     - Bereinigen leerer Typ-Einträge im Dictionary beim Abmelden des letzten Handlers.
-        
+
     - Bereitstellen einer Methode (`Clear`) zum Entfernen aller Handler.
-        
+
 
 - **Ausdrücklich nicht verantwortlich für**:
-    
+
     - Asynchrone oder thread-sichere Nachrichtenverarbeitung.
-        
+
     - Behandlung von Exceptions innerhalb der aufgerufenen Handler-Delegates.
-        
+
 
 ### ❓ Welche IO-Daten (Input & Output) fließen durch?
 
 - **Input**:
-    
+
     - `Action<T> handler` in `Subscribe<T>()` und `Unsubscribe<T>()`.
-        
+
     - `T eventData` in `Publish<T>()`.
-        
+
 
 
 - **Output**:
-    
+
     - Keine direkten Rückgabewerte (`void`).
-        
+
 
 
 - **Datenfluss**: Event-Payloads (`T eventData`) fließen beim Aufruf von `Publish<T>()` in den EventBus hinein und werden an die registrierten Callback-Delegates (`Action<T>`) weitergeleitet.
-    
+
 
 ---
 
@@ -125,26 +125,26 @@ Der `EventBus` verwaltet eine interne Zuordnungstabelle (`Dictionary<Type, objec
 ### ❓ Welches Thread-Verhalten besteht?
 
 * **Not Thread-Safe**. Nicht explizit im Quellcode dokumentiert.
-    
+
 
 ### ❓ Hat es besondere Performance Regeln?
 
 - `Publish` erzeugt bei jedem Aufruf ein lokales Array-Snapshot (`list.ToArray()`), um Iterationssicherheit während der Ausführung zu garantieren.
-    
+
 - Durch die Restriktion auf `struct` als Event-Payloads werden Heap-Allokationen beim Übergeben der Event-Daten vermieden.
-    
+
 
 ### ❓ Gibt es bestimmte Vorraussetzungen?
 
 - Event-Payloads müssen Werttypen sein (`where T : struct`).
-    
+
 
 ### ❓ Welche Garantien bzw. Invarianten gelten?
 
 - **Garantie**: Keine Mehrfachregistrierung desselben Handler-Delegates für denselben Event-Typ (`if (!list.Contains(handler))`).
-    
+
 - **Garantie**: Sichere Iteration bei `Publish`, selbst wenn während des Durchlaufs Abonnements geändert werden (durch Erstellung eines Snapshots).
-    
+
 
 ---
 
@@ -153,15 +153,15 @@ Der `EventBus` verwaltet eine interne Zuordnungstabelle (`Dictionary<Type, objec
 Der `EventBus` besitzt keinen eigenen Lebenszyklus, wird jedoch innerhalb laufender Engine-Phasen verwendet.
 
 - Typischer Ablauf:
-    
+
     1. Ein Subsystem erzeugt ein Event.
-        
+
     2. Der `EventBus` verteilt dieses synchron.
-        
+
     3. Registrierte Systeme reagieren sofort.
-        
+
     4. Die Engine setzt ihren aktuellen Lifecycle fort.
-        
+
 
 ---
 
@@ -201,11 +201,11 @@ Interface -.-> Bus
 ```
 
 - **Interfaces**:
-    
+
     - `IEventBus`
-        
+
 
 - **Klassen**:
-    
+
     - `EngineEventBus`
-        
+

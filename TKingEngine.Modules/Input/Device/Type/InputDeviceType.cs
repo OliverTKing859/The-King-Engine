@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Device.Type
+namespace TKingEngine.Modules.Device.Type
 {
     /// <summary>
     ///     ⚙️ Categorizes hardware input device types within the engine architecture.

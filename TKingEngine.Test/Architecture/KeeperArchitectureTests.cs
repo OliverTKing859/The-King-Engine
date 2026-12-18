@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 using TKingEngine.API.Core.Game;
-using TKingEngine.Composition.Modules;
+using TKingEngine.Core.Module;
 using TKingEngine.Modules.Configuration;
 using Xunit;
 
@@ -69,6 +69,7 @@ public sealed class KeeperArchitectureTests
         Assembly[] serviceAssemblies =
         [
             typeof(IModule).Assembly,
+            typeof(ConfigModule).Assembly,
             Assembly.Load(new AssemblyName("TKingEngine.Internal")),
             Assembly.Load(new AssemblyName("TKingEngine.Infrastructure"))
         ];
@@ -84,7 +85,9 @@ public sealed class KeeperArchitectureTests
             string[] consumers = consumerValues?
                 .Select(value => Assert.IsType<string>(value.Value))
                 .ToArray() ?? [];
-            Assert.All(consumers, consumer => Assert.Contains(consumer, moduleNames));
+            Assert.All(consumers, consumer =>
+                Assert.True(consumer == "Composition" || moduleNames.Contains(consumer, StringComparer.Ordinal),
+                    $"Consumer '{consumer}' must name a module or Composition."));
             Assert.Equal(consumers.Length, consumers.Distinct(StringComparer.Ordinal).Count());
         }
     }
@@ -191,12 +194,12 @@ public sealed class KeeperArchitectureTests
             ["TKingEngine.API"] = Set("TKingEngine.Modules", "TKingEngine.Root", "TKingEngine.Test"),
             ["TKingEngine.Internal"] = Set("TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Core",
                 "TKingEngine.Composition", "TKingEngine.Modules", "TKingEngine.Root", "TKingEngine.Test"),
-            ["TKingEngine.Composition"] = Set("TKingEngine.Modules", "TKingEngine.Root", "TKingEngine.Core", "TKingEngine.Test"),
+            ["TKingEngine.Composition"] = Set("TKingEngine.Root", "TKingEngine.Test"),
             ["TKingEngine.Graphics"] = Set("TKingEngine.Modules", "TKingEngine.Composition", "TKingEngine.Infrastructure",
                 "TKingEngine.Root", "TKingEngine.Test"),
             ["TKingEngine.Infrastructure"] = Set("TKingEngine.Root", "TKingEngine.Modules", "TKingEngine.Test", "TKingEngine.Composition"),
-            ["TKingEngine.Core"] = Set("TKingEngine.Root", "TKingEngine.Modules", "TKingEngine.Test"),
-            ["TKingEngine.Modules"] = Set("TKingEngine.Root", "TKingEngine.Test"),
+            ["TKingEngine.Core"] = Set("TKingEngine.Modules", "TKingEngine.Composition", "TKingEngine.Test"),
+            ["TKingEngine.Modules"] = Set("TKingEngine.Composition", "TKingEngine.Root", "TKingEngine.Test"),
             ["TKingEngine.Root"] = Set("TKingEngine.Test")
         };
 

@@ -67,6 +67,83 @@ public sealed class LayerConcordanceAnalyzerTests
     }
 
     [Fact]
+    public async Task CompositionMayReferenceModulesAndCoreForEngineAssembly()
+    {
+        byte[] modulesAssembly = await EmitHelperAssemblyAsync("TKingEngine.Modules", """
+            namespace TKingEngine.Modules.Window;
+            public sealed class WindowModule { }
+            """);
+        byte[] coreAssembly = await EmitHelperAssemblyAsync("TKingEngine.Core", """
+            namespace TKingEngine.Core.Orchestrator;
+            public sealed class EngineOrchestrator { }
+            """);
+
+        var references = References()
+            .Add(MetadataReference.CreateFromImage(modulesAssembly))
+            .Add(MetadataReference.CreateFromImage(coreAssembly));
+        const string source = """
+            namespace TKingEngine.Composition.Registration;
+            internal sealed class EngineComposition
+            {
+                internal void Register(
+                    TKingEngine.Modules.Window.WindowModule window,
+                    TKingEngine.Core.Orchestrator.EngineOrchestrator orchestrator) { }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Composition", source, references);
+
+        Assert.DoesNotContain(diagnostics, diagnostic =>
+            diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId);
+    }
+
+    [Fact]
+    public async Task RootCannotReferenceModulesGraphicsOrCoreTypes()
+    {
+        byte[] modulesAssembly = await EmitHelperAssemblyAsync("TKingEngine.Modules", """
+            namespace TKingEngine.Modules.Window;
+            public sealed class WindowModule { }
+            """);
+        byte[] graphicsAssembly = await EmitHelperAssemblyAsync("TKingEngine.Graphics", """
+            namespace TKingEngine.Graphics.Device;
+            public sealed class GraphicsDevice { }
+            """);
+        byte[] coreAssembly = await EmitHelperAssemblyAsync("TKingEngine.Core", """
+            namespace TKingEngine.Core.Loop;
+            public sealed class EngineLoop { }
+            """);
+
+        var references = References()
+            .Add(MetadataReference.CreateFromImage(modulesAssembly))
+            .Add(MetadataReference.CreateFromImage(graphicsAssembly))
+            .Add(MetadataReference.CreateFromImage(coreAssembly));
+        const string source = """
+            namespace TKingEngine.Root;
+            internal sealed class EngineIgniter
+            {
+                internal void Use(
+                    TKingEngine.Modules.Window.WindowModule module,
+                    TKingEngine.Graphics.Device.GraphicsDevice graphics,
+                    TKingEngine.Core.Loop.EngineLoop loop) { }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Root", source, references);
+
+        string[] forbiddenTargets = diagnostics
+            .Where(diagnostic => diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId)
+            .Select(diagnostic => diagnostic.GetMessage())
+            .Select(message => new[] { "TKingEngine.Modules", "TKingEngine.Graphics", "TKingEngine.Core" }
+                .Single(assembly => message.Contains(assembly, StringComparison.Ordinal)))
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        Assert.Equal(
+            new[] { "TKingEngine.Core", "TKingEngine.Graphics", "TKingEngine.Modules" },
+            forbiddenTargets.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task CoreMayReferenceAllowedLowerLayers()
     {
         // ✅ TKingEngine.Internal is part of the reviewed Core dependency set.

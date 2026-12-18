@@ -1,13 +1,11 @@
-﻿using System.Runtime.ExceptionServices;
+using System.Runtime.ExceptionServices;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Lifecycle;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
-using TKingEngine.Composition.Services.Registry;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Lifecycle;
+using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Core.Orchestrator

@@ -1,5 +1,5 @@
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Internal.Core.Threading;

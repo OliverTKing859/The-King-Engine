@@ -5,7 +5,7 @@ using TKingEngine.API.Module.Texture.Format;
 
 using TKingEngine.Internal.Image;
 
-using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Internal.Assets;
 using TKingEngine.Modules.Texture.Facade;
 using TKingEngine.Modules.Texture.Manager;
 

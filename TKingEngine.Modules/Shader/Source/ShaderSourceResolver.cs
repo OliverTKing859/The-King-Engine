@@ -1,6 +1,6 @@
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source;
-using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Internal.Assets;
 
 namespace TKingEngine.Modules.Shader.Source;
 

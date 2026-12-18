@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Mapping.Axis;
+using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 

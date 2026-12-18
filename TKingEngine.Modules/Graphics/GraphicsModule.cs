@@ -4,11 +4,13 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Configuration.Contracts;
+using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.Modules.Shader.Contracts;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
 using TKingEngine.Graphics.Presentation;
@@ -41,7 +43,6 @@ namespace TKingEngine.Modules.Graphics
     internal sealed class GraphicsModule : IModule,
         IGraphicsPlatformServices,
         IGraphicsDeviceProvider,
-        IGraphicsManagerProvider,
         IGraphicsPipelineInvalidationSink,
         IGraphicsDebugState
     {
@@ -68,10 +69,11 @@ namespace TKingEngine.Modules.Graphics
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Graphics";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration", "Window"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal
-                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
-                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+                ? TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public IGraphicsManager Manager { get; private set; } = null!;
 
@@ -127,7 +129,7 @@ namespace TKingEngine.Modules.Graphics
         public void Configure(IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
-            IConfigurationModuleServices configuration = services.Get<IConfigurationModuleServices>();
+            IConfigurationServices configuration = services.Get<IConfigurationServices>();
             Configuration = new GraphicsConfigurationService(
                 () => configuration.Configuration,
                 _config);
@@ -304,8 +306,6 @@ namespace TKingEngine.Modules.Graphics
                 "Dispose completed"
             );
         }
-
-        IGraphicsManager IGraphicsManagerProvider.Manager => Manager;
 
         public void Resize(GraphicsExtent2D extent)
             => Manager.Resize(extent);

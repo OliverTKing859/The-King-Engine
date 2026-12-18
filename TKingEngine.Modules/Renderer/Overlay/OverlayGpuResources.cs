@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Mesh.Element;
+using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Infrastructure.Logger;

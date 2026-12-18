@@ -66,14 +66,15 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                                                    "TKingEngine.Assets"),
             ["TKingEngine.Graphics"]      = Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Infrastructure",
                                                    "TKingEngine.Modules", "TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Composition"]   = Forbid("TKingEngine.Core", "TKingEngine.Infrastructure", "TKingEngine.Modules",
-                                                   "TKingEngine.Root", "TKingEngine.Assets"),
+            // Composition is the upper module-assembly boundary: it joins Modules, Core,
+            // Graphics and Infrastructure while neither lower layer points back to it.
+            ["TKingEngine.Composition"]   = Forbid("TKingEngine.Root", "TKingEngine.Assets"),
             ["TKingEngine.Infrastructure"]= Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Modules",
                                                    "TKingEngine.Root", "TKingEngine.Assets"),
             ["TKingEngine.Core"]          = Forbid("TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Modules",
                                                    "TKingEngine.Root", "TKingEngine.Assets"),
             ["TKingEngine.Modules"]       = Forbid("TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Root"]          = ImmutableArray<string>.Empty
+            ["TKingEngine.Root"]          = Forbid("TKingEngine.Core", "TKingEngine.Graphics", "TKingEngine.Modules")
         });
 
     /// <summary>

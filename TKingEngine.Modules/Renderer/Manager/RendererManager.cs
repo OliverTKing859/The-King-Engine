@@ -10,7 +10,10 @@ using PublicShaderVariantView = TKingEngine.API.Module.Shader.ShaderProgramVaria
 
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 
 using TKingEngine.Modules.Renderer.Overlay;
 

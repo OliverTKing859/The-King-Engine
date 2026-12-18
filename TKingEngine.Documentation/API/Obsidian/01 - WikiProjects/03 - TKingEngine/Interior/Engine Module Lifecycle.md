@@ -49,19 +49,21 @@ Die Modulmenge wächst mit der Engine. Aktuell deckt das Module-System diese Dom
 
 ## 🧱 `IModule`
 
-**Namespace:** `TKingEngine.Composition.Modules`
+**Namespace:** `TKingEngine.Core.Module`
 
 `IModule` ist der **vollständige, verpflichtende Modulvertrag**. Jedes registrierte Modul nimmt an jeder Phase teil – Phasen sind nicht optional.
 
 ```csharp
 string Name { get; }
 ModuleDisposalAffinity DisposalAffinity { get; }
+IReadOnlyCollection<string> Dependencies { get; }
 ```
 
 | Mitglied | Bedeutung |
 |---|---|
 | `Name` | eindeutiger Modulbezeichner für Orchestrierung und Logging |
 | `DisposalAffinity` | der Ausführungskontext, in dem die finale Freigabe-Phase des Moduls laufen muss |
+| `Dependencies` | erforderliche Module, die der Dependency-Planner vor dem Modul ordnet |
 
 Der Vertrag erbt alle acht Lifecycle-Contracts. Damit ist ein Modul immer vollständig integriert, auch wenn einzelne Phasen keine Arbeit verrichten.
 
@@ -69,7 +71,7 @@ Der Vertrag erbt alle acht Lifecycle-Contracts. Damit ist ein Modul immer vollst
 
 ## 🔄 Lifecycle-Interfaces
 
-**Namespace:** `TKingEngine.Composition.Modules.Lifecycle`
+**Namespace:** `TKingEngine.Core.Module.Lifecycle`
 
 | Phase | Interface | Signatur | Aufgabe |
 |---|---|---|---|
@@ -94,24 +96,24 @@ Das Modul-System kennt **kein Modul-Kontext-System** mehr. Module beziehen keine
 flowchart LR
     Producer["📦 Produzierendes Modul"] -->|"publishes"| SR["🧺 ServiceRegistry"]
     SR -->|"resolves"| Consumer["📦 Verbrauchendes Modul"]
-    Consumer --> C["🤝 Composition-Contract"]
+    Consumer --> C["🤝 Provider-owned module contract"]
     C --> Producer
 ```
 
 **Mechanismus:**
 
-* Die Komposition registriert jedes Modul **und die Verträge, die es bereitstellt**, in der `ServiceRegistry`.
+* Composition registriert Module und die von ihnen bereitgestellten, provider-owned Serviceverträge.
 * Module lösen in `Configure` und `Wire` diese Verträge über den `IServiceContext`.
 * Ein Vertrag beschreibt eine Fähigkeit, nicht eine Implementierung. Das verbrauchende Modul kennt nur die Schnittstelle.
 
 ### 🧾 Deklaration von Provider und Consumer
 
-Jeder Dienstvertrag erklärt, **welches Modul ihn bereitstellt** und **welche Module ihn verbrauchen dürfen**. Die Komposition registriert nur die erklärten Provider, und ein Modul darf nur Verträge auflösen, für die es als Consumer erklärt ist.
+Jeder Peer-Servicevertrag trägt `ModuleServiceContractAttribute` und erklärt **welches Modul ihn bereitstellt** und **welche Module ihn verbrauchen dürfen**. Die Provider-/Consumer-Policy liegt beim Modulvertrag, nicht in einer zentralen `ModuleServiceContracts`-Sammeldatei.
 
 Damit ist die Abhängigkeitsrichtung einer Domäne **explizit deklarierter Teil der Architektur** und nicht eine implizite Laufzeitauflösung. Ein nicht deklarierter Zugriff ist ein Architekturverstoß.
 
 ```csharp
-services.TryGet<IGraphicsManagerProvider>(out IGraphicsManagerProvider provider);
+services.TryGet<IGraphicsManager>(out IGraphicsManager? graphics);
 ```
 
 ### 🎯 Warum Verträge statt Modulreferenzen
@@ -127,7 +129,7 @@ services.TryGet<IGraphicsManagerProvider>(out IGraphicsManagerProvider provider)
 
 | Contract-Familie | Zweck |
 |---|---|
-| 🧭 **Modul-Dienstverträge** | öffentliche Fähigkeit einer Domäne, etwa Darstellung, Assets, Shader, UI |
+| 🧭 **Modul-Dienstverträge** | provider-owned Fähigkeit einer Domäne, etwa Graphics, Assets, Shader oder UI |
 | 🪟 **Plattformverträge** | Fenster-, Eingabe- und Grafik-Zugriffe, die der Plattform-Kontext braucht |
 | 🖌️ **Render-Datenverträge** | Datenerfassung und Bindung von Mesh- und Texturdaten für die Darstellung |
 | ⚙️ **Runtime-Verträge** | Worker-Pool, Diagnostics und die spät gebundenen Game-Thread-Rückrufe |
@@ -135,7 +137,7 @@ services.TryGet<IGraphicsManagerProvider>(out IGraphicsManagerProvider provider)
 
 ### 🧱 Spätbindung
 
-Die Game-Thread-Rückrufe sind beim Modulbau noch nicht vorhanden. Die Komposition stellt einen **spät gebundenen Vermittler** bereit, der nach dem Runtime-Aufbau an die Loop gebunden wird. Module beziehen den Vermittler während der Komposition und verwenden ihn erst in der Runtime.
+Die Game-Thread-Rückrufe sind beim Modulbau noch nicht vorhanden. Core stellt über `Internal.Core.Threading.IEngineGameThreadServices` einen spät bindbaren Vertrag bereit; die Core-Implementierung bindet ihn an die Loop, sobald diese existiert.
 
 Damit bleibt ein Modul unabhängig davon, wie die Laufzeit später aufgebaut wird.
 
@@ -179,13 +181,14 @@ Created → Built → Configured → Wired → Validated → Activated → Runti
 
 ## 🧺 `ServiceRegistry` und `IServiceContext`
 
-**Namespaces:** `TKingEngine.Composition.Services.Registry` / `TKingEngine.Composition.Services.Context`
+**Contracts:** `TKingEngine.Core.Services`
+**Implementation:** `TKingEngine.Core.Services`
 
-Die `ServiceRegistry` ist der Schreibweg der Komposition, der `IServiceContext` der Leseweg der Module.
+Die `ServiceRegistry` ist der Schreibweg für Composition, der `IServiceContext` der Leseweg der Module. Core besitzt die generische Runtime-Implementierung; Composition füllt sie während des Engine-Aufbaus.
 
 ```csharp
-services.Register<IGraphicsManagerProvider>(graphics);   // Komposition
-services.TryGet<IGraphicsManagerProvider>(out provider); // Modul
+services.Register<IGraphicsManager>(graphics.Manager);   // Composition
+services.TryGet<IGraphicsManager>(out IGraphicsManager? graphics); // Renderer
 ```
 
 Die Registry enthält zwei Arten von Einträgen:
@@ -199,7 +202,8 @@ Die Trennung verhindert, dass Module ihre Plattform-Backends selbst zusammensetz
 
 ## 🏃 `IRuntimeRegistry`
 
-**Namespace:** `TKingEngine.Composition.Runtime.Registry`
+**Vertrag:** `TKingEngine.Core.Module.IRuntimeRegistry`
+**Adapter:** `TKingEngine.Composition.Runtime.Registry.RuntimeRegistry`
 
 Die Runtime-Registry ist die Verbindung zwischen Module-System und Laufzeit. Module melden ihre Systeme an; sie kontrollieren den Frame-Ablauf nicht.
 
@@ -218,24 +222,23 @@ Die Registry leitet die Registrierungen an die Loop-Registry weiter. Module kenn
 
 ---
 
-## 🚀 `EngineBootstrap` und `ModuleRegistration`
+## 🚀 `EngineCompositionBuilder`, `ModuleRegistration` und `ServiceRegistration`
 
-**Namespaces:** `TKingEngine.Root` / `TKingEngine.Root.Composition.Module`
+**Assembly:** `TKingEngine.Composition`
 
-Die Kompositionswurzel baut die Engine. Die Modulregistrierung ist eine eigene, klar abgegrenzte Grenze: **nur dort** werden Modulimplementierungen erzeugt und ihre Verträge registriert.
+Composition baut die Engine. `ModuleRegistration` ist die konkrete Modul-Instanziierungsgrenze; `ServiceRegistration` registriert allgemeine Engine- und Infrastructure-Dienste. Root ruft Composition über `EngineIgniter` auf und referenziert keine Module-Implementierungen.
 
 ```text
-🧩 EngineBootstrap
-   ├── 🧭 Konfigurationsroots und Backend-Auswahl
-   ├── 📦 ModuleRegistration — Module erzeugen, Verträge registrieren
-   ├── ⚙️ Infrastruktur-Dienste registrieren
-   ├── 🩷 Build → Configure → Wire → Validate
-   ├── 🏃 Runtime-Aufbau und Bindungen
-   ├── 🪟 Plattform-Bindung und Loaded-Callback
-   └── 🧊 Shutdown-, Completion- und Disposal-Bindungen
+🚀 Root.EngineIgniter
+   └── 🧩 EngineCompositionBuilder
+          ├── 🧭 Configuration-Modul: Roots, Boot-Merge, Provider-Auswahl
+          ├── 📦 ModuleRegistration / ServiceRegistration
+          ├── 🔀 ModuleDependencyPlanner
+          ├── 🩷 Build → Configure → Wire → Validate
+          └── 🏃 Core-Runtime, Loaded, Shutdown und Disposal anbinden
 ```
 
-> **Die Wurzel koordiniert, sie besitzt nicht.** Sie ruft keine modulinterne Freigabe auf und greift nicht in Modulimplementierungen hinein.
+`EngineOrchestrator` im Core führt die Modulphasen aus. `EngineRuntimeLifecycleBindings` verbindet Plattform-Loaded, Shutdown und Disposal mit dem Orchestrator. Modulressourcen werden weiterhin ausschließlich durch ihre Eigentümer freigegeben.
 
 ---
 
@@ -247,7 +250,7 @@ Die Modulgrenzen werden nicht nur dokumentiert, sondern **werkzeugseitig durchge
 
 **Projekt:** `TKingEngine.Keeper` · **Namespace:** `TKingEngine.Keeper`
 
-Der Keeper besteht aus zwei Analyzern: einer prüft die Modulgrenzen, einer die übrigen Architekturgrenzen. Beide melden Architekturverstöße als **Compile-Error**, nicht als Laufzeitfehler, und sind als Analyzer in der Vertragsschicht, den Modulen und der Kompositionswurzel eingebunden.
+Der Keeper besteht aus drei Analyzern: Modulgrenzen, allgemeine Architekturgrenzen und Assembly-/Namespace-Konkordanz. Verstöße werden als **Compile-Error** gemeldet; Composition, Modules und Root binden den Analyzer ein.
 
 Der Keeper schützt die Regeln dieses Modulsystems: Modulgrenzen, die Registrierungsgrenze der Wurzel, Ownership und Freigabe, Facade-Grenzen und die Deklaration von Provider und Consumer eines Dienstvertrags.
 
@@ -544,15 +547,21 @@ Nach der Aktivierung können Runtime-Koordinatoren bereits Hintergrundarbeit ges
 
 ```mermaid
 classDiagram
-    class EngineBootstrap
+    class EngineIgniter
+    class EngineCompositionBuilder
     class ModuleRegistration
+    class ModuleDependencyPlanner
+    class ServiceRegistration
     class EngineOrchestrator
     class ServiceRegistry
     class IServiceContext
     class Module
     class Manager
 
-    EngineBootstrap --> ModuleRegistration : delegates composition
+    EngineIgniter --> EngineCompositionBuilder : starts composition
+    EngineCompositionBuilder --> ModuleRegistration : creates modules
+    EngineCompositionBuilder --> ServiceRegistration : registers runtime services
+    ModuleRegistration --> ModuleDependencyPlanner : plans prerequisites
     ModuleRegistration --> EngineOrchestrator : registers modules
     ModuleRegistration --> ServiceRegistry : publishes module contracts
     EngineOrchestrator --> Module : manages lifetime
@@ -563,9 +572,10 @@ classDiagram
 
 | Ebene | Besitz |
 |---|---|
-| 🎛️ Orchestrierung | Lifecycle-Kontrolle und Reihenfolge |
+| 🚀 Root | öffentlicher Einstieg und Lauf-Anforderung über Composition |
+| 🎛️ Composition | Modulerzeugung, allgemeine Service-Registrierung und Dependency-Planung |
+| ⚙️ Core | Lifecycle-Kontrolle, Runtime-Orchestrierung und EngineLoop |
 | 📦 Modul | eigene Manager, eigene Backends, eigene Ressourcen |
-| 🚀 Wurzel | Komposition und Runtime-Aufbau, **kein** modulinterner Besitz |
 
 > **Access ≠ Ownership.** Ein Modul bezieht einen Vertrag, nicht die Lifetime eines Schwestermoduls.
 
@@ -611,7 +621,7 @@ Für entkoppelte Signale steht der Ereignisbus zur Verfügung. Er ist kein Ersat
 
 ## 1. Hartcodierte Modulreihenfolge
 
-Die Reihenfolge wird explizit in der Modulregistrierung definiert. Das macht den Boot deterministisch und nachvollziehbar, die Abhängigkeitsstruktur bleibt dadurch teilweise implizit. Eine falsche Reihenfolge führt dazu, dass ein Modul erwartete Verträge nicht findet.
+Composition stellt die bekannte Modulmenge bereit; jedes Modul deklariert seine Lifecycle-Prerequisites über `IModule.Dependencies`. `ModuleDependencyPlanner` topologisch sortiert die Module deterministisch und wirft bei fehlenden Modulen, doppelten Namen oder Zyklen vor dem Build. Provider-/Consumer-Serviceverträge deklarieren zusätzlich late-bound Kommunikationskanten, die nicht zwangsläufig eine Lifecycle-Order-Kante darstellen.
 
 ## 2. Vollständig verpflichtender Modulvertrag
 
@@ -640,9 +650,9 @@ Die Freigabe-Phasen prüfen ihren Kontext, die Shutdown-Phase nicht. Der Plattfo
 ### 🧩 Modulvertrag und Lifecycle
 
 ```text
-TKingEngine.Composition/Modules/IModule.cs
-TKingEngine.Composition/Modules/Lifecycle/
-TKingEngine.Composition/Modules/Lifecycle/ModuleDisposalAffinity.cs
+TKingEngine.Core/Module/IModule.cs
+TKingEngine.Core/Module/Lifecycle/
+TKingEngine.Core/Module/Lifecycle/ModuleDisposalAffinity.cs
 ```
 
 Enthält: `IBuildableModule`, `IConfigurableModule`, `IWireableModule`, `IValidatableModule`, `IActivatableModule`, `IRuntimeableModule`, `IShutdownableModule`, `IDisposableModule`.
@@ -650,23 +660,29 @@ Enthält: `IBuildableModule`, `IConfigurableModule`, `IWireableModule`, `IValida
 ### 🔗 Dienstverträge
 
 ```text
-TKingEngine.Composition/Modules/Contracts/
-TKingEngine.Composition/Modules/Contracts/Assets/
-TKingEngine.Composition/Modules/Contracts/Rendering/
+TKingEngine.Modules/<Module>/Contracts/*Contracts.cs
+TKingEngine.Internal/Assets/
+TKingEngine.Internal/Mesh/Data/
+TKingEngine.Internal/Texture/Data/
+TKingEngine.Internal/Shader/Binary/IShaderBinarySource.cs
 TKingEngine.Internal/Composition/ModuleArchitectureAttributes.cs
 ```
 
 ### 🧺 Services
 
 ```text
-TKingEngine.Composition/Services/Registry/
-TKingEngine.Composition/Services/Context/
+TKingEngine.Core/Services/IService.cs
+TKingEngine.Core/Services/IServiceRegistry.cs
+TKingEngine.Core/Services/IServiceContext.cs
+TKingEngine.Core/Services/ServiceRegistry.cs
+TKingEngine.Core/Services/ServiceContext.cs
 ```
 
 ### 🏃 Runtime
 
 ```text
-TKingEngine.Composition/Runtime/Registry/
+TKingEngine.Core/Module/IRuntimeRegistry.cs
+TKingEngine.Composition/Runtime/Registry/RuntimeRegistry.cs
 TKingEngine.Core/Loop/Registry/EngineLoopRegistry.cs
 ```
 
@@ -679,10 +695,11 @@ TKingEngine.Core/Orchestrator/EngineOrchestrator.cs
 ### 🚀 Kompositionswurzel
 
 ```text
-TKingEngine.Root/EngineBootstrap.cs
-TKingEngine.Root/Composition/Module/ModuleRegistration.cs
-TKingEngine.Root/Composition/Services/ServiceRegistration.cs
-TKingEngine.Root/Composition/Services/EngineGameThreadServices.cs
+TKingEngine.Root/EngineIgniter.cs
+TKingEngine.Composition/EngineCompositionBuilder.cs
+TKingEngine.Composition/Registration/ModuleRegistration.cs
+TKingEngine.Composition/Registration/ServiceRegistration.cs
+TKingEngine.Core/Loop/EngineGameThreadServices.cs
 ```
 
 ### 📦 Module
@@ -706,7 +723,7 @@ TKingEngine.Test/Architecture/
 
 ```mermaid
 flowchart TD
-    A["🚀 Kompositionswurzel"] --> B["📦 Module + Verträge registrieren"]
+    A["🚀 EngineIgniter"] --> B["🧩 Composition: Module + Services registrieren"]
     B --> C["⚙️ Infrastruktur-Dienste registrieren"]
     C --> D["🏗️ Build"]
     D --> E["⚙️ Configure"]
@@ -727,7 +744,7 @@ flowchart TD
 
 **Die Orchestrierung kontrolliert den Lifecycle, nicht die Ressourcen.**
 
-**Die Modulregistrierung ist die einzige Grenze, die Modulimplementierungen erzeugt.**
+**Nur Composition instanziiert konkrete Module; Root referenziert keine Module-Implementierungen.**
 
 **Module besitzen ihre internen Manager und Ressourcen.**
 

@@ -35,8 +35,8 @@ Dadurch weiß jeder Bereich nur über die Verantwortlichkeiten, die er tatsächl
 flowchart TD
     App["🎮 Client Application"]
     Entry["🚀 Engine Entry Interface"]
-    Root["🧩 TKE.Root — Composition Root"]
-    Comp["🎛️ Engine Composition"]
+    Root["🚀 TKE.Root — EngineIgniter"]
+    Comp["🧩 TKE.Composition — Module Composition Root"]
     Modules["📦 Engine Modules"]
     Runtime["🏃 Engine Runtime"]
     Platform["🪟 Platform Infrastructure"]
@@ -46,7 +46,7 @@ flowchart TD
     Entry --> Root
     Root --> Comp
     Comp --> Modules
-    Root --> Runtime
+    Comp --> Runtime
     Runtime --> Modules
     Modules --> Platform
     Modules --> Graphics
@@ -84,9 +84,10 @@ Die Laufzeit arbeitet gegen Ausführungskontexte und Runtime-Verträge, nicht ge
 | Bereich | Verantwortung | Bewusst nicht verantwortlich für |
 |---|---|---|
 | 🎮 **Client Application** | Spiellogik, Nutzung öffentlicher Engine-Verträge | Engine-Aufbau, Ressourcenverwaltung, Lifecycle |
-| 🚀 **Engine Entry Interface** | Öffentlicher Einstieg, Übergabe des Spiels an die Engine | Startdetails, Komposition, Laufzeit |
-| 🧩 **TKE.Root** | Composition Root: Module zusammenstellen, Runtime erzeugen, Verbindung zum Plattform-Kontext | modulinterne Ressourcenverwaltung |
-| 🎛️ **Engine Composition** | Registrierung, Kontexte, Registries, Lifecycle-Phasen | Domänenlogik der Module |
+| 🚀 **TKE.Root / EngineIgniter** | Öffentlicher Einstieg, Default-Logger und Startanforderung | direkte Module-, Graphics- oder Core-Implementierungen |
+| 🧩 **TKE.Composition** | Modulinstanziierung/-registrierung, allgemeine Services, Dependency-Plan und Core/Module-Wiring | Domänenlogik, Modulpayloads und GameContext-Implementierung |
+| 🔒 **TKE.Internal** | neutrale Engine-interne Daten und Architektur-Metadaten | Modul-Lifecycle und generische Service-Registry |
+| ⚙️ **TKE.Core** | Modul-Lifecycle-Verträge, generische Service-Registry, Orchestrierung und EngineLoop | Modulimplementierungen und Composition-Abhängigkeit |
 | 📦 **Engine Modules** | je eine Engine-Domäne, eigene Manager, eigene Ressourcen | Lifecycle anderer Module |
 | 🏃 **Engine Runtime** | Ausführung der registrierten Runtime-Systeme auf ihren Kontexten | konkrete Systeme, Backend-Auswahl |
 | 🪟 **Platform Infrastructure** | Fenster, Eingabe, Cursor, native Plattformkontakte | Engine-Konzepte, Rendering |
@@ -107,27 +108,27 @@ Der Einstieg liegt in der Client-Anwendung. Das Spiel übergibt seine Spielimple
 ```text
 🎮 Application Main
       ↓
-🚀 Engine Entry Interface
+🚀 EngineIgniter.Ignite(game, config?)
       ↓
-🧩 TKE.Root — Startup
+🧩 EngineCompositionBuilder.Build(game, config)
       ↓
-🧩 Engine Composition
+📦 ModuleRegistration + ModuleDependencyPlanner
       ↓
-🏃 Engine Runtime
+⚙️ Core.EngineOrchestrator + EngineLoop
       ↓
-🪟 Plattform-Betrieb bis zum Shutdown
+🪟 Plattformbetrieb bis Shutdown
 ```
 
 ### Verantwortlichkeiten
 
-**🚀 Engine Entry Interface**
-Der öffentliche Vertrag zwischen Spiel und Engine. Er existiert in der öffentlichen Vertragsschicht und besitzt keine Engine-Infrastruktur. Ein Spiel benennt damit nur öffentliche Konzepte.
+**🚀 `EngineIgniter` / `IEngineStartup`**
+`EngineIgniter` ist der öffentliche Root-Einstieg und implementiert den API-Vertrag `IEngineStartup`. Ein Spiel kann optional `IGameConfigurable` vor der Composition erhalten; der Igniter baut keine Module selbst.
 
-**🧩 TKE.Root**
-Erfüllt den Einstieg und leitet das Spiel in die Komposition weiter. Root legt die Grundinfrastruktur fest (Logging, Konfigurationsroots, Backend-Auswahl), bevor Module existieren, und übergibt das Spiel an die Laufzeit, sobald die Engine betriebsbereit ist. Der Aufruf bleibt blockierend, bis der Runtime-Betrieb beendet ist.
+**🧩 `TKE.Composition`**
+`EngineCompositionBuilder` bereitet Config-Provider über das Configuration-Modul vor, registriert Module und Engine-Services, führt den Core-Orchestrator durch die vorbereitenden Phasen und richtet den Runtime-/Shutdown-Handoff ein. Root referenziert keine Core-, Graphics- oder Module-Implementierungen.
 
 **🎮 Spielübergabe**
-Das Spiel erhält zur Initialisierung einen Spiel-Kontext mit den öffentlichen Zugängen der Engine-Domänen. Es erhält keine Lifecycle-Verträge, keine Registries und keine Backends. Die Laufzeit-Phasen des Spiels werden über einen Adapter an die Runtime angebunden, damit die Spiel-API unabhängig vom Engine-Lifecycle bleibt.
+Core erzeugt den `GameContext` als Implementierung des API-Vertrags. Das Spiel erhält zur Initialisierung die öffentlichen Facades, nicht Lifecycle-Verträge, Registries oder Backends. `GameLifecycleAdapter` bindet Game-Phasen an den Core-Loop.
 
 > **Start ist ein einmaliger, deterministischer Prozess.** Er endet mit einem validierten Zustand, nicht mit laufender Runtime-Arbeit.
 
@@ -135,25 +136,26 @@ Das Spiel erhält zur Initialisierung einen Spiel-Kontext mit den öffentlichen 
 
 # 🧩 3. Composition & Initialization
 
-Die Engine wird aus Modulen zusammengesetzt. Module werden **explizit und in fester Reihenfolge** registriert; die Reihenfolge ist Teil der Architektur, weil sie die Abhängigkeitsrichtung der Domänen widerspiegelt.
+Die Engine wird in `TKE.Composition` aus Modulen zusammengesetzt. Composition stellt die Modulmenge bereit; Module deklarieren ihre Lifecycle-Prerequisites selbst. `ModuleDependencyPlanner` prüft fehlende Abhängigkeiten, doppelte Namen und Zyklen und erzeugt eine deterministische Reihenfolge.
 
 Die Anzahl der Module wächst mit der Engine. Dieses Dokument beschreibt deshalb **nicht** die einzelne Module, sondern das Kompositionsprinzip. Die aktuelle Modulmenge und ihre genaue Reihenfolge ergeben sich aus der Komposition selbst.
 
 ### 📋 Kompositionsprinzip
 
 ```text
-🧩 Composition Root
+🚀 Root.EngineIgniter
       ↓
-🎛️ Orchestrator erzeugt Kontexte und Registries
+🧩 EngineCompositionBuilder
+      ├── 🧭 Configuration-Modul: Roots, Boot-Merge, Provider-Auswahl
+      ├── 📦 ModuleRegistration → ModuleDependencyPlanner
+      ├── 🧺 ServiceRegistration
       ↓
-📦 Module werden registriert — explizit, deterministisch
-      ↓
-🧭 Plattform- und Backend-Services werden bereitgestellt
+⚙️ Core.EngineOrchestrator
       ↓
 🏗️ Pre-Runtime Initialization
 ```
 
-Die Registrierungsreihenfolge folgt einer Abhängigkeitskette von unten nach oben:
+Die Lifecycle-Prerequisites folgen einer Abhängigkeitskette von Grundlagen zu Verbrauchern:
 
 ```text
 Grundlagen  →  Plattform  →  Eingabe  →  Grafik  →  Inhalte  →  Darstellung
@@ -161,7 +163,7 @@ Grundlagen  →  Plattform  →  Eingabe  →  Grafik  →  Inhalte  →  Darste
 
 Grundlagen (Konfiguration, Zeit) stehen vorn, weil sie von allen Domänen benötigt werden. Plattform und Eingabe folgen vor der Grafik, weil die Grafik den nativen Fensterkontext braucht. Inhaltsdomänen folgen vor der Darstellung, weil die Darstellung ihre Daten verwendet.
 
-> **Die Reihenfolge ist bewusst hartcodiert.** Sie macht den Boot-Prozess nachvollziehbar und reproduzierbar. Eine automatische Sortierung ist kein etabliertes Architekturkonzept der Engine.
+> Module deklarieren Lifecycle-Prerequisites; Composition plant daraus eine deterministische Reihenfolge. Provider-/Consumer-Service-Edges bleiben über Vertragspolicies explizit. `GameRequirements` filtert den derzeit fest registrierten Vollbestand nicht (TKE009 bleibt zurückgestellt).
 
 ### 🏗️ Pre-Runtime Initialization
 
@@ -315,7 +317,7 @@ Komposition  →  Kontexte und Registries
 Runtime      →  Verträge, Facades und Ereignisse
 ```
 
-> **Module erzeugen ihre Abhängigkeiten nicht selbst.** Sie beziehen sie während der Komposition und melden ihre Laufzeitarbeit der Runtime an.
+> **Module instanziieren ihre Peers nicht selbst.** Jedes Modul deklariert seine benötigten Peer-Services und Lifecycle-Prerequisites; Composition löst die Verträge und plant die Registrierung.
 
 ---
 
@@ -327,10 +329,10 @@ Die Engine ist in klar getrennte Schichten organisiert. Jede Schicht besitzt ein
 flowchart TD
     App["🎮 Spiel / Client"]
     API["🗝️ API — öffentliche Verträge"]
-    Root["🧩 Root — Composition Root"]
+    Root["🚀 Root — EngineIgniter"]
     Modules["📦 Modules — Engine-Domänen"]
     Core["🧠 Core — Orchestrierung & Runtime"]
-    Comp["🧩 Composition — Kontexte & Registries"]
+    Comp["🧩 Composition — Module Assembly"]
     Internal["🧱 Internal — interne Engine-Verträge"]
     Graphics["🖌️ Graphics — backend-neutrale Grafikschicht"]
     Infra["⚙️ Infrastructure — Plattform- & GPU-Backends"]
@@ -338,12 +340,24 @@ flowchart TD
 
     App --> API
     API --> Root
-    Root --> Modules
+    Root --> Assets
+    Root --> Comp
+    Root --> Infra
+    Root --> Internal
+    Comp --> Modules
+    Comp --> Core
+    Comp --> Infra
+    Comp --> Graphics
+    Comp --> Internal
     Modules --> Core
-    Core --> Comp
+    Modules --> Infra
     Modules --> Graphics
-    Graphics --> Infra
+    Infra --> Graphics
+    Infra --> Internal
+    Core --> Internal
+    Core --> API
     Internal --> Math
+    Internal --> API
     Graphics --> Math
 ```
 
@@ -354,10 +368,10 @@ flowchart TD
 | 📐 **Mathematics** | Mathematische Grundlagen ohne Engine-Bezug. |
 | 🖌️ **Graphics** | Backend-neutrale Grafikabstraktion: Geräte, Ressourcen, Kommandos, Pipelines, Präsentation. |
 | ⚙️ **Infrastructure** | Konkrete Plattform- und GPU-Backends sowie Technologie-Wrapper. |
-| 🧩 **Composition** | Mechanismen der Verbindung: Modul- und Servicekontexte, Registries, Lifecycle-Verträge. |
-| 🧠 **Core** | Orchestrierung, Runtime-Ausführung, Zeit, Ereignisse, Threading. |
-| 📦 **Modules** | Die Engine-Domänen mit ihren Managern und Facades. |
-| 🧩 **Root** | Composition Root und öffentlicher Einstieg; verbindet alles, ohne Domänenlogik zu besitzen. |
+| 🧩 **Composition** | Obere Integrationsschicht: Modulregistrierung, Service-Registrierung, Dependency-Planung und Runtime-Aufbau. |
+| 🧠 **Core** | Orchestrierung, Runtime-Ausführung, Zeit, Ereignisse, Threading; referenziert Internal, nicht Composition. |
+| 📦 **Modules** | Engine-Domänen, provider-owned Service-Verträge, Manager und Ressourcen; referenziert nicht Composition. |
+| 🚀 **Root** | `EngineIgniter` als öffentlicher Einstieg; nutzt Composition und referenziert nicht Modules, Graphics oder Core. |
 
 Die Richtung der Abhängigkeiten ist Teil der Architektur: höhere Schichten verwenden niedrigere, nie umgekehrt. Technologie entscheidet nicht über Engine-Konzepte; Backends implementieren sie.
 
@@ -473,7 +487,7 @@ Die spezialisierten Dokumente beantworten Detailfragen. Dieses Dokument duplizie
 | [[EngineEventBus]] · [[EngineTimeManager]] | Runtime-Kommunikation und Zeitmodell. |
 | [[Graphics Layer (WIP)]] · [[GraphicsBackend]] · [[ADR Graphics Backend Resolution]] · [[VulkanBackend]] | Grafikschicht und Backend-Auflösung. |
 | [[Shader Architecture Responsibility Wall]] · [[Shader Public API]] | Shader-Domäne und ihre API-Grenzen. |
-| [[EngineBootstrapper]] | Kompositionswurzel im Detail. |
+| [[EngineCompositionBuilder]] | Modul- und Runtime-Composition im Detail. |
 | [[WindowSubsystem]] · [[InputAPI]] · [[CursorAPI]] · [[RenderSubsystem]] | Plattform- und Darstellungs-APIs. |
 
 ### 🧭 Noch nicht vorhanden

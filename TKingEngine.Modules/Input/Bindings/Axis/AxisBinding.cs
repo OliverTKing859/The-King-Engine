@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Modules.Input.Analyzer;

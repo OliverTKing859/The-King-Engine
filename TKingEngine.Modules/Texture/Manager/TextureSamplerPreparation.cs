@@ -1,4 +1,6 @@
-using TKingEngine.Composition.Modules.Contracts;
+
+
+using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Texture.Manager;
 

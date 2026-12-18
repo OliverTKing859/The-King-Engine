@@ -2,28 +2,30 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Camera;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Modules.Camera.Facade;
 using TKingEngine.Modules.Camera.Registry;
 using TKingEngine.Modules.Camera.Manager;
+
+using TKingEngine.Modules.Camera.Contracts;
 
 namespace TKingEngine.Modules.Camera
 {
     /// <summary>
     /// Composes the input-independent camera foundation into the engine.
     /// </summary>
-    internal sealed class CameraModule : IModule, ICameraModuleServices
+    internal sealed class CameraModule : IModule, ICameraServices
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
         private static readonly string LogContext = nameof(CameraModule);
 
         public string Name => "Camera";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = [];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public CameraManager Manager { get; private set; } = null!;
 
@@ -89,6 +91,6 @@ namespace TKingEngine.Modules.Camera
             Registry = null!;
         }
 
-        ICamera ICameraModuleServices.Camera => Camera;
+        ICamera ICameraServices.Camera => Camera;
     }
 }

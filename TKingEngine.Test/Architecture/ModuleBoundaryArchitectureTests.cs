@@ -1,5 +1,6 @@
 using System.Reflection;
-using TKingEngine.Composition.Modules;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Modules.Configuration;
 using Xunit;
 
@@ -9,13 +10,23 @@ namespace TKingEngine.Test.Architecture;
 public sealed class ModuleBoundaryArchitectureTests
 {
     [Fact]
-    public void CompositionContractsDoNotReferenceTheModulesAssembly()
+    public void CoreOwnsModuleLifecycleAndCompositionIsTheOnlyRuntimeBridgeIntoModules()
     {
-        Assembly composition = typeof(IModule).Assembly;
+        Assembly composition = Assembly.Load(new AssemblyName("TKingEngine.Composition"));
+        Assembly core = typeof(IModule).Assembly;
+        Assembly modules = typeof(ConfigModule).Assembly;
 
-        Assert.DoesNotContain(
+        Assert.Equal("TKingEngine.Core", core.GetName().Name);
+        Assert.Same(core, typeof(IServiceContext).Assembly);
+        Assert.Same(core, typeof(IServiceRegistry).Assembly);
+        Assert.Contains(modules.GetReferencedAssemblies(), reference => reference.Name == "TKingEngine.Core");
+        Assert.DoesNotContain(core.GetReferencedAssemblies(), reference => reference.Name == "TKingEngine.Modules");
+        Assert.Contains(
             composition.GetReferencedAssemblies(),
             reference => reference.Name == "TKingEngine.Modules");
+        Assert.DoesNotContain(
+            modules.GetReferencedAssemblies(),
+            reference => reference.Name == "TKingEngine.Composition");
     }
 
     [Fact]
@@ -46,18 +57,22 @@ public sealed class ModuleBoundaryArchitectureTests
     }
 
     [Fact]
-    public void RootRuntimeCoordinatorDoesNotReachIntoModuleImplementations()
+    public void RootEntryDoesNotNameModuleCoreOrGraphicsImplementationNamespaces()
     {
         string root = FindRepositoryRoot();
-        string bootstrapPath = Path.Combine(root, "TKingEngine.Root", "EngineBootstrap.cs");
-        string source = File.ReadAllText(bootstrapPath);
+        string[] sources = Directory.EnumerateFiles(
+                Path.Combine(root, "TKingEngine.Root"), "*.cs", SearchOption.AllDirectories)
+            .Where(path => !path.Contains("\\bin\\", StringComparison.OrdinalIgnoreCase)
+                && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase))
+            .Select(File.ReadAllText)
+            .ToArray();
 
-        Assert.DoesNotContain("TKingEngine.Modules.", source, StringComparison.Ordinal);
-        Assert.DoesNotContain(".Manager", source, StringComparison.Ordinal);
-        Assert.DoesNotContain(".Facade", source, StringComparison.Ordinal);
-        Assert.DoesNotContain(".Manager.Dispose()", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("DisposeRenderResources", source, StringComparison.Ordinal);
-        Assert.DoesNotContain("ReleaseResourceBindings", source, StringComparison.Ordinal);
+        Assert.All(sources, source =>
+        {
+            Assert.DoesNotContain("TKingEngine.Modules.", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("TKingEngine.Graphics.", source, StringComparison.Ordinal);
+            Assert.DoesNotContain("TKingEngine.Core.", source, StringComparison.Ordinal);
+        });
     }
 
     private static string FindRepositoryRoot()

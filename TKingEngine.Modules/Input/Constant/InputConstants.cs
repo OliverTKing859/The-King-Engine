@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Input.Constant
+namespace TKingEngine.Modules.Input.Constant
 {
     /// <summary>
     ///     🧱 Central constants container for the input processing system.

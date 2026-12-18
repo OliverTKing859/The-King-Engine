@@ -15,7 +15,7 @@ namespace TKingEngine.API.Core.Game
         /// <summary>Game-owned title supplied to the initial game window composition.</summary>
         public string WindowTitle { get; init; } = "Game";
 
-        /// <summary>Capabilities that determine this instance's composed infrastructure.</summary>
+        /// <summary>Capabilities requested by the game for module dependency planning.</summary>
         public GameRequirements Requirements { get; init; } = GameRequirements.FullRuntime;
 
         /// <summary>Camera input behavior for this game instance.</summary>

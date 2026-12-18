@@ -4,7 +4,7 @@ using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Model;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Resources;
-using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Internal.Assets;
 using TKingEngine.Modules.Resources.Model;
 using TKingEngine.Modules.Resources.Registry;
 

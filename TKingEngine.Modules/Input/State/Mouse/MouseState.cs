@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 using TKingEngine.Internal.Input.Sink.Mouse;

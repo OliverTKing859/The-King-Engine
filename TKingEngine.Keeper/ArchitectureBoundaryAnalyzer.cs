@@ -18,8 +18,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
     public const string BackendLeakId = "TKE015";
     public const string ForeignResourceCleanupId = "TKE018";
 
-    private const string ModuleContractMetadataName = "TKingEngine.Composition.Modules.IModule";
-    private const string ServiceContextMetadataName = "TKingEngine.Composition.Services.Context.IServiceContext";
+    private const string ModuleContractMetadataName = "TKingEngine.Core.Module.IModule";
+    private const string ServiceContextMetadataName = "TKingEngine.Core.Services.IServiceContext";
     private const string ServicePolicyMetadataName = "TKingEngine.Internal.Composition.ModuleServiceContractAttribute";
     private const string OwnedResourceMetadataName = "TKingEngine.Internal.Composition.EngineOwnedResourceAttribute";
 
@@ -136,7 +136,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.ObjectCreationExpression,
                 SyntaxKind.ImplicitObjectCreationExpression);
         }
-        else if (assemblyName == "TKingEngine.Root" && moduleContract is not null)
+        else if ((assemblyName == "TKingEngine.Root" || assemblyName == "TKingEngine.Composition")
+            && moduleContract is not null)
         {
             ImmutableArray<INamedTypeSymbol> moduleTypes = FindModuleTypes(context.Compilation, moduleContract);
             context.RegisterSyntaxNodeAction(
@@ -424,7 +425,6 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         ImmutableArray<INamedTypeSymbol> moduleTypes)
     {
         if (context.SemanticModel.GetSymbolInfo(context.Node).Symbol is not IMethodSymbol method
-            || method.ContainingType.ToDisplayString() != "TKingEngine.Composition.Services.Registry.IServiceRegistry"
             || method.Name != "Register"
             || method.TypeArguments.Length != 1
             || context.Node is not InvocationExpressionSyntax invocation
@@ -572,7 +572,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             return;
 
         if (assembly == "TKingEngine.Root"
-            && referenced.ToDisplayString() == "TKingEngine.Root.Engine")
+            && referenced.ToDisplayString() == "TKingEngine.Root.EngineIgniter")
             return;
 
         context.ReportDiagnostic(Diagnostic.Create(

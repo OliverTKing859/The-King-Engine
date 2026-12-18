@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Input.Map.Set
+namespace TKingEngine.Modules.Input.Map.Set
 {
     /// <summary>
     ///     🧱 <b>Immutable input context definition</b> containing the action maps

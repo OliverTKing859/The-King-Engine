@@ -1,20 +1,23 @@
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Configuration.Facade;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;
 using TKingEngine.Modules.Configuration.State;
 
+using TKingEngine.Modules.Configuration.Contracts;
+using TKingEngine.Modules.Window.Contracts;
+
 namespace TKingEngine.Modules.Configuration;
 
 /// <summary>Lifecycle adapter that owns the configuration module components.</summary>
 internal sealed class ConfigModule : IModule,
-    IConfigurationModuleServices,
+    IConfigurationServices,
     IConfigurationRuntimeServices
 {
     private ConfigState? _state;
@@ -37,8 +40,9 @@ internal sealed class ConfigModule : IModule,
     }
 
     public string Name => "Configuration";
-    public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-        => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = [];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
     internal IConfig Configuration
         => _facade ?? throw new InvalidOperationException(
@@ -130,13 +134,13 @@ internal sealed class ConfigModule : IModule,
         _configurationService.Dispose();
     }
 
-    void IConfigurationModuleServices.PersistSection(
+    void IConfigurationServices.PersistSection(
         string section,
         IReadOnlyDictionary<string, object?> values)
         => _configurationService.PersistSection(section, values);
 
-    IConfig IConfigurationModuleServices.Configuration => Configuration;
-    void IConfigurationModuleServices.PersistGameSettings(IGameConfiguration configuration)
+    IConfig IConfigurationServices.Configuration => Configuration;
+    void IConfigurationServices.PersistGameSettings(IGameConfiguration configuration)
         => _configurationService.PersistGameSettings(configuration);
 
     void IConfigurationRuntimeServices.ApplyPendingGameChanges()
@@ -150,6 +154,27 @@ internal sealed class ConfigModule : IModule,
         _configurationService.BindThreadingContext(threading);
         _configurationService.BindWorkerPool(workerPool);
         _configurationService.BindGameThreadWake(wakeGameThread);
+    }
+
+    RuntimeSettingsChangeResult IConfigurationRuntimeServices.PersistGameSettings(IGame game)
+        => PersistGameSettings(game);
+
+    private RuntimeSettingsChangeResult PersistGameSettings(IGame game)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        if (game is not IGameSettingsProvider provider)
+            return new(RuntimeSettingsChangeStatus.Unhandled,
+                "The game does not provide game-owned settings.");
+
+        try
+        {
+            _configurationService.PersistGameSettings(provider.GetSettings());
+            return new(RuntimeSettingsChangeStatus.Applied);
+        }
+        catch (Exception exception)
+        {
+            return new(RuntimeSettingsChangeStatus.PersistenceFailed, exception.Message);
+        }
     }
 
 }

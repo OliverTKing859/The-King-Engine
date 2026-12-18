@@ -2,7 +2,10 @@ using global::TKingEngine.Infrastructure.Graphics.Backend;
 using global::TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 
 namespace TKingEngine.Modules.Graphics.Binding
 {

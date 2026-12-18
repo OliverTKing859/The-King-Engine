@@ -1,4 +1,4 @@
-﻿/*
+/*
 using Create_your_Adventure.Source.DevDebug;
 using Create_your_Adventure.Source.KingsEngine.Assets;
 using Create_your_Adventure.Source.KingsEngine.Core;

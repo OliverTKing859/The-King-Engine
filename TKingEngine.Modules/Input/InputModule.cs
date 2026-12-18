@@ -1,12 +1,11 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 
@@ -28,6 +27,10 @@ using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Config;
 
+
+using TKingEngine.Modules.Input.Contracts;
+using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.Modules.Configuration.Contracts;
 
 namespace TKingEngine.Modules.Input
 {
@@ -170,8 +173,9 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Input";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration", "Window"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         ///     🔍 <i>Input processing layer responsible for detecting input transitions
@@ -334,7 +338,7 @@ namespace TKingEngine.Modules.Input
         public void Configure(IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
-            IConfigurationModuleServices configuration = services.Get<IConfigurationModuleServices>();
+            IConfigurationServices configuration = services.Get<IConfigurationServices>();
             _configuration = new InputConfigurationService(
                 () => configuration.Configuration,
                 _inputConfig);

@@ -1,4 +1,4 @@
-﻿using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Device.Type;
 
 namespace TKingEngine.Modules.Input.Composition.Token
 {

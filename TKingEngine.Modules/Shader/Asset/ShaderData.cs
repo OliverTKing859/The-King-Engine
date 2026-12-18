@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Domain;
 
 namespace TKingEngine.Modules.Shader.Asset

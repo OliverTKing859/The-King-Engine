@@ -86,6 +86,24 @@ public sealed class ProjectPurityArchitectureTests
         }
     }
 
+    [Fact]
+    public void RootUsesCompositionWithoutDirectCoreGraphicsOrModulesReferences()
+    {
+        // Root owns the public ignition surface only; Composition is the designated module bridge.
+        string root = FindRepositoryRoot();
+        XDocument project = XDocument.Load(
+            Path.Combine(root, "TKingEngine.Root", "TKingEngine.Root.csproj"));
+        string[] directReferences = GetElementAttributeValues(project, "ProjectReference", "Include")
+            .Select(Path.GetFileNameWithoutExtension)
+            .Where(static name => !string.Equals(name, "TKingEngine.Keeper", StringComparison.Ordinal))
+            .ToArray();
+
+        Assert.Contains("TKingEngine.Composition", directReferences, StringComparer.Ordinal);
+        Assert.DoesNotContain("TKingEngine.Modules", directReferences, StringComparer.Ordinal);
+        Assert.DoesNotContain("TKingEngine.Graphics", directReferences, StringComparer.Ordinal);
+        Assert.DoesNotContain("TKingEngine.Core", directReferences, StringComparer.Ordinal);
+    }
+
     private static readonly Dictionary<string, HashSet<string>> AllowedDirectReferences =
         new(StringComparer.Ordinal)
         {
@@ -94,14 +112,15 @@ public sealed class ProjectPurityArchitectureTests
             ["TKingEngine.API"]           = Set("TKingEngine.Mathematics"),
             ["TKingEngine.Internal"]      = Set("TKingEngine.API", "TKingEngine.Mathematics"),
             ["TKingEngine.Graphics"]      = Set("TKingEngine.Internal", "TKingEngine.Mathematics"),
-            ["TKingEngine.Composition"]   = Set("TKingEngine.Graphics", "TKingEngine.Internal"),
+            ["TKingEngine.Composition"]   = Set("TKingEngine.API", "TKingEngine.Core",
+                                                "TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Internal",
+                                                "TKingEngine.Modules"),
             ["TKingEngine.Infrastructure"]= Set("TKingEngine.Graphics", "TKingEngine.Internal"),
-            ["TKingEngine.Core"]          = Set("TKingEngine.API", "TKingEngine.Composition", "TKingEngine.Internal"),
-            ["TKingEngine.Modules"]       = Set("TKingEngine.API", "TKingEngine.Composition", "TKingEngine.Core",
-                                               "TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Internal"),
+            ["TKingEngine.Core"]          = Set("TKingEngine.API", "TKingEngine.Internal"),
+            ["TKingEngine.Modules"]       = Set("TKingEngine.API", "TKingEngine.Core",
+                                                "TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Internal"),
             ["TKingEngine.Root"]          = Set("TKingEngine.API", "TKingEngine.Assets", "TKingEngine.Composition",
-                                               "TKingEngine.Core", "TKingEngine.Graphics", "TKingEngine.Infrastructure",
-                                               "TKingEngine.Internal", "TKingEngine.Mathematics", "TKingEngine.Modules")
+                                                "TKingEngine.Infrastructure", "TKingEngine.Internal")
         };
 
     private static HashSet<string> Set(params string[] values)

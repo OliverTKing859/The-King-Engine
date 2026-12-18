@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Input.Sink;
+using TKingEngine.Internal.Input.Sink;
 
 using TKingEngine.Modules.Input.State.Axis;
 using TKingEngine.Modules.Input.State.Gamepad;

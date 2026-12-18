@@ -2,13 +2,15 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
+
+using TKingEngine.Internal.Assets;
 using TKingEngine.Graphics.Binding.Resource;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Infrastructure.Image.Backend.Services;
 using TKingEngine.Internal.Image;
 using TKingEngine.Internal.Core.Threading;
@@ -17,13 +19,16 @@ using TKingEngine.Modules.Texture.Manager;
 using TKingEngine.Modules.Texture.Loader;
 
 
+using TKingEngine.Modules.Texture.Contracts;
+using TKingEngine.Modules.Assets.Contracts;
+
 namespace TKingEngine.Modules.Texture
 {
     /// <summary>
     /// Integrates the texture subsystem into the root composition.
     /// </summary>
     internal sealed class TextureModule : IModule,
-        ITextureModuleServices,
+        ITextureServices,
         ITextureRenderDataProvider,
         IAssetTypeContributor,
         ITextureAssetServices
@@ -38,10 +43,11 @@ namespace TKingEngine.Modules.Texture
         }
 
         public string Name => "Texture";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Assets", "Graphics"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal
-                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
-                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+                ? TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
         public ITextureManager Manager { get; private set; } = null!;
         public TextureFacade Facade { get; private set; } = null!;
         public ITexture Texture => Facade;

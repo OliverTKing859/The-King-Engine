@@ -1,18 +1,16 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.Internal.Configuration;
-using TKingEngine.Root.Bootstrap;
+using TKingEngine.Modules.Configuration;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Bootstrap;
 
 /// <summary>
-///     Verifies that <see cref="BootstrapConfigResolver"/> maps bootstrap configuration
+///     Verifies that <see cref="ConfigurationProviderResolver"/> maps configuration
 ///     values to neutral provider selections and rejects invalid combinations.
 /// </summary>
 public sealed class BootstrapConfigResolverTests
 {
-    private readonly BootstrapConfigResolver _resolver = new();
-
     // ════════════════════════════════════════════════════════════════════════════════
     // DEFAULT FALLBACKS
     // ════════════════════════════════════════════════════════════════════════════════
@@ -21,7 +19,7 @@ public sealed class BootstrapConfigResolverTests
     public void EmptyConfig_ResolvesToBuiltInDefaults()
     {
         IGameConfiguration config = EmptyConfig();
-        ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
+        ConfigurationProviderSelection resolved = ConfigurationProviderResolver.Resolve(config);
 
         Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
         Assert.Equal("SilkNet", resolved.InputProvider.Provider);
@@ -42,7 +40,7 @@ public sealed class BootstrapConfigResolverTests
             ("Cursor",   "Provider", "SilkNet"),
             ("Graphics", "GpuApi",   "Vulkan"));
 
-        ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
+        ConfigurationProviderSelection resolved = ConfigurationProviderResolver.Resolve(config);
 
         Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
         Assert.Equal("SilkNet", resolved.InputProvider.Provider);
@@ -59,7 +57,7 @@ public sealed class BootstrapConfigResolverTests
             ("Cursor",   "Provider", "SilkNet"),
             ("Graphics", "GpuApi",   "OpenGL"));
 
-        ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
+        ConfigurationProviderSelection resolved = ConfigurationProviderResolver.Resolve(config);
 
         Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
         Assert.Equal("OpenGL", resolved.GraphicsGpuApi.Provider);
@@ -74,7 +72,7 @@ public sealed class BootstrapConfigResolverTests
     {
         IGameConfiguration config = ConfigWith(("Window", "Provider", "GLFW"));
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-            () => _resolver.Resolve(config));
+            () => ConfigurationProviderResolver.Resolve(config));
         Assert.Contains("Window", ex.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("GLFW",   ex.Message, StringComparison.OrdinalIgnoreCase);
     }
@@ -88,7 +86,7 @@ public sealed class BootstrapConfigResolverTests
     {
         IGameConfiguration config = ConfigWith(("Graphics", "GpuApi", "Metal"));
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-            () => _resolver.Resolve(config));
+            () => ConfigurationProviderResolver.Resolve(config));
         Assert.Contains("Graphics", ex.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("Metal",    ex.Message, StringComparison.OrdinalIgnoreCase);
     }
@@ -98,7 +96,7 @@ public sealed class BootstrapConfigResolverTests
     {
         IGameConfiguration config = ConfigWith(("Graphics", "GpuApi", "DirectX12"));
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-            () => _resolver.Resolve(config));
+            () => ConfigurationProviderResolver.Resolve(config));
         Assert.Contains("DirectX12",        ex.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("not yet implemented", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
@@ -118,7 +116,7 @@ public sealed class BootstrapConfigResolverTests
             ("Input",  "Provider", "GLFW"),   // unknown
             ("Cursor", "Provider", "SilkNet"));
 
-        Assert.Throws<InvalidOperationException>(() => _resolver.Resolve(config));
+        Assert.Throws<InvalidOperationException>(() => ConfigurationProviderResolver.Resolve(config));
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -130,7 +128,7 @@ public sealed class BootstrapConfigResolverTests
     {
         // Provider normalization keeps the selected integration ID technology-neutral.
         IGameConfiguration config = ConfigWith(("Window", "Provider", " SilkNet "));
-        ResolvedBootstrapConfig resolved = _resolver.Resolve(config);
+        ConfigurationProviderSelection resolved = ConfigurationProviderResolver.Resolve(config);
         Assert.Equal("SilkNet", resolved.WindowProvider.Provider);
     }
 

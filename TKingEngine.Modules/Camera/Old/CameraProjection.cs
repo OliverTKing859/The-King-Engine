@@ -1,4 +1,4 @@
-﻿/*
+/*
 using Silk.NET.Maths;
 
 namespace TKingEngine.Modules.Camera

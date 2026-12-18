@@ -1,20 +1,22 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Material;
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Modules.Material.Facade;
 using TKingEngine.Modules.Material.Manager;
 
+
+using TKingEngine.Modules.Material.Contracts;
+using TKingEngine.Modules.Shader.Contracts;
 
 namespace TKingEngine.Modules.Material
 {
     /// <summary>
     /// Integrates logical materials into the engine composition.
     /// </summary>
-    internal sealed class MaterialModule : IModule, IMaterialModuleServices
+    internal sealed class MaterialModule : IModule, IMaterialServices
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -26,8 +28,9 @@ namespace TKingEngine.Modules.Material
         }
 
         public string Name => "Material";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Shader"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
         public IMaterialManager Manager { get; private set; } = null!;
         public MaterialFacade Facade { get; private set; } = null!;
 
@@ -44,7 +47,7 @@ namespace TKingEngine.Modules.Material
         {
             ArgumentNullException.ThrowIfNull(services);
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
-            Manager.AttachShader(services.Get<IShaderModuleServices>().Shader);
+            Manager.AttachShader(services.Get<IShaderServices>().Shader);
         }
 
         public void Validate()

@@ -1,21 +1,22 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Time;
 
 using TKingEngine.Modules.Time.Facade;
 using TKingEngine.Modules.Time.State;
+
+using TKingEngine.Modules.Time.Contracts;
 
 namespace TKingEngine.Modules.Time
 {
     /// <summary>
     ///     Root composition module for the engine time subsystem.
     /// </summary>
-    internal sealed class TimeModule : IModule, ITimeModuleServices
+    internal sealed class TimeModule : IModule, ITimeServices
     {
         private readonly ILogger _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
@@ -31,8 +32,9 @@ namespace TKingEngine.Modules.Time
         public TKingEngine.API.Core.Time.ITime Time => Facade;
 
         public string Name => "Time";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = [];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public TimeModule(ILogger logger)
         {

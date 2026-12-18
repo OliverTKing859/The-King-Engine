@@ -9,23 +9,27 @@ namespace TKingEngine.Keeper;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
 {
+    private const string ModuleServiceContractMetadataName =
+        "TKingEngine.Internal.Composition.ModuleServiceContractAttribute";
+
     public const string CrossModuleReferenceId = "TKE001";
     public const string RootModuleReferenceId = "TKE002";
     public const string RootModuleCleanupId = "TKE003";
     public const string MissingModuleLifecycleId = "TKE004";
+    public const string MissingModuleContractsId = "TKE024";
 
     private static readonly DiagnosticDescriptor CrossModuleReference = new(
         CrossModuleReferenceId,
         "Concrete module dependency is forbidden",
-        "Module '{0}' references module-owned type '{1}' from module '{2}'; use a Composition/API contract",
+        "Module '{0}' references module-owned type '{1}' from module '{2}'; only an explicitly declared module service contract may cross the boundary",
         "Architecture.ModuleBoundaries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
     private static readonly DiagnosticDescriptor RootModuleReference = new(
         RootModuleReferenceId,
-        "Root may only instantiate modules in the registration boundary",
-        "Root code outside ModuleRegistration references module implementation '{0}'",
+        "Root cannot reference module implementations",
+        "Root references module implementation '{0}'; module registration belongs to Composition",
         "Architecture.RootBoundary",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
@@ -41,8 +45,16 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
     private static readonly DiagnosticDescriptor MissingModuleLifecycle = new(
         MissingModuleLifecycleId,
         "Module class must implement the complete lifecycle contract",
-        "Class '{0}' is in a module namespace but does not implement Composition.IModule",
+        "Class '{0}' is in a module namespace but does not implement Core.IModule",
         "Architecture.ModuleLifecycle",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true);
+
+    private static readonly DiagnosticDescriptor MissingModuleContracts = new(
+        MissingModuleContractsId,
+        "Every module must have a Contracts directory",
+        "Module '{0}' must contain a Contracts directory with at least one C# source file, even when it has no current service dependencies",
+        "Architecture.ModuleContracts",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true);
 
@@ -58,7 +70,8 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             CrossModuleReference,
             RootModuleReference,
             RootModuleCleanup,
-            MissingModuleLifecycle);
+            MissingModuleLifecycle,
+            MissingModuleContracts);
 
     public override void Initialize(AnalysisContext context)
     {
@@ -70,7 +83,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
     private static void StartCompilation(CompilationStartAnalysisContext context)
     {
         INamedTypeSymbol? moduleContract = context.Compilation.GetTypeByMetadataName(
-            "TKingEngine.Composition.Modules.IModule");
+            "TKingEngine.Core.Module.IModule");
         if (moduleContract is null)
             return;
 
@@ -100,6 +113,9 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             context.RegisterSyntaxNodeAction(
                 node => AnalyzeModuleClass(node, moduleContract),
                 SyntaxKind.ClassDeclaration);
+
+            context.RegisterCompilationEndAction(
+                endContext => AnalyzeModuleContracts(endContext, moduleTypes));
         }
         else if (assemblyName == "TKingEngine.Root")
         {
@@ -137,12 +153,26 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         if (referencedType is null)
             return;
 
-        INamedTypeSymbol? targetModule = FindOwningModule(referencedType, moduleTypes, moduleContract);
-        if (targetModule is null)
-            return;
-
         INamedTypeSymbol? sourceModule = FindSourceModule(context, moduleContract, moduleTypes);
-        if (sourceModule is not null && SymbolEqualityComparer.Default.Equals(sourceModule, targetModule))
+        if (sourceModule is not null && TryGetServiceContractPolicy(referencedType, out string provider, out ImmutableArray<string> consumers))
+        {
+            string contractSourceName = GetModuleName(sourceModule);
+            if (string.Equals(provider, contractSourceName, StringComparison.Ordinal)
+                || consumers.Contains(contractSourceName, StringComparer.Ordinal))
+                return;
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                CrossModuleReference,
+                context.Node.GetLocation(),
+                contractSourceName,
+                referencedType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
+                provider));
+            return;
+        }
+
+        INamedTypeSymbol? targetModule = FindOwningModule(referencedType, moduleTypes, moduleContract);
+        if (targetModule is null
+            || sourceModule is not null && SymbolEqualityComparer.Default.Equals(sourceModule, targetModule))
             return;
 
         string sourceName = sourceModule?.Name ?? GetSourceNamespace(context);
@@ -153,6 +183,39 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             referencedType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
             targetModule.Name));
     }
+
+    private static bool TryGetServiceContractPolicy(
+        INamedTypeSymbol referencedType,
+        out string provider,
+        out ImmutableArray<string> consumers)
+    {
+        provider = string.Empty;
+        consumers = ImmutableArray<string>.Empty;
+        if (referencedType.TypeKind != TypeKind.Interface)
+            return false;
+
+        AttributeData? policy = referencedType.GetAttributes().FirstOrDefault(attribute =>
+            attribute.AttributeClass?.ToDisplayString() == ModuleServiceContractMetadataName);
+        if (policy is null || policy.ConstructorArguments.Length < 2)
+            return false;
+
+        provider = policy.ConstructorArguments[0].Value as string ?? string.Empty;
+        consumers = policy.ConstructorArguments[1].Values
+            .Where(static argument => argument.Value is string)
+            .Select(static argument => (string)argument.Value!)
+            .ToImmutableArray();
+        return true;
+    }
+
+    private static string GetModuleName(INamedTypeSymbol module)
+        => module.Name switch
+        {
+            "UIModule" => "UserInterface",
+            "ConfigModule" => "Configuration",
+            _ when module.Name.EndsWith("Module", StringComparison.Ordinal)
+                => module.Name[..^"Module".Length],
+            _ => module.Name
+        };
 
     private static void AnalyzeModuleClass(SyntaxNodeAnalysisContext context, INamedTypeSymbol moduleContract)
     {
@@ -176,15 +239,97 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             type.Name));
     }
 
+    private static void AnalyzeModuleContracts(
+        CompilationAnalysisContext context,
+        ImmutableArray<INamedTypeSymbol> moduleTypes)
+    {
+        var visited = new HashSet<INamedTypeSymbol>(SymbolEqualityComparer.Default);
+        foreach (INamedTypeSymbol module in moduleTypes)
+        {
+            if (!visited.Add(module)
+                || !TryGetModuleDirectory(module, out string? moduleDirectory)
+                || HasContractsSource(context.Compilation, moduleDirectory))
+                continue;
+
+            Location? location = module.Locations.FirstOrDefault(static candidate => candidate.IsInSource);
+            if (location is null)
+                continue;
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                MissingModuleContracts,
+                location,
+                GetModuleName(module)));
+        }
+    }
+
+    private static bool TryGetModuleDirectory(INamedTypeSymbol module, out string? moduleDirectory)
+    {
+        string moduleName = GetModuleName(module);
+        foreach (Location location in module.Locations)
+        {
+            string? filePath = location.SourceTree?.FilePath;
+            if (string.IsNullOrWhiteSpace(filePath))
+                continue;
+
+            string? directoryPath = Path.GetDirectoryName(filePath);
+            while (!string.IsNullOrWhiteSpace(directoryPath))
+            {
+                string normalizedDirectory = Path.TrimEndingDirectorySeparator(directoryPath);
+                string? parentPath = Path.GetDirectoryName(normalizedDirectory);
+                string parentName = parentPath is null
+                    ? string.Empty
+                    : Path.GetFileName(Path.TrimEndingDirectorySeparator(parentPath));
+
+                if (string.Equals(Path.GetFileName(normalizedDirectory), moduleName, StringComparison.OrdinalIgnoreCase)
+                    && string.Equals(parentName, "TKingEngine.Modules", StringComparison.OrdinalIgnoreCase))
+                {
+                    moduleDirectory = normalizedDirectory;
+                    return true;
+                }
+
+                directoryPath = parentPath;
+            }
+        }
+
+        moduleDirectory = null;
+        return false;
+    }
+
+    private static bool HasContractsSource(Compilation compilation, string moduleDirectory)
+    {
+        string contractsDirectory = Path.GetFullPath(Path.Combine(moduleDirectory, "Contracts"))
+            + Path.DirectorySeparatorChar;
+
+        foreach (SyntaxTree tree in compilation.SyntaxTrees)
+        {
+            if (string.IsNullOrWhiteSpace(tree.FilePath))
+                continue;
+
+            string sourcePath;
+            try
+            {
+                sourcePath = Path.GetFullPath(tree.FilePath);
+            }
+            catch (Exception exception) when (exception is ArgumentException
+                or NotSupportedException
+                or PathTooLongException)
+            {
+                continue;
+            }
+
+            if (sourcePath.StartsWith(contractsDirectory, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+
+        return false;
+    }
+
     private static void AnalyzeRootModuleReference(
         SyntaxNodeAnalysisContext context,
         INamedTypeSymbol moduleContract)
     {
         INamedTypeSymbol? referencedType = ResolveReferencedType(context);
         if (referencedType is null || !Implements(referencedType, moduleContract))
-            return;
-
-        if (IsWithinModuleRegistration(context))
             return;
 
         context.ReportDiagnostic(Diagnostic.Create(
@@ -198,9 +343,6 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         INamedTypeSymbol moduleContract,
         ImmutableArray<INamedTypeSymbol> moduleTypes)
     {
-        if (IsWithinModuleRegistration(context))
-            return;
-
         var access = (MemberAccessExpressionSyntax)context.Node;
         ITypeSymbol? receiverType = context.SemanticModel.GetTypeInfo(access.Expression).Type;
         if (receiverType is not INamedTypeSymbol namedType ||
@@ -325,18 +467,6 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
 
     private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol moduleContract)
         => type.AllInterfaces.Any(iface => SymbolEqualityComparer.Default.Equals(iface, moduleContract));
-
-    private static bool IsWithinModuleRegistration(SyntaxNodeAnalysisContext context)
-    {
-        for (SyntaxNode? node = context.Node; node is not null; node = node.Parent)
-        {
-            if (node is TypeDeclarationSyntax typeDeclaration &&
-                typeDeclaration.Identifier.ValueText == "ModuleRegistration")
-                return true;
-        }
-
-        return false;
-    }
 
     private static bool IsFromModulesAssembly(ITypeSymbol? type)
         => type?.ContainingAssembly?.Name == "TKingEngine.Modules";

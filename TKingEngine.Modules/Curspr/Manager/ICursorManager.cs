@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace TKingEngine.Modules.Cursor.Manager
 {

@@ -23,9 +23,9 @@ Der **TKE Engine Lifecycle** beschreibt den vollständigen Lebenszyklus der `TKi
 
 Der Lifecycle verbindet dabei mehrere zentrale Bereiche der Engine:
 
-* `TKingEngine` als öffentliche Einstiegsschicht
+* `EngineIgniter` als öffentlicher Engine-Einstieg
     
-* `EngineBootstrap` als Composition Root
+* `EngineCompositionBuilder` als Modul- und Runtime-Composition
     
 * `EngineOrchestrator` als Modul-Lifecycle-Koordinator
     
@@ -33,7 +33,7 @@ Der Lifecycle verbindet dabei mehrere zentrale Bereiche der Engine:
     
 * `EngineLoop` und `EngineLifecycle` für den aktiven Runtime-Betrieb
     
-* `IGameApplication` als Client-Anwendung
+* `IGame` als Client-Anwendung
     
 
 Der gesamte Ablauf lässt sich in sechs große Abschnitte unterteilen:
@@ -60,8 +60,8 @@ Der vollständige Engine-Lifecycle folgt diesem grundlegenden Ablauf:
 ```mermaid
 flowchart TD
     A["1. Program Start"]
-    B["2. TKingEngine.Start()"]
-    C["3. Create EngineBootstrap"]
+    B["2. EngineIgniter.Ignite(game, config?)"]
+    C["3. EngineCompositionBuilder.Build(game, config)"]
     D["4. Register Modules"]
     E["5. Pre-Runtime Initialization"]
     F["6. Initialize EngineLoop"]
@@ -102,7 +102,7 @@ Bis einschließlich `Validate` arbeitet die Engine hauptsächlich mit CPU-seitig
 Der öffentliche Einstiegspunkt der Engine ist:
 
 ```csharp
-TKingEngine.Start(IGameApplication game)
+EngineIgniter.Ignite(IGame game, GameConfig? config = null)
 ```
 
 Diese Methode wird typischerweise von der Host-Anwendung aufgerufen und übernimmt anschließend die Kontrolle über den Engine-Start.
@@ -112,19 +112,17 @@ Diese Methode wird typischerweise von der Host-Anwendung aufgerufen und übernim
 ```text
 Application Main Entry
         ↓
-TKingEngine.Start(game)
+EngineIgniter.Ignite(game, gameConfig)
         ↓
-ConfigEngineLogging.CreateDevelopmentLogger()
+EngineLoggingFactory.CreateDevelopmentLogger()
         ↓
-EngineConfig
+Configuration module resolves roots, boot merge and provider selection
         ↓
-EngineBootstrap(logger, config)
+EngineCompositionBuilder(logger)
         ↓
-EngineBootstrap.Build(game)
+EngineCompositionBuilder.Build(game, gameConfig)
         ↓
-TKingEngine
-        ↓
-TKingEngine.Run()
+run delegate
         ↓
 EngineLoop.Run()
 ```
@@ -135,14 +133,14 @@ Dabei werden zunächst die grundlegenden Voraussetzungen der Engine erzeugt:
     
 * `EngineConfig`
     
-* `EngineBootstrap`
+* `EngineCompositionBuilder`
     
 
 Erst danach beginnt die eigentliche Composition der Engine.
 
 ### 🎯 Verantwortlichkeit
 
-`TKingEngine` dient dabei als öffentliche Fassade.
+`EngineIgniter` ist die öffentliche Root-Fassade und implementiert `IEngineStartup`.
 
 Der Client muss nicht wissen, wie Module, Contexts, Services, Lifecycle-Phasen oder Runtime-Registrierungen intern zusammengesetzt werden.
 
@@ -153,12 +151,12 @@ Der Client muss nicht wissen, wie Module, Contexts, Services, Lifecycle-Phasen o
 Die eigentliche Zusammensetzung der Engine findet innerhalb von:
 
 ```text
-EngineBootstrap.Build(game)
+EngineCompositionBuilder.Build(game, gameConfig)
 ```
 
 statt.
 
-Der Bootstrapper erzeugt die zentrale Infrastruktur und registriert anschließend die Kernmodule.
+`EngineCompositionBuilder` löst vor der Instanziierung die Konfigurationswurzeln und neutralen Provider-Werte über das Configuration-Modul auf. Anschließend werden alle Module und Engine-/Infrastructure-Services registriert.
 
 ## 🏛️ Composition Root
 
@@ -166,41 +164,74 @@ Der grundlegende Aufbau sieht vereinfacht so aus:
 
 ```mermaid
 flowchart TD
-    EB["EngineBootstrap"]
-    Orch["EngineOrchestrator"]
-    MC["ModuleContext"]
-    SR["ServiceRegistry"]
+    Root["EngineIgniter"]
+    EB["EngineCompositionBuilder"]
+    Reg["ModuleRegistration"]
+    Dep["ModuleDependencyPlanner"]
+    Orch["Core.EngineOrchestrator"]
+    SC["Core.Services.IServiceContext"]
+    SR["Core.ServiceRegistry"]
 
-    EB -->|creates| Orch
-    Orch -->|maintains| MC
-    Orch -->|maintains| SR
+    Root --> EB
+    EB --> Reg
+    Reg --> Dep
+    Dep --> Orch
+    Orch --> SC
+    Orch --> SR
 
     subgraph Modules["Registered Modules"]
-        W["1. WindowModule"]
-        I["2. InputModule"]
-        C["3. CursorModule"]
-        G["4. GraphicsModule"]
-        R["5. RendererModule"]
+        Cfg["Configuration"]
+        Time["Time"]
+        W["Window"]
+        I["Input"]
+        Cur["Cursor"]
+        Assets["Assets"]
+        Shader["Shader"]
+        Graphics["Graphics"]
+        Mesh["Mesh"]
+        Texture["Texture"]
+        Material["Material"]
+        Camera["Camera"]
+        UI["UI"]
+        Renderer["Renderer"]
     end
 
-    EB -->|registers| W
-    EB -->|registers| I
-    EB -->|registers| C
-    EB -->|registers| G
-    EB -->|registers| R
+    Dep --> Cfg
+    Dep --> Time
+    Dep --> W
+    Dep --> I
+    Dep --> Cur
+    Dep --> Assets
+    Dep --> Shader
+    Dep --> Graphics
+    Dep --> Mesh
+    Dep --> Texture
+    Dep --> Material
+    Dep --> Camera
+    Dep --> UI
+    Dep --> Renderer
 ```
 
 ### 📋 Aktuelle Modulreihenfolge
 
-|Reihenfolge|Modul|Rolle|
-|---|---|---|
-|1|`WindowModule`|Fundamentale Plattform- und Fensterstruktur|
-|2|`InputModule`|Eingabesystem|
-|3|`CursorModule`|Cursor- und Interaktionssystem|
-|4|`GraphicsModule`|Surface-Projektion, Graphics-Manager, Facade und Backend-Lifetime|
-|5|`RendererModule`|Frame-Adapter und Render-Lifecycle-Anbindung|
+|Geplante Reihenfolge|Modul|Lifecycle-Prerequisites|
+|---:|---|---|
+|1|`Configuration`|—|
+|2|`Time`|—|
+|3|`Window`|Configuration|
+|4|`Input`|Configuration, Window|
+|5|`Cursor`|Window, Input|
+|6|`Assets`|— (registriert auch Asset-Contributors)|
+|7|`Shader`|Assets|
+|8|`Graphics`|Configuration, Window|
+|9|`Mesh`|Graphics|
+|10|`Texture`|Assets, Graphics|
+|11|`Material`|Shader|
+|12|`Camera`|—|
+|13|`UI`|—|
+|14|`Renderer`|Assets, Graphics, Mesh, Shader, Texture|
 
-Diese Reihenfolge ist aktuell **explizit im `EngineBootstrap` definiert**.
+Die Composition übergibt die Modulmenge an `ModuleDependencyPlanner`; die Modulklasse deklariert ihre Lifecycle-Prerequisites über `IModule.Dependencies`. Der Planner sortiert deterministisch und lehnt fehlende Module, doppelte Identitäten und Zyklen ab.
 
 Sie bildet gleichzeitig die Grundlage für die deterministische Ausführung der Modul-Lifecycle-Phasen.
 
@@ -228,21 +259,21 @@ Diese Phasen werden vom `EngineOrchestrator` über alle registrierten Module aus
 
 ## 🧱 Verantwortlichkeiten
 
-### `EngineBootstrap`
+### `EngineCompositionBuilder`
 
-Der Bootstrapper besitzt die übergeordnete Kontrolle über den Engine-Aufbau.
+Der Composition-Builder besitzt den einmaligen Engine-Zusammenbau; der Core-Orchestrator besitzt die Lifecycle-Zustandsmaschine.
 
 Er:
 
-* startet die einzelnen Phasen
+* ruft Composition-Phasen auf dem Core-Orchestrator auf
     
 * registriert Plattform- und Backend-Services
     
-* erstellt die Runtime-Infrastruktur
+* erstellt die Core-Runtime und bindet deren Plattform-/Threadcallbacks
     
 * bindet Window-Callbacks
     
-* initiiert später den Übergang in die Runtime
+* bindet den Loaded-Callback, der die Aktivierungsgrenze markiert
     
 
 ### `EngineOrchestrator`
@@ -268,7 +299,7 @@ Beispielsweise kann das `InputModule`:
 
 * in `Build` seinen `InputManager` erzeugen
     
-* in `Wire` das `WindowModule` beziehen
+* in `Wire` Window-Serviceverträge beziehen
     
 * in `Validate` seine Abhängigkeiten überprüfen
     
@@ -279,16 +310,16 @@ Beispielsweise kann das `InputModule`:
 
 ### Contexts und Registries
 
-Während der Composition stellen `ModuleContext` und `ServiceRegistry` die notwendigen Zugriffswege bereit.
+Während der Composition stellt Core den generischen `IServiceContext`/`IServiceRegistry`-Mechanismus bereit. Peer-Services sind provider-owned Verträge in `TKingEngine.Modules.<Module>.Contracts`; technische Engine-Serviceverträge und Provider-/Consumer-Metadaten bleiben in Core bzw. Internal. Ein `ModuleContext` existiert nicht.
 
 ```text
 Module
    │
-   ├── ModuleContext
-   │      └── andere Module
+   ├── Dependencies
+   │      └── deklarierte Lifecycle-Prerequisites
    │
-   └── ServiceContext
-          └── Plattform-/Backend-Services
+    └── IServiceContext
+           └── provider-owned Verträge / Infrastructure-Services
 ```
 
 ---
@@ -460,7 +491,7 @@ sequenceDiagram
     participant Engine as EngineLoop
     participant Cur as CursorManager
     participant Input as InputManager
-    participant Game as IGameApplication
+    participant Game as IGame
     participant Renderer as RendererManager
     participant Gfx as GraphicsManager
 
@@ -504,7 +535,7 @@ Hier wird die eigentliche Spiellogik ausgeführt.
 Dazu gehören unter anderem:
 
 ```csharp
-IGameApplication.Tick()
+IGame.Tick()
 ```
 
 sowie weitere registrierte `ITickable`-Systeme.
@@ -557,7 +588,7 @@ Die Architektur trennt dabei bewusst zwischen **direkter Abhängigkeit**, **entk
 
 ## 🔌 Dependency Access
 
-Der `ModuleContext` wird primär während der Composition verwendet.
+Der `IServiceContext` löst deklarierte Services während `Configure` und `Wire` auf; `ModuleDependencyPlanner` plant Lifecycle-Prerequisites vor dem Orchestrator.
 
 ```csharp
 var window = context.Get<WindowModule>();
@@ -699,7 +730,7 @@ Das Lifecycle-System basiert auf einem klaren Ownership-Modell.
 
 ```mermaid
 flowchart TD
-    Bootstrap["EngineBootstrap"]
+    Bootstrap["EngineCompositionBuilder"]
     Orch["EngineOrchestrator"]
     Module["Module"]
     Manager["Managers"]
@@ -765,13 +796,13 @@ Das gesamte System lässt sich auf wenige zentrale Verantwortlichkeiten reduzier
 
 ```mermaid
 flowchart TD
-    EB["EngineBootstrap"]
+    EB["EngineCompositionBuilder"]
     ORCH["EngineOrchestrator"]
     CTX["Module / Service Contexts"]
     MOD["Core Modules"]
     LOOP["EngineLoop"]
     LIFE["EngineLifecycle"]
-    GAME["IGameApplication"]
+    GAME["IGame"]
     MAN["Runtime Managers"]
 
     EB -->|Composition| ORCH
@@ -789,7 +820,7 @@ Damit ergeben sich drei zentrale Verantwortungsbereiche:
 
 ### 🧩 Composition
 
-`EngineBootstrap` und `EngineOrchestrator` bauen die Engine auf.
+`EngineCompositionBuilder` und `EngineOrchestrator` bauen die Engine auf.
 
 ### 📦 Domain Ownership
 
@@ -948,23 +979,30 @@ Es ist daher zu prüfen, wie sich das Modell bei mehreren gleichzeitig betrieben
 
 # 📚 14. Relevant Code References
 
-## 🚀 Bootstrap
+## 🧩 Composition Builder
 
 **Namespace**
 
 ```text
-TKingEngine.Root.Engine
+TKingEngine.Composition
 ```
 
 **Datei**
 
 ```text
-TKingEngine.Root/Engine/EngineBootstrap.cs
+TKingEngine.Composition/EngineCompositionBuilder.cs
+TKingEngine.Composition/Runtime/EngineRuntimeLifecycleBindings.cs
 ```
 
 **Verantwortung**
 
-Composition Root der Engine, Aufbau der Runtime-Infrastruktur, Window-Event-Bindings und Lifecycle-Ansteuerung.
+Module-/Service-Composition, Configuration-Modul-Warmup, Core-Runtime-Wiring sowie Loaded-, Shutdown- und Disposal-Bindungen.
+
+## 🚀 Public Entry
+
+**Namespace:** `TKingEngine.Root`
+**Datei:** `TKingEngine.Root/EngineIgniter.cs`
+**Verantwortung:** `IEngineStartup` implementieren, Development-Logger wählen und den Composition-Aufbau synchron starten.
 
 ---
 
@@ -980,11 +1018,12 @@ TKingEngine.Core.Orchestrator
 
 ```text
 TKingEngine.Core/Orchestrator/EngineOrchestrator.cs
+TKingEngine.Composition/Module/Dependency/ModuleDependencyPlanner.cs
 ```
 
 **Verantwortung**
 
-Zentrale Orchestrierung der Modul-Lifecycle-Phasen und Verwaltung der Modulreihenfolge.
+Core erzwingt die Modul-Lifecycle-Phasen. Composition plant zuvor die Modulreihenfolge aus `IModule.Dependencies`.
 
 ---
 
@@ -993,23 +1032,25 @@ Zentrale Orchestrierung der Modul-Lifecycle-Phasen und Verwaltung der Modulreihe
 **Namespace**
 
 ```text
-TKingEngine.Root.Engine.Modules
+TKingEngine.Modules.<Module>.<Module>Module
 ```
 
 **Pfad**
 
 ```text
-TKingEngine.Root/Engine/Modules/
+TKingEngine.Modules/
 ```
 
 **Enthält**
 
 ```text
-WindowModule.cs
-InputModule.cs
-CursorModule.cs
+AssetsModule.cs
+ConfigModule.cs
 GraphicsModule.cs
+InputModule.cs
 RendererModule.cs
+TextureModule.cs
+WindowModule.cs
 ```
 
 **Verantwortung**
@@ -1018,18 +1059,18 @@ Kapselung der jeweiligen Engine-Domänen und Vorbereitung ihrer Runtime-Komponen
 
 ---
 
-## 🔗 Contexts
+## 🔗 Module and Service Contracts
 
 **Namespace**
 
 ```text
-TKingEngine.Composition.Context.Modules
-TKingEngine.Composition.Context.Services
+TKingEngine.Core.Module
+TKingEngine.Core.Services
 ```
 
 **Verantwortung**
 
-Bereitstellung des typisierten Zugriffs auf Module und Plattform-/Backend-Services.
+Modul-Lifecycle- und generische Service-Registry-Verträge liegen in Core. Peer-Serviceverträge liegen beim jeweiligen Modul; es existiert kein allgemeiner ModuleContext.
 
 ---
 
@@ -1077,10 +1118,10 @@ Dabei besitzt jede Schicht eine klar definierte Verantwortung:
 
 |Bereich|Verantwortlich|
 |---|---|
-|Engine Entry|`TKingEngine`|
-|Composition Root|`EngineBootstrap`|
+|Engine Entry|`EngineIgniter`|
+|Module Composition|`EngineCompositionBuilder`|
 |Module Lifecycle|`EngineOrchestrator`|
-|Module Dependencies|`ModuleContext`|
+|Module Dependencies|`ModuleDependencyPlanner`|
 |Platform Services|`ServiceRegistry`|
 |Hardware Activation|`IActivatableModule`|
 |Runtime Registration|`IRuntimeableModule`|

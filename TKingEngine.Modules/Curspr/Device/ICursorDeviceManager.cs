@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Cursor.Device
+namespace TKingEngine.Modules.Cursor.Device
 {
     /// <summary>
     ///     🤝 Defines the management contract for the cursor device subsystem.

@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 
 using TKingEngine.Modules.Device.Type;

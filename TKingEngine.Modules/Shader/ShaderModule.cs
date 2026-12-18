@@ -1,12 +1,14 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using IShader = TKingEngine.API.Module.Shader.IShader;
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Assets;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Internal.Assets;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
@@ -24,8 +26,12 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Reflection;
 using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Infrastructure.ShaderCompiler.Services;
 using TKingEngine.Internal.Shader.Stage;
 
+
+using TKingEngine.Modules.Shader.Contracts;
+using TKingEngine.Modules.Assets.Contracts;
 
 namespace TKingEngine.Modules.Shader
 {
@@ -78,11 +84,12 @@ namespace TKingEngine.Modules.Shader
     ///
     ///     <para>
     ///         🧱 <i>Related classes and interfaces:</i>
-    ///         <seealso cref=""/>
+        ///         <seealso cref="IShaderBinarySource"/>
+        ///         <seealso cref="IShaderServices"/>
     ///     </para>
     /// </remarks>
     internal sealed class ShaderModule : IModule,
-        IShaderModuleServices,
+        IShaderServices,
         IShaderBinarySource,
         IAssetTypeContributor
     {
@@ -91,8 +98,8 @@ namespace TKingEngine.Modules.Shader
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
-        private readonly        IShaderCompiler _compiler;
-        private readonly        IShaderReflector _reflector;
+        private IShaderCompiler _compiler = null!;
+        private IShaderReflector _reflector = null!;
         private IAssetLoader? _assetLoader;
         private IServiceContext? _services;
         private ShaderHotReloadCoordinator? _hotReload;
@@ -112,8 +119,9 @@ namespace TKingEngine.Modules.Shader
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Shader";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Assets"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         /// </summary>
@@ -159,15 +167,10 @@ namespace TKingEngine.Modules.Shader
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
-        public ShaderModule(ILogger logger, IShaderCompiler compiler, IShaderReflector reflector)
+        public ShaderModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
-            ArgumentNullException.ThrowIfNull(compiler);
-            ArgumentNullException.ThrowIfNull(reflector);
-
             this._logger = logger;
-            this._compiler = compiler;
-            this._reflector = reflector;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -202,8 +205,6 @@ namespace TKingEngine.Modules.Shader
             _programDefinitions = new ShaderProgramDefinitionRegistry();
             _variantDefinitions = new ShaderProgramVariantDefinitionRegistry();
             ReflectionRegistry = new ShaderReflectionRegistry();
-            ReflectionService = new ShaderReflectionService(
-                new[] { _reflector }, ReflectionRegistry);
             ProgramRegistry = new ShaderProgramRegistry();
             IShaderProgramInterfaceValidator interfaceValidator =
                 new ShaderProgramInterfaceValidator(Registry, ReflectionRegistry);
@@ -225,11 +226,11 @@ namespace TKingEngine.Modules.Shader
         // ════════════════════════════════════════════════════════════════════════════════
         public void Configure(IServiceContext services)
         {
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Config skipped"
-            );
+            ArgumentNullException.ThrowIfNull(services);
+            IShaderCompilerServices shaderServices = services.Get<IShaderCompilerServices>();
+            _compiler = shaderServices.CreateCompiler();
+            _reflector = shaderServices.CreateReflector();
+            ReflectionService = new ShaderReflectionService(new[] { _reflector }, ReflectionRegistry);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -467,7 +468,7 @@ namespace TKingEngine.Modules.Shader
             );
         }
 
-        IShader IShaderModuleServices.Shader => Shader;
+        IShader IShaderServices.Shader => Shader;
 
         public void RegisterAssetTypes(IAssetTypeRegistry registry)
         {

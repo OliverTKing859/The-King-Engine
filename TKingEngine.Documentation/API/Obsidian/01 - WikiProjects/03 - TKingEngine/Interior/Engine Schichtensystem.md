@@ -30,7 +30,7 @@ Mit **Architecture 4.0** wurde der bisherige `TKE.Abstraction`-Layer vollständi
 
 Damit wird zwischen **öffentlicher Nutzung** und **interner Engine-Kommunikation** unterschieden.
 
-Die Runtime-Komposition bleibt statisch: `TKE.Root` registriert die festgelegten Module und ordnet ihre Lifecycle-Phasen. Module greifen nicht über konkrete Peer-Module aufeinander zu, sondern kommunizieren über API- oder Composition-Verträge. Die Compilerregeln dafür liegen in `TKingEngine.Keeper`.
+Die Modulregistrierung liegt in `TKE.Composition`, der einzigen Engine-Assembly mit direkter `ProjectReference` auf `TKE.Modules`. Root startet den Composition-Aufbau über `EngineIgniter`, besitzt aber keine direkte Module-, Graphics- oder Core-Abhängigkeit. Core und Modules referenzieren Composition nicht zurück. Module-zu-Modul-Abhängigkeiten werden als provider-owned Serviceverträge deklariert und durch den `ModuleDependencyPlanner` in eine Lifecycle-Reihenfolge gebracht.
 
 > **Grundprinzip:**  
 > Ein Typ soll nur dann `public` sein, wenn er außerhalb seiner zuständigen Engine-Assembly tatsächlich benötigt wird. Auch innerhalb öffentlicher Klassen müssen nicht automatisch alle Methoden öffentlich sein.
@@ -79,17 +79,15 @@ Typen und Member sollen nur dann `public` sein, wenn sie tatsächlich Bestandtei
 
 > Status: ✅ Stabil
 
-Der **Composition-Layer** enthält die Verträge und Registrierungsmechanismen, über die Engine-Komponenten zusammengesetzt und miteinander verbunden werden.
+Der **Composition-Layer** ist die obere Modul-Integrationsschicht. Er instanziiert und registriert Module, registriert ihre provider-owned Verträge und verbindet Core-Runtime, Infrastructure und Module zu einem lauffähigen Engine-Aufbau.
 
-Er verbindet Module, Services und Runtime-Komponenten miteinander, ohne selbst die zentrale Engine-Runtime oder den Lifecycle zu kontrollieren. Module erhalten gemeinsame Dienste über API- und Composition-Verträge; konkrete Peer-Module werden nicht über einen typisierten Modul-Lookup aufgelöst.
+Composition besitzt keine Modul-Domänenimplementierungen. Sie referenziert die Modul-Lifecycle-, generischen Service- und Runtime-Registry-Verträge aus Core und verbindet diese mit den konkreten Modulen. Modul-Serviceverträge liegen im jeweils besitzenden Modulbereich. `EngineCompositionBuilder` ist der konkrete Composition-Ablauf; `ModuleRegistration` und `ServiceRegistration` sind eng begrenzte Registrierungsadapter.
 
 ### Aktuelle Komponenten
 
-* Vollständiger Lifecycle-Vertrag für Module
-* Interne Verträge für Modul-zu-Modul-Kommunikation
-* Service-Kontext und Service-Registrierung
-* Runtime- und Rendering-Verträge
-* Gemeinsame Datenverträge, die von mehreren Modulen benötigt werden
+* `EngineCompositionBuilder`, `ModuleRegistration` und `ServiceRegistration`
+* `ModuleDependencyPlanner` für explizite `IModule.Dependencies`-Voraussetzungen
+* `RuntimeRegistry` als Adapter von Core-Loop-Registrierung auf `Core.Module.IRuntimeRegistry`
 
 **Zentrale Fragestellung:**
 
@@ -97,14 +95,18 @@ Er verbindet Module, Services und Runtime-Komponenten miteinander, ohne selbst d
 
 ### Aktuelle Abhängigkeiten
 
-* `TKE.Internal`
+* `TKE.API`
+* `TKE.Core`
 * `TKE.Graphics`
+* `TKE.Infrastructure`
+* `TKE.Internal`
+* `TKE.Modules`
 
 ### Sichtbarkeit
 
-Composition darf interne Engine-Verträge und backend-neutrale Graphics-Verträge verwenden, stellt diese jedoch nicht automatisch als öffentliche API bereit.
+Composition darf Module und Runtime-Assemblys referenzieren, um sie zusammenzuführen. Diese Richtung ist einseitig: Core und Modules hängen nicht von Composition ab. Composition bleibt außerdem frei von fachlichen Mesh-, Texture-, Shader- und Asset-Implementierungen; neutrale Payloads liegen in Internal, module-owned Verträge im jeweiligen Modul.
 
-> **Grundsatz:** Composition ist eine **Vermittlungsschicht (Mediator)**. Sie besitzt weder eine eigene zentrale Runtime noch einen permanenten globalen DI-Container oder Game-Logik.
+> **Grundsatz:** Composition besitzt den **Zusammenbau**, nicht die fachliche Implementierung der Module.
 
 ---
 
@@ -114,7 +116,7 @@ Composition darf interne Engine-Verträge und backend-neutrale Graphics-Verträg
 
 Der **Core-Layer** bildet die zentrale Runtime- und Ausführungslogik der Engine.
 
-Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das operative Zentrum zwischen Composition, Modulen und Root.
+Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das Runtime-Zentrum unter Composition und Modules.
 
 ### Aktuelle Komponenten
 
@@ -132,6 +134,8 @@ Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das
 
 * Worker-Pool und thread-affine Disposal-Koordination
 
+* Modul-Lifecycle-Verträge (`IModule`, Phaseninterfaces, `IRuntimeRegistry`) sowie generische Service-Verträge (`IService`, `IServiceContext`, `IServiceRegistry`)
+
 * **Event**
     
     * Event Bus
@@ -143,7 +147,7 @@ Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das
 
 > _„Wie läuft die Engine?“_
 
-Der Core verarbeitet die verschiedenen Runtime-Phasen und treibt die Engine-Cycles an. Der Orchestrator erzwingt `Build → Configure → Wire → Validate → Activate → Runtime → Shutdown → Disposed`, verwaltet die feste Registrierungsreihenfolge und rollt fehlgeschlagene Phasen kontrolliert zurück.
+Der Core verarbeitet die Runtime-Phasen und treibt die Engine-Cycles an. Der Orchestrator erzwingt `Build → Configure → Wire → Validate → Activate → Runtime → Shutdown → Disposed`, verarbeitet die von Composition geplante Modulreihenfolge und rollt fehlgeschlagene Phasen kontrolliert zurück.
 
 Dazu gehören unter anderem:
 
@@ -163,8 +167,6 @@ Dazu gehören unter anderem:
 ### Aktuelle Abhängigkeiten
 
 * `TKE.API`
-* `TKE.Composition`
-    
 * `TKE.Internal`
     
 
@@ -173,11 +175,11 @@ Dazu gehören unter anderem:
 ```text
 TKE.Core
    ├── InternalsVisibleTo → TKE.Modules
-   ├── InternalsVisibleTo → TKE.Root
+   ├── InternalsVisibleTo → TKE.Composition
    └── InternalsVisibleTo → TKE.Test
 ```
 
-Dadurch kann `TKE.Root` gezielt auf interne Core-Typen zugreifen, ohne diese Typen öffentlich machen zu müssen.
+Composition erhält gezielten Zugriff auf interne Core-Runtime-Implementierungen. Root kommuniziert mit Core nicht direkt.
 
 > **Grundsatz:** Core ist die **Steuerzentrale der Runtime**, nicht die öffentliche Engine-API.
 
@@ -467,7 +469,7 @@ Mathematics besitzt keine Abhängigkeiten auf andere TKingEngine-Layer und kann 
 
 > Status: ✅ Stabil
 
-Der **Module-Layer** enthält die eigentlichen funktionalen Features der Engine. Die Modulmenge ist in Root fest registriert; sie wird nicht dynamisch zusammengesetzt.
+Der **Module-Layer** enthält die eigentlichen funktionalen Features der Engine. Module besitzen ihre Manager, Ressourcen, Provider-owned Verträge und ihre verpflichtenden Lifecycle-Implementierungen. Die Modulinstanzen werden durch Composition registriert.
 
 Das modulare Konzept ermöglicht die Erweiterung der Engine, ohne den grundlegenden Runtime-Aufbau verändern zu müssen.
 
@@ -480,7 +482,7 @@ Das modulare Konzept ermöglicht die Erweiterung der Engine, ohne den grundlegen
 * User Interface
 
 
-Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gibt Ressourcen selbst frei. Module kommunizieren ausschließlich über definierte API- oder Composition-Verträge, nicht über konkrete Peer-Module. Jedes Modul durchläuft die verpflichtenden Lifecycle-Phasen.
+Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gibt Ressourcen selbst frei. Peer-Abhängigkeiten werden über provider-owned Verträge mit expliziten Provider-/Consumer-Policies deklariert; konkrete Peer-Implementierungen bleiben durch TKE001 verboten. Jeder Modultyp gibt seine lifecycle-ordering prerequisites über `IModule.Dependencies` an.
 
 **Zentrale Fragestellung:**
 
@@ -489,7 +491,6 @@ Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gi
 ### Aktuelle Abhängigkeiten
 
 - `TKE.API`
-- `TKE.Composition`
 - `TKE.Core`
 - `TKE.Internal`
 - `TKE.Graphics`
@@ -499,11 +500,12 @@ Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gi
 
 ```text
 TKE.Modules
+   ├── InternalsVisibleTo → TKE.Composition
    ├── InternalsVisibleTo → TKE.Root
    └── InternalsVisibleTo → TKE.Test
 ```
 
-Dadurch kann der Root-Layer interne Module für die Runtime zusammensetzen und konfigurieren.
+Composition kann intern auf die Modulregistrierungsoberfläche zugreifen. Root erhält keinen internen Modules-Zugriff.
 
 > **Grundsatz:** Modules enthalten die **konkreten Engine-Features**, nicht deren zentrale Orchestrierung.
 
@@ -513,52 +515,31 @@ Dadurch kann der Root-Layer interne Module für die Runtime zusammensetzen und k
 
 > Status: ✅ Stabil
 
-Der **Root-Layer** ist der Composition Root der TKingEngine und fungiert als zentraler Einstiegspunkt für die Engine-Runtime.
+Der **Root-Layer** ist der öffentliche Engine-Einstieg und Igniter. Er kontrolliert den Startaufruf, delegiert den Aufbau an Composition und blockiert im Engine-Lauf. Root ist nicht die Assembly, die konkrete Module zusammensetzt.
 
 Er führt die verschiedenen Engine-Schichten zusammen und stellt den kontrollierten Übergang zwischen Engine und Anwendung her.
 
 ### Aktuelle Komponenten
 
-- **Engine**
-    
-    - `TKingEngine`
-        
-- **Bootstrap**
-    
-    - `EngineBootstrap`
-        
-- feste Modulregistrierung und Service-Zuordnung
-- Aufruf der vorgeschriebenen Composition-Phasen
-- Runtime-Aufbau und Bindung der Thread-Callbacks
-- initiale Konfiguration der Backend-Auswahl
+- `EngineIgniter` — öffentliche Implementierung von `IEngineStartup` und statischer `Ignite`-Einstieg.
+- `EngineLoggingFactory` — Development-Logger-Baseline.
+- `EngineCompositionBuilder` liegt in `TKE.Composition`; Root ruft dessen Build-Delegate auf.
 
 **Zentrale Fragestellung:**
 
 > _„Wie wird aus den einzelnen Engine-Komponenten eine laufende Engine?“_
 
-Der Root-Layer besitzt Kenntnis über die benötigten Engine-Schichten und führt diese während des Bootstrappings zusammen.
+Der Root-Layer besitzt keine konkreten Modul-, Graphics- oder Core-Typen. Die Modulregistrierung und Core-Verknüpfung finden in Composition statt; der Core-Orchestrator führt die Modulphasen aus.
 
-Root instanziiert konkrete Module ausschließlich innerhalb der Registrierungsgrenze. Danach verwendet der Runtime-Koordinator die bereitgestellten Verträge; Module geben ihre Ressourcen selbst frei, und Core koordiniert die thread-affine Ausführung. `TKingEngine.Keeper` prüft diese Grenzen beim Kompilieren, ist aber keine Root-Runtime-Abhängigkeit.
+Root darf keine konkreten Module instanziieren oder über Root-eigene Registrierungsgrenzen referenzieren. Composition hält die Modulregistrierung. Module geben ihre Ressourcen selbst frei, und Core koordiniert die thread-affine Ausführung. `TKingEngine.Keeper` prüft die Grenzen beim Kompilieren.
 
 ### Aktuelle Abhängigkeiten
 
 - [[Engine Schichtensystem#🎮 TKE.API|TKE.API]]
-    
 - [[Engine Schichtensystem#📜 TKE.Composition|TKE.Composition]]
-    
-- [[Engine Schichtensystem#⚙️ TKE.Core|TKE.Core]]
-    
-- [[Engine Schichtensystem#🖌️ TKE.Graphics|TKE.Graphics]]
-
-- [[Engine Schichtensystem#🛠️ TKE.Infrastructure|TKE.Infrastructure]]
-    
 - [[Engine Schichtensystem#🔒 TKE.Internal|TKE.Internal]]
-    
-- [[Engine Schichtensystem#📐 TKE.Mathematics|TKE.Mathematics]]
-    
-- [[Engine Schichtensystem#🧩 TKE.Modules|TKE.Modules]]
-
 - `TKingEngine.Assets` (Engine-Content, kein Code-Layer)
+- `TKE.Infrastructure` (logger provider used by the igniter)
     
 
 ### InternalsVisibleTo
@@ -570,41 +551,31 @@ TKE.Root
 
 ### Architekturprinzip
 
-`TKE.Root` ist der Ort, an dem die Engine **zusammengesetzt**, nicht grundsätzlich implementiert wird.
+`TKE.Root` ist der öffentliche **Zünder**. Die fachliche und technische Engine-Zusammenführung liegt in Composition; der Runtime-Lifecycle liegt in Core.
 
 Interne Komponenten wie `EngineLoop` bleiben dabei intern.
 
 Beispiel:
 
 ```csharp
-public sealed class TKingEngine
-{
-    private readonly EngineLoop loop;
-
-    internal TKingEngine(EngineLoop loop)
-    {
-        this.loop = loop;
-    }
-
-    public void Run() => loop.Run();
-}
+EngineIgniter.Ignite(game);
 ```
 
-Der externe Consumer sieht somit:
+Der externe Consumer sieht somit den Startvertrag und Zündereinstieg:
 
 ```text
-TKingEngine
-   └── Run()
+EngineIgniter
+   └── Ignite(IGame, GameConfig?)
 ```
 
 aber nicht:
 
 ```text
+EngineCompositionBuilder
 EngineLoop
-EngineContext
-Lifecycle Internals
-interne Module
-interne Services
+EngineOrchestrator
+ModuleRegistration
+interne Modulverträge
 ```
 
 > **Grundsatz:** Root ist der **Zünder und Composition Root der Engine**. Er macht interne Komponenten nutzbar, ohne sie selbst zur Public API zu machen.
@@ -686,15 +657,18 @@ graph TD
     %% Composition
     %% ═══════════════════════════════════════
 
+    Composition --> API
+    Composition --> Core
     Composition --> Graphics
+    Composition --> Infrastructure
     Composition --> Internal
+    Composition --> Modules
 
     %% ═══════════════════════════════════════
     %% Core Runtime
     %% ═══════════════════════════════════════
 
     Core --> API
-    Core --> Composition
     Core --> Internal
 
     %% ═══════════════════════════════════════
@@ -724,7 +698,6 @@ graph TD
     %% ═══════════════════════════════════════
 
     Modules --> API
-    Modules --> Composition
     Modules --> Core
     Modules --> Graphics
     Modules --> Infrastructure
@@ -737,12 +710,8 @@ graph TD
     Root --> API
     Root --> Assets
     Root --> Composition
-    Root --> Core
-    Root --> Graphics
     Root --> Infrastructure
     Root --> Internal
-    Root --> Mathematics
-    Root --> Modules
 
     %% Build-only architecture analysis; these are not runtime references.
     Modules -.->|Analyzer reference| Keeper
@@ -760,22 +729,21 @@ graph TD
     Internal -.->|InternalsVisibleTo| Root
     Internal -.->|InternalsVisibleTo| Test
 
-    Composition -.->|InternalsVisibleTo| Modules
     Composition -.->|InternalsVisibleTo| Root
-    Composition -.->|InternalsVisibleTo| Core
     Composition -.->|InternalsVisibleTo| Test
 
-    Core -.->|InternalsVisibleTo| Modules
-    Core -.->|InternalsVisibleTo| Root
-    Core -.->|InternalsVisibleTo| Test
+Core -.->|InternalsVisibleTo| Modules
+Core -.->|InternalsVisibleTo| Composition
+Core -.->|InternalsVisibleTo| Test
 
     Graphics -.->|InternalsVisibleTo| Modules
     Graphics -.->|InternalsVisibleTo| Composition
     Graphics -.->|InternalsVisibleTo| Root
     Graphics -.->|InternalsVisibleTo| Test
 
-    Infrastructure -.->|InternalsVisibleTo| Root
-    Infrastructure -.->|InternalsVisibleTo| Modules
+Infrastructure -.->|InternalsVisibleTo| Root
+Infrastructure -.->|InternalsVisibleTo| Composition
+Infrastructure -.->|InternalsVisibleTo| Modules
     Infrastructure -.->|InternalsVisibleTo| Test
 
     Modules -.->|InternalsVisibleTo| Root
@@ -792,6 +760,6 @@ graph TD
 
 ### Graphics-Abhängigkeitsgrenze
 
-`TKE.Graphics` referenziert `TKE.Internal` und `TKE.Mathematics`, aber nicht `TKE.Infrastructure`, `TKE.Modules` oder `TKE.Root`. Konkrete API-Backends liegen in `TKE.Infrastructure`, das `TKE.Graphics` konsumiert; die Abhängigkeitsrichtung darf nicht umgekehrt werden.
+`TKE.Graphics` referenziert `TKE.Internal` und `TKE.Mathematics`, aber nicht `TKE.Infrastructure`, `TKE.Modules`, `TKE.Composition` oder `TKE.Root`. Konkrete API-Backends liegen in `TKE.Infrastructure`, das `TKE.Graphics` konsumiert; die Abhängigkeitsrichtung darf nicht umgekehrt werden.
 
 `InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die Freigaben an `TKE.Composition`, `TKE.Modules` und `TKE.Root` begrenzen lediglich die interne Graphics-Kompositionsoberfläche.

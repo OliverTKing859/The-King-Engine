@@ -4,11 +4,13 @@ using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Mesh.Contracts;
+using TKingEngine.Modules.Texture.Contracts;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
@@ -17,6 +19,9 @@ using TKingEngine.Modules.Renderer.Facade;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Renderer.Config;
 
+
+using TKingEngine.Modules.Renderer.Contracts;
+using TKingEngine.Modules.Assets.Contracts;
 
 namespace TKingEngine.Modules.Renderer
 {
@@ -27,7 +32,7 @@ namespace TKingEngine.Modules.Renderer
     ///     This module wires the render bridge between the game frame preparation path
     ///     and the graphics backend.
     /// </remarks>
-    internal sealed class RendererModule : IModule, IRendererModuleServices
+    internal sealed class RendererModule : IModule, IRendererServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -45,10 +50,11 @@ namespace TKingEngine.Modules.Renderer
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Renderer";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Assets", "Graphics", "Mesh", "Shader", "Texture"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal
-                ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
-                : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+                ? TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Render
+                : TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         public IRendererManager Manager { get; private set; } = null!;
 
@@ -114,7 +120,7 @@ namespace TKingEngine.Modules.Renderer
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.AttachThreadingContext(services.Get<IEngineThreadingContext>());
-            Manager.Attach(services.Get<IGraphicsManagerProvider>().Manager);
+            Manager.Attach(services.Get<IGraphicsManager>());
             Manager.AttachMeshDataCapture(
                 services.Get<IMeshRenderDataProvider>().CaptureRenderData);
             Manager.AttachMeshBindingFactory(
@@ -138,7 +144,7 @@ namespace TKingEngine.Modules.Renderer
             Manager.AttachTextureStateSource(
                 () => graphics.TexturesEnabled);
 
-            _engineAssets = services.Get<IAssetsModuleServices>().Assets;
+            _engineAssets = services.Get<IAssetsServices>().Assets;
             Manager.AttachDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
             Manager.AttachOverlayFrameSource(services.Get<IOverlayFrameSource>());
 
@@ -259,7 +265,7 @@ namespace TKingEngine.Modules.Renderer
             );
         }
 
-        IRenderer IRendererModuleServices.Renderer => Renderer;
+        IRenderer IRendererServices.Renderer => Renderer;
         public double RenderRateHz => Settings.Hz;
     }
 }

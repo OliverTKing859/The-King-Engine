@@ -4,8 +4,10 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Core.HotReload;
 using System.Collections.Concurrent;
 
-using TKingEngine.Composition.Modules.Contracts.Assets;
-using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Internal.Assets;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Modules.Graphics.Contracts;
+
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Internal.Shader.Domain;

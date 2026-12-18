@@ -1,11 +1,11 @@
 using TKingEngine.API.Core.Game;
-using TKingEngine.Root.Bootstrap;
+using TKingEngine.Modules.Configuration;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Bootstrap;
 
 /// <summary>
-///     Verifies that <see cref="BootstrapConfigService"/> correctly loads and merges
+    ///     Verifies that <see cref="ConfigurationBootstrapLoader"/> correctly loads and merges
 ///     bootstrap TOML files from engine and game boot directories.
 /// </summary>
 public sealed class BootstrapConfigServiceTests : IDisposable
@@ -30,8 +30,7 @@ public sealed class BootstrapConfigServiceTests : IDisposable
     [Fact]
     public void NoBoot_ReturnsEmptyConfiguration()
     {
-        var service = new BootstrapConfigService((string?)null, (string?)null);
-        IGameConfiguration config = service.Load();
+        IGameConfiguration config = ConfigurationBootstrapLoader.Load((string?)null, (string?)null);
 
         Assert.False(config.TryGet("Window", "Provider", out string? _));
         Assert.False(config.TryGet("Graphics", "GpuApi", out string? _));
@@ -48,7 +47,7 @@ public sealed class BootstrapConfigServiceTests : IDisposable
         Write(Path.Combine(engineBoot, "EngineBootDefault.toml"),
             "[Window]\nProvider = \"SilkNet\"\n[Graphics]\nGpuApi = \"Vulkan\"\n");
 
-        IGameConfiguration config = new BootstrapConfigService(engineBoot, null).Load();
+        IGameConfiguration config = ConfigurationBootstrapLoader.Load(engineBoot, null);
 
         Assert.True(config.TryGet("Window", "Provider", out string? window));
         Assert.Equal("SilkNet", window);
@@ -71,7 +70,7 @@ public sealed class BootstrapConfigServiceTests : IDisposable
         Write(Path.Combine(gameBoot, "EngineBootOverride.toml"),
             "[Graphics]\nGpuApi = \"OpenGL\"\n");
 
-        IGameConfiguration config = new BootstrapConfigService(engineBoot, gameBoot).Load();
+        IGameConfiguration config = ConfigurationBootstrapLoader.Load(engineBoot, gameBoot);
 
         // Game override wins for Graphics GPU API.
         Assert.True(config.TryGet("Graphics", "GpuApi", out string? gpuApi));
@@ -88,7 +87,7 @@ public sealed class BootstrapConfigServiceTests : IDisposable
         Write(Path.Combine(gameBoot, "EngineBootOverride.toml"),
             "[Graphics]\nGpuApi = \"OpenGL\"\n");
 
-        IGameConfiguration config = new BootstrapConfigService(null, gameBoot).Load();
+        IGameConfiguration config = ConfigurationBootstrapLoader.Load(null, gameBoot);
 
         Assert.True(config.TryGet("Graphics", "GpuApi", out string? gpuApi));
         Assert.Equal("OpenGL", gpuApi);
@@ -108,7 +107,7 @@ public sealed class BootstrapConfigServiceTests : IDisposable
         Write(Path.Combine(engineBoot, "a_first.toml"),  "[Graphics]\nGpuApi = \"OpenGL\"\n");
         Write(Path.Combine(engineBoot, "b_second.toml"), "[Graphics]\nGpuApi = \"Vulkan\"\n");
 
-        IGameConfiguration config = new BootstrapConfigService(engineBoot, null).Load();
+        IGameConfiguration config = ConfigurationBootstrapLoader.Load(engineBoot, null);
 
         Assert.True(config.TryGet("Graphics", "GpuApi", out string? gpuApi));
         Assert.Equal("Vulkan", gpuApi);
@@ -123,7 +122,7 @@ public sealed class BootstrapConfigServiceTests : IDisposable
     {
         string nonExistent = Path.Combine(_root, "doesnotexist", "boot");
 
-        IGameConfiguration config = new BootstrapConfigService(nonExistent, null).Load();
+        IGameConfiguration config = ConfigurationBootstrapLoader.Load(nonExistent, null);
 
         Assert.False(config.TryGet("Window", "Provider", out string? _));
     }

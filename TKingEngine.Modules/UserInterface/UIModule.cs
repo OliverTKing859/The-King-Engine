@@ -2,10 +2,9 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.UI;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Core.Overlay;
@@ -14,10 +13,12 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.UI.Facade;
 using TKingEngine.UI.Manager;
 
+using TKingEngine.UI.Contracts;
+
 namespace TKingEngine.UI;
 
 /// <summary>Composition module that owns and wires the engine UI subsystem.</summary>
-internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
+internal sealed class UIModule : IModule, IUIServices, IOverlayFrameSource
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -30,10 +31,11 @@ internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
     // PROPERTIES
     // ════════════════════════════════════════════════════════════════════════════════
     public string Name => "UI";
-    public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+        public IReadOnlyCollection<string> Dependencies { get; } = [];
+    public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
         => Manager is not null && Manager.RequiresRenderDisposal
-            ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
-            : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+            ? TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Render
+            : TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
     public IUIManager Manager { get; private set; } = null!;
     public UIFacade   Facade  { get; private set; } = null!;
@@ -101,5 +103,5 @@ internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
         _logger.Info(LogCategory, LogContext, "Dispose completed");
     }
 
-    IUI IUIModuleServices.UI => UI;
+    IUI IUIServices.UI => UI;
 }

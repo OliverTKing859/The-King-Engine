@@ -18,10 +18,9 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             using System;
             using System.Collections.Generic;
             using TKingEngine.API.Module.UI;
-            using TKingEngine.Composition.Modules;
-            using TKingEngine.Composition.Modules.Lifecycle;
-            using TKingEngine.Composition.Runtime.Registry;
-            using TKingEngine.Composition.Services.Context;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Services;
             using TKingEngine.Internal.Composition;
             namespace TKingEngine.Modules.UserInterface
             {
@@ -118,17 +117,29 @@ public sealed class ArchitectureBoundaryAnalyzerTests
     public async Task ModulesMayResolveOnlyDeclaredServiceConsumers()
     {
         const string source = """
-            using TKingEngine.Composition.Modules;
-            using TKingEngine.Composition.Modules.Lifecycle;
-            using TKingEngine.Composition.Runtime.Registry;
-            using TKingEngine.Composition.Services.Context;
-            using TKingEngine.Composition.Modules.Contracts;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Services;
+            using TKingEngine.Internal.Composition;
+            using TKingEngine.Modules.Window.Contracts;
+            using TKingEngine.Modules.Cursor.Contracts;
+            namespace TKingEngine.Modules.Window.Contracts
+            {
+                [ModuleServiceContract("Window", "Input")]
+                internal interface IWindowInputServices { }
+            }
+            namespace TKingEngine.Modules.Cursor.Contracts
+            {
+                [ModuleServiceContract("Cursor", "Cursor")]
+                internal interface ICursorWindowServices { }
+            }
             namespace TKingEngine.Modules.Input
             {
                 internal sealed class InputModule : IModule
                 {
                     public string Name => "Input";
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+                    public IReadOnlyCollection<string> Dependencies => ["Window"];
                     public void Build() { }
                     public void Configure(IServiceContext services) { }
                     public void Wire(IServiceContext services)
@@ -156,17 +167,18 @@ public sealed class ArchitectureBoundaryAnalyzerTests
     }
 
     [Fact]
-    public async Task RootRegistersModuleServicesOnlyWithTheirDeclaredProvider()
+    public async Task CompositionRegistersModuleServicesOnlyWithTheirDeclaredProvider()
     {
         byte[] modulesAssembly = await EmitModuleProviderAssemblyAsync();
-        ImmutableArray<MetadataReference> references = References("TKingEngine.Root")
+        ImmutableArray<MetadataReference> references = References("TKingEngine.Composition")
             .Add(MetadataReference.CreateFromImage(modulesAssembly));
 
         const string validProvider = """
-            using TKingEngine.Composition.Modules.Contracts;
-            using TKingEngine.Composition.Services.Registry;
+
+            using TKingEngine.Core.Services;
+            using TKingEngine.Modules.Window.Contracts;
             using TKingEngine.Modules.Window;
-            namespace TKingEngine.Root.Composition.Module;
+            namespace TKingEngine.Composition.Registration;
             internal sealed class ModuleRegistration
             {
                 internal void Register(IServiceRegistry services, WindowModule window)
@@ -175,15 +187,16 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             """;
 
         ImmutableArray<Diagnostic> validDiagnostics = await AnalyzeAsync(
-            "TKingEngine.Root", validProvider, references);
+            "TKingEngine.Composition", validProvider, references);
         Assert.DoesNotContain(validDiagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId);
 
         const string wrongProvider = """
-            using TKingEngine.Composition.Modules.Contracts;
-            using TKingEngine.Composition.Services.Registry;
+
+            using TKingEngine.Core.Services;
+            using TKingEngine.Modules.Window.Contracts;
             using TKingEngine.Modules.Input;
-            namespace TKingEngine.Root.Composition.Module;
+            namespace TKingEngine.Composition.Registration;
             internal sealed class ModuleRegistration
             {
                 internal void Register(IServiceRegistry services, InputModule input)
@@ -191,8 +204,16 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             }
             """;
 
+        CSharpCompilation providerProbe = CSharpCompilation.Create(
+            "TKingEngine.Composition",
+            [CSharpSyntaxTree.ParseText(wrongProvider, new CSharpParseOptions(LanguageVersion.Preview))],
+            references,
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+        Assert.Empty(providerProbe.GetDiagnostics().Where(static diagnostic =>
+            diagnostic.Severity == DiagnosticSeverity.Error));
+
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-            "TKingEngine.Root", wrongProvider, references);
+            "TKingEngine.Composition", wrongProvider, references);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
@@ -220,7 +241,7 @@ public sealed class ArchitectureBoundaryAnalyzerTests
     public async Task EngineWorkerPoolSubmissionIsAllowedForModuleBackgroundWork()
     {
         const string source = """
-            using TKingEngine.Composition.Modules.Contracts;
+
             namespace TKingEngine.Modules.Shader.HotReload;
             internal sealed class ReloadCoordinator
             {
@@ -262,21 +283,32 @@ public sealed class ArchitectureBoundaryAnalyzerTests
     public async Task AModuleCannotDisposeAServiceOwnedByAPeerModule()
     {
         const string source = """
-            using TKingEngine.Composition.Modules;
-            using TKingEngine.Composition.Modules.Lifecycle;
-            using TKingEngine.Composition.Runtime.Registry;
-            using TKingEngine.Composition.Services.Context;
-            using TKingEngine.Composition.Modules.Contracts;
+            using System;
+            using System.Collections.Generic;
+            using TKingEngine.Internal.Composition;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Services;
+            using TKingEngine.Modules.Graphics.Contracts;
+
+            namespace TKingEngine.Modules.Graphics.Contracts
+            {
+                [ModuleServiceContract("Graphics", "Renderer")]
+                internal interface IGraphicsManager : IDisposable { }
+            }
+
             namespace TKingEngine.Modules.Renderer
             {
                 internal sealed class RendererModule : IModule
                 {
                     public string Name => "Renderer";
+                    public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Render;
                     public void Build() { }
                     public void Configure(IServiceContext services) { }
                     public void Wire(IServiceContext services)
-                        => services.Get<IGraphicsManagerProvider>().Manager.Dispose();
+                        => services.Get<IGraphicsManager>().Dispose();
                     public void Validate() { }
                     public void Activate() { }
                     public void Runtime(IRuntimeRegistry registry) { }
@@ -292,14 +324,14 @@ public sealed class ArchitectureBoundaryAnalyzerTests
     }
 
     [Fact]
-    public async Task GamesMayUseTheRootEngineEntryPointButNotOtherRootImplementations()
+    public async Task GamesMayUseTheRootIgniterButNotOtherRootImplementations()
     {
         const string source = """
             using TKingEngine.Root;
             internal sealed class GameHost
             {
-                internal System.Type Entry => typeof(Engine);
-                internal System.Type Forbidden => typeof(EngineStartup);
+                internal System.Type Entry => typeof(EngineIgniter);
+                internal System.Type Forbidden => typeof(TKingEngine.Root.Logging.EngineLoggingFactory);
             }
             """;
 
@@ -307,10 +339,10 @@ public sealed class ArchitectureBoundaryAnalyzerTests
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.GameBoundaryId
-            && diagnostic.GetMessage().Contains("EngineStartup", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("EngineLoggingFactory", StringComparison.Ordinal));
         Assert.DoesNotContain(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.GameBoundaryId
-            && diagnostic.GetMessage().Contains("Engine'", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("EngineIgniter", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -399,6 +431,18 @@ public sealed class ArchitectureBoundaryAnalyzerTests
     {
         string? trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
         IEnumerable<string> platformPaths = trustedAssemblies?.Split(Path.PathSeparator)
+            .Where(static path =>
+            {
+                try
+                {
+                    string name = AssemblyName.GetAssemblyName(path).Name ?? string.Empty;
+                    return !name.StartsWith("TKingEngine.", StringComparison.Ordinal);
+                }
+                catch (BadImageFormatException)
+                {
+                    return false;
+                }
+            })
             ?? [typeof(object).Assembly.Location];
         bool gameCompilation = !targetAssembly.StartsWith("TKingEngine.", StringComparison.Ordinal);
         IEnumerable<string> localPaths = Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")
@@ -407,12 +451,11 @@ public sealed class ArchitectureBoundaryAnalyzerTests
                 try
                 {
                     string name = AssemblyName.GetAssemblyName(path).Name ?? string.Empty;
-                    if (gameCompilation && name is not ("TKingEngine.API" or "TKingEngine.Mathematics" or "TKingEngine.Root"))
+                    if (name == targetAssembly
+                        || name is "TKingEngine.Modules" or "TKingEngine.Test")
                         return false;
-                    return name != targetAssembly
-                        && name is not "TKingEngine.Modules"
-                        and not "TKingEngine.Root"
-                        and not "TKingEngine.Test";
+                    return !gameCompilation
+                        || name is "TKingEngine.API" or "TKingEngine.Mathematics" or "TKingEngine.Root";
                 }
                 catch (BadImageFormatException)
                 {
@@ -429,20 +472,32 @@ public sealed class ArchitectureBoundaryAnalyzerTests
     private static async Task<byte[]> EmitModuleProviderAssemblyAsync()
     {
         const string source = """
+            using System;
+            using System.Collections.Generic;
             using System.Runtime.CompilerServices;
             using TKingEngine.API.Module.Window;
-            using TKingEngine.Composition.Modules;
-            using TKingEngine.Composition.Modules.Contracts;
-            using TKingEngine.Composition.Modules.Lifecycle;
-            using TKingEngine.Composition.Runtime.Registry;
-            using TKingEngine.Composition.Services.Context;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Services;
+            using TKingEngine.Internal.Composition;
             using TKingEngine.Internal.Window.Context.InputContext;
-            [assembly: InternalsVisibleTo("TKingEngine.Root")]
+            [assembly: InternalsVisibleTo("TKingEngine.Composition")]
+            namespace TKingEngine.Modules.Window.Contracts
+            {
+                [ModuleServiceContract("Window", "Input")]
+                internal interface IWindowInputServices
+                {
+                    WindowId WindowId { get; }
+                    IWindow Window { get; }
+                    IWindowInputContext GetInputContext();
+                }
+            }
             namespace TKingEngine.Modules.Window
             {
-                internal sealed class WindowModule : IModule, IWindowInputServices
+                internal sealed class WindowModule : IModule, TKingEngine.Modules.Window.Contracts.IWindowInputServices
                 {
                     public string Name => "Window";
+                    public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public WindowId WindowId => default;
                     public IWindow Window => null!;
@@ -459,9 +514,10 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             }
             namespace TKingEngine.Modules.Input
             {
-                internal sealed class InputModule : IModule, IWindowInputServices
+                internal sealed class InputModule : IModule, TKingEngine.Modules.Window.Contracts.IWindowInputServices
                 {
                     public string Name => "Input";
+                    public IReadOnlyCollection<string> Dependencies => ["Window"];
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public WindowId WindowId => default;
                     public IWindow Window => null!;

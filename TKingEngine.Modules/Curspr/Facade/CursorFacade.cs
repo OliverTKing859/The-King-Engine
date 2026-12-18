@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Cursor;
+using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Window;
 

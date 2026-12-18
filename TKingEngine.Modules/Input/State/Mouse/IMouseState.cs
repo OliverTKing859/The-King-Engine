@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Sink.Mouse;
 
 using TKingEngine.Mathematics.Albredo.Vector2;

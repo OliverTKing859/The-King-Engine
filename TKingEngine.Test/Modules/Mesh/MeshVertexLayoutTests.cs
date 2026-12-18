@@ -1,6 +1,9 @@
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 using Xunit;
 
 namespace TKingEngine.Test.Modules.Mesh;

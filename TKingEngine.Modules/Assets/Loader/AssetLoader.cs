@@ -2,11 +2,11 @@ using System.Collections.Concurrent;
 using System.Reflection;
 
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Internal.Assets;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Modules.Assets.Mount;
-using AssetPathParser = TKingEngine.Composition.Modules.Contracts.Assets.AssetPathParser;
+using AssetPathParser = TKingEngine.Internal.Assets.AssetPathParser;
 
 namespace TKingEngine.Modules.Assets.Loader
 {

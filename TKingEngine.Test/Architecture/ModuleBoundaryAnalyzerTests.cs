@@ -15,15 +15,17 @@ public sealed class ModuleBoundaryAnalyzerTests
     public async Task ModuleReferenceToConcretePeerIsAnError()
     {
         const string source = """
-            using TKingEngine.Composition.Modules;
-            using TKingEngine.Composition.Modules.Lifecycle;
-            using TKingEngine.Composition.Runtime.Registry;
-            using TKingEngine.Composition.Services.Context;
+            using System;
+            using System.Collections.Generic;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Services;
             namespace TKingEngine.Modules.Window
             {
                 public sealed class WindowModule : IModule
                 {
                     public string Name => "Window";
+                    public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public void Build() { }
                     public void Configure(IServiceContext services) { }
@@ -40,6 +42,7 @@ public sealed class ModuleBoundaryAnalyzerTests
                 internal sealed class InputModule : IModule
                 {
                     public string Name => "Input";
+                    public IReadOnlyCollection<string> Dependencies => ["Window"];
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public void Build() { }
                     public void Configure(IServiceContext services) { }
@@ -87,12 +90,37 @@ public sealed class ModuleBoundaryAnalyzerTests
     }
 
     [Fact]
-    public async Task RootCanInstantiateConcreteModulesInsideModuleRegistration()
+    public async Task ModuleWithoutContractsDirectoryIsAnErrorEvenWithoutDependencies()
+    {
+        string moduleDirectory = GetSyntheticModuleDirectory();
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeModuleFilesAsync(
+            (CompleteModuleSource, Path.Combine(moduleDirectory, "InputModule.cs")));
+
+        Assert.Contains(diagnostics, diagnostic =>
+            diagnostic.Id == ModuleBoundaryAnalyzer.MissingModuleContractsId
+            && diagnostic.Severity == DiagnosticSeverity.Error);
+    }
+
+    [Fact]
+    public async Task ModuleWithContractsDirectoryPassesEvenWhenItHasNoServiceContracts()
+    {
+        string moduleDirectory = GetSyntheticModuleDirectory();
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeModuleFilesAsync(
+            (CompleteModuleSource, Path.Combine(moduleDirectory, "InputModule.cs")),
+            ("namespace TKingEngine.Modules.Input.Contracts; internal static class ContractsFolderMarker { }",
+                Path.Combine(moduleDirectory, "Contracts", "ContractsFolderMarker.cs")));
+
+        Assert.DoesNotContain(diagnostics, diagnostic =>
+            diagnostic.Id == ModuleBoundaryAnalyzer.MissingModuleContractsId);
+    }
+
+    [Fact]
+    public async Task RootCannotInstantiateModulesEvenInsideAnOldRegistrationBoundary()
     {
         byte[] modulesAssembly = await EmitModulesAssemblyAsync();
         var references = References().Add(MetadataReference.CreateFromImage(modulesAssembly));
         const string source = """
-            using TKingEngine.Composition.Modules;
+            using TKingEngine.Core.Module;
             using TKingEngine.Modules.Window;
             namespace TKingEngine.Root.Composition.Module;
             internal sealed class ModuleRegistration
@@ -103,8 +131,9 @@ public sealed class ModuleBoundaryAnalyzerTests
 
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Root", source, references);
 
-        Assert.DoesNotContain(diagnostics, diagnostic =>
-            diagnostic.Id == ModuleBoundaryAnalyzer.RootModuleReferenceId);
+        Assert.Contains(diagnostics, diagnostic =>
+            diagnostic.Id == ModuleBoundaryAnalyzer.RootModuleReferenceId
+            && diagnostic.Severity == DiagnosticSeverity.Error);
     }
 
     [Fact]
@@ -155,15 +184,17 @@ public sealed class ModuleBoundaryAnalyzerTests
     private static async Task<byte[]> EmitModulesAssemblyAsync()
     {
         const string source = """
-            using TKingEngine.Composition.Modules;
-            using TKingEngine.Composition.Modules.Lifecycle;
-            using TKingEngine.Composition.Runtime.Registry;
-            using TKingEngine.Composition.Services.Context;
+            using System;
+            using System.Collections.Generic;
+            using TKingEngine.Core.Module;
+            using TKingEngine.Core.Module.Lifecycle;
+            using TKingEngine.Core.Services;
             namespace TKingEngine.Modules.Window
             {
                 public sealed class WindowModule : IModule
                 {
                     public string Name => "Window";
+                    public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
                     public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
                     public WindowManager Manager { get; } = new();
                     public void Build() { }
@@ -200,6 +231,52 @@ public sealed class ModuleBoundaryAnalyzerTests
             .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
             .GetAnalyzerDiagnosticsAsync();
     }
+
+    private static async Task<ImmutableArray<Diagnostic>> AnalyzeModuleFilesAsync(
+        params (string Source, string Path)[] files)
+    {
+        var parseOptions = new CSharpParseOptions(LanguageVersion.Preview);
+        SyntaxTree[] syntaxTrees = files
+            .Select(file => CSharpSyntaxTree.ParseText(file.Source, parseOptions, file.Path))
+            .ToArray();
+        CSharpCompilation compilation = CSharpCompilation.Create(
+            "TKingEngine.Modules",
+            syntaxTrees,
+            References(),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
+                nullableContextOptions: NullableContextOptions.Enable));
+
+        var analyzer = new ModuleBoundaryAnalyzer();
+        return await compilation
+            .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
+            .GetAnalyzerDiagnosticsAsync();
+    }
+
+    private static string GetSyntheticModuleDirectory()
+        => Path.Combine(Path.GetTempPath(), "TKEKeeperTests", "TKingEngine.Modules", "Input");
+
+    private const string CompleteModuleSource = """
+        using System;
+        using System.Collections.Generic;
+        using TKingEngine.Core.Module;
+        using TKingEngine.Core.Module.Lifecycle;
+        using TKingEngine.Core.Services;
+        namespace TKingEngine.Modules.Input;
+        internal sealed class InputModule : IModule
+        {
+            public string Name => "Input";
+            public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
+            public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+            public void Build() { }
+            public void Configure(IServiceContext services) { }
+            public void Wire(IServiceContext services) { }
+            public void Validate() { }
+            public void Activate() { }
+            public void Runtime(IRuntimeRegistry registry) { }
+            public void Shutdown() { }
+            public void Disposed() { }
+        }
+        """;
 
     private static CSharpCompilation CreateCompilation(
         string assemblyName,

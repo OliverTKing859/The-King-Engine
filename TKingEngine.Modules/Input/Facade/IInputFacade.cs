@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Input.Facade
+namespace TKingEngine.Modules.Input.Facade
 {
     /// <summary>
     ///     🤝 Defines the lifecycle contract for the input subsystem facade.

@@ -2,9 +2,11 @@ using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Resources;
 using TKingEngine.API.Module.Texture;
 
-using TKingEngine.Composition.Modules.Contracts.Assets;
-using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Internal.Assets;
+
 using TKingEngine.Modules.Resources;
+
+using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Assets.Facade
 {

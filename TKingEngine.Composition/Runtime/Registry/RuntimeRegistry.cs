@@ -1,5 +1,6 @@
-﻿using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Loop.Registry;
+using TKingEngine.Core.Module;
 
 namespace TKingEngine.Composition.Runtime.Registry
 {

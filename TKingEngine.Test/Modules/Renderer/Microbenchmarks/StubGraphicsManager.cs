@@ -9,7 +9,10 @@ using TKingEngine.Graphics.Primitives;
 using TKingEngine.Graphics.Sampler;
 using TKingEngine.Graphics.Transfer;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 
 namespace TKingEngine.Test.Modules.Renderer.Microbenchmarks;
 

@@ -1,4 +1,4 @@
-using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Internal.Assets;
 
 namespace TKingEngine.Modules.Assets.Registry
 {

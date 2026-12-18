@@ -1,4 +1,4 @@
-﻿using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Registry;

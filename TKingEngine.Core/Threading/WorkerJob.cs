@@ -1,4 +1,4 @@
-using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Core.Threading;
 

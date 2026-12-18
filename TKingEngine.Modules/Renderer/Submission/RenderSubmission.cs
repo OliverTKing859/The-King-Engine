@@ -1,6 +1,9 @@
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Mathematics.Albredo;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 
 namespace TKingEngine.Modules.Renderer.Submission;
 

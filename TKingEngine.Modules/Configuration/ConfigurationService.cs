@@ -4,7 +4,7 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Core.HotReload;
-using TKingEngine.Composition.Modules.Contracts;
+
 using TKingEngine.Infrastructure.Configuration.Loader;
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
@@ -12,6 +12,8 @@ using TKingEngine.Infrastructure.Text.Formats.TOML;
 using TKingEngine.Internal.Configuration;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Modules.Configuration.Contracts;
 
 namespace TKingEngine.Modules.Configuration;
 

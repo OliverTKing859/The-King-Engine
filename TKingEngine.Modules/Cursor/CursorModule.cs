@@ -1,13 +1,12 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 using TKingEngine.Internal.Configuration;
 
 using TKingEngine.Infrastructure.Cursor.Backend;
@@ -21,6 +20,10 @@ using TKingEngine.Modules.Cursor.Facade;
 using TKingEngine.Modules.Cursor.Manager;
 using TKingEngine.Modules.Cursor.State;
 
+
+using TKingEngine.Modules.Cursor.Contracts;
+using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.Modules.Input.Contracts;
 
 namespace TKingEngine.Modules.Cursor
 {
@@ -83,7 +86,7 @@ namespace TKingEngine.Modules.Cursor
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class CursorModule : IModule, ICursorModuleServices
+    internal sealed class CursorModule : IModule, ICursorServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -127,8 +130,9 @@ namespace TKingEngine.Modules.Cursor
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name    => "Cursor";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Window", "Input"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>🧩 Internal cursor device lifecycle manager.</summary>
         public CursorDeviceManager DeviceManager { get; private set; } = null!;
@@ -439,6 +443,6 @@ namespace TKingEngine.Modules.Cursor
             );
         }
 
-        ICursor ICursorModuleServices.Cursor => Cursor;
+        ICursor ICursorServices.Cursor => Cursor;
     }
 }

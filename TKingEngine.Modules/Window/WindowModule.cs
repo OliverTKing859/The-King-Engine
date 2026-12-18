@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
@@ -6,10 +6,9 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Window;
 using TKingEngine.API.Module.Cursor.Modes;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
@@ -31,6 +30,9 @@ using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Window.Platform;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.Modules.Configuration.Contracts;
 
 namespace TKingEngine.Modules.Window
 {
@@ -139,8 +141,9 @@ namespace TKingEngine.Modules.Window
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string         Name => "Window";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         ///     🪟 <i>Window context exposing the window-related context supplied by
@@ -169,7 +172,7 @@ namespace TKingEngine.Modules.Window
         internal WindowPlatformCommandQueue PlatformCommands => _platformCommands;
 
         /// <summary>
-        ///     ID used only by the current legacy bootstrap path until GameInstance composition exists.
+        ///     Stable identifier for the Window instance owned by this game runtime.
         /// </summary>
         public WindowId WindowId { get; private set; }
 
@@ -232,7 +235,7 @@ namespace TKingEngine.Modules.Window
         public void Configure(IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
-            IConfigurationModuleServices configuration = services.Get<IConfigurationModuleServices>();
+            IConfigurationServices configuration = services.Get<IConfigurationServices>();
             Configuration = new WindowConfigurationService(
                 _logger,
                 () => configuration.Configuration,

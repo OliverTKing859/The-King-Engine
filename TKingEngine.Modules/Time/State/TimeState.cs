@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Core.Time.Timing;
+using TKingEngine.Internal.Core.Time.Timing;
 using TKingEngine.Internal.Core.Time;
 using TKingEngine.Internal.Core.Threading;
 

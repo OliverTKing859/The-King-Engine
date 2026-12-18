@@ -1,4 +1,4 @@
-﻿using TKingEngine.Modules.Cursor.Device;
+using TKingEngine.Modules.Cursor.Device;
 using TKingEngine.Modules.Cursor.State;
 
 namespace TKingEngine.Modules.Cursor.Manager

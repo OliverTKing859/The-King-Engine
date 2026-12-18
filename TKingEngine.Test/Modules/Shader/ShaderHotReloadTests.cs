@@ -7,9 +7,13 @@ using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Assets.Loader;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Composition.Modules.Contracts;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
+
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Compilation;

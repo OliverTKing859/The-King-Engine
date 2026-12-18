@@ -6,7 +6,7 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source;
-using TKingEngine.Composition.Modules.Contracts.Assets;
+using TKingEngine.Internal.Assets;
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Facade;

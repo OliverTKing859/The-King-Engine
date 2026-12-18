@@ -1,4 +1,7 @@
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Graphics.Binding.Buffer;
 using TKingEngine.Graphics.Pipeline;
 using TKingEngine.Graphics.Buffer;

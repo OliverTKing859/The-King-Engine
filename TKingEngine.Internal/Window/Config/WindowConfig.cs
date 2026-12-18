@@ -3,17 +3,11 @@ using TKingEngine.API.Module.Window;
 namespace TKingEngine.Internal.Window.Config
 {
     /// <summary>
-    ///     Blueprint for the internal Window configuration boundary.
+    ///     Initial window options mapped from game and engine configuration.
     /// </summary>
     /// <remarks>
-    ///     This boundary record is intentionally not wired into the current module or
-    ///     infrastructure construction path yet. It documents the data that may cross
-    ///     the internal Window boundary without copying backend-specific settings into
-    ///     the Window domain.
-    ///
-    ///     The later module reconstruction must map the public configuration to this
-    ///     boundary representation explicitly rather than making this type a wrapper
-    ///     around infrastructure data.
+    ///     This backend-neutral record crosses the internal Window boundary. The Window
+    ///     module maps its title, dimensions, and resizable preference to its platform device.
     /// </remarks>
     internal sealed record WindowConfig
     {
