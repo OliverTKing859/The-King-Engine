@@ -2,7 +2,7 @@ using TKingEngine.API.Module.Shader;
 using TKingEngine.Modules.Shader.Facade;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.Public;
+namespace TKingEngine.Tests.Modules.Shader.Public;
 
 public sealed class ShaderPublicApiTests
 {

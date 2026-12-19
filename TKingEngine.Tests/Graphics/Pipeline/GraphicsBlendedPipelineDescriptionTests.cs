@@ -1,7 +1,7 @@
 using TKingEngine.Neutral.Graphics.Pipeline;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Pipeline
+namespace TKingEngine.Tests.Graphics.Pipeline
 {
     public sealed class GraphicsBlendedPipelineDescriptionTests
     {

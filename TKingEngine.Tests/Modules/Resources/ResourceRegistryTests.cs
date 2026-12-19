@@ -2,7 +2,7 @@ using TKingEngine.API.Resources;
 using TKingEngine.Modules.Resources.Registry;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Resources;
+namespace TKingEngine.Tests.Modules.Resources;
 
 public class ResourceRegistryTests
 {

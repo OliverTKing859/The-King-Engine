@@ -7,7 +7,7 @@ using TKingEngine.Infrastructure.Logger.Console;
 
 using Xunit;
 
-namespace TKingEngine.Test.Infrastructure.Logger
+namespace TKingEngine.Tests.Infrastructure.Logger
 {
     /// <summary>
     ///     Verifies all three filter stages through <see cref="LoggerBase"/>

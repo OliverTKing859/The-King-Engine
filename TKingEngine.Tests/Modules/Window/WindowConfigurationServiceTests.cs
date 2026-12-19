@@ -6,7 +6,7 @@ using TKingEngine.Modules.Window.Config;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Window;
+namespace TKingEngine.Tests.Modules.Window;
 
 public sealed class WindowConfigurationServiceTests
 {

@@ -11,11 +11,11 @@ using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Time.State;
-using TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+using TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Modules.Renderer.Microbenchmarks;
+namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 
 /// <summary>
 ///     Tests for PrepareFrame → Render handoff latency and cross-thread frame tracking.

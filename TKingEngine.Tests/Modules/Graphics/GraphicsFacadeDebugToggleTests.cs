@@ -1,7 +1,7 @@
 using TKingEngine.Modules.Graphics.Facade;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Graphics;
+namespace TKingEngine.Tests.Modules.Graphics;
 
 public sealed class GraphicsFacadeDebugToggleTests
 {

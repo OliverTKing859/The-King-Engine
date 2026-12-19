@@ -8,7 +8,7 @@ using TKingEngine.Neutral.Graphics.Transfer;
 
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Resources
+namespace TKingEngine.Tests.Graphics.Resources
 {
     /// <summary>
     ///     Contract tests for the <see cref="GraphicsImage"/> abstraction itself.

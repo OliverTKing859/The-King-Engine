@@ -8,10 +8,7 @@ using TKingEngine.Neutral.Graphics.Image;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
-using TKingEngine.Modules.Graphics.Contracts;
 
 
 using System.Collections.Concurrent;

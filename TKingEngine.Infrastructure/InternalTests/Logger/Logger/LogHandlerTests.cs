@@ -4,7 +4,7 @@ using TKingEngine.API.Infrastructure.Logger.Level;
 
 using Xunit;
 
-namespace TKingEngine.Test.Infrastructure.Logger
+namespace TKingEngine.Tests.Infrastructure.Logger
 {
     /// <summary>
     ///     Verifies the interpolated string handler types.

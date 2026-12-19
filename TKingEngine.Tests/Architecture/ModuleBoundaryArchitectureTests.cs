@@ -4,7 +4,7 @@ using TKingEngine.Core.Services;
 using TKingEngine.Modules.Configuration;
 using Xunit;
 
-namespace TKingEngine.Test.Architecture;
+namespace TKingEngine.Tests.Architecture;
 
 /// <summary>Independent architecture checks that do not execute the Roslyn analyzer.</summary>
 public sealed class ModuleBoundaryArchitectureTests

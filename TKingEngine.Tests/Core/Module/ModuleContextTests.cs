@@ -6,7 +6,7 @@ using TKingEngine.Core.Services;
 using TKingEngine.Internal.Composition;
 using Xunit;
 
-namespace TKingEngine.Test.Core.Module;
+namespace TKingEngine.Tests.Core.Module;
 
 public sealed class ModuleContextTests
 {

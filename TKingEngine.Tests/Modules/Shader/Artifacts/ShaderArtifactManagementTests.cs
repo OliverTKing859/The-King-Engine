@@ -9,7 +9,7 @@ using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Source;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.Artifacts;
+namespace TKingEngine.Tests.Modules.Shader.Artifacts;
 
 public sealed class ShaderArtifactManagementTests
 {

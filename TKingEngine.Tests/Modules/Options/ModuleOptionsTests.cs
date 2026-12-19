@@ -8,7 +8,7 @@ using TKingEngine.Modules.Window.Options;
 using ModuleWindowConfig = TKingEngine.Modules.Window.Options.WindowConfig;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Options;
+namespace TKingEngine.Tests.Modules.Options;
 
 public sealed class ModuleOptionsTests
 {

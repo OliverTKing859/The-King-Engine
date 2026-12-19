@@ -1,6 +1,5 @@
 using TKingEngine.API.Module.Graphics;
 using TKingEngine.Neutral.Graphics.Device;
-using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Graphics.Contracts;

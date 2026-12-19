@@ -7,7 +7,7 @@ using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Variant;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.HotReload;
+namespace TKingEngine.Tests.Modules.Shader.HotReload;
 
 public sealed class ShaderDefinitionRecompositionTests
 {

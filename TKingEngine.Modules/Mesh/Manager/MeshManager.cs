@@ -1,8 +1,5 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
-using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Neutral.Graphics.Device;

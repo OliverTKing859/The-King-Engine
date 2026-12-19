@@ -9,7 +9,7 @@ using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.Neutral.Graphics.Pipeline;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Shader;
+namespace TKingEngine.Tests.Graphics.Shader;
 
 public sealed class VulkanShaderTranslationTests
 {

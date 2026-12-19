@@ -1,4 +1,4 @@
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 /// <summary>
 ///     Fixed-capacity, append-only sample buffer for recording per-frame elapsed-time 

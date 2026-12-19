@@ -8,7 +8,7 @@ using TKingEngine.Modules.Assets.Registry;
 using TKingEngine.Modules.Texture.Facade;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Resources;
+namespace TKingEngine.Tests.Modules.Resources;
 
 public class TextureFallbackTests
 {

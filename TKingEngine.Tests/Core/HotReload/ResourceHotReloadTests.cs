@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using TKingEngine.Core.HotReload;
 using Xunit;
 
-namespace TKingEngine.Test.Core.HotReload;
+namespace TKingEngine.Tests.Core.HotReload;
 
 public sealed class ResourceHotReloadTests : IDisposable
 {

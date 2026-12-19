@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 using TKingEngine.Internal.Core.Overlay;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Renderer
+namespace TKingEngine.Tests.Modules.Renderer
 {
     /// <summary>
     ///     Verifies the new <see cref="OverlayFrameSnapshot"/> shape with

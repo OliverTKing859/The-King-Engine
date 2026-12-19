@@ -1,4 +1,4 @@
-namespace TKingEngine.Test.Core.GcAllocation;
+namespace TKingEngine.Tests.Core.GcAllocation;
 
 /// <summary>
 ///     Measures managed heap bytes allocated by a delegate on the current thread.

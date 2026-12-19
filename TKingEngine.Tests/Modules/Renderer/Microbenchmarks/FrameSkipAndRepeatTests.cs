@@ -5,10 +5,10 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Renderer.Manager;
-using TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+using TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Renderer.Microbenchmarks;
+namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 
 /// <summary>
 ///     Deterministic tests for RendererManager frame-skip and repeat-render tracking.

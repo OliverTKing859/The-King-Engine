@@ -1,7 +1,7 @@
 using TKingEngine.Neutral.Graphics.Image;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Resources
+namespace TKingEngine.Tests.Graphics.Resources
 {
     /// <summary>
     ///     Contract tests for <see cref="GraphicsImageDescriptor"/>: the neutral image contract

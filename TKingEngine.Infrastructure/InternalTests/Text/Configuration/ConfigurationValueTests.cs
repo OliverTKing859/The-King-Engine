@@ -2,7 +2,7 @@ using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
 using Xunit;
 
-namespace TKingEngine.Test.Infrastructure.Text.Configuration;
+namespace TKingEngine.Tests.Infrastructure.Text.Configuration;
 
 public sealed class ConfigurationValueTests
 {

@@ -2,7 +2,7 @@ using TKingEngine.Internal.Core.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Diagnostics;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Diagnostics;
 
 /// <summary>
 ///     CPU microbenchmarks for <see cref="EngineDiagnosticsStore"/> and

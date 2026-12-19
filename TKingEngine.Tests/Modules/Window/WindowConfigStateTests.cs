@@ -3,7 +3,7 @@ using TKingEngine.Modules.Window.Config.State;
 using TKingEngine.Modules.Window.State;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Window;
+namespace TKingEngine.Tests.Modules.Window;
 
 public sealed class WindowConfigStateTests
 {

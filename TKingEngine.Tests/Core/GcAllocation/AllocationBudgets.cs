@@ -1,4 +1,4 @@
-namespace TKingEngine.Test.Core.GcAllocation;
+namespace TKingEngine.Tests.Core.GcAllocation;
 
 /// <summary>
 ///     Central registry of managed-heap allocation budgets enforced by

@@ -6,7 +6,7 @@ using TKingEngine.Core.Module;
 using TKingEngine.Modules.Configuration;
 using Xunit;
 
-namespace TKingEngine.Test.Architecture;
+namespace TKingEngine.Tests.Architecture;
 
 public sealed class KeeperArchitectureTests
 {
@@ -156,7 +156,7 @@ public sealed class KeeperArchitectureTests
                          && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)))
         {
             string projectName = Path.GetFileNameWithoutExtension(projectFile);
-            if (projectName is "TKingEngine.Infrastructure" or "TKingEngine.Test")
+            if (projectName is "TKingEngine.Infrastructure" or "TKingEngine.Tests")
                 continue;
 
             string[] packageReferences = XDocument.Load(projectFile)

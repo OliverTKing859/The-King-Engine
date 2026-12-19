@@ -5,15 +5,12 @@ using TKingEngine.Core.Threading;
 using TKingEngine.Infrastructure.Logger;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
-using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Modules.Renderer.Manager;
-using TKingEngine.Test.Modules.Renderer.Microbenchmarks;
+using TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 /// <summary>
 ///     Render Thread elapsed-time measurements using real <see cref="RenderThreadRuntime"/> +

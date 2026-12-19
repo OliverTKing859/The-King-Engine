@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace TKingEngine.Test.Core.Microbenchmarks;
+namespace TKingEngine.Tests.Core.Microbenchmarks;
 
 /// <summary>
 ///     Prevents microbenchmark tests from running in parallel with each other.

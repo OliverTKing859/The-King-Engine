@@ -5,7 +5,7 @@ using TKingEngine.Internal.Shader.Reflection;
 using TKingEngine.Internal.Shader.Stage;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.Reflection;
+namespace TKingEngine.Tests.Modules.Shader.Reflection;
 
 public sealed class SpirvReflectionTests
 {

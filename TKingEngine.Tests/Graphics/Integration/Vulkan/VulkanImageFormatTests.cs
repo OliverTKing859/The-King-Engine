@@ -5,7 +5,7 @@ using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
 using Xunit;
 using TKingEngine.Neutral.Graphics.Image;
 
-namespace TKingEngine.Test.Graphics.Integration.Vulkan
+namespace TKingEngine.Tests.Graphics.Integration.Vulkan
 {
     /// <summary>
     ///     Contract tests for the Vulkan image format translation.

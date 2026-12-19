@@ -4,7 +4,7 @@ using TKingEngine.Infrastructure.Logger.Console;
 using TKingEngine.Internal.Core.Threading;
 using Xunit;
 
-namespace TKingEngine.Test.Core.Threading;
+namespace TKingEngine.Tests.Core.Threading;
 
 public sealed class WorkerPoolTests
 {

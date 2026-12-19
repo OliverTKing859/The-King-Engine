@@ -1,4 +1,4 @@
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 /// <summary>
 ///     Declared performance budgets for the Phase 3 frame pipeline measurements.

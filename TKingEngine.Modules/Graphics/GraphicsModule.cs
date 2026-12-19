@@ -7,7 +7,6 @@ using TKingEngine.API.Module.Graphics;
 using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Window.Contracts;
-using TKingEngine.Modules.Shader.Contracts;
 using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;

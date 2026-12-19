@@ -59,7 +59,7 @@ TKingEngine.API.csproj            → OutputItemType="Analyzer"
 TKingEngine.Internal.csproj       → OutputItemType="Analyzer"
 TKingEngine.Composition.csproj    → OutputItemType="Analyzer"
 TKingEngine.Core.csproj           → OutputItemType="Analyzer"
-TKingEngine.Graphics.csproj       → OutputItemType="Analyzer"
+TKingEngine.Neutral.csproj        → OutputItemType="Analyzer"
 TKingEngine.Infrastructure.csproj → OutputItemType="Analyzer"
 TKingEngine.Modules.csproj        → OutputItemType="Analyzer"
 TKingEngine.Root.csproj           → OutputItemType="Analyzer"
@@ -77,7 +77,7 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 | 🔒 `TKingEngine.Internal` | Schichtrichtung, Namespace-Besitz |
 | 📜 `TKingEngine.Composition` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
 | 🧠 `TKingEngine.Core` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
-| 🖌️ `TKingEngine.Graphics` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
+| 🖌️ `TKingEngine.Neutral` | Backend-Leak, Schichtrichtung, Namespace-Besitz |
 | 🛠️ `TKingEngine.Infrastructure` | Schichtrichtung, Namespace-Besitz |
 | 📦 `TKingEngine.Modules` | Modulgrenzen, Facade-Grenzen, Facade-Ownership, Modul-/Backend-Contract-Auflösung, fremde Freigabe, Worker-Scheduling, Backend-Leak, Schichtrichtung, Namespace-Besitz |
 | 🚀 `TKingEngine.Root` | Root-Zugriff, Root-Freigabe, Service-Contract-Registrierung, Backend-Leak, Namespace-Besitz |
@@ -953,7 +953,7 @@ TKingEngine.API.csproj
 TKingEngine.Internal.csproj
 TKingEngine.Composition.csproj
 TKingEngine.Core.csproj
-TKingEngine.Graphics.csproj
+TKingEngine.Neutral.csproj
 TKingEngine.Infrastructure.csproj
 TKingEngine.Modules.csproj
 TKingEngine.Root.csproj
@@ -974,13 +974,13 @@ TKingEngine.Internal/Shader/Binary/IShaderBinarySource.cs
 ### 🧪 Prüfungen
 
 ```text
-TKingEngine.Test/Architecture/ModuleBoundaryAnalyzerTests.cs
-TKingEngine.Test/Architecture/ArchitectureBoundaryAnalyzerTests.cs
-TKingEngine.Test/Architecture/LayerConcordanceAnalyzerTests.cs
-TKingEngine.Test/Architecture/KeeperArchitectureTests.cs
-TKingEngine.Test/Architecture/ProjectPurityArchitectureTests.cs
-TKingEngine.Test/Architecture/ModuleBoundaryArchitectureTests.cs
-TKingEngine.Test/Architecture/EngineOrchestratorLifecycleTests.cs
+TKingEngine.Tests/Architecture/ModuleBoundaryAnalyzerTests.cs
+TKingEngine.Tests/Architecture/ArchitectureBoundaryAnalyzerTests.cs
+TKingEngine.Tests/Architecture/LayerConcordanceAnalyzerTests.cs
+TKingEngine.Tests/Architecture/KeeperArchitectureTests.cs
+TKingEngine.Tests/Architecture/ProjectPurityArchitectureTests.cs
+TKingEngine.Tests/Architecture/ModuleBoundaryArchitectureTests.cs
+TKingEngine.Tests/Architecture/EngineOrchestratorLifecycleTests.cs
 ```
 
 ---

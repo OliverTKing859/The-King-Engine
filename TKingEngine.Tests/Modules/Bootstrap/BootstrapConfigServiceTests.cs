@@ -2,7 +2,7 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.Modules.Configuration;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Bootstrap;
+namespace TKingEngine.Tests.Modules.Bootstrap;
 
 /// <summary>
     ///     Verifies that <see cref="ConfigurationBootstrapLoader"/> correctly loads and merges

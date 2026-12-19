@@ -9,7 +9,7 @@ using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using Xunit;
 
-namespace TKingEngine.Test.Core.Threading;
+namespace TKingEngine.Tests.Core.Threading;
 
 public sealed class RenderThreadRuntimeTests
 {

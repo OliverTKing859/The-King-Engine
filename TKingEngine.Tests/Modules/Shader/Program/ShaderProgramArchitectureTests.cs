@@ -5,7 +5,7 @@ using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Registry;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.Program;
+namespace TKingEngine.Tests.Modules.Shader.Program;
 
 public sealed class ShaderProgramArchitectureTests
 {

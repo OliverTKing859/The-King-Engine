@@ -13,8 +13,6 @@ using TKingEngine.Internal.Configuration;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Internal.Core.Threading;
 
-using TKingEngine.Modules.Configuration.Contracts;
-
 namespace TKingEngine.Modules.Configuration;
 
 /// <summary>Owns technical configuration loading, reload and persistence coordination.</summary>

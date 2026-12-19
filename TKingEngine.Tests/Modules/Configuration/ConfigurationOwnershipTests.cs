@@ -1,9 +1,8 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.Modules.Configuration;
-using TKingEngine.Modules.Configuration;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Configuration;
+namespace TKingEngine.Tests.Modules.Configuration;
 
 /// <summary>
 ///     Verifies that engine-owned configuration and game-owned configuration are separated by

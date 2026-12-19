@@ -7,7 +7,7 @@ using TKingEngine.Core.Services;
 using TKingEngine.Core.Orchestrator;
 using Xunit;
 
-namespace TKingEngine.Test.Architecture;
+namespace TKingEngine.Tests.Architecture;
 
 public sealed class EngineOrchestratorLifecycleTests
 {

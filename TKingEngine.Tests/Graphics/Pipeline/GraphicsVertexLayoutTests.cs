@@ -3,7 +3,7 @@ using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.Neutral.Graphics.Pipeline;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Pipeline;
+namespace TKingEngine.Tests.Graphics.Pipeline;
 
 /// <summary>
 ///     Unit tests for <see cref="GraphicsVertexLayout"/> construction, equality,

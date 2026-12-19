@@ -4,7 +4,6 @@ using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;

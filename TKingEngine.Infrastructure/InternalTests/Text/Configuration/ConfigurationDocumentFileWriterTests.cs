@@ -3,7 +3,7 @@ using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Text.Formats.TOML;
 using Xunit;
 
-namespace TKingEngine.Test.Infrastructure.Text.Configuration;
+namespace TKingEngine.Tests.Infrastructure.Text.Configuration;
 
 public sealed class ConfigurationDocumentFileWriterTests : IDisposable
 {

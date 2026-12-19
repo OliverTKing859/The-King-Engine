@@ -5,7 +5,7 @@ using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Services;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Composition;
+namespace TKingEngine.Tests.Modules.Composition;
 
 public sealed class ModuleDependencyPlannerTests
 {

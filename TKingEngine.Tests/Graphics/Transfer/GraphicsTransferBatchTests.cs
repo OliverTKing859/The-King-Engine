@@ -7,7 +7,7 @@ using TKingEngine.Neutral.Graphics.Transfer;
 
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Transfer
+namespace TKingEngine.Tests.Graphics.Transfer
 {
     /// <summary>
     ///     Unit tests for <see cref="GraphicsTransferBatch"/> and <see cref="GraphicsTransferFence"/>

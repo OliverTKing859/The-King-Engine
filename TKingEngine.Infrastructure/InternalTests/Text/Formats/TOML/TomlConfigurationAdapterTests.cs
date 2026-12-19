@@ -4,7 +4,7 @@ using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Text.Formats.TOML;
 using Xunit;
 
-namespace TKingEngine.Test.Infrastructure.Text.Formats.TOML;
+namespace TKingEngine.Tests.Infrastructure.Text.Formats.TOML;
 
 public sealed class TomlConfigurationAdapterTests
 {

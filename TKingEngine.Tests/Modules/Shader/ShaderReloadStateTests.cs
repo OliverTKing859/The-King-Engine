@@ -4,7 +4,7 @@ using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Source;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader;
+namespace TKingEngine.Tests.Modules.Shader;
 
 public sealed class ShaderReloadStateTests
 {

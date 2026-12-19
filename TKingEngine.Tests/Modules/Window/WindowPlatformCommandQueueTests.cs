@@ -10,7 +10,7 @@ using TKingEngine.Modules.Window.Platform;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Window;
+namespace TKingEngine.Tests.Modules.Window;
 
 public sealed class WindowPlatformCommandQueueTests
 {

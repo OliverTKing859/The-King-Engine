@@ -12,7 +12,7 @@ using TKingEngine.Modules.Renderer.Overlay;
 
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Renderer
+namespace TKingEngine.Tests.Modules.Renderer
 {
     /// <summary>
     ///     Verifies the buffer-reuse pool behavior of <see cref="OverlayGpuResources"/>.

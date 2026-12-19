@@ -1,6 +1,6 @@
 using TKingEngine.Internal.Core.Diagnostics;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 /// <summary>
 ///     Test double for <see cref="IEngineDiagnosticsSink"/> that delegates to

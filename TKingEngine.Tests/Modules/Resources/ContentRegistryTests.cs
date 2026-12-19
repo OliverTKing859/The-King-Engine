@@ -5,7 +5,7 @@ using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Resources;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Resources;
+namespace TKingEngine.Tests.Modules.Resources;
 
 public class ContentRegistryTests
 {

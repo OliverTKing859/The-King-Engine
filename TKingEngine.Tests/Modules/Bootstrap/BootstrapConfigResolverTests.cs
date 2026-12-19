@@ -3,7 +3,7 @@ using TKingEngine.Internal.Configuration;
 using TKingEngine.Modules.Configuration;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Bootstrap;
+namespace TKingEngine.Tests.Modules.Bootstrap;
 
 /// <summary>
 ///     Verifies that <see cref="ConfigurationProviderResolver"/> maps configuration

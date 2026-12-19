@@ -1,6 +1,6 @@
 using Xunit;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 [Collection("Microbenchmarks")]
 public sealed class FrameLatencySampleCollectorTests

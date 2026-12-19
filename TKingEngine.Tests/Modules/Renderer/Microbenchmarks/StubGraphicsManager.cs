@@ -9,12 +9,9 @@ using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Modules.Graphics.Contracts;
 
-namespace TKingEngine.Test.Modules.Renderer.Microbenchmarks;
+namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 
 /// <summary>
 ///     Minimal stub IGraphicsManager for use in Render thread integration tests.

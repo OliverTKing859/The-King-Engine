@@ -1,4 +1,4 @@
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 /// <summary>
 ///     Statistics computed from a <see cref="FrameLatencySampleCollector"/> sample set.

@@ -3,7 +3,7 @@ using TKingEngine.Internal.Core.Threading;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Threading;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Threading;
 
 /// <summary>
 ///     CPU microbenchmarks for <see cref="EngineThreadingContext"/> role scope operations.

@@ -5,7 +5,7 @@ using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Modules.Input.Device;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Window;
+namespace TKingEngine.Tests.Modules.Window;
 
 public sealed class InputPlatformBoundaryTests
 {

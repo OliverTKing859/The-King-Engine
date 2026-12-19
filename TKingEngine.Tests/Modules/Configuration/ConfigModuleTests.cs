@@ -2,14 +2,13 @@ using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
 using TKingEngine.Core.Services;
 using TKingEngine.Modules.Configuration;
-using TKingEngine.Modules.Configuration;
 using TKingEngine.Modules.Configuration.Facade;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;
 using Xunit;
 using TKingEngine.Modules.Configuration.State;
 
-namespace TKingEngine.Test.Modules.Configuration;
+namespace TKingEngine.Tests.Modules.Configuration;
 
 public sealed class ConfigModuleTests
 {

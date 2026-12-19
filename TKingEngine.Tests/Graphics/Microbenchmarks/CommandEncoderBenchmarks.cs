@@ -8,11 +8,11 @@ using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
-using TKingEngine.Test.Core.Microbenchmarks;
+using TKingEngine.Tests.Core.Microbenchmarks;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Graphics.Microbenchmarks;
+namespace TKingEngine.Tests.Graphics.Microbenchmarks;
 
 /// <summary>
 ///     CPU microbenchmarks for <see cref="RecordingGraphicsCommandEncoder"/> and

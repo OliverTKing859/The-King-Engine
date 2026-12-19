@@ -2,7 +2,7 @@ using TKingEngine.Internal.Core.Frame;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.FrameContext;
+namespace TKingEngine.Tests.Core.Microbenchmarks.FrameContext;
 
 /// <summary>
 ///     CPU microbenchmarks for <see cref="TKingEngine.Internal.Core.Frame.FrameContext"/>

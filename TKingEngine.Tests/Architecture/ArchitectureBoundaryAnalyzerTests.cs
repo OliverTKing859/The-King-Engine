@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Emit;
 using TKingEngine.Keeper;
 using Xunit;
 
-namespace TKingEngine.Test.Architecture;
+namespace TKingEngine.Tests.Architecture;
 
 public sealed class ArchitectureBoundaryAnalyzerTests
 {
@@ -588,7 +588,7 @@ public sealed class ArchitectureBoundaryAnalyzerTests
                 {
                     string name = AssemblyName.GetAssemblyName(path).Name ?? string.Empty;
                     if (name == targetAssembly
-                        || name is "TKingEngine.Modules" or "TKingEngine.Test")
+                        || name is "TKingEngine.Modules" or "TKingEngine.Tests")
                         return false;
                     return !gameCompilation
                         || name is "TKingEngine.API" or "TKingEngine.Mathematics" or "TKingEngine.Root";

@@ -1,4 +1,4 @@
-namespace TKingEngine.Test.Core.Microbenchmarks;
+namespace TKingEngine.Tests.Core.Microbenchmarks;
 
 /// <summary>
 ///     CPU timing and allocation measurement utility for engine microbenchmarks.

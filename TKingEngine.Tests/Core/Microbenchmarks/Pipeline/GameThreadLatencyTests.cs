@@ -11,7 +11,7 @@ using TKingEngine.Modules.Time.State;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 /// <summary>
 ///     Game Thread elapsed-time measurements using real <see cref="GameThreadRuntime"/> infrastructure.

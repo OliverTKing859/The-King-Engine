@@ -12,7 +12,7 @@ using TKingEngine.Neutral.Graphics.Transfer;
 
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Commands
+namespace TKingEngine.Tests.Graphics.Commands
 {
     public sealed class RecordingGraphicsCommandEncoderTests
     {

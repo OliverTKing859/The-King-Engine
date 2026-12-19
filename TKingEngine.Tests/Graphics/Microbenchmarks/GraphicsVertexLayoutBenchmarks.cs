@@ -1,11 +1,11 @@
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.Neutral.Graphics.Pipeline;
-using TKingEngine.Test.Core.Microbenchmarks;
+using TKingEngine.Tests.Core.Microbenchmarks;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Graphics.Microbenchmarks;
+namespace TKingEngine.Tests.Graphics.Microbenchmarks;
 
 /// <summary>
 ///     CPU microbenchmarks for <see cref="GraphicsVertexLayout"/> construction,

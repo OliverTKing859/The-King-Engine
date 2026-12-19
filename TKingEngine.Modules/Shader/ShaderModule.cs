@@ -3,8 +3,6 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using IShader = TKingEngine.API.Module.Shader.IShader;
 
 using TKingEngine.Internal.Assets;
-using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
 using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Core.Module;

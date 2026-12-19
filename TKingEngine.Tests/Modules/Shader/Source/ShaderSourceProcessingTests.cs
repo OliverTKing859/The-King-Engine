@@ -3,7 +3,7 @@ using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Modules.Shader.Source;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.Source;
+namespace TKingEngine.Tests.Modules.Shader.Source;
 
 public sealed class ShaderSourceProcessingTests
 {

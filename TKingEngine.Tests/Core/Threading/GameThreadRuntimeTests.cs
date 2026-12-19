@@ -18,7 +18,7 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 using TKingEngine.Modules.Time.State;
 using Xunit;
 
-namespace TKingEngine.Test.Core.Threading;
+namespace TKingEngine.Tests.Core.Threading;
 
 public sealed class GameThreadRuntimeTests
 {

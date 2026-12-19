@@ -2,7 +2,7 @@ using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.UI.Manager;
 using Xunit;
 
-namespace TKingEngine.Test.Core.Diagnostics;
+namespace TKingEngine.Tests.Core.Diagnostics;
 
 /// <summary>
 ///     Verifies that the UI manager depends on the <see cref="IEngineDiagnosticsSink"/>

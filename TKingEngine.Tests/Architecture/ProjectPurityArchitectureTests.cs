@@ -1,7 +1,7 @@
 using System.Xml.Linq;
 using Xunit;
 
-namespace TKingEngine.Test.Architecture;
+namespace TKingEngine.Tests.Architecture;
 
 /// <summary>
 ///     🧪 Purity architecture tests for the non-runtime engine projects.

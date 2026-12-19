@@ -9,9 +9,6 @@ using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Modules.Assets.Loader;
-using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Modules.Graphics.Contracts;
 
 using TKingEngine.Modules.Shader.Loader;
@@ -28,7 +25,7 @@ using ApiVariant = TKingEngine.API.Module.Shader.IShaderProgramVariant;
 using ApiVariantDefinition = TKingEngine.API.Module.Shader.ShaderProgramVariantDefinition;
 using ApiVariantId = TKingEngine.API.Module.Shader.ShaderProgramVariantId;
 
-namespace TKingEngine.Test.Modules.Shader;
+namespace TKingEngine.Tests.Modules.Shader;
 
 /// <summary>
 ///     Tests for the shader hot-reload coordinator, shader-loader reload path, and

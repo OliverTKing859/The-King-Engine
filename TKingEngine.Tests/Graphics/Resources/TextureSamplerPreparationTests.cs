@@ -1,7 +1,7 @@
 using TKingEngine.Modules.Texture.Manager;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Resources;
+namespace TKingEngine.Tests.Graphics.Resources;
 
 public sealed class TextureSamplerPreparationTests
 {

@@ -4,7 +4,7 @@ using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.Compiler;
+namespace TKingEngine.Tests.Modules.Shader.Compiler;
 
 public sealed class ShaderCompilerContractTests
 {

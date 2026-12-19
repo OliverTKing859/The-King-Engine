@@ -5,7 +5,7 @@ using TKingEngine.Infrastructure.Logger;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Diagnostics;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Diagnostics;
 
 /// <summary>
 ///     CPU microbenchmarks for <see cref="LoggerBase.IsEnabled"/> and the interpolated

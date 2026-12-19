@@ -1,6 +1,3 @@
-using TKingEngine.Internal.Window.Device;
-using TKingEngine.Mathematics.Albredo.Vector2;
-
 using EngineWindowDevice = TKingEngine.Internal.Window.Device.IWindowDevice;
 using Vec2I = TKingEngine.Mathematics.Albredo.Vector2.Vec2I<int>;
 

@@ -7,7 +7,7 @@ using Microsoft.CodeAnalysis.Emit;
 using TKingEngine.Keeper;
 using Xunit;
 
-namespace TKingEngine.Test.Architecture;
+namespace TKingEngine.Tests.Architecture;
 
 public sealed class LayerConcordanceAnalyzerTests
 {
@@ -273,7 +273,7 @@ public sealed class LayerConcordanceAnalyzerTests
                     string name = AssemblyName.GetAssemblyName(path).Name ?? string.Empty;
                     return name is not "TKingEngine.Modules"
                         and not "TKingEngine.Root"
-                        and not "TKingEngine.Test";
+                        and not "TKingEngine.Tests";
                 }
                 catch (BadImageFormatException)
                 {

@@ -2,7 +2,7 @@ using TKingEngine.Internal.Core.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.Microbenchmarks.Pipeline;
+namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
 /// <summary>
 ///     Tests that verify Platform diagnostics fields are correctly published

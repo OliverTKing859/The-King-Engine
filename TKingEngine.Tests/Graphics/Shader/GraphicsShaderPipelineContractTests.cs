@@ -5,7 +5,7 @@ using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Shader;
+namespace TKingEngine.Tests.Graphics.Shader;
 
 public sealed class GraphicsShaderPipelineContractTests
 {

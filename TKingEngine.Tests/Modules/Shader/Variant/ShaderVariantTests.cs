@@ -6,7 +6,7 @@ using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Variant;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Shader.Variant;
+namespace TKingEngine.Tests.Modules.Shader.Variant;
 
 public sealed class ShaderVariantTests
 {

@@ -4,7 +4,7 @@ using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.Modules.Assets.Loader;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Assets;
+namespace TKingEngine.Tests.Modules.Assets;
 
 /// <summary>
 ///     Integration tests for asset mount registration and resolution behaviour in
@@ -556,7 +556,7 @@ public sealed class EngineShaderMountTests : IDisposable
     public void EngineAssetRoot_IsInTestOutputDirectory_WhenBuildPropagates()
     {
         // The TKingEngine.Assets.csproj copies engine-assets/ to the output directory.
-        // Since TKingEngine.Test references TKingEngine.Root, the SDK propagates it.
+        // Since TKingEngine.Tests references TKingEngine.Root, the SDK propagates it.
         // This test validates that the build output contains the engine shaders.
         string outputDir     = AppContext.BaseDirectory;
         string engineAssetsDir = Path.Combine(outputDir, "engine-assets");

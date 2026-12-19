@@ -4,7 +4,7 @@ using TKingEngine.Modules.Resources;
 using TKingEngine.Modules.Resources.Registry;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Resources;
+namespace TKingEngine.Tests.Modules.Resources;
 
 public class WorldBlockSessionTests
 {

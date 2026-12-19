@@ -1,12 +1,9 @@
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
-using TKingEngine.Modules.Graphics.Contracts;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Mesh;
+namespace TKingEngine.Tests.Modules.Mesh;
 
 /// <summary>
 ///     Unit tests for <see cref="MeshVertexLayout"/> stride calculation,

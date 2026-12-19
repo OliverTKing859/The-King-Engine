@@ -10,7 +10,7 @@ using TKingEngine.Modules.Renderer.Submission;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Core.GcAllocation;
+namespace TKingEngine.Tests.Core.GcAllocation;
 
 /// <summary>
 ///     Stage 2 baseline measurements.

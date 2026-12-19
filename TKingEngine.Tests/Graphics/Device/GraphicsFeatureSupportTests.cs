@@ -1,7 +1,7 @@
 using TKingEngine.Neutral.Graphics.Device;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Device
+namespace TKingEngine.Tests.Graphics.Device
 {
     public sealed class GraphicsFeatureSupportTests
     {

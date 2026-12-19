@@ -10,16 +10,14 @@ using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Internal.Shader.Binary;
-using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Renderer.Submission;
 using TKingEngine.Neutral.Graphics.Pipeline;
-using TKingEngine.Test.Core.Microbenchmarks;
+using TKingEngine.Tests.Core.Microbenchmarks;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace TKingEngine.Test.Modules.Renderer.Microbenchmarks;
+namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 
 /// <summary>
 ///     CPU microbenchmarks for <see cref="RendererManager"/> and

@@ -1,7 +1,7 @@
 ﻿using TKingEngine.Modules.Configuration;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Configuration;
+namespace TKingEngine.Tests.Modules.Configuration;
 
 /// <summary>
 ///     Verifies automatic configuration folder discovery without relying on the developer's

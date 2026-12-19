@@ -1,5 +1,3 @@
-using TKingEngine.Core.Module;
-
 namespace TKingEngine.Core.Module.Lifecycle
 {
     /// <summary>

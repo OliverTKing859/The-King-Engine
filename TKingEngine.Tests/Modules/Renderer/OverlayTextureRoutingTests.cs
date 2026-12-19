@@ -1,7 +1,7 @@
 using TKingEngine.Internal.Core.Overlay;
 using Xunit;
 
-namespace TKingEngine.Test.Modules.Renderer;
+namespace TKingEngine.Tests.Modules.Renderer;
 
 /// <summary>
 ///     Verifies the overlay draw command texture handle semantics and the

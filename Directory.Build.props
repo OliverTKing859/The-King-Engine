@@ -12,7 +12,7 @@
        beim Build überhaupt ausgelöst wird (dotnet/roslyn#41640). Sie aktiviert
        zugleich CS1591 als Warnung für fehlende XML-Dokumentation öffentlich sichtbarer
        Programmelemente – der gewünschte Mechanismus der TKE-Doku-Pflicht.
-       TKingEngine.Test ist ausgenommen: Testklassen sind kein dokumentationspflichtiger
+       TKingEngine.Tests ist ausgenommen: Testklassen sind kein dokumentationspflichtiger
        Surface-Teil der Engine; die IDE erkennt IDE0005 dort weiterhin automatisch.
     ════════════════════════════════════════════════════════════════════════════════
   -->
@@ -24,7 +24,7 @@
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'TKingEngine.Test'">
+  <PropertyGroup Condition="'$(MSBuildProjectName)' != 'TKingEngine.Tests'">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
 
@@ -36,7 +36,7 @@
     InternalsVisibleTo auf internal-Typen zugreifen können. Sie sind ausschließlich
     im Test-Build aktiv (IncludeInternalTests=true) und niemals im regulären
     Produktions-/Release-Build enthalten. Public-API-, Integrations- und
-    Architekturtests verbleiben im Projekt TKingEngine.Test.
+    Architekturtests verbleiben im Projekt TKingEngine.Tests.
     ════════════════════════════════════════════════════════════════════════════════
   -->
   <PropertyGroup>

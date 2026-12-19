@@ -1,7 +1,7 @@
 using TKingEngine.Neutral.Graphics.Buffer;
 using Xunit;
 
-namespace TKingEngine.Test.Graphics.Resources
+namespace TKingEngine.Tests.Graphics.Resources
 {
     public sealed class GraphicsBufferDescriptorTests
     {

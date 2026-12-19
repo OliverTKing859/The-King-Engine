@@ -1,7 +1,7 @@
 using TKingEngine.Internal.Core.Diagnostics;
 using Xunit;
 
-namespace TKingEngine.Test.Core.Diagnostics;
+namespace TKingEngine.Tests.Core.Diagnostics;
 
 public sealed class EngineDiagnosticsSinkTests
 {
