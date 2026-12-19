@@ -26,7 +26,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />
+    <ProjectReference Include="..\TKingEngine.Neutral\TKingEngine.Neutral.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
                       OutputItemType="Analyzer"
@@ -39,4 +39,8 @@
     <Folder Include="ImGui\Panels\RightWing\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- R4/R5: einzige erlaubte IVT-Ausnahme (Tests/Keeper). Hauptschichten: kein gegenseitiges IVT. -->
+    <InternalsVisibleTo Include="TKingEngine.Tests" />
+  </ItemGroup>
 </Project>

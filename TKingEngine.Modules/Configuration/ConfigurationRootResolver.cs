@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Configuration;
 ///         are ambiguous and reported as an error instead of being guessed.
 ///     </para>
 /// </remarks>
-internal sealed class ConfigurationRootResolver
+public sealed class ConfigurationRootResolver
 {
     private const string EngineAssetFolder = "engine-assets";
     private const string OptionsFolderName = "options";

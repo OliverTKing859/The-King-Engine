@@ -6,7 +6,7 @@ namespace TKingEngine.Internal.Texture.Data
     /// <summary>
     /// Internal logical texture representation. GPU resources are owned by TextureManager.
     /// </summary>
-    internal sealed class Texture
+    public sealed class Texture
     {
         public Texture(
             string name,
@@ -48,8 +48,8 @@ namespace TKingEngine.Internal.Texture.Data
 
         public uint MipLevels { get; }
 
-        public TextureFilter Filter { get; internal set; }
+        public TextureFilter Filter { get; set; }
 
-        internal ReadOnlyMemory<byte> Data { get; }
+        public ReadOnlyMemory<byte> Data { get; }
     }
 }

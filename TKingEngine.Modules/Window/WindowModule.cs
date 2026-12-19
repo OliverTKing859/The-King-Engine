@@ -99,7 +99,7 @@ namespace TKingEngine.Modules.Window
     ///         <seealso cref="WindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class WindowModule : IModule,
+    internal sealed class WindowModule : IModule, IBackendServiceRegistrar,
         IWindowInputContract,
         ICursorWindowContract,
         IGraphicsWindowContract,
@@ -215,6 +215,9 @@ namespace TKingEngine.Modules.Window
         ///     🏗️ Intentionally skipped because the window subsystem requires no
         ///     early buffer allocations or pre-initialization.
         /// </remarks>
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IWindowBackendServices>(new TKingEngine.Infrastructure.Window.Backend.Services.WindowBackendServices());
+
         public void Build()
         {
             _logger.Debug(

@@ -1,15 +1,13 @@
 using TKingEngine.API.Core.Engine;
 using TKingEngine.API.Core.Game;
-using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Root.Logging;
 
 namespace TKingEngine.Root;
 
 /// <summary>Public engine entry that ignites and runs one game runtime.</summary>
 /// <remarks>
-/// The igniter implements the game-facing startup contract, selects the engine logging
-/// baseline, then delegates startup to <see cref="EngineBootstrap"/>.
-/// It does not construct module implementations or own their resources.
+/// The igniter implements the game-facing startup contract and delegates startup to
+/// <see cref="EngineBootstrap"/>. It does not construct module implementations, create the
+/// logger, or own runtime resources; logger creation and visibility belong to Composition.
 /// </remarks>
 public sealed class EngineIgniter : IEngineStartup
 {
@@ -26,7 +24,6 @@ public sealed class EngineIgniter : IEngineStartup
         if (game is IGameConfigurable configurable)
             configurable.Configure(gameConfig);
 
-        ILogger logger = EngineLoggingFactory.CreateDevelopmentLogger();
-        new EngineBootstrap(logger).Run(game, gameConfig);
+        new EngineBootstrap().Run(game, gameConfig);
     }
 }

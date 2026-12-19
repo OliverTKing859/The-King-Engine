@@ -1,7 +1,7 @@
 namespace TKingEngine.Internal.Core.Threading;
 
 /// <summary>Identifies a TKE logical execution and ownership role.</summary>
-internal enum ThreadRole
+public enum ThreadRole
 {
     Unknown = 0,
     Platform = 1,

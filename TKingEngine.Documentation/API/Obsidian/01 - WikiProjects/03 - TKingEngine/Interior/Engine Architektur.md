@@ -1,6 +1,6 @@
 ---
 Datum: 01.08.2026
-Aktualisiert: 14.12.2026
+Aktualisiert: 19.12.2026 – API-Start-Fassade, Runtime-Contracts, IVT-Regel (nur Tests/Keeper), Neutral-Namensraum
 Siehe auch:
   - "[[Engine Emoji Vokabular]]"
   - "[[Engine Lifecycle]]"
@@ -34,8 +34,8 @@ Dadurch weiß jeder Bereich nur über die Verantwortlichkeiten, die er tatsächl
 ```mermaid
 flowchart TD
     App["🎮 Client Application"]
-    Entry["🚀 Engine Entry Interface"]
-    Root["🚀 TKE.Root — EngineIgniter"]
+    Entry["🗝️ EngineStartup (TKE.API) — öffentliche Start-Fassade"]
+    Root["🚀 TKE.Root — EngineIgniter (intern)"]
     Comp["🧩 TKE.Composition — Module Composition Root"]
     Modules["📦 Engine Modules"]
     Runtime["🏃 Engine Runtime"]
@@ -103,29 +103,53 @@ Es baut seine internen Komponenten selbst und kapselt sie nach außen über eine
 
 # 🚀 2. Engine Entry & Startup
 
-Der Einstieg liegt in der Client-Anwendung. Das Spiel übergibt seine Spielimplementierung an den öffentlichen Engine-Einstieg; die Engine übernimmt ab diesem Punkt die Kontrolle über Aufbau und Betrieb.
+Der Einstieg liegt in der Client-Anwendung. Das Spiel übergibt seine Spielimplementierung an die **öffentliche API-Start-Fassade** `EngineStartup`; die Engine übernimmt ab diesem Punkt die Kontrolle über Aufbau und Betrieb.
 
 ```text
 🎮 Application Main
       ↓
-🚀 EngineIgniter.Ignite(game, config?)
+🗝️ EngineStartup.Start(game, config?)          (TKE.API — öffentliche Fassade)
       ↓
-🧩 EngineCompositionBuilder.Build(game, config)
+🚀 EngineIgniter.Start(game, config)            (TKE.Root — interne Runtime-Implementierung
+      ↓                                          von IEngineStartup, zur Laufzeit aufgelöst)
+🧩 EngineComposition.Compose(game, config)
       ↓
-📦 ModuleRegistration + ModuleDependencyPlanner
+🏗️ EngineCompositionBuilder.Build(game, config)
+      ├── 🖨️ Logger-Erzeugung (ConsoleLoggerFactory) + EngineLoggerVisible.toml
+      ├── 🧭 ConfigurationBootstrap (Roots, Boot-Merge, Provider-Auswahl)
+      ├── ⚙️ EngineRuntimeCreation (Core-Factory: IEngineRuntimeFactory)
+      ├── 📦 ModuleRegistration + ModuleDependencyPlanner
+      ├── 🧺 ServiceRegistration (Backend-Registrierung owner-seitig)
       ↓
 ⚙️ Core.EngineOrchestrator + EngineLoop
       ↓
 🪟 Plattformbetrieb bis Shutdown
 ```
 
+Die API-Fassade referenziert Root **nicht** compile-seitig: Sie löst den öffentlichen
+Startvertrag `IEngineStartup` zur Laufzeit aus der deployten Engine-Runtime-Assembly
+(`TKingEngine.Root`) auf. Das Spiel kennt damit weder Root noch interne
+Bootstrap-Implementierungen; `TKE.Root` bleibt interne Engine-Schicht.
+
 ### Verantwortlichkeiten
 
-**🚀 `EngineIgniter` / `IEngineStartup`**
-`EngineIgniter` ist der öffentliche Root-Einstieg und implementiert den API-Vertrag `IEngineStartup`. Ein Spiel kann optional `IGameConfigurable` vor der Composition erhalten; der Igniter baut keine Module selbst.
+**🗝️ `EngineStartup` (TKE.API)**
+Öffentliche Start-Fassade. Sie nimmt `IGame` (optional `GameConfig`) entgegen und
+reicht sie an die Runtime-Implementierung des Startvertrags weiter. Sie ist bewusst
+implementierungsfrei: keine Modul-, Logger- oder Runtime-Logik in der API.
+
+**🚀 `EngineIgniter` / `IEngineStartup` (TKE.Root, intern)**
+`EngineIgniter` ist die interne Root-Implementierung und implementiert den API-Vertrag
+`IEngineStartup`. Ein Spiel kann optional `IGameConfigurable` vor der Composition
+erhalten; der Igniter baut keine Module selbst und erzeugt keinen Logger mehr.
 
 **🧩 `TKE.Composition`**
-`EngineCompositionBuilder` bereitet Config-Provider über das Configuration-Modul vor, registriert Module und Engine-Services, führt den Core-Orchestrator durch die vorbereitenden Phasen und richtet den Runtime-/Shutdown-Handoff ein. Root referenziert keine Core-, Graphics- oder Module-Implementierungen.
+`EngineCompositionBuilder` koordiniert die Composition-Sequenz: Logger-Erzeugung und
+Boot-Sichtbarkeit (`EngineLoggerVisible.toml`), Configuration-Bootstrap, Runtime-
+Erzeugung über die Core-Factory, Modulregistrierung über die Modul-Entries,
+Service-Registrierung (Backend-Services owner-seitig via `IBackendServiceRegistrar`),
+Core-Orchestrator-Phasen und Runtime-/Shutdown-Handoff. Root referenziert keine
+Core-, Graphics-, Module- oder Infrastructure-Implementierungen.
 
 **🎮 Spielübergabe**
 Core erzeugt den `GameContext` als Implementierung des API-Vertrags. Das Spiel erhält zur Initialisierung die öffentlichen Facades, nicht Lifecycle-Verträge, Registries oder Backends. `GameLifecycleAdapter` bindet Game-Phasen an den Core-Loop.
@@ -143,17 +167,31 @@ Die Anzahl der Module wächst mit der Engine. Dieses Dokument beschreibt deshalb
 ### 📋 Kompositionsprinzip
 
 ```text
-🚀 Root.EngineIgniter
+🗝️ EngineStartup (API-Fassade) → 🚀 Root.EngineIgniter (intern)
       ↓
-🧩 EngineCompositionBuilder
-      ├── 🧭 Configuration-Modul: Roots, Boot-Merge, Provider-Auswahl
-      ├── 📦 ModuleRegistration → ModuleDependencyPlanner
-      ├── 🧺 ServiceRegistration
+🧩 EngineCompositionBuilder (koordiniert nur die Sequenz)
+      ├── 🖨️ Logger-Erzeugung + EngineLoggerVisible.toml (Boot-Sichtbarkeit)
+      ├── 🧭 ConfigurationBootstrap: Roots, Boot-Merge, Provider-Auswahl
+      ├── ⚙️ EngineRuntimeCreation: Core-Runtime über IEngineRuntimeFactory
+      ├── 📦 ModuleRegistration (Modul-Entries) → ModuleDependencyPlanner
+      ├── 🧺 ServiceRegistration (Runtime-Services; Backend owner-seitig)
+      ├── 🏗️ Pre-Runtime-Phasen (Build → Configure → Wire → Validate)
+      ├── 🏗️ EngineRuntimeWiring: Context + Loop + Game-Kontext
+      └── 🧹 CompositionCleanup: Rollback bei Fehler (AggregateException-Semantik)
       ↓
 ⚙️ Core.EngineOrchestrator
       ↓
 🏗️ Pre-Runtime Initialization
 ```
+
+Module werden ausschließlich über ihre provider-owned **Creation-Entries**
+(`<Domain>ModuleEntry.Create`) instanziert; die Modulklassen bleiben internal.
+Backend-Services registriert jedes Modul **selbst** über `IBackendServiceRegistrar`
+(owner-seitig); Composition ruft nur den Vertrag auf und referenziert keine
+Backend-Implementierungen. Die Core-Runtime (Orchestrator, Loop, Threading, Worker)
+wird über die **Runtime-Factory** (`IEngineRuntimeFactory`/`EngineRuntimeFactory`,
+Core) erzeugt und nur als Vertrag konsumiert; Lifecycle-, Threading-, Disposal- und
+Rollback-Semantik bleiben unverändert.
 
 Die Lifecycle-Prerequisites folgen einer Abhängigkeitskette von Grundlagen zu Verbrauchern:
 
@@ -329,53 +367,78 @@ Die Engine ist in klar getrennte Schichten organisiert. Jede Schicht besitzt ein
 flowchart TD
     App["🎮 Spiel / Client"]
     API["🗝️ API — öffentliche Verträge"]
-    Root["🚀 Root — EngineIgniter"]
+    Root["🚀 Root — EngineIgniter (intern)"]
     Modules["📦 Modules — Engine-Domänen"]
     Core["🧠 Core — Orchestrierung & Runtime"]
     Comp["🧩 Composition — Module Assembly"]
     Internal["🧱 Internal — interne Engine-Verträge"]
-    Graphics["🖌️ Graphics — backend-neutrale Grafikschicht"]
+    Neutral["🖌️ Neutral — backend-neutrale Graphics (Fachbereich Graphics)"]
     Infra["⚙️ Infrastructure — Plattform- & GPU-Backends"]
     Math["📐 Mathematics — Grundlagen"]
 
     App --> API
-    API --> Root
-    Root --> Assets
+    App --> Math
+    API --> Math
+    Root --> API
     Root --> Comp
-    Root --> Infra
     Root --> Internal
-    Comp --> Modules
+    Comp --> API
     Comp --> Core
     Comp --> Infra
-    Comp --> Graphics
     Comp --> Internal
+    Comp --> Modules
+    Modules --> API
     Modules --> Core
+    Modules --> Neutral
     Modules --> Infra
-    Modules --> Graphics
-    Infra --> Graphics
+    Modules --> Internal
+    Infra --> Neutral
     Infra --> Internal
     Core --> Internal
     Core --> API
     Internal --> Math
     Internal --> API
-    Graphics --> Math
+    Neutral --> Math
+    Neutral --> Internal
 ```
 
 | Schicht | Verantwortung |
 |---|---|
-| 🗝️ **API** | Öffentliche Verträge für Spiele und externe Consumer. Besitzt keine Behaviour. |
+| 🗝️ **API** | Öffentliche Verträge für Spiele und externe Consumer, inkl. Start-Fassade `EngineStartup`. Besitzt keine Behaviour und referenziert Root nicht. |
 | 🧱 **Internal** | Interne Verträge der Engine selbst; trennt öffentliche Nutzung von Engine-interner Kommunikation. |
-| 📐 **Mathematics** | Mathematische Grundlagen ohne Engine-Bezug. |
-| 🖌️ **Graphics** | Backend-neutrale Grafikabstraktion: Geräte, Ressourcen, Kommandos, Pipelines, Präsentation. |
-| ⚙️ **Infrastructure** | Konkrete Plattform- und GPU-Backends sowie Technologie-Wrapper. |
-| 🧩 **Composition** | Obere Integrationsschicht: Modulregistrierung, Service-Registrierung, Dependency-Planung und Runtime-Aufbau. |
-| 🧠 **Core** | Orchestrierung, Runtime-Ausführung, Zeit, Ereignisse, Threading; referenziert Internal, nicht Composition. |
-| 📦 **Modules** | Engine-Domänen, provider-owned Service-Verträge, Manager und Ressourcen; referenziert nicht Composition. |
-| 🚀 **Root** | `EngineIgniter` als öffentlicher Einstieg; nutzt Composition und referenziert nicht Modules, Graphics oder Core. |
+| 📐 **Mathematics** | Mathematische Grundlagen ohne Engine-Bezug; bewusst freigegebene Fachassembly, die Spiele direkt referenzieren dürfen. |
+| 🖌️ **Neutral** | Backend-neutrale Grafikabstraktion (Fachbereich `Graphics`): Geräte, Ressourcen, Kommandos, Pipelines, Präsentation. Projekt/Assembly heißen exakt `TKingEngine.Neutral`. |
+| ⚙️ **Infrastructure** | Konkrete Plattform- und GPU-Backends sowie Technologie-Wrapper; auch die Backend-Verträge und -Dienste (`Graphics.Backend`) und die Logger-Infrastruktur. |
+| 🧩 **Composition** | Obere Integrationsschicht: Modulregistrierung über Modul-Entries, Service-Registrierung, Dependency-Planung und Runtime-Aufbau über die Core-Factory. Referenziert Neutral nicht direkt. |
+| 🧠 **Core** | Orchestrierung, Runtime-Ausführung, Zeit, Ereignisse, Threading; Runtime-Contracts und Factory; referenziert Internal und API, nicht Composition. |
+| 📦 **Modules** | Engine-Domänen, provider-owned Service-Verträge, Creation-Entries, Manager und Ressourcen; owner-seitige Backend-Registrierung; referenziert nicht Composition. |
+| 🚀 **Root** | `EngineIgniter` als interne Runtime-Implementierung des Startvertrags; nutzt Composition und referenziert nicht Modules, Neutral, Core oder Infrastructure. |
 
-Die Richtung der Abhängigkeiten ist Teil der Architektur: höhere Schichten verwenden niedrigere, nie umgekehrt. Technologie entscheidet nicht über Engine-Konzepte; Backends implementieren sie.
+Die Richtung der Abhängigkeiten ist Teil der Architektur: höhere Schichten verwenden niedrigere, nie umgekehrt. Technologie entscheidet nicht über Engine-Konzepte; Backends implementieren sie. Die Compile-Richtung zwischen Neutral und Infrastructure ist `Infrastructure → Neutral` (Infrastructure implementiert die neutralen Abstraktionen); die Schichtlinie `Modules → Neutral → Infrastructure` beschreibt die Integrationsreihenfolge, keinen Zyklus.
 
 → Schichten, Namespaces, Assembly-Grenzen und Referenzgraph: [[Engine Schichtensystem]]
+
+## 🔐 Sichtbarkeit & Vertragsarchitektur
+
+Die Sichtbarkeitsgrenzen sind verbindliche Architektur und werden technisch erzwungen:
+
+* **`InternalsVisibleTo` ist ausschließlich für `TKingEngine.Tests` und
+  `TKingEngine.Keeper` zulässig.** Sämtliche Hauptschichten haben ein striktes
+  gegenseitiges IVT-Verbot; interne Produktionsimplementierungen bleiben `internal`.
+* **Assembly-übergreifende Zusammenarbeit läuft über explizite Verträge:**
+  public Modul-Contracts mit `ModuleContractPolicyAttribute`, public Creation-Entries
+  (`<Domain>ModuleEntry.Create`), `IBackendServiceRegistrar` (owner-seitige
+  Backend-Registrierung) und die Core-Runtime-Contracts
+  (`IEngineRuntimeFactory`, `IEngineOrchestratorContract`, `IEngineLoopContract`).
+* **Die öffentliche API exponiert keine Implementierungsdetails.** Die Shader-API ist
+  interfacebasiert (`IShaderProgram`/`IShaderProgramVariant`); mutable Runtime-Objekte
+  liegen modular intern.
+* **Hybrid-Testarchitektur:** Single-Assembly-Unit-Tests kompilieren in derselben
+  Produktions-Assembly (`InternalTests`, ohne IVT); Public-API-, Contract-,
+  Integrations- und Architekturtests liegen in `TKingEngine.Tests` (IVT-Ausnahme).
+  Testcode ist niemals Teil des Produktions-Builds.
+
+→ Details und Regelwerk: [[Engine Schichtensystem]] und [[Engine Keeper]]
 
 ---
 
@@ -455,6 +518,7 @@ Der Abbau wird durch die Kompositionswurzel koordiniert und läuft rückwärts z
 | 🧹 **Resource Ownership** | Besitz folgt der Domäne; Freigabe folgt dem Ausführungskontext; Schwestermodule bleiben unberührt. |
 | 🧵 **Thread-Aware Execution** | Arbeit ist an Ausführungskontexte gebunden; Phasen kennen ihren Kontext, Verstöße werden erkannt. |
 | 🔄 **Runtime Abstraction** | Die Laufzeit arbeitet gegen Verträge, nicht gegen konkrete Spiel- oder Subsystemimplementierungen. |
+| 🔒 **Visibility Boundaries** | Die Architektur bestimmt die Sichtbarkeit: IVT ist nur für Tests/Keeper zulässig, Hauptschichten bleiben ohne gegenseitige Freigaben, assemblyübergreifende Zusammenarbeit läuft über explizite Verträge. |
 | 🧩 **Extensibility** | Neue Domänen und Backends integrieren über Registrierung und Verträge, ohne Grundprinzipien zu ändern. |
 | 🛡️ **Architektur-Erzwingung** | Architekturgrenzen werden technisch geprüft: Verstöße verhindern den Build oder schlagen zur Laufzeit fehl. Das Regelwerk ist in [[Engine Keeper]] dokumentiert. |
 
@@ -467,6 +531,9 @@ Diese Punkte sind **keine etablierte Architektur**, sondern bekannte Grenzen des
 * **Der Einstieg ist an einen Fensterkontext gekoppelt.** Mehrere Fenster oder mehrere unabhängige Runtime-Kontexte sind im Lifecycle nicht als gleichwertige Konzepte modelliert.
 * **Fehlerisolation ist ungleichmäßig verteilt.** Modul-Phasen sind einzeln isoliert; die Freigabe registrierter Runtime-Systeme ist es nicht.
 * **Darstellungs- und Simulationsübergabe ist ein aktueller Zustand, kein gepufferter Austausch.** Die Engine übergibt den jeweils neuesten Zustand, ohne Mehrfach-Pufferung.
+* **`EngineDiagnosticsSink`/`EngineDiagnosticsStore` liegen als konkrete Klassen in `TKE.Internal`.** Der Owner der Implementierung ist zu klären (Vorschlag: Core); der Vertrag bleibt in Internal.
+* **Composition referenziert Infrastructure übergangsweise** für die Logger-Erzeugung (`ConsoleLoggerFactory`/`LoggerBootVisibility`); eine Contract-Lösung ist offen.
+* **`EngineCompositionBuilder`** koordiniert zwar nur noch die Sequenz (ausgelagerte Komponenten), die geplante gründliche Strukturbereinigung ist jedoch separates Vorhaben.
 
 ---
 

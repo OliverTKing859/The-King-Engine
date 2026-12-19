@@ -1,13 +1,12 @@
 ---
 Datum: 02.08.2026
-Aktualisiert: 19.12.2026 – Abhängigkeitsstand ab Commit `f9643cd` (Referenzkorrekturen `fe06dd3`, vollständiger IVT-Entzug)
+Aktualisiert: 19.12.2026 –-neutral-Assembly `TKingEngine.Neutral`; IVT nur für Tests/Keeper; Hybrid-Testarchitektur; Backend-Verträge in `TKE.Infrastructure`
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
   - "[[Engine Lifecycle]]"
   - "[[Engine Module Lifecycle]]"
   - "[[Engine Threading]]"
-  - "[[Vertragsentwurf Sichtbarkeit und Assembly-Isolation]]"
 tags:
   - Documentation
   - Engine
@@ -20,6 +19,24 @@ Architektur: "6.0"
 
 # Layers
 
+> **Verbindliche Regeln (19.12.2026):**
+>
+> - **Namensregel:** Das Neutral-Projekt und die Assembly heißen exakt
+>   `TKingEngine.Neutral`; `Graphics` ist ausschließlich Ordner/Fachbereich
+>   (`TKingEngine.Neutral/Graphics/…`). Projekt-/Assembly-Namen dürfen nicht durch den
+>   Fachbereich erweitert werden (`TKingEngine.Neutral.Graphics` ist unzulässig).
+>   Namespaces dürfen den Fachbereich ausdrücken (`TKingEngine.Neutral.Graphics.Device`),
+>   beginnen aber mit dem Assembly-Namen (TKE020).
+> - **IVT-Regel:** `InternalsVisibleTo` ist ausschließlich für `TKingEngine.Tests` und
+>   `TKingEngine.Keeper` zulässig. Für sämtliche Hauptschichten gilt ein striktes
+>   gegenseitiges IVT-Verbot; interne Produktionsimplementierungen bleiben intern und
+>   werden nicht allein für Tests öffentlich gemacht.
+> - **Hybrid-Testarchitektur:** Single-Assembly-Unit-Tests kompilieren in derselben
+>   Produktions-Assembly (Ordner `InternalTests`, bedingte Kompilierung über
+>   `IncludeInternalTests`; ohne IVT). Öffentliche API-, Contract-, Integrations- und
+>   Architekturtests verbleiben in `TKingEngine.Tests` und nutzen die IVT-Ausnahme.
+>   Testcode ist niemals Bestandteil des Produktions-/Release-Builds.
+
 Die TKingEngine ist in klar voneinander getrennte Runtime- und Build-Bereiche organisiert. Jeder Runtime-Layer besitzt eine definierte Verantwortung, eigene Sichtbarkeitsgrenzen und eine nachvollziehbare Abhängigkeitsrichtung. Build-Werkzeuge wie `TKingEngine.Keeper` prüfen diese Grenzen, sind aber kein Bestandteil der laufenden Engine.
 
 Mit **Architecture 4.0** wurde der bisherige `TKE.Abstraction`-Layer vollständig abgelöst und in zwei unterschiedliche Konzepte aufgeteilt:
@@ -31,7 +48,7 @@ Mit **Architecture 4.0** wurde der bisherige `TKE.Abstraction`-Layer vollständi
 
 Damit wird zwischen **öffentlicher Nutzung** und **interner Engine-Kommunikation** unterschieden.
 
-Die Modulregistrierung liegt in `TKE.Composition`, der einzigen Engine-Assembly mit direkter `ProjectReference` auf `TKE.Modules`. Root startet den Composition-Aufbau über `EngineIgniter`, besitzt aber keine direkte Module-, Graphics- oder Core-Abhängigkeit. Core und Modules referenzieren Composition nicht zurück. Module-zu-Modul-Abhängigkeiten werden als provider-owned Serviceverträge deklariert und durch den `ModuleDependencyPlanner` in eine Lifecycle-Reihenfolge gebracht.
+Die Modulregistrierung liegt in `TKE.Composition`, der einzigen Engine-Assembly mit direkter `ProjectReference` auf `TKE.Modules`. Der Game-Start erfolgt über die öffentliche API-Fassade `EngineStartup`; `TKE.Root` bleibt die interne Runtime-Implementierung des Startvertrags und besitzt keine direkte Module-, Graphics-, Core- oder Infrastructure-Abhängigkeit. Core und Modules referenzieren Composition nicht zurück. Module-zu-Modul-Abhängigkeiten werden als provider-owned Serviceverträge deklariert und durch den `ModuleDependencyPlanner` in eine Lifecycle-Reihenfolge gebracht.
 
 > **Grundprinzip:**  
 > Ein Typ soll nur dann `public` sein, wenn er außerhalb seiner zuständigen Engine-Assembly tatsächlich benötigt wird. Auch innerhalb öffentlicher Klassen müssen nicht automatisch alle Methoden öffentlich sein.
@@ -49,11 +66,11 @@ Der **API-Layer** stellt die öffentliche Vertragsschicht der TKingEngine dar. E
 ### Aktuelle Komponenten
 
 * Öffentliche Engine-Interfaces
-    
 * Öffentliche Verträge für Engine-Module
-    
 * Öffentliche Abstraktionen für externe Anwendungen
-    
+* `EngineStartup` — öffentliche Start-Fassade (`Start(IGame, GameConfig?)`); löst den
+  Engine-Start-Vertrag (`IEngineStartup`) zur Laufzeit aus der Engine-Runtime-Assembly
+  auf, ohne compile-seitige Referenz auf `TKE.Root`
 
 Der Layer soll grundsätzlich keine konkrete Engine-Implementierung enthalten.
 
@@ -82,13 +99,20 @@ Typen und Member sollen nur dann `public` sein, wenn sie tatsächlich Bestandtei
 
 Der **Composition-Layer** ist die obere Modul-Integrationsschicht. Er instanziiert und registriert Module, registriert ihre provider-owned Verträge und verbindet Core-Runtime, Infrastructure und Module zu einem lauffähigen Engine-Aufbau.
 
-Composition besitzt keine Modul-Domänenimplementierungen. Sie referenziert die Modul-Lifecycle-, Module-Context/Registry- und Backend-Service-Verträge aus Core und verbindet diese mit den konkreten Modulen. Provider-owned Modulverträge liegen im jeweils besitzenden Modulbereich und werden über `IModuleContext` aufgelöst. `IServiceContext` ist für Engine-/Backend-Dienste reserviert. `EngineCompositionBuilder` ist der konkrete Composition-Ablauf; `ModuleRegistration` und `ServiceRegistration` sind getrennte Registrierungsadapter.
+Composition besitzt keine Modul-Domänenimplementierungen. Sie referenziert die Modul-Lifecycle-, Module-Context/Registry- und Runtime-Verträge aus Core bzw. Internal und verbindet diese mit den Modulen. Module werden ausschließlich über ihre provider-owned Creation-Entries instanziert; Backend-Services registrieren die Module selbst über `IBackendServiceRegistrar`. Die Core-Runtime wird über die Factory `IEngineRuntimeFactory`/`EngineRuntimeFactory` (Core) erzeugt und nur als Vertrag konsumiert. `EngineCompositionBuilder` koordiniert die Composition-Sequenz; die Verantwortlichkeiten sind in klar abgegrenzte Komponenten ausgelagert.
 
 ### Aktuelle Komponenten
 
-* `EngineCompositionBuilder`, `ModuleRegistration` und `ServiceRegistration`
+* `EngineComposition` — public Composition-Entry für Root (`Compose(IGame, GameConfig)`)
+* `EngineCompositionBuilder` — koordiniert nur die Composition-Sequenz
+* `EngineRuntimeCreation` — Runtime Creation über die Core-Factory
+* `ConfigurationBootstrap` — Config-Roots, Boot-Merge, Provider-Auswahl
+* `ModuleRegistration` / `ServiceRegistration` — Registrierungsadapter (Modul-Entries;
+  Backend-Registrierung owner-seitig via `IBackendServiceRegistrar`)
+* `EngineRuntimeWiring` — Context Creation und Loop-Konfiguration
+* `EngineRuntimeLifecycleBindings` — Loaded-, Shutdown- und Disposal-Bindings
+* `CompositionCleanup` — Rollback und Fehleraggregation
 * `ModuleDependencyPlanner` für explizite `IModule.Dependencies`-Voraussetzungen
-* `ModuleRegistration` übergibt die geplanten Module an Core; `ModuleContext` stellt die Read-Seite bereit
 * `RuntimeRegistry` als Adapter von Core-Loop-Registrierung auf `Core.Module.IRuntimeRegistry`
 
 **Zentrale Fragestellung:**
@@ -103,12 +127,13 @@ Composition besitzt keine Modul-Domänenimplementierungen. Sie referenziert die 
 * `TKE.Internal`
 * `TKE.Modules`
 
-> **Hinweis (Stand `f9643cd`):** Die direkte Referenz auf `TKE.Graphics` wurde entfernt
-> (Commit `fe06dd3`). `EngineCompositionBuilder` verwendet allerdings weiterhin
-> `GraphicsExtent2D` aus `TKingEngine.Graphics.Primitives` – ein transitiver
-> Compile-Zugriff über `Modules`/`Infrastructure`. Die vollständige Entfernung der
-> Graphics-Symbole aus Composition folgt der Contract-Migration aus dem
-> [[Vertragsentwurf Sichtbarkeit und Assembly-Isolation|Vertragsentwurf]] (4.3 A4).
+> **Hinweis:** Die direkte Referenz auf `TKE.Neutral` (Graphics) wurde entfernt
+> (Commit `fe06dd3`); der früher transitiv verbleibende Symbolzugriff
+> (`GraphicsExtent2D`) ist entfallen — die Resize-Übergabe ist neutral
+> (`IGraphicsPlatformContract.Resize(uint, uint)`). Die verbleibende Referenz auf
+> `TKE.Infrastructure` dient ausschließlich der Logger-Erzeugung
+> (`ConsoleLoggerFactory`, `LoggerBootVisibility`); sie ist eine dokumentierte
+> Übergangslösung und wird mit einer späteren Logger-Vertragslösung wieder entfernt.
 
 ### Sichtbarkeit
 
@@ -142,7 +167,12 @@ Er steuert die zeitlichen und logischen Abläufe der Engine und bildet damit das
 
 * Worker-Pool und thread-affine Disposal-Koordination
 
-* Modul-Lifecycle-Verträge, `IModuleRegistry`/`IModuleContext` sowie Backend-Service-Verträge (`IService`, `IServiceContext`, `IServiceRegistry`)
+* Modul-Lifecycle-Verträge, `IModuleRegistry`/`IModuleContext` sowie Backend-Service-Verträge (`IService`, `IServiceContext`, `IServiceRegistry`, `IBackendServiceRegistrar`)
+
+* Runtime-Contracts und Factory (`TKingEngine.Core.Runtime`): `IEngineRuntimeFactory`,
+  `IEngineOrchestratorContract`, `IEngineLoopContract`, `EngineRuntimeFactory` —
+  Composition erzeugt die Core-Runtime ausschließlich über diese Contracts; die
+  konkreten Implementierungen (`EngineOrchestrator`, `EngineLoop`, …) bleiben internal
 
 * **Event**
     
@@ -180,12 +210,10 @@ Dazu gehören unter anderem:
 
 ### InternalsVisibleTo
 
-Entfernt (Stand Commit `f9643cd`). `TKE.Core` deklariert keine
-`InternalsVisibleTo`-Freigaben mehr. Der Zugriff von Composition auf Core-Runtime-
-Komponenten wird durch die Contract-Migration gelöst
-([[Vertragsentwurf Sichtbarkeit und Assembly-Isolation|Vertragsentwurf]], 4.3 A5);
-bis dahin ist die Solution in diesem Bereich nicht compilebar. Root kommuniziert mit
-Core nicht direkt.
+`TKE.Core` gewährt `InternalsVisibleTo` ausschließlich an `TKingEngine.Tests`
+(verbindliche IVT-Regel). Keine Freigabe an eine andere Hauptschicht. Der Zugriff von
+Composition auf Core-Runtime-Komponenten läuft über die public Runtime-Contracts und
+die Factory (`TKingEngine.Core.Runtime`); Root kommuniziert mit Core nicht direkt.
 
 > **Grundsatz:** Core ist die **Steuerzentrale der Runtime**, nicht die öffentliche Engine-API.
 
@@ -244,7 +272,7 @@ Das vollständige Regelwerk mit allen Diagnose-Nummern, ihren Verletzungen und d
 
 ### Abhängigkeiten und Einbindung
 
-Der Analyzer verwendet die Roslyn-Assemblies des installierten .NET-SDKs und hat keine Engine-Runtime-Abhängigkeiten. Alle Runtime-Engine-Assemblies binden ihn als Analyzer ein (`TKE.API`, `TKE.Composition`, `TKE.Core`, `TKE.Graphics`, `TKE.Infrastructure`, `TKE.Internal`, `TKE.Modules`, `TKE.Root`); `TKE.Test` prüft seine Diagnosen mit positiven und negativen Compiler-Tests.
+Der Analyzer verwendet die Roslyn-Assemblies des installierten .NET-SDKs und hat keine Engine-Runtime-Abhängigkeiten. Alle Runtime-Engine-Assemblies binden ihn als Analyzer ein (`TKE.API`, `TKE.Composition`, `TKE.Core`, `TKE.Neutral`, `TKE.Infrastructure`, `TKE.Internal`, `TKE.Modules`, `TKE.Root`); `TKE.Tests` prüft seine Diagnosen mit positiven und negativen Compiler-Tests.
 
 `TKingEngine.Keeper` wird nicht als Runtime-Assembly in die Engine geladen und stellt keine Laufzeitdienste bereit.
 
@@ -252,13 +280,24 @@ Der Analyzer verwendet die Roslyn-Assemblies des installierten .NET-SDKs und hat
 
 ---
 
-## 🖌️ TKE.Graphics
+## 🖌️ TKE.Neutral (Graphics-Fachbereich)
 
 > Status: ✅ Aktiv
 
-Der **Graphics-Layer** bildet die fundamentale, backend-neutrale Graphics-Schicht der TKingEngine aka **Neutral-Graphics-Gate**. Er besitzt Graphics-Verträge, Datenstrukturen und Ressourcenabstraktionen. Die Anbindung konkreter Grafik-APIs liegt in `TKE.Infrastructure`.
+Der **Neutral-Layer** (Projekt/Assembly exakt `TKingEngine.Neutral`, Fachbereich
+`Graphics`) bildet die fundamentale, backend-neutrale Graphics-Schicht der TKingEngine
+aka **Neutral-Graphics-Gate**. Er besitzt die backend-neutralen Graphics-Verträge,
+Datenstrukturen und Ressourcenabstraktionen. Die Anbindung konkreter Grafik-APIs liegt
+in `TKE.Infrastructure`.
 
-Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Diese Verarbeitung erfolgt in `TKE.Modules.Graphics` und `TKE.Root`.
+Der Fachbereich ist ausschließlich ein Ordner/Verzeichnis innerhalb der Assembly
+(`TKingEngine.Neutral/Graphics/…`); Projekt- und Assembly-Name werden nicht durch den
+Fachbereich erweitert. Die Backend-Verträge (`IGraphicsBackend`,
+`IGraphicsBackendResolver`, `IGraphicsBackendServices`, `GraphicsBackendContext`) liegen
+**nicht** in Neutral, sondern in `TKingEngine.Infrastructure.Graphics.Backend` — dort,
+wo auch `GraphicsBackendResolver` liegt (Korrektur 19.12.2026).
+
+Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Diese Verarbeitung erfolgt in `TKE.Modules.Graphics`.
 
 ### Aktuelle Komponenten
 
@@ -273,9 +312,7 @@ Engine-Lifecycle und Feature-Orchestrierung gehören nicht in diesen Layer. Dies
 ### Aktuelle Abhängigkeiten
 
 * `TKE.Internal`
-    
 * `TKE.Mathematics`
-    
 
 ### Externe Abhängigkeiten
 
@@ -283,13 +320,12 @@ Keine direkten. Konkrete API-Bibliotheken werden ausschließlich in `TKE.Infrast
 
 ### InternalsVisibleTo
 
-Entfernt (Stand Commit `f9643cd`). `TKE.Graphics` deklariert keine
-`InternalsVisibleTo`-Freigaben mehr. Die ehemaligen Freigaben an `TKE.Composition`,
-`TKE.Modules` und `TKE.Root` für die interne Graphics-Kompositionsoberfläche sind
-hinfällig; die notwendige Zusammenarbeit läuft über contractsfähige, explizit
-freigegebene Typen (Contract-Migration, Vertragsentwurf 4.2.1/4.3).
+`TKE.Neutral` gewährt `InternalsVisibleTo` ausschließlich an `TKingEngine.Tests`
+(verbindliche IVT-Regel). Die ehemalige Freigabe-Oberfläche an `TKE.Composition`,
+`TKE.Modules` und `TKE.Root` ist entfallen; die Zusammenarbeit läuft über public,
+contractsfähige Typen.
 
-> **Grundsatz:** Graphics kennt weder Infrastructure noch Window- oder Engine-Lifecycle-Typen. Native Window-Daten gelangen ausschließlich als neutrale Surface-Daten in den Layer.
+> **Grundsatz:** Graphics kennt weder Infrastructure noch Window- oder Engine-Lifecycle-Typen. Native Window-Daten gelangen ausschließlich als neutrale Surface-Daten in den Layer. Die Compile-Richtung bleibt `Infrastructure → Neutral` (Infrastructure implementiert die neutralen Abstraktionen).
 
 ---
 
@@ -329,10 +365,9 @@ Die konkreten Implementierungen verbleiben in den jeweils zuständigen Layern.
 
 ### InternalsVisibleTo
 
-Entfernt (Stand Commit `f9643cd`). `TKE.Internal` deklariert keine
-`InternalsVisibleTo`-Freigaben mehr. Die Verträge bleiben bis zur Contract-Migration
-`internal`; die für die Engine-Zusammenarbeit notwendigen Sichtbarkeitsanpassungen
-sind im Vertragsentwurf (4.3 A1/A5) festgelegt.
+`TKE.Internal` gewährt `InternalsVisibleTo` ausschließlich an `TKingEngine.Tests`
+(verbindliche IVT-Regel). Die Verträge sind public, damit die Engine-Assemblies sie
+ohne IVT verwenden können; Implementierungen verbleiben in den zuständigen Layern.
 
 ### Architekturprinzip
 
@@ -356,7 +391,12 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
 
 * Plattform- und Window-Backends
 * Input- und Cursor-Backends
-* Image- und Graphics-Backend-Integrationen
+* Image- und Graphics-Backend-Integrationen (Vulkan/OpenGL)
+* Graphics-Backend-Verträge und -Dienste (`Graphics.Backend`: `IGraphicsBackend`,
+  `IGraphicsBackendResolver`, `IGraphicsBackendServices`, `GraphicsBackendContext`,
+  `GraphicsBackendResolver`, `GraphicsBackendServices`) — dort, wo der Resolver liegt
+* Logger-Infrastruktur (`ConsoleLoggerFactory`, `LoggerBootVisibility` für die TOML-
+  Boot-Konfiguration `EngineLoggerVisible.toml`)
 * Adapter zu externen Bibliotheken und Compilern
 
 ### Externe Abhängigkeiten
@@ -365,19 +405,18 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
     
 ### Aktuelle Engine-Abhängigkeiten
 
-* `TKE.Graphics`
+* `TKE.Neutral`
 * `TKE.Internal`
     
 
 ### InternalsVisibleTo
 
-Entfernt (Stand Commit `f9643cd`) – mit einer Ausnahme: das handgeschriebene
-Assembly-Attribut in `Configuration/InfrastructureConfigurationVisibility.cs`
-(`InternalsVisibleTo("TKingEngine.Composition")`) besteht fort, solange Composition
-die Infrastructure-Backend-Services direkt registriert. Es wird mit der Backend-Service-
-Migration entfernt (Vertragsentwurf 4.3 A3). `TKE.Root` verwendet für die Logger-
-Baseline weiterhin `TKingEngine.Infrastructure.Logger.Console` über eine direkte
-Projektreferenz (gesondert zu begründen, Vertragsentwurf Abschnitt 2).
+`TKE.Infrastructure` gewährt `InternalsVisibleTo` ausschließlich an `TKingEngine.Tests`
+(verbindliche IVT-Regel). Das ehemalige handgeschriebene Assembly-Attribut für
+`TKE.Composition` (`InfrastructureConfigurationVisibility.cs`) ist entfernt; die
+Backend-Services werden owner-seitig von den Modulen registriert
+(`IBackendServiceRegistrar`). Die Logger-Factory wird von Composition aufgerufen
+(`ConsoleLoggerFactory`, dokumentierte Übergangslösung).
 
 **Zentrale Fragestellung:**
 
@@ -464,7 +503,7 @@ Mathematics besitzt keine Abhängigkeiten auf andere TKingEngine-Layer und kann 
 
 > Status: ✅ Stabil
 
-Der **Module-Layer** enthält die eigentlichen funktionalen Features der Engine. Module besitzen ihre Manager, Ressourcen, Provider-owned Verträge und ihre verpflichtenden Lifecycle-Implementierungen. Die Modulinstanzen werden durch Composition registriert.
+Der **Module-Layer** enthält die eigentlichen funktionalen Features der Engine. Module besitzen ihre Manager, Ressourcen, Provider-owned Verträge und ihre verpflichtenden Lifecycle-Implementierungen. Die Modulinstanzen werden durch Composition über die public Creation-Entries (`<Domain>ModuleEntry.Create`) registriert; die Modulklassen selbst bleiben internal.
 
 Das modulare Konzept ermöglicht die Erweiterung der Engine, ohne den grundlegenden Runtime-Aufbau verändern zu müssen.
 
@@ -475,6 +514,9 @@ Das modulare Konzept ermöglicht die Erweiterung der Engine, ohne den grundlegen
 * Assets, Configuration und Time
 * Mesh, Texture, Shader, Material und Camera
 * User Interface
+* Creation-Entries (`<Domain>ModuleEntry.Create`) als einzige public Instanziierungsgrenze
+* `IBackendServiceRegistrar` — jedes Modul registriert seine eigenen Backend-Services
+  owner-seitig; Composition ruft nur den Vertrag auf
 
 
 Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gibt Ressourcen selbst frei. Peer-Abhängigkeiten werden über provider-owned Verträge mit expliziten Provider-/Consumer-Policies deklariert; konkrete Peer-Implementierungen bleiben durch TKE001 verboten. Jeder Modultyp gibt seine lifecycle-ordering prerequisites über `IModule.Dependencies` an.
@@ -488,16 +530,15 @@ Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gi
 - `TKE.API`
 - `TKE.Core`
 - `TKE.Internal`
-- `TKE.Graphics`
+- `TKE.Neutral`
 - `TKE.Infrastructure`
 
 ### InternalsVisibleTo
 
-Entfernt (Stand Commit `f9643cd`). `TKE.Modules` deklariert keine
-`InternalsVisibleTo`-Freigaben mehr. Die Modul-Verträge mit
-`ModuleContractPolicyAttribute` sind aktuell `internal` und für Composition damit
-nicht mehr sichtbar; die Umstellung auf provider-owned, public Contracts folgt dem
-Vertragsentwurf (4.3 A2/A3/A4).
+`TKE.Modules` gewährt `InternalsVisibleTo` ausschließlich an `TKingEngine.Tests`
+(verbindliche IVT-Regel). Die Modul-Verträge mit `ModuleContractPolicyAttribute` sind
+public (provider-owned Contracts); Composition konsumiert sie über `IModule` und die
+öffentlichen Modul-Verträge, nicht über konkrete Modulklassen.
 
 > **Grundsatz:** Modules enthalten die **konkreten Engine-Features**, nicht deren zentrale Orchestrierung.
 
@@ -507,21 +548,25 @@ Vertragsentwurf (4.3 A2/A3/A4).
 
 > Status: ✅ Stabil
 
-Der **Root-Layer** ist der öffentliche Engine-Einstieg und Igniter. Er kontrolliert den Startaufruf, delegiert den Aufbau an Composition und blockiert im Engine-Lauf. Root ist nicht die Assembly, die konkrete Module zusammensetzt.
+Der **Root-Layer** ist der interne Engine-Einstieg und Igniter. Er kontrolliert den Startaufruf, delegiert den Aufbau an Composition und blockiert im Engine-Lauf. Root ist nicht die Assembly, die konkrete Module zusammensetzt. Der Game-Start erfolgt für Spiele über die öffentliche API-Fassade `EngineStartup`; Root ist die interne Runtime-Implementierung des öffentlichen Startvertrags `IEngineStartup`.
 
 Er führt die verschiedenen Engine-Schichten zusammen und stellt den kontrollierten Übergang zwischen Engine und Anwendung her.
 
 ### Aktuelle Komponenten
 
-- `EngineIgniter` — öffentliche Implementierung von `IEngineStartup` und statischer `Ignite`-Einstieg.
-- `EngineLoggingFactory` — Development-Logger-Baseline.
-- `EngineCompositionBuilder` liegt in `TKE.Composition`; Root ruft dessen Build-Delegate auf.
+- `EngineIgniter` — interne Implementierung von `IEngineStartup` und statischer
+  `Ignite`-Einstieg (wird von der API-Fassade `EngineStartup` zur Laufzeit aufgelöst).
+- `EngineBootstrap` — übergibt Spiel und Konfiguration an Composition
+  (`EngineComposition.Compose`).
+- Die Logger-Erzeugung liegt nicht mehr in Root; sie erfolgt in Composition über
+  `ConsoleLoggerFactory` (Infrastructure) mit Sichtbarkeit aus
+  `EngineLoggerVisible.toml`.
 
 **Zentrale Fragestellung:**
 
 > _„Wie wird aus den einzelnen Engine-Komponenten eine laufende Engine?“_
 
-Der Root-Layer besitzt keine konkreten Modul-, Graphics- oder Core-Typen. Die Modulregistrierung und Core-Verknüpfung finden in Composition statt; der Core-Orchestrator führt die Modulphasen aus.
+Der Root-Layer besitzt keine konkreten Modul-, Graphics-, Core- oder Infrastructure-Typen. Die Modulregistrierung und Core-Verknüpfung finden in Composition statt; der Core-Orchestrator führt die Modulphasen aus.
 
 Root darf keine konkreten Module instanziieren oder über Root-eigene Registrierungsgrenzen referenzieren. Composition hält die Modulregistrierung. Module geben ihre Ressourcen selbst frei, und Core koordiniert die thread-affine Ausführung. `TKingEngine.Keeper` prüft die Grenzen beim Kompilieren.
 
@@ -530,33 +575,35 @@ Root darf keine konkreten Module instanziieren oder über Root-eigene Registrier
 - [[Engine Schichtensystem#🎮 TKE.API|TKE.API]]
 - [[Engine Schichtensystem#📜 TKE.Composition|TKE.Composition]]
 - [[Engine Schichtensystem#🔒 TKE.Internal|TKE.Internal]]
-- `TKE.Infrastructure` (Logger-Baseline für den Igniter; gesondert zu begründen, Vertragsentwurf Abschnitt 2)
-
-> **Hinweis (Stand `fe06dd3`):** Die direkte Referenz auf `TKingEngine.Assets`
-> (Engine-Content, kein Code-Layer) wurde entfernt.
 
 ### InternalsVisibleTo
 
-Entfernt (Stand Commit `f9643cd`). `TKE.Root` deklariert keine
-`InternalsVisibleTo`-Freigaben mehr.
+`TKE.Root` gewährt `InternalsVisibleTo` ausschließlich an `TKingEngine.Tests`
+(verbindliche IVT-Regel).
 
 ### Architekturprinzip
 
-`TKE.Root` ist der öffentliche **Zünder**. Die fachliche und technische Engine-Zusammenführung liegt in Composition; der Runtime-Lifecycle liegt in Core.
+`TKE.Root` ist der interne **Zünder**. Die fachliche und technische Engine-Zusammenführung liegt in Composition; der Runtime-Lifecycle liegt in Core.
 
 Interne Komponenten wie `EngineLoop` bleiben dabei intern.
 
-Beispiel:
+Beispiel (aus Spielersicht nur die API-Fassade):
 
 ```csharp
-EngineIgniter.Ignite(game);
+EngineStartup.Start(game);
 ```
 
-Der externe Consumer sieht somit den Startvertrag und Zündereinstieg:
+Der externe Consumer sieht somit den Startvertrag über die öffentliche API:
 
 ```text
-EngineIgniter
-   └── Ignite(IGame, GameConfig?)
+EngineStartup (TKE.API)
+   └── Start(IGame, GameConfig?)
+```
+
+und löst intern die Runtime-Implementierung auf:
+
+```text
+EngineIgniter (TKE.Root, interne Runtime-Implementierung von IEngineStartup)
 ```
 
 aber nicht:
@@ -569,7 +616,7 @@ ModuleRegistration
 interne Modulverträge
 ```
 
-> **Grundsatz:** Root ist der **Zünder und Composition Root der Engine**. Er macht interne Komponenten nutzbar, ohne sie selbst zur Public API zu machen.
+> **Grundsatz:** Root ist der **interne Zünder der Engine**. Er macht die Engine über die API-Fassade nutzbar, ohne selbst Teil der öffentlichen Game-API zu sein.
 
 ---
 
@@ -596,7 +643,7 @@ graph TD
 
     subgraph Legend["Legende"]
         P["→ ProjectReference"]:::stable
-        I["-.-> Freigabe (Assembly-Attribut, Migration offen)"]:::internal
+        I["-.-> InternalsVisibleTo (nur an TKE.Tests/Keeper)"]:::internal
         A["-.-> Analyzer reference (Build only)"]:::tooling
     end
 
@@ -614,7 +661,7 @@ graph TD
     Composition["📜 TKE.Composition"]:::stable
     Core["⚙️ TKE.Core"]:::stable
     Documentation["📚 TKE.Documentation"]:::documentation
-    Graphics["🖌️ TKE.Graphics"]:::stable
+    Graphics["🖌️ TKE.Neutral<br/>(Graphics)"]:::stable
     Internal["🔒 TKE.Internal"]:::internal
     Infrastructure["🛠️ TKE.Infrastructure"]:::stable
     Mathematics["📐 TKE.Mathematics"]:::isolated
@@ -622,7 +669,7 @@ graph TD
     Root["🚀 TKE.Root"]:::stable
     Assets["📦 TKE.Assets<br/>Content only"]:::documentation
     Keeper["🛡️ TKingEngine.Keeper<br/>Roslyn build analyzer"]:::tooling
-    Test["🧪 TKE.Test"]:::external
+    Test["🧪 TKE.Tests"]:::external
 
     %% ═══════════════════════════════════════
     %% External Technologies
@@ -635,10 +682,11 @@ graph TD
     %% Application Dependencies
     %% ═══════════════════════════════════════
 
-    %% Stand f9643cd: CyA referenziert API + Mathematics (+ Keeper als Analyzer).
-    %% Die Root-Referenz wurde entfernt (Arbeitskopie); der Game-Start wird über
-    %% einen separaten Host etabliert (Vertragsentwurf Abschnitt 5). Die
-    %% Mathematics-Referenz entfällt mit der Entscheidung 4.3 A7.
+    %% Compile-Oberfläche des Spiels: nur API + Mathematics (freigegebene Fachassembly).
+    %% Der Game-Start erfolgt über die API-Fassade EngineStartup; die Engine-Runtime
+    %% (Root) und die Engine-Content-Assets (Assets) werden als Runtime-Deployment in
+    %% die Game-Ausgabe bereitgestellt, sind aber NICHT compile-sichtbar
+    %% (ReferenceOutputAssembly=false). Keeper bleibt build-time Analyzer.
     CyA --> API
     CyA --> Mathematics
 
@@ -658,10 +706,9 @@ graph TD
     Composition --> Internal
     Composition --> Modules
 
-    %% Composition → Graphics wurde entfernt (fe06dd3). Der transitiv verbleibende
-    %% Symbolzugriff (GraphicsExtent2D in EngineCompositionBuilder) entfällt mit der
-    %% Contract-Migration (Vertragsentwurf 4.3 A4), bis dahin ist die Kante bewusst
-    %% nicht eingezeichnet.
+    %% Composition → Neutral (Graphics) wurde entfernt; Graphics wird über Modules
+    %% integriert. Die verbleibende Kante Composition → Infrastructure dient nur der
+    %% Logger-Erzeugung (ConsoleLoggerFactory/LoggerBootVisibility, Übergangslösung).
 
     %% ═══════════════════════════════════════
     %% Core Runtime
@@ -708,10 +755,10 @@ graph TD
 
     Root --> API
     Root --> Composition
-    Root --> Infrastructure
     Root --> Internal
 
-    %% Root → Assets wurde entfernt (fe06dd3).
+    %% Root → Assets und Root → Infrastructure wurden entfernt; Root referenziert
+    %% keine Infrastructure-/Modul-/Graphics-/Core-Implementierungen.
 
     %% Build-only architecture analysis; these are not runtime references.
     %% Alle Runtime-Engine-Assemblies binden Keeper als Analyzer ein (Stand f9643cd).
@@ -727,14 +774,14 @@ graph TD
     Keeper -.->|Build-time SDK references| Roslyn
 
     %% ═══════════════════════════════════════
-    %% InternalsVisibleTo (Stand f9643cd: entfernt)
+    %% InternalsVisibleTo (verbindliche Regel)
     %% ═══════════════════════════════════════
 
-    %% Alle IVT-Freigaben wurden am 19.12.2026 entfernt (Commit f9643cd).
-    %% Fortbestehend: das handgeschriebene Assembly-Attribut in TKE.Infrastructure
-    %% (Configuration/InfrastructureConfigurationVisibility.cs) → TKE.Composition.
-    %% Entfernung geplant mit der Backend-Service-Migration (Vertragsentwurf 4.3 A3).
-    Infrastructure -.->|Assembly-Attribut (Migration offen)| Composition
+    %% IVT-Regel: Jede Produktions-Assembly gewährt InternalsVisibleTo AUSSCHLIEßLICH
+    %% an TKE.Tests (und Keeper). Keine gegenseitige Freigabe zwischen Hauptschichten.
+    %% Die Freigaben sind hier nicht als Einzelkanten eingezeichnet, sondern gelten
+    %% für alle Produktions-Assemblies → TKE.Tests (Architekturtest
+    %% InternalsVisibleToIsRestrictedToTestsAndKeeper erzwingt die Regel).
 
     %% ═══════════════════════════════════════
     %% Documentation
@@ -747,6 +794,6 @@ graph TD
 
 ### Graphics-Abhängigkeitsgrenze
 
-`TKE.Graphics` referenziert `TKE.Internal` und `TKE.Mathematics`, aber nicht `TKE.Infrastructure`, `TKE.Modules`, `TKE.Composition` oder `TKE.Root`. Konkrete API-Backends liegen in `TKE.Infrastructure`, das `TKE.Graphics` konsumiert; die Abhängigkeitsrichtung darf nicht umgekehrt werden.
+`TKE.Neutral` (Graphics-Fachbereich) referenziert `TKE.Internal` und `TKE.Mathematics`, aber nicht `TKE.Infrastructure`, `TKE.Modules`, `TKE.Composition` oder `TKE.Root`. Konkrete API-Backends liegen in `TKE.Infrastructure`, das `TKE.Neutral` konsumiert; die Abhängigkeitsrichtung darf nicht umgekehrt werden. Die Backend-Verträge (`IGraphicsBackend`, `IGraphicsBackendResolver`, `IGraphicsBackendServices`, `GraphicsBackendContext`) liegen in `TKingEngine.Infrastructure.Graphics.Backend` — dort, wo auch `GraphicsBackendResolver` liegt.
 
-`InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die ehemaligen Freigaben an `TKE.Composition`, `TKE.Modules` und `TKE.Root` sind entfernt (Commit `f9643cd`); die Zusammenarbeit erfolgt über explizit freigegebene, contractsfähige Typen (Contract-Migration, Vertragsentwurf 4.3).
+`InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die verbindliche Regel: jede Produktions-Assembly gewährt IVT ausschließlich an `TKingEngine.Tests` (und Keeper); keine gegenseitige Freigabe zwischen Hauptschichten. Die Zusammenarbeit erfolgt über explizit freigegebene, contractsfähige Typen.

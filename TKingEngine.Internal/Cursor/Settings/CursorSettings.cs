@@ -8,5 +8,5 @@
     ///         Keeps technology-specific settings and implementation types inside Infrastructure.
     ///     </para>
     /// </remarks>
-    internal sealed record CursorSettings(string Provider);
+    public sealed record CursorSettings(string Provider);
 }

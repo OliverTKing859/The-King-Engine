@@ -7,7 +7,7 @@ using TKingEngine.Infrastructure.Text.Configuration;
 namespace TKingEngine.Infrastructure.Text.Formats.TOML
 {
     /// <summary>Writes the format-neutral configuration model as TOML.</summary>
-    internal sealed class TomlConfigurationWriter : IConfigurationWriter
+    public sealed class TomlConfigurationWriter : IConfigurationWriter
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // DOCUMENT WRITING

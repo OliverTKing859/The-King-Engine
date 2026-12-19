@@ -1,6 +1,6 @@
 ---
 Datum: 30.08.2026
-Aktualisiert: 14.12.2026
+Aktualisiert: 19.12.2026 – Creation-Entries, owner-seitige Backend-Registrierung, IVT-Regel (nur Tests/Keeper)
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -250,16 +250,20 @@ Die Registry leitet die Registrierungen an die Loop-Registry weiter. Module kenn
 
 **Assembly:** `TKingEngine.Composition`
 
-Composition baut die Engine. `ModuleRegistration` ist die konkrete Modul-Instanziierungsgrenze; `ServiceRegistration` registriert allgemeine Engine- und Infrastructure-Dienste. Root ruft Composition über `EngineIgniter` auf und referenziert keine Module-Implementierungen.
+Composition baut die Engine. `ModuleRegistration` ist die konkrete Modul-Instanziierungsgrenze: Module werden ausschließlich über ihre public Creation-Entries erzeugt; die Modulklassen bleiben `internal`. `ServiceRegistration` registriert die Runtime-Services; die **Backend-Services registriert jedes Modul owner-seitig** über `IBackendServiceRegistrar` (Composition ruft nur den Vertrag auf und referenziert keine Backend-Implementierungen). Root ruft Composition über die API-Fassade `EngineStartup` bzw. intern über `EngineIgniter` auf und referenziert keine Module-Implementierungen.
 
 ```text
-🚀 Root.EngineIgniter
-   └── 🧩 EngineCompositionBuilder
-          ├── 🧭 Configuration-Modul: Roots, Boot-Merge, Provider-Auswahl
-          ├── 📦 ModuleRegistration / ServiceRegistration
+🗝️ EngineStartup (API-Fassade) → 🚀 Root.EngineIgniter (intern)
+   └── 🧩 EngineCompositionBuilder (nur Sequenz-Koordination)
+          ├── 🖨️ Logger-Erzeugung + EngineLoggerVisible.toml
+          ├── 🧭 ConfigurationBootstrap: Roots, Boot-Merge, Provider-Auswahl
+          ├── ⚙️ EngineRuntimeCreation: Core-Runtime via IEngineRuntimeFactory
+          ├── 📦 ModuleRegistration (Creation-Entries) / ServiceRegistration
+          ├── 🧺 IBackendServiceRegistrar: owner-seitige Backend-Registrierung
           ├── 🔀 ModuleDependencyPlanner
           ├── 🩷 Build → Configure → Wire → Validate
-          └── 🏃 Core-Runtime, Loaded, Shutdown und Disposal anbinden
+          ├── 🏗️ EngineRuntimeWiring: Context + Loop + Game-Adapter
+          └── 🧹 CompositionCleanup: Rollback bei Fehler
 ```
 
 `EngineOrchestrator` im Core führt die Modulphasen aus. `EngineRuntimeLifecycleBindings` verbindet Plattform-Loaded, Shutdown und Disposal mit dem Orchestrator. Modulressourcen werden weiterhin ausschließlich durch ihre Eigentümer freigegeben.
@@ -302,7 +306,8 @@ Zusätzliche, Analyzer-unabhängige Prüfungen:
 * Die Grafikschicht referenziert die Infrastruktur nicht
 * Technologie-Pakete und Integrations-Namespaces bleiben in der Infrastruktur
 * Nur die Infrastruktur und Tests verwenden Technologie-Pakete
-* Der Keeper ist als Analyzer eingebunden, und die Sichtbarkeits-Freigaben folgen einer Allowlist
+* Der Keeper ist als Analyzer eingebunden
+* `InternalsVisibleTo` ist ausschließlich für `TKingEngine.Tests` und `TKingEngine.Keeper` zulässig; keine gegenseitige Freigabe zwischen den Hauptschichten (Architekturtest `InternalsVisibleToIsRestrictedToTestsAndKeeper`)
 
 ---
 
@@ -697,6 +702,11 @@ TKingEngine.Internal/Shader/Binary/IShaderBinarySource.cs
 TKingEngine.Internal/Composition/ModuleArchitectureAttributes.cs
 ```
 
+Die Modul-Contracts (provider-owned, mit `ModuleContractPolicyAttribute`) sind public;
+sie sind die einzige Surface, über die Composition auf Modul-Funktionalität zugreift.
+Die Modulklassen selbst bleiben `internal` (Instanziierung nur über die
+Creation-Entries `<Domain>ModuleEntry.Create`).
+
 ### 🧺 Services
 
 ```text
@@ -705,7 +715,12 @@ TKingEngine.Core/Services/IServiceRegistry.cs
 TKingEngine.Core/Services/IServiceContext.cs
 TKingEngine.Core/Services/ServiceRegistry.cs
 TKingEngine.Core/Services/ServiceContext.cs
+TKingEngine.Core/Services/IBackendServiceRegistrar.cs
 ```
+
+`IBackendServiceRegistrar` ist der owner-seitige Registrierungsvertrag: jedes Modul,
+das Backend-Services benötigt, registriert sie selbst; Composition ruft nur den
+Vertrag auf.
 
 ### 🏃 Runtime
 
@@ -724,10 +739,17 @@ TKingEngine.Core/Orchestrator/EngineOrchestrator.cs
 ### 🚀 Kompositionswurzel
 
 ```text
+TKingEngine.API/Core/Engine/EngineStartup.cs
 TKingEngine.Root/EngineIgniter.cs
+TKingEngine.Composition/EngineComposition.cs
 TKingEngine.Composition/EngineCompositionBuilder.cs
 TKingEngine.Composition/Registration/ModuleRegistration.cs
 TKingEngine.Composition/Registration/ServiceRegistration.cs
+TKingEngine.Composition/Bootstrap/ConfigurationBootstrap.cs
+TKingEngine.Composition/Runtime/EngineRuntimeCreation.cs
+TKingEngine.Composition/Runtime/EngineRuntimeWiring.cs
+TKingEngine.Composition/Runtime/EngineRuntimeLifecycleBindings.cs
+TKingEngine.Composition/Runtime/CompositionCleanup.cs
 TKingEngine.Core/Loop/EngineGameThreadServices.cs
 ```
 
@@ -743,7 +765,7 @@ TKingEngine.Modules/UserInterface/UIModule.cs
 ```text
 TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs
 TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs
-TKingEngine.Test/Architecture/
+TKingEngine.Tests/Architecture/
 ```
 
 ---

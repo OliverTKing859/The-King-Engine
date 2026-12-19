@@ -125,7 +125,7 @@ namespace TKingEngine.Modules.Input
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class InputModule : IModule, IInputPlatformContract
+    internal sealed class InputModule : IModule, IBackendServiceRegistrar, IInputPlatformContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -173,6 +173,9 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Input";
+
+    public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<IInputBackendServices>(new TKingEngine.Infrastructure.Input.Backend.Services.InputBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration", "Window"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;

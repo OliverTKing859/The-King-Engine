@@ -1,5 +1,5 @@
 using Silk.NET.Vulkan;
-using TKingEngine.Graphics.Shader.Binding;
+using TKingEngine.Neutral.Graphics.Shader.Binding;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;

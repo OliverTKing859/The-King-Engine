@@ -3,7 +3,7 @@ using TKingEngine.Mathematics.Albredo;
 namespace TKingEngine.Internal.Core.Frame;
 
 /// <summary>Immutable Game-to-Render transfer of prepared frame data.</summary>
-internal sealed record FrameContextSnapshot(
+public sealed record FrameContextSnapshot(
     ulong UpdateSequence,
     double DeltaTime,
     double Alpha,

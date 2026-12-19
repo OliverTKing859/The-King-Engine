@@ -2,6 +2,6 @@ namespace TKingEngine.API.Module.Shader;
 
 public interface IShaderVariantRegistration
 {
-    ShaderRegistrationResult<ShaderProgramVariant> RegisterVariant(
+    ShaderRegistrationResult<IShaderProgramVariant> RegisterVariant(
         ShaderProgramVariantDefinition definition);
 }

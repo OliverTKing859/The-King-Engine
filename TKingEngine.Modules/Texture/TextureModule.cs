@@ -8,7 +8,7 @@ using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Modules.Graphics.Contracts;
 
 using TKingEngine.Internal.Assets;
-using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 using TKingEngine.Infrastructure.Image.Backend.Services;
@@ -27,7 +27,7 @@ namespace TKingEngine.Modules.Texture
     /// <summary>
     /// Integrates the texture subsystem into the root composition.
     /// </summary>
-    internal sealed class TextureModule : IModule,
+    internal sealed class TextureModule : IModule, IBackendServiceRegistrar,
         ITextureContract,
         ITextureRenderDataProvider,
         IAssetTypeContributor,
@@ -43,6 +43,9 @@ namespace TKingEngine.Modules.Texture
         }
 
         public string Name => "Texture";
+
+    public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<IImageBackendServices>(new TKingEngine.Infrastructure.Image.Backend.Services.ImageBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Assets", "Graphics"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal

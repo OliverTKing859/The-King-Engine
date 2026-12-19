@@ -30,7 +30,7 @@ namespace TKingEngine.Internal.Cursor.Device
     ///         <seealso cref="Vec2F{T}"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorDeviceControl
+    public interface ICursorDeviceControl
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // CURSOR MODE

@@ -2,7 +2,7 @@ namespace TKingEngine.Internal.Composition;
 
 /// <summary>Declares the owner of a contract and the modules allowed to consume it.</summary>
 [AttributeUsage(AttributeTargets.Interface, AllowMultiple = false, Inherited = false)]
-internal sealed class ModuleContractPolicyAttribute(string provider, params string[] consumers) : Attribute
+public sealed class ModuleContractPolicyAttribute(string provider, params string[] consumers) : Attribute
 {
     public string Provider { get; } = string.IsNullOrWhiteSpace(provider)
         ? throw new ArgumentException("A provider name is required.", nameof(provider))
@@ -13,4 +13,4 @@ internal sealed class ModuleContractPolicyAttribute(string provider, params stri
 
 /// <summary>Marks a facade that owns one explicitly bounded game-facing resource.</summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false, Inherited = false)]
-internal sealed class EngineOwnedResourceAttribute : Attribute;
+public sealed class EngineOwnedResourceAttribute : Attribute;

@@ -1,8 +1,8 @@
 using Silk.NET.Vulkan;
-using TKingEngine.Graphics.Buffer;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Image;
-using TKingEngine.Graphics.Transfer;
+using TKingEngine.Neutral.Graphics.Buffer;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Image;
+using TKingEngine.Neutral.Graphics.Transfer;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;

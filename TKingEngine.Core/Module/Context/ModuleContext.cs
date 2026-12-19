@@ -5,7 +5,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Core.Module.Context;
 
 /// <summary>Core-owned read-only view over the module registry.</summary>
-internal sealed class ModuleContext(ModuleRegistry registry, IModule consumer) : IModuleContext
+public sealed class ModuleContext(ModuleRegistry registry, IModule consumer) : IModuleContext
 {
     private readonly ModuleRegistry _registry = registry ?? throw new ArgumentNullException(nameof(registry));
     private readonly IModule _consumer = consumer ?? throw new ArgumentNullException(nameof(consumer));

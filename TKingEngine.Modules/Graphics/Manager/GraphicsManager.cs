@@ -3,13 +3,13 @@ using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Primitives;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
 
 using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
-using TKingEngine.Graphics.Commands.Encoder;
-using TKingEngine.Graphics.Commands.Submission;
+using TKingEngine.Neutral.Graphics.Commands.Encoder;
+using TKingEngine.Neutral.Graphics.Commands.Submission;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {

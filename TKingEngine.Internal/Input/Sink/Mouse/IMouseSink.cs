@@ -23,7 +23,7 @@ namespace TKingEngine.Internal.Input.Sink.Mouse
     ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
-    internal interface IMouseSink
+    public interface IMouseSink
     {
         // ════════════════════════════════════════════════════════════
         // MOUSE INPUT

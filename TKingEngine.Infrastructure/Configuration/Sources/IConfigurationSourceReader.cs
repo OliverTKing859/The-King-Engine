@@ -1,7 +1,7 @@
 namespace TKingEngine.Infrastructure.Configuration.Sources
 {
     /// <summary>Provides readable content for one external configuration source.</summary>
-    internal interface IConfigurationSourceReader
+    public interface IConfigurationSourceReader
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // SOURCE READING

@@ -6,10 +6,10 @@ namespace TKingEngine.Internal.Window.Config
     ///     Initial window options mapped from game and engine configuration.
     /// </summary>
     /// <remarks>
-    ///     This backend-neutral record crosses the internal Window boundary. The Window
+    ///     This backend-neutral record crosses the public Window boundary. The Window
     ///     module maps its title, dimensions, and resizable preference to its platform device.
     /// </remarks>
-    internal sealed record WindowConfig
+    public sealed record WindowConfig
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

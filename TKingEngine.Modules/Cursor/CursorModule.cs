@@ -86,7 +86,7 @@ namespace TKingEngine.Modules.Cursor
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class CursorModule : IModule, ICursorContract
+    internal sealed class CursorModule : IModule, IBackendServiceRegistrar, ICursorContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -130,6 +130,9 @@ namespace TKingEngine.Modules.Cursor
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name    => "Cursor";
+
+    public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<ICursorBackendServices>(new TKingEngine.Infrastructure.Cursor.Backend.Services.CursorBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Window", "Input"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;

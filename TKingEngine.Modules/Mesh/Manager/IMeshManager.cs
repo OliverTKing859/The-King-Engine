@@ -1,4 +1,4 @@
-using TKingEngine.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
@@ -6,7 +6,7 @@ using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
 using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Modules.Graphics.Contracts;
-using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {

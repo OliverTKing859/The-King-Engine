@@ -9,7 +9,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
 {
     /// <summary>Composition entry point for creating Window backend resolvers.</summary>
     [ModuleContractPolicy("Engine", "Window")]
-    internal interface IWindowBackendServices
+    public interface IWindowBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER CREATION

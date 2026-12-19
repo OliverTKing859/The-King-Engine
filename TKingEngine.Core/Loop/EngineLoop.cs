@@ -70,7 +70,7 @@ namespace TKingEngine.Core.Loop
     ///         <seealso cref="FrameContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class EngineLoop
+    internal sealed class EngineLoop : TKingEngine.Core.Runtime.Contracts.IEngineLoopContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -126,7 +126,9 @@ namespace TKingEngine.Core.Loop
         /// <summary>🩷 Lifecycle dispatcher responsible for registering and executing engine systems.</summary>
         public EngineLifecycle Lifecycle { get; }
 
-        internal void ConfigureGameThread(
+        TKingEngine.Core.Runtime.Contracts.IEngineLoopLifecycleContract TKingEngine.Core.Runtime.Contracts.IEngineLoopContract.Lifecycle => Lifecycle;
+
+        public void ConfigureGameThread(
             Action initializeGame,
             Action<PlatformInputEvent> applyInputEvent,
             Action<WindowSettingsChange> applyWindowSettings,
@@ -137,11 +139,11 @@ namespace TKingEngine.Core.Loop
                 applyWindowSettings,
                 processGameBoundary);
 
-        internal void StartGameThread() => _gameThread.Start();
+        public void StartGameThread() => _gameThread.Start();
 
-        internal void StartWorkerPool() => _workerPool.Start();
+        public void StartWorkerPool() => _workerPool.Start();
 
-        internal void ConfigureRenderThread(
+        public void ConfigureRenderThread(
             Action<RenderPresentationChange> applyPresentationChange,
             Action disposeRenderResources)
         {
@@ -149,11 +151,11 @@ namespace TKingEngine.Core.Loop
             _renderThread.Configure(disposeRenderResources);
         }
 
-        internal void StartRenderThread() => _renderThread.Start();
+        public void StartRenderThread() => _renderThread.Start();
 
         internal void StartRenderRuntime() => _renderThread.StartRuntime();
 
-        internal void ConfigureRenderRate(double hz)
+        public void ConfigureRenderRate(double hz)
         {
             if (double.IsNaN(hz) || double.IsInfinity(hz) || hz < 0)
                 throw new ArgumentOutOfRangeException(nameof(hz));
@@ -161,36 +163,36 @@ namespace TKingEngine.Core.Loop
             _renderThread.ConfigureRate(hz);
         }
 
-        internal bool PostPlatformInputEvent(PlatformInputEvent inputEvent)
+        public bool PostPlatformInputEvent(PlatformInputEvent inputEvent)
             => _gameThread.PostInputEvent(inputEvent);
 
-        internal bool PostWindowConfiguration(WindowSettingsChange change)
+        public bool PostWindowConfiguration(WindowSettingsChange change)
             => _gameThread.PostWindowConfiguration(change);
 
-        internal void WakeGameThread() => _gameThread.WakeGameThread();
+        public void WakeGameThread() => _gameThread.WakeGameThread();
 
-        internal bool PostGameAction(Action action)
+        public bool PostGameAction(Action action)
             => _gameThread.Post(action);
 
-        internal void StopGameThread() => _gameThread.StopAndJoin();
+        public void StopGameThread() => _gameThread.StopAndJoin();
 
-        internal void StopWorkerPool() => _workerPool.StopAndJoin();
+        public void StopWorkerPool() => _workerPool.StopAndJoin();
 
-        internal void StopRenderThread() => _renderThread.StopAndJoin();
+        public void StopRenderThread() => _renderThread.StopAndJoin();
 
-        internal void BindRuntimeShutdown(Action runtimeShutdown)
+        public void BindRuntimeShutdown(Action runtimeShutdown)
             => this._runtimeShutdown = runtimeShutdown
                 ?? throw new ArgumentNullException(nameof(runtimeShutdown));
 
-        internal void BindRuntimeCompletion(Action runtimeCompletion)
+        public void BindRuntimeCompletion(Action runtimeCompletion)
             => this._runtimeCompletion = runtimeCompletion
                 ?? throw new ArgumentNullException(nameof(runtimeCompletion));
 
-        internal void BindRuntimeDisposal(Action runtimeDisposal)
+        public void BindRuntimeDisposal(Action runtimeDisposal)
             => this._runtimeDisposal = runtimeDisposal
                 ?? throw new ArgumentNullException(nameof(runtimeDisposal));
 
-        internal void DisposeLifecycleSystems()
+        public void DisposeLifecycleSystems()
         {
             if (Interlocked.Exchange(ref _lifecycleDisposeStarted, 1) == 0)
                 Lifecycle.DisposeAll();

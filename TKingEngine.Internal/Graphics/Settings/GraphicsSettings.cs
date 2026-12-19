@@ -8,5 +8,5 @@
     ///         Concrete backend settings and API-specific options remain inside Infrastructure.
     ///     </para>
     /// </remarks>
-    internal sealed record GraphicsSettings(string Provider);
+    public sealed record GraphicsSettings(string Provider);
 }

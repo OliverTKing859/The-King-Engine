@@ -8,5 +8,5 @@
     ///         Keeps selected provider identifiers out of technology-specific implementation types.
     ///     </para>
     /// </remarks>
-    internal sealed record InputSettings(string Provider);
+    public sealed record InputSettings(string Provider);
 }

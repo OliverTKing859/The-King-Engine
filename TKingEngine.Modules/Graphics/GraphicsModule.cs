@@ -13,9 +13,9 @@ using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Primitives;
-using TKingEngine.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
+using TKingEngine.Neutral.Graphics.Device;
 
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
@@ -27,7 +27,7 @@ using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Graphics.Config;
-using TKingEngine.Graphics.Presentation.Targets;
+using TKingEngine.Neutral.Graphics.Presentation.Targets;
 
 
 namespace TKingEngine.Modules.Graphics
@@ -40,7 +40,7 @@ namespace TKingEngine.Modules.Graphics
     ///     The dependency on the shader module provides the shader source registry required by the graphics backend bootstrap flow.
     ///     The module is the engine composition entry point for device, surface, and presenter ownership.
     /// </remarks>
-    internal sealed class GraphicsModule : IModule,
+    internal sealed class GraphicsModule : IModule, IBackendServiceRegistrar,
         IGraphicsPlatformContract,
         IGraphicsDeviceProvider,
         IGraphicsPipelineInvalidationSink,
@@ -69,6 +69,9 @@ namespace TKingEngine.Modules.Graphics
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Graphics";
+
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IGraphicsBackendServices>(new TKingEngine.Infrastructure.Graphics.Backend.Services.GraphicsBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration", "Window"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal
@@ -306,6 +309,9 @@ namespace TKingEngine.Modules.Graphics
                 "Dispose completed"
             );
         }
+
+        public void Resize(uint width, uint height)
+            => Manager.Resize(new GraphicsExtent2D(width, height));
 
         public void Resize(GraphicsExtent2D extent)
             => Manager.Resize(extent);

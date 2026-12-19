@@ -2,9 +2,9 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Infrastructure.Graphics.Backend;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Primitives;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
 
 using TKingEngine.Internal.Shader.Artifacts;

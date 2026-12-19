@@ -31,7 +31,7 @@ namespace TKingEngine.Modules.Configuration;
 ///         </list>
 ///     </para>
 /// </remarks>
-internal static class ConfigurationProviderResolver
+public static class ConfigurationProviderResolver
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTANTS

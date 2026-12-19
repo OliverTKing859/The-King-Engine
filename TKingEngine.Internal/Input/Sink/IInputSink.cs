@@ -45,7 +45,7 @@ namespace TKingEngine.Internal.Input.Sink
     ///         <seealso cref="IAxisSink"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputSink :
+    public interface IInputSink :
         IKeyboardSink,
         IMouseSink,
         IGamepadSink,

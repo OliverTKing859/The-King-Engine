@@ -141,6 +141,18 @@ internal sealed class ConfigModule : IModule,
     void IConfigurationContract.PersistGameSettings(IGameConfiguration configuration)
         => _configurationService.PersistGameSettings(configuration);
 
+    void IConfigurationContract.BindRuntime(
+        TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
+        IEngineWorkerPool workerPool,
+        Action wakeGameThread)
+        => BindRuntime(threading, workerPool, wakeGameThread);
+
+    RuntimeSettingsChangeResult IConfigurationContract.PersistGameSettings(IGame game)
+        => PersistGameSettings(game);
+
+    void IConfigurationContract.ApplyPendingGameChanges()
+        => ApplyPendingGameChanges();
+
     internal void BindRuntime(
         TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
         IEngineWorkerPool workerPool,

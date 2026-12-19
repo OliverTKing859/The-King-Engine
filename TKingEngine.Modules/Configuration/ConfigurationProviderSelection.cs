@@ -6,7 +6,7 @@ using TKingEngine.Internal.Window.Backend.Settings;
 namespace TKingEngine.Modules.Configuration;
 
 /// <summary>Immutable, technology-neutral backend selections resolved from configuration.</summary>
-internal sealed record ConfigurationProviderSelection
+public sealed record ConfigurationProviderSelection
 {
     /// <summary>Selected Window backend provider.</summary>
     public WindowBackendSettings WindowProvider { get; }

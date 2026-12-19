@@ -3,9 +3,9 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Internal.Assets
 {
     /// <summary>Shared parser for validated logical asset paths.</summary>
-    internal static class AssetPathParser
+    public static class AssetPathParser
     {
-        internal const string MountSeparator = "://";
+        public const string MountSeparator = "://";
 
         public static (string? mountId, string relativePath) Parse(string path)
         {
@@ -29,7 +29,7 @@ namespace TKingEngine.Internal.Assets
         public static string ToCacheKey(string? mountId, string relativePath)
             => mountId is null ? relativePath : $"{mountId}{MountSeparator}{relativePath}";
 
-        internal static string NormalizeRelativePath(string path)
+        public static string NormalizeRelativePath(string path)
             => path.Replace(System.IO.Path.DirectorySeparatorChar, '/')
                 .Replace(System.IO.Path.AltDirectorySeparatorChar, '/')
                 .TrimStart('/');
@@ -59,14 +59,14 @@ namespace TKingEngine.Internal.Assets
         }
     }
 
-    internal static class AssetMountIds
+    public static class AssetMountIds
     {
-        internal const string Engine = "engine";
-        internal const string Game = "game";
+        public const string Engine = "engine";
+        public const string Game = "game";
     }
 
 [ModuleContractPolicy("Assets", "Shader", "Texture", "Composition")]
-    internal interface IAssetLoader
+    public interface IAssetLoader
     {
         string? ResolveAssetPath(string path);
 

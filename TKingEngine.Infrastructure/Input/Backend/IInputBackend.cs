@@ -36,7 +36,7 @@ namespace TKingEngine.Infrastructure.Input.Backend
     ///         <seealso cref="IMouseDeltaReset"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputBackend : IDisposable
+    public interface IInputBackend : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE

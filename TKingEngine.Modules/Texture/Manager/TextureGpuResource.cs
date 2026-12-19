@@ -1,6 +1,6 @@
-using TKingEngine.Graphics.Binding.Resource;
-using TKingEngine.Graphics.Image;
-using TKingEngine.Graphics.Sampler;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Image;
+using TKingEngine.Neutral.Graphics.Sampler;
 
 namespace TKingEngine.Modules.Texture.Manager
 {

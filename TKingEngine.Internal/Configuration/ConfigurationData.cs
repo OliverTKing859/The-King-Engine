@@ -4,7 +4,7 @@ using TKingEngine.API.Core.Game;
 namespace TKingEngine.Internal.Configuration
 {
     /// <summary>Internal, format-neutral data handed from composition to modules.</summary>
-    internal sealed class ConfigurationData : IGameConfiguration
+    public sealed class ConfigurationData : IGameConfiguration
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

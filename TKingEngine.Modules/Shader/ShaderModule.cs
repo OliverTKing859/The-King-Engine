@@ -88,7 +88,7 @@ namespace TKingEngine.Modules.Shader
         ///         <seealso cref="IShaderContract"/>
     ///     </para>
     /// </remarks>
-    internal sealed class ShaderModule : IModule,
+    internal sealed class ShaderModule : IModule, IBackendServiceRegistrar,
         IShaderContract,
         IShaderBinarySource,
         IAssetTypeContributor
@@ -119,6 +119,9 @@ namespace TKingEngine.Modules.Shader
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Shader";
+
+    public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<IShaderCompilerServices>(new TKingEngine.Infrastructure.ShaderCompiler.Services.ShaderCompilerServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Assets"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;

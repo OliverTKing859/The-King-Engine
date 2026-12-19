@@ -18,10 +18,46 @@
   -->
   <PropertyGroup>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- NuGet-Abhängigkeiten (Tomlyn, Silk.NET, ImGui.NET, StbImageSharp) müssen in die
+         Build-Ausgabe der Engine-Bibliotheken kopiert werden, damit sie über das
+         Runtime-Deployment der Game-Ausgabe verfügbar sind (API-only Compile-Oberfläche). -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'TKingEngine.Test'">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
+
+  <!--
+    ════════════════════════════════════════════════════════════════════════════════
+    Zweigeteilte Testarchitektur (Architekturentscheidung R4):
+    Klassenbasierte interne Unit-Tests werden in DIESELBE Assembly wie ihre
+    Produktionsklassen kompiliert (Ordner "InternalTests"), damit sie ohne
+    InternalsVisibleTo auf internal-Typen zugreifen können. Sie sind ausschließlich
+    im Test-Build aktiv (IncludeInternalTests=true) und niemals im regulären
+    Produktions-/Release-Build enthalten. Public-API-, Integrations- und
+    Architekturtests verbleiben im Projekt TKingEngine.Test.
+    ════════════════════════════════════════════════════════════════════════════════
+  -->
+  <PropertyGroup>
+    <IncludeInternalTests Condition="'$(IncludeInternalTests)' == ''">false</IncludeInternalTests>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(IncludeInternalTests)' == 'true' AND Exists('$(MSBuildProjectDirectory)\InternalTests')">
+    <!-- Testcode unterliegt nicht den Produktions-Architekturregeln (Keeper) und
+         nicht der XML-Dokumentationspflicht. -->
+    <RunAnalyzers>false</RunAnalyzers>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <IsTestProject>true</IsTestProject>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IncludeInternalTests)' == 'true' AND Exists('$(MSBuildProjectDirectory)\InternalTests')">
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+  </ItemGroup>
 
 </Project>

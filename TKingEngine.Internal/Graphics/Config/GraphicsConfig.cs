@@ -9,7 +9,7 @@
     ///         such as VSync, sample counts, and presentation behavior without coupling to concrete APIs.
     ///     </para>
     /// </remarks>
-    internal sealed record GraphicsConfig
+    public sealed record GraphicsConfig
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

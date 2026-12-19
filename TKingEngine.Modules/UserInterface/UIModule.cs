@@ -18,7 +18,7 @@ using TKingEngine.UI.Contracts;
 namespace TKingEngine.UI;
 
 /// <summary>Composition module that owns and wires the engine UI subsystem.</summary>
-internal sealed class UIModule : IModule, IUIContract, IOverlayFrameSource
+internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract, IOverlayFrameSource
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -31,6 +31,9 @@ internal sealed class UIModule : IModule, IUIContract, IOverlayFrameSource
     // PROPERTIES
     // ════════════════════════════════════════════════════════════════════════════════
     public string Name => "UI";
+
+    public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<IOverlayBackendFactory>(new TKingEngine.Infrastructure.ImGui.ImGuiOverlayBackendFactory());
         public IReadOnlyCollection<string> Dependencies { get; } = [];
     public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
         => Manager is not null && Manager.RequiresRenderDisposal

@@ -17,7 +17,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
     ///         <seealso cref="ICursorBackend"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorBackendResolver
+    public interface ICursorBackendResolver
     {
         /// <summary>
         ///     🛠️ Resolves a concrete <see cref="ICursorBackend"/> implementation for the specified cursor settings.

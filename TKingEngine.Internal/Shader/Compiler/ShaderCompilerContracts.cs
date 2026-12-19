@@ -388,7 +388,7 @@ public sealed class ShaderCompilationResult
             request,
             compiler);
 
-    internal ShaderCompilationResult WithContext(
+    public ShaderCompilationResult WithContext(
         ShaderCompilationRequestId request,
         ShaderCompilerIdentity? compiler)
         => new(Status, request, compiler, Artifact, Diagnostics);
@@ -401,7 +401,7 @@ public sealed class ShaderCompilationResult
         => new(status, request, compiler, null, diagnostics.ToArray());
 }
 
-internal interface IShaderCompiler
+public interface IShaderCompiler
 {
     ShaderCompilerDescriptor Descriptor { get; }
 

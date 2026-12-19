@@ -11,7 +11,7 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
     /// The loader owns source access and parser orchestration only. It does not
     /// know whether a source represents Engine, Game, Config, or Settings data.
     /// </remarks>
-    internal sealed class ConfigLoader
+    public sealed class ConfigLoader
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

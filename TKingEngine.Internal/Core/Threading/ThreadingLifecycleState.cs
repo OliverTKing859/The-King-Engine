@@ -1,7 +1,7 @@
 namespace TKingEngine.Internal.Core.Threading;
 
 /// <summary>Lifecycle state of one engine threading context.</summary>
-internal enum ThreadingLifecycleState
+public enum ThreadingLifecycleState
 {
     Created = 0,
     Starting = 1,

@@ -8,7 +8,7 @@ namespace TKingEngine.Internal.Core.Lifecycle.Cycles
     ///         Represents the initial setup phase within the engine runtime lifecycle.
     ///     </para>
     ///     <para>
-    ///         Implementations use this entry point to allocate required resources, prepare internal state,
+    ///         Implementations use this entry point to allocate required resources, prepare public state,
     ///         and bind dependencies prior to entering active execution loops.
     ///     </para>
     ///     <para>

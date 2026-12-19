@@ -359,7 +359,7 @@ public sealed class ShaderReflectionResult
     public IReadOnlyList<ShaderReflectionDiagnostic> Diagnostics { get; }
 }
 
-internal interface IShaderReflector
+public interface IShaderReflector
 {
     ShaderReflectorDescriptor Descriptor { get; }
 
@@ -368,7 +368,7 @@ internal interface IShaderReflector
         CancellationToken cancellationToken = default);
 }
 
-internal interface IShaderReflectionRegistry
+public interface IShaderReflectionRegistry
 {
     void Publish(ShaderReflectionResult result);
     bool TryGet(ShaderReflectionResultId id, out ShaderReflectionResult result);
@@ -376,7 +376,7 @@ internal interface IShaderReflectionRegistry
     void Clear();
 }
 
-internal sealed class ReadOnlySet<T> : ReadOnlyCollection<T>, IReadOnlySet<T>
+public sealed class ReadOnlySet<T> : ReadOnlyCollection<T>, IReadOnlySet<T>
     where T : notnull
 {
     private readonly HashSet<T> _set;

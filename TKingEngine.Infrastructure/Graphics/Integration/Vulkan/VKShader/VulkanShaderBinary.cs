@@ -6,7 +6,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Graphics.Shader;
+using TKingEngine.Neutral.Graphics.Shader;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 

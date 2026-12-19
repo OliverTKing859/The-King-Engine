@@ -14,7 +14,7 @@ namespace TKingEngine.Internal.Shader.Binary
     ///     artifact or program model defined by the later Shader Rework phases.
     /// </remarks>
     [ModuleContractPolicy("Shader", "Graphics", "Renderer", "Composition")]
-    internal interface IShaderBinarySource
+    public interface IShaderBinarySource
     {
         CompiledShaderArtifact RequireStage(ShaderStage stage);
 

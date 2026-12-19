@@ -1,9 +1,9 @@
 using TKingEngine.API.Module.Texture.Format;
-using TKingEngine.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
 using TKingEngine.Internal.Shader.Binary;

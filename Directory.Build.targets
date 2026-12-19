@@ -1,0 +1,16 @@
+<Project>
+
+  <!--
+    Zweigeteilte Testarchitektur (R4): Im regulären Produktions-/Release-Build wird
+    der Ordner "InternalTests" aus der Kompilierung entfernt, damit kein Testcode in
+    die Produktionsausgabe gelangt. Im Test-Build (IncludeInternalTests=true) bleiben
+    die Dateien Bestandteil der Assembly (SDK-Default-Items) und erhalten damit
+    Zugriff auf internal-Typen derselben Assembly — ohne InternalsVisibleTo.
+  -->
+  <ItemGroup Condition="'$(IncludeInternalTests)' != 'true' AND Exists('$(MSBuildProjectDirectory)\InternalTests')">
+    <Compile Remove="InternalTests\**\*.cs" />
+    <None Remove="InternalTests\**\*.cs" />
+    <EmbeddedResource Remove="InternalTests\**\*.cs" />
+  </ItemGroup>
+
+</Project>

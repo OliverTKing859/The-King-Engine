@@ -3,8 +3,8 @@ using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Shader.Pipeline;
+using TKingEngine.Neutral.Graphics.Pipeline;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;

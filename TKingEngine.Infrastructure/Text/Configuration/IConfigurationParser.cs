@@ -9,7 +9,7 @@ namespace TKingEngine.Infrastructure.Text.Configuration
     /// Implementations are format-specific and live outside this neutral
     /// namespace. The parser produces only the neutral document model.
     /// </remarks>
-    internal interface IConfigurationParser
+    public interface IConfigurationParser
     {
         ConfigurationDocument Parse(ConfigurationSource source, Stream content);
     }

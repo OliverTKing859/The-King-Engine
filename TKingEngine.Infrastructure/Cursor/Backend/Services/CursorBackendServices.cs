@@ -29,7 +29,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
     ///         <seealso cref="CursorBackendResolver"/>
     ///     </para>
     /// </remarks>
-    internal sealed class CursorBackendServices : ICursorBackendServices
+    public sealed class CursorBackendServices : ICursorBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE

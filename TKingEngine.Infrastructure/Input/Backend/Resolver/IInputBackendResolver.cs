@@ -22,7 +22,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
     ///         <seealso cref="InputSettings"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputBackendResolver
+    public interface IInputBackendResolver
     {
         /// <summary>
         ///     🛠️ Resolves an <see cref="IInputBackend"/> matching the provided backend settings.

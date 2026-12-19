@@ -16,7 +16,7 @@ namespace TKingEngine.Internal.Input.Sink.Keyboard
     ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
-    internal interface IKeyboardSink
+    public interface IKeyboardSink
     {
         // ════════════════════════════════════════════════════════════
         // KEYBOARD INPUT

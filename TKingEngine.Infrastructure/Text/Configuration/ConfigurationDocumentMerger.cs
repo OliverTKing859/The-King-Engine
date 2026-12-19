@@ -1,7 +1,7 @@
 namespace TKingEngine.Infrastructure.Text.Configuration;
 
 /// <summary>Merges neutral configuration documents without knowing any domain.</summary>
-internal static class ConfigurationDocumentMerger
+public static class ConfigurationDocumentMerger
 {
     // ════════════════════════════════════════════════════════════════════════════════════
     // DOCUMENT MERGING

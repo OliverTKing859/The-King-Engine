@@ -2,7 +2,7 @@ namespace TKingEngine.API.Module.Shader;
 
 public interface IShaderProgramVariant
 {
-    ShaderProgram Program { get; }
+    IShaderProgram Program { get; }
     ShaderProgramVariantId Id { get; }
     ShaderVariantConfiguration Configuration { get; }
     string? Label { get; }

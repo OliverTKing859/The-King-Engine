@@ -12,7 +12,7 @@
     ///         Implementations should return <see langword="null"/> for pointer types that are not applicable on the active platform.
     ///     </para>
     /// </remarks>
-    internal interface INativeWindowHandle
+    public interface INativeWindowHandle
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE HANDLES

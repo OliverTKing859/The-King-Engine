@@ -4,14 +4,14 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Core.Module.Registry;
 
 /// <summary>Stores module instances and their deterministic registration order for Core.</summary>
-internal sealed class ModuleRegistry : IModuleRegistry
+public sealed class ModuleRegistry : IModuleRegistry
 {
     private readonly Dictionary<Type, IModule> _byType = new();
     private readonly List<IModule> _ordered = new();
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);
     private readonly Dictionary<Type, List<ContractProvider>> _contracts = new();
 
-    internal sealed record ContractProvider(Type ContractType, object Instance, ModuleContractPolicyAttribute Policy);
+    public sealed record ContractProvider(Type ContractType, object Instance, ModuleContractPolicyAttribute Policy);
 
     internal IReadOnlyList<IModule> OrderedModules => _ordered;
 

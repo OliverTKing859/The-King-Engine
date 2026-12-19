@@ -1,0 +1,36 @@
+# Engine logger category visibility (boot configuration).
+#
+# Boolean semantics:
+#   true  = the log category is visible in the console.
+#   false = the log category is suppressed (all severity levels).
+#
+# This file is loaded by the existing TOML boot configuration system early in engine
+# startup, before module instantiation. Category visibility can be changed here without
+# any C# code change. Keys map to the engine LogCategory names (case-insensitive).
+#
+# Note: there is no dedicated "graphics" LogCategory; graphics/render output uses the
+# "render" category, which is enabled below.
+
+[Engine]
+abstraction = false
+core = false
+engine = false
+module = false
+root = false
+
+[Module]
+camera = false
+cursor = false
+input = false
+window = false
+
+[Infrastructure]
+infrastructure = false
+backend = false
+vulkan = false
+
+[Graphics]
+render = true
+
+[Game]
+game = false

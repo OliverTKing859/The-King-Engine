@@ -1,6 +1,6 @@
 namespace TKingEngine.Internal.Image
 {
-    internal enum ImagePixelFormat
+    public enum ImagePixelFormat
     {
         Rgba8Unorm = 0
     }

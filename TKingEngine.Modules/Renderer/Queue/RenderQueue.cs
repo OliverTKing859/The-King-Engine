@@ -1,6 +1,6 @@
-using TKingEngine.Graphics.Binding.Buffer;
-using TKingEngine.Graphics.Binding.Resource;
-using TKingEngine.Graphics.Pipeline;
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Pipeline;
 
 using TKingEngine.Mathematics.Albredo;
 

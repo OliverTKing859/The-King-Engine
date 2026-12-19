@@ -8,7 +8,7 @@ using TKingEngine.Internal.Window.Config;
 namespace TKingEngine.Infrastructure.Window.Backend.Services
 {
     /// <summary>Infrastructure composition service for interchangeable Window backends.</summary>
-    internal sealed class WindowBackendServices : IWindowBackendServices
+    public sealed class WindowBackendServices : IWindowBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER CREATION

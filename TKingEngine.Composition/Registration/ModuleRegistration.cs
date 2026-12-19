@@ -1,16 +1,14 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Core.Orchestrator;
 using TKingEngine.Composition.Module.Dependency;
-using TKingEngine.Internal.Assets;
 using TKingEngine.Core.Module;
-using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Shader.Binary;
-using TKingEngine.Internal.Texture.Data;
+using TKingEngine.Core.Runtime.Contracts;
+using TKingEngine.Core.Services;
 
 using TKingEngine.Modules.Assets;
 using TKingEngine.Modules.Camera;
+using TKingEngine.Modules.Configuration;
 using TKingEngine.Modules.Cursor;
 using TKingEngine.Modules.Graphics;
 using TKingEngine.Modules.Input;
@@ -22,16 +20,34 @@ using TKingEngine.Modules.Texture;
 using TKingEngine.Modules.Time;
 using TKingEngine.Modules.Window;
 using TKingEngine.UI;
-using TKingEngine.Modules.Configuration;
+
+using TKingEngine.Modules.Assets.Contracts;
+using TKingEngine.Modules.Camera.Contracts;
+using TKingEngine.Modules.Configuration.Contracts;
+using TKingEngine.Modules.Cursor.Contracts;
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Input.Contracts;
+using TKingEngine.Modules.Material.Contracts;
+using TKingEngine.Modules.Mesh.Contracts;
+using TKingEngine.Modules.Renderer.Contracts;
+using TKingEngine.Modules.Shader.Contracts;
+using TKingEngine.Modules.Texture.Contracts;
+using TKingEngine.Modules.Time.Contracts;
+using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.UI.Contracts;
 
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 
-
 namespace TKingEngine.Composition.Registration;
 
 /// <summary>Creates and registers the modules that make up one engine composition.</summary>
+/// <remarks>
+/// Modules are instantiated exclusively through their provider-owned creation entries and
+/// consumed via public contracts. Concrete module implementations remain internal; no
+/// <c>InternalsVisibleTo</c> is required. Composition owns registration order only.
+/// </remarks>
 internal sealed class ModuleRegistration
 {
     private readonly ILogger                 _logger;
@@ -51,52 +67,50 @@ internal sealed class ModuleRegistration
         _gameConfig      = gameConfig      ?? throw new ArgumentNullException(nameof(gameConfig));
     }
 
-    public EngineModules Register(
-        EngineOrchestrator orchestrator
-        )
+    public EngineModules Register(IEngineOrchestratorContract orchestrator)
     {
         ArgumentNullException.ThrowIfNull(orchestrator);
 
-        var configuration = new ConfigModule(_configRoots, _logger);
-        var time = new TimeModule(_logger);
-        var window = new WindowModule(
+        IModule configuration = ConfigModuleEntry.Create(_configRoots, _logger);
+        IModule time = TimeModuleEntry.Create(_logger);
+        IModule window = WindowModuleEntry.Create(
             _logger,
             _bootstrapConfig.WindowProvider,
             new EngineWindowConfig { Title = _gameConfig.WindowTitle });
-        var input = new InputModule(
+        IModule input = InputModuleEntry.Create(
             _logger,
             _bootstrapConfig.InputProvider,
             new EngineInputConfig());
-        var cursor = new CursorModule(_logger, _bootstrapConfig.CursorProvider);
-        var shader = new ShaderModule(_logger);
-        var graphics = new GraphicsModule(
+        IModule cursor = CursorModuleEntry.Create(_logger, _bootstrapConfig.CursorProvider);
+        IModule shader = ShaderModuleEntry.Create(_logger);
+        IModule graphics = GraphicsModuleEntry.Create(
             _logger,
             _bootstrapConfig.GraphicsGpuApi,
             new EngineGraphicsConfig());
-        var assets = new AssetsModule(_logger);
-        var mesh = new MeshModule(_logger);
-        var texture = new TextureModule(_logger);
-        var material = new MaterialModule(_logger);
-        var camera = new CameraModule(_logger);
-        var renderer = new RendererModule(_logger);
-        var ui = new UIModule(_logger);
+        IModule assets = AssetsModuleEntry.Create(_logger);
+        IModule mesh = MeshModuleEntry.Create(_logger);
+        IModule texture = TextureModuleEntry.Create(_logger);
+        IModule material = MaterialModuleEntry.Create(_logger);
+        IModule camera = CameraModuleEntry.Create(_logger);
+        IModule renderer = RendererModuleEntry.Create(_logger);
+        IModule ui = UIModuleEntry.Create(_logger);
 
         var modules = new EngineModules(
-            configuration,
-            time,
-            window,
-            window,
-            input,
-            cursor,
-            shader,
-            graphics,
-            assets,
-            mesh,
-            texture,
-            material,
-            camera,
-            renderer,
-            ui);
+            (IConfigurationContract)configuration,
+            (ITimeContract)time,
+            (IWindowPlatformContract)window,
+            (IWindowConfigurationContract)window,
+            (IInputPlatformContract)input,
+            (ICursorContract)cursor,
+            (IShaderContract)shader,
+            (IGraphicsPlatformContract)graphics,
+            (IAssetsContract)assets,
+            (IMeshContract)mesh,
+            (ITextureContract)texture,
+            (IMaterialContract)material,
+            (ICameraContract)camera,
+            (IRendererContract)renderer,
+            (IUIContract)ui);
 
         IModule[] moduleGraph =
         [
@@ -106,24 +120,30 @@ internal sealed class ModuleRegistration
         foreach (IModule module in new ModuleDependencyPlanner().Plan(moduleGraph))
             orchestrator.ModuleRegistry.Register(module);
 
+        // A3: each module registers its own backend services; Composition only invokes
+        // the owner-side contract and never references backend implementations directly.
+        foreach (IModule module in moduleGraph)
+            if (module is IBackendServiceRegistrar registrar)
+                registrar.RegisterBackendServices(orchestrator.ServiceRegistry);
+
         return modules;
     }
 }
 
 internal sealed record EngineModules(
-    ConfigModule Configuration,
-    TimeModule Time,
-    WindowModule Window,
-    WindowModule WindowConfiguration,
-    InputModule Input,
-    CursorModule Cursor,
-    ShaderModule Shader,
-    GraphicsModule Graphics,
-    AssetsModule Assets,
-    MeshModule Mesh,
-    TextureModule Texture,
-    MaterialModule Material,
-    CameraModule Camera,
-    RendererModule Renderer,
-    UIModule UI
+    IConfigurationContract Configuration,
+    ITimeContract Time,
+    IWindowPlatformContract Window,
+    IWindowConfigurationContract WindowConfiguration,
+    IInputPlatformContract Input,
+    ICursorContract Cursor,
+    IShaderContract Shader,
+    IGraphicsPlatformContract Graphics,
+    IAssetsContract Assets,
+    IMeshContract Mesh,
+    ITextureContract Texture,
+    IMaterialContract Material,
+    ICameraContract Camera,
+    IRendererContract Renderer,
+    IUIContract UI
 );

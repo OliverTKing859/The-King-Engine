@@ -10,13 +10,13 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 namespace TKingEngine.Modules.Window.Contracts;
 
 [ModuleContractPolicy("Window", "Configuration", "Composition")]
-internal interface IConfigurationChangeConsumer
+public interface IConfigurationChangeConsumer
 {
     bool ApplyExternalConfiguration(IGameConfiguration configuration);
 }
 
 [ModuleContractPolicy("Window", "Input", "Composition")]
-internal interface IWindowInputContract
+public interface IWindowInputContract
 {
     WindowId WindowId { get; }
     IWindow Window { get; }
@@ -24,7 +24,7 @@ internal interface IWindowInputContract
 }
 
 [ModuleContractPolicy("Window", "Cursor", "Composition")]
-internal interface ICursorWindowContract
+public interface ICursorWindowContract
 {
     WindowId WindowId { get; }
     IWindowContext Context { get; }
@@ -36,14 +36,14 @@ internal interface ICursorWindowContract
 }
 
 [ModuleContractPolicy("Window", "Graphics", "Composition")]
-internal interface IGraphicsWindowContract
+public interface IGraphicsWindowContract
 {
     IWindowContext Context { get; }
     IWindowDevice Device { get; }
 }
 
 [ModuleContractPolicy("Window", "Composition")]
-internal interface IWindowPlatformContract
+public interface IWindowPlatformContract
 {
     WindowId WindowId { get; }
     IWindow Window { get; }
@@ -54,7 +54,7 @@ internal interface IWindowPlatformContract
 }
 
 [ModuleContractPolicy("Window", "Composition")]
-internal interface IWindowConfigurationContract
+public interface IWindowConfigurationContract
 {
     RuntimeSettingsChangeResult ApplyRuntimeSettings(WindowSettingsChange change);
     bool ApplyExternalConfigurationOnGameThread(WindowSettingsChange change);

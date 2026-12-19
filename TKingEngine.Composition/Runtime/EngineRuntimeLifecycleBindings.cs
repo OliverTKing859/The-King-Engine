@@ -2,10 +2,8 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Composition.Registration;
 using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Core.Loop;
-using TKingEngine.Core.Loop.Registry;
-using TKingEngine.Core.Orchestrator;
-using TKingEngine.Core.Threading;
+using TKingEngine.Core.Runtime;
+using TKingEngine.Core.Runtime.Contracts;
 using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Composition.Runtime;
@@ -18,19 +16,19 @@ namespace TKingEngine.Composition.Runtime;
 internal sealed class EngineRuntimeLifecycleBindings
 {
     private readonly ILogger _logger;
-    private readonly EngineOrchestrator _orchestrator;
-    private readonly EngineLoop _loop;
-    private readonly EngineThreadingContext _threading;
+    private readonly IEngineOrchestratorContract _orchestrator;
+    private readonly IEngineLoopContract _loop;
+    private readonly IEngineThreadingContext _threading;
     private readonly EngineModules _modules;
-    private readonly EngineLoopWindowAdapter _window;
+    private readonly IEngineLoopWindowContract _window;
 
     public EngineRuntimeLifecycleBindings(
         ILogger logger,
-        EngineOrchestrator orchestrator,
-        EngineLoop loop,
-        EngineThreadingContext threading,
+        IEngineOrchestratorContract orchestrator,
+        IEngineLoopContract loop,
+        IEngineThreadingContext threading,
         EngineModules modules,
-        EngineLoopWindowAdapter window)
+        IEngineLoopWindowContract window)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
@@ -159,7 +157,7 @@ internal sealed class EngineRuntimeLifecycleBindings
                 _loop.StartWorkerPool();
                 _orchestrator.RunActivatePhase();
                 _orchestrator.RunRuntimePhase(
-                    new RuntimeRegistry(new EngineLoopRegistry(_loop.Lifecycle)));
+                    new RuntimeRegistry(EngineRuntimeFactory.Instance.CreateLoopRegistry(_loop.Lifecycle)));
                 _loop.StartRenderThread();
                 _loop.StartGameThread();
             }

@@ -6,7 +6,7 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 namespace TKingEngine.Internal.Window.Device
 {
     /// <summary>Technical window resource contract implemented by Infrastructure.</summary>
-    internal interface IWindowDevice : IDisposable
+    public interface IWindowDevice : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW STATE

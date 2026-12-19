@@ -2,11 +2,11 @@ using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Primitives;
-using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Shader;
-using TKingEngine.Graphics.Shader.Pipeline;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
+using TKingEngine.Neutral.Graphics.Pipeline;
+using TKingEngine.Neutral.Graphics.Shader;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline;
 
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Graphics.Config;
@@ -22,7 +22,7 @@ using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRenderer;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
-using TKingEngine.Graphics.Commands.Submission;
+using TKingEngine.Neutral.Graphics.Commands.Submission;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {

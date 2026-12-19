@@ -19,7 +19,7 @@ namespace TKingEngine.Modules.Configuration;
 ///         content and load before the game files.
 ///     </para>
 /// </remarks>
-internal sealed record ConfigurationRoots(
+public sealed record ConfigurationRoots(
     string? EngineConfigurationRoot,
     string? GameConfigurationRoot)
 {

@@ -20,7 +20,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend
     ///         <seealso cref="ICursorDevice"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorBackend : ICursorConfinementCapability
+    public interface ICursorBackend : ICursorConfinementCapability
     {
         // ════════════════════════════════════════════════════════════════
         // DEVICE

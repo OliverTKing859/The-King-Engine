@@ -4,7 +4,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Modules.Cursor.Contracts;
 
 [ModuleContractPolicy("Cursor", "Composition")]
-internal interface ICursorContract
+public interface ICursorContract
 {
     ICursor Cursor { get; }
 }

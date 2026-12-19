@@ -15,7 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
     <ProjectReference Include="..\TKingEngine.Core\TKingEngine.Core.csproj" />
-    <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />
+    <ProjectReference Include="..\TKingEngine.Neutral\TKingEngine.Neutral.csproj" />
     <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
     <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
@@ -23,4 +23,8 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- R4/R5: einzige erlaubte IVT-Ausnahme (Tests/Keeper). Hauptschichten: kein gegenseitiges IVT. -->
+    <InternalsVisibleTo Include="TKingEngine.Tests" />
+  </ItemGroup>
 </Project>

@@ -43,7 +43,7 @@ namespace TKingEngine.Core.Lifecycle
     ///     </para>
     /// </remarks>
 
-    public sealed class EngineLifecycle
+    public sealed class EngineLifecycle : TKingEngine.Core.Runtime.Contracts.IEngineLoopLifecycleContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

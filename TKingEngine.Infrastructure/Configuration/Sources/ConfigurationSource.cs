@@ -4,7 +4,7 @@ namespace TKingEngine.Infrastructure.Configuration.Sources
     /// Identifies one external configuration file without assigning it a
     /// format or a domain meaning.
     /// </summary>
-    internal sealed record ConfigurationSource
+    public sealed record ConfigurationSource
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR

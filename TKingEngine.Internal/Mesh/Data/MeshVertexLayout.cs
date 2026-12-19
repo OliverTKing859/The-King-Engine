@@ -21,7 +21,7 @@ namespace TKingEngine.Internal.Mesh.Data
     ///         automatically computed stride so that all elements remain within bounds.
     ///     </para>
     /// </remarks>
-    internal sealed class MeshVertexLayout : IEquatable<MeshVertexLayout>
+    public sealed class MeshVertexLayout : IEquatable<MeshVertexLayout>
     {
         private readonly MeshVertexElement[] _elements;
 

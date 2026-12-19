@@ -90,19 +90,19 @@ namespace TKingEngine.Modules.Material.Facade
             public string EntryPoint => program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? source)
                 ? source.EntryPoint : "main";
 
-            public ShaderRegistrationResult<ShaderProgram> RegisterGraphicsProgram(GraphicsShaderProgramDefinition definition)
+            public ShaderRegistrationResult<IShaderProgram> RegisterGraphicsProgram(GraphicsShaderProgramDefinition definition)
                 => owner.RegisterGraphicsProgram(definition);
 
-            public ShaderRegistrationResult<ShaderProgram> RegisterComputeProgram(ComputeShaderProgramDefinition definition)
+            public ShaderRegistrationResult<IShaderProgram> RegisterComputeProgram(ComputeShaderProgramDefinition definition)
                 => owner.RegisterComputeProgram(definition);
 
-            public bool TryGetProgram(ShaderProgramId id, out ShaderProgram result)
+            public bool TryGetProgram(ShaderProgramId id, out IShaderProgram result)
                 => owner.TryGetProgram(id, out result);
 
-            public ShaderRegistrationResult<ShaderProgramVariant> RegisterVariant(ShaderProgramVariantDefinition definition)
+            public ShaderRegistrationResult<IShaderProgramVariant> RegisterVariant(ShaderProgramVariantDefinition definition)
                 => owner.RegisterVariant(definition);
 
-            public bool TryGetVariant(ShaderProgramVariantId id, out ShaderProgramVariant result)
+            public bool TryGetVariant(ShaderProgramVariantId id, out IShaderProgramVariant result)
                 => owner.TryGetVariant(id, out result);
 
             public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource)

@@ -1,6 +1,6 @@
 ---
 Datum: 30.08.2026
-Aktualisiert: 07.09.2026
+Aktualisiert: 19.12.2026 – API-Start-Fassade, ausgelagerte Composition-Komponenten, owner-seitige Backend-Registrierung
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -99,28 +99,37 @@ Bis einschließlich `Validate` arbeitet die Engine hauptsächlich mit CPU-seitig
 
 # 🚀 1. Engine Startup
 
-Der öffentliche Einstiegspunkt der Engine ist:
+Der öffentliche Einstiegspunkt der Engine ist die API-Start-Fassade:
 
 ```csharp
-EngineIgniter.Ignite(IGame game, GameConfig? config = null)
+EngineStartup.Start(IGame game, GameConfig? config = null)   // TKE.API
 ```
 
-Diese Methode wird typischerweise von der Host-Anwendung aufgerufen und übernimmt anschließend die Kontrolle über den Engine-Start.
+Diese Methode wird von der Spiel-Anwendung aufgerufen und übernimmt anschließend die
+Kontrolle über den Engine-Start. Die Fassade referenziert `TKE.Root` nicht
+compile-seitig; sie löst den öffentlichen Startvertrag `IEngineStartup` zur Laufzeit
+aus der deployten Engine-Runtime-Assembly auf. Root bleibt interne Engine-Schicht.
 
 ### 🔗 Startup Chain
 
 ```text
 Application Main Entry
         ↓
-EngineIgniter.Ignite(game, gameConfig)
+EngineStartup.Start(game, gameConfig)            (TKE.API — öffentliche Fassade)
         ↓
-EngineLoggingFactory.CreateDevelopmentLogger()
+EngineIgniter.Start(game, gameConfig)            (TKE.Root — interne IEngineStartup-Implementierung)
         ↓
-Configuration module resolves roots, boot merge and provider selection
-        ↓
-EngineCompositionBuilder(logger)
+EngineComposition.Compose(game, gameConfig)      (TKE.Composition)
         ↓
 EngineCompositionBuilder.Build(game, gameConfig)
+        ├── ConsoleLoggerFactory.Create()        (Logger-Erzeugung, Infrastructure)
+        ├── ConfigurationBootstrap.Resolve()     (Roots, Boot-Merge, Provider-Auswahl)
+        ├── LoggerBootVisibility.Apply()         (EngineLoggerVisible.toml)
+        ├── EngineRuntimeCreation.Create()       (Core-Factory: Threading, Worker, Orchestrator, Loop-Grundlagen)
+        ├── ModuleRegistration.Register()        (Modul-Entries + Dependency-Plan + owner-seitige Backend-Registrierung)
+        ├── ServiceRegistration.Register()       (Runtime-Services)
+        ├── Build → Configure → Wire → Validate  (Core-Orchestrator)
+        └── EngineRuntimeWiring.Wire()           (Context, Loop, Game-Adapter, Bindings)
         ↓
 run delegate
         ↓
@@ -129,18 +138,16 @@ EngineLoop.Run()
 
 Dabei werden zunächst die grundlegenden Voraussetzungen der Engine erzeugt:
 
-* `ILogger`
-    
+* `ILogger` (Sichtbarkeit aus `EngineLoggerVisible.toml`)
 * `EngineConfig`
-    
 * `EngineCompositionBuilder`
-    
 
 Erst danach beginnt die eigentliche Composition der Engine.
 
 ### 🎯 Verantwortlichkeit
 
-`EngineIgniter` ist die öffentliche Root-Fassade und implementiert `IEngineStartup`.
+`EngineIgniter` ist die interne Root-Implementierung und implementiert `IEngineStartup`.
+Der Client kennt sie nicht direkt; er nutzt die API-Fassade `EngineStartup`.
 
 Der Client muss nicht wissen, wie Module, Contexts, Services, Lifecycle-Phasen oder Runtime-Registrierungen intern zusammengesetzt werden.
 
@@ -156,7 +163,17 @@ EngineCompositionBuilder.Build(game, gameConfig)
 
 statt.
 
-`EngineCompositionBuilder` löst vor der Instanziierung die Konfigurationswurzeln und neutralen Provider-Werte über das Configuration-Modul auf. Anschließend werden alle Module und Engine-/Infrastructure-Services registriert.
+`EngineCompositionBuilder` koordiniert nur die Sequenz. Sie erzeugt den Logger über
+`ConsoleLoggerFactory` und wendet die Boot-Sichtbarkeit (`EngineLoggerVisible.toml`)
+an, löst über `ConfigurationBootstrap` die Konfigurationswurzeln und neutralen
+Provider-Werte auf, erzeugt die Core-Runtime über die Factory
+(`IEngineRuntimeFactory`), instanziiert Module über ihre public Creation-Entries und
+registriert sie. Backend-Services werden nicht mehr zentral instanziiert: Jedes Modul
+registriert seine eigenen Backend-Services owner-seitig über `IBackendServiceRegistrar`.
+Anschließend führt der Core-Orchestrator die vorbereitenden Phasen aus und
+`EngineRuntimeWiring` richtet Context, Loop und Game-Adapter ein;
+`EngineRuntimeLifecycleBindings` bindet Loaded-, Shutdown- und Disposal-Callbacks,
+`CompositionCleanup` Rollingt bei Fehlern kontrolliert zurück.
 
 ## 🏛️ Composition Root
 
@@ -261,19 +278,19 @@ Diese Phasen werden vom `EngineOrchestrator` über alle registrierten Module aus
 
 ### `EngineCompositionBuilder`
 
-Der Composition-Builder besitzt den einmaligen Engine-Zusammenbau; der Core-Orchestrator besitzt die Lifecycle-Zustandsmaschine.
+Der Composition-Builder besitzt den einmaligen Engine-Zusammenbau; der Core-Orchestrator besitzt die Lifecycle-Zustandsmaschine. Der Builder selbst führt nur noch die Sequenz aus; die Verantwortlichkeiten sind ausgelagert:
 
-Er:
+* `EngineRuntimeCreation` — Runtime-Erzeugung über die Core-Factory (Threading, Worker-Pool, Diagnostics, Orchestrator, EventBus)
+* `ConfigurationBootstrap` — Config-Roots, Boot-Merge, Provider-Auswahl; danach `LoggerBootVisibility.Apply` (Boot-Sichtbarkeit)
+* `ModuleRegistration` — Modul-Instanziierung über die public Creation-Entries, Dependency-Plan, Registrierung im Orchestrator und Aufruf der owner-seitigen `IBackendServiceRegistrar`
+* `ServiceRegistration` — Runtime-Services (EventBus, Threading, Worker, Diagnostics, Game-Thread-Services)
+* `EngineRuntimeWiring` — Context Creation, Loop-Konfiguration, Game-Adapter, neutrale Resize-Übergabe
+* `EngineRuntimeLifecycleBindings` — Loaded-, Shutdown- und Disposal-Bindings
+* `CompositionCleanup` — Rollback bei Composition-Fehlern mit erhaltener `AggregateException`-Semantik
 
-* ruft Composition-Phasen auf dem Core-Orchestrator auf
-    
-* registriert Plattform- und Backend-Services
-    
-* erstellt die Core-Runtime und bindet deren Plattform-/Threadcallbacks
-    
-* bindet Window-Callbacks
-    
-* bindet den Loaded-Callback, der die Aktivierungsgrenze markiert
+Der Builder ruft die Composition-Phasen auf dem Core-Orchestrator auf, richtet den
+Runtime-/Shutdown-Handoff ein und gibt den Run-Delegate zurück. Die
+Lifecycle-, Threading-, Disposal- und Rollback-Reihenfolge ist unverändert.
     
 
 ### `EngineOrchestrator`
@@ -577,7 +594,7 @@ Dieser kann unter anderem enthalten:
 * `Width` und `Height`
     
 
-Anschließend werden die registrierten `IRenderable`-Systeme ausgeführt. `RendererManager` übernimmt die Werte in einen backend-neutralen `GraphicsFrame`; dadurch erkennt `GraphicsManager` Extent-Änderungen ohne Window- oder EventBus-Abhängigkeit in `TKE.Graphics`.
+Anschließend werden die registrierten `IRenderable`-Systeme ausgeführt. `RendererManager` übernimmt die Werte in einen backend-neutralen `GraphicsFrame`; dadurch erkennt `GraphicsManager` Extent-Änderungen ohne Window- oder EventBus-Abhängigkeit in `TKE.Neutral`.
 
 ---
 
@@ -633,7 +650,7 @@ flowchart LR
     Bus -->|Event| Consumers
 ```
 
-Damit können Ereignisse veröffentlicht werden, ohne dass der Sender seine Empfänger direkt kennen muss. Die aktive Graphics-Resize-Pipeline ist davon bewusst getrennt: Extents fließen über `FrameContext` und `GraphicsFrame` zum `GraphicsManager`; `TKE.Graphics` referenziert weder `IEventBus` noch `WindowResizedEvent`.
+Damit können Ereignisse veröffentlicht werden, ohne dass der Sender seine Empfänger direkt kennen muss. Die aktive Graphics-Resize-Pipeline ist davon bewusst getrennt: Extents fließen über `FrameContext` und `GraphicsFrame` zum `GraphicsManager`; `TKE.Neutral` referenziert weder `IEventBus` noch `WindowResizedEvent`.
 
 ---
 
@@ -991,19 +1008,26 @@ TKingEngine.Composition
 **Datei**
 
 ```text
+TKingEngine.Composition/EngineComposition.cs
 TKingEngine.Composition/EngineCompositionBuilder.cs
+TKingEngine.Composition/Bootstrap/ConfigurationBootstrap.cs
+TKingEngine.Composition/Runtime/EngineRuntimeCreation.cs
+TKingEngine.Composition/Runtime/EngineRuntimeWiring.cs
 TKingEngine.Composition/Runtime/EngineRuntimeLifecycleBindings.cs
+TKingEngine.Composition/Runtime/CompositionCleanup.cs
+TKingEngine.Composition/Registration/ModuleRegistration.cs
+TKingEngine.Composition/Registration/ServiceRegistration.cs
 ```
 
 **Verantwortung**
 
-Module-/Service-Composition, Configuration-Modul-Warmup, Core-Runtime-Wiring sowie Loaded-, Shutdown- und Disposal-Bindungen.
+Sequenz-Koordination des Engine-Zusammenbaus: Logger + Boot-Sichtbarkeit, Configuration-Bootstrap, Runtime-Erzeugung über die Core-Factory, Modul- und Service-Registrierung, Wiring, Lifecycle-Bindings und Rollback.
 
 ## 🚀 Public Entry
 
-**Namespace:** `TKingEngine.Root`
-**Datei:** `TKingEngine.Root/EngineIgniter.cs`
-**Verantwortung:** `IEngineStartup` implementieren, Development-Logger wählen und den Composition-Aufbau synchron starten.
+**Namespace:** `TKingEngine.API.Core.Engine` (Fassade) · `TKingEngine.Root` (Runtime-Implementierung)
+**Dateien:** `TKingEngine.API/Core/Engine/EngineStartup.cs`, `TKingEngine.Root/EngineIgniter.cs`
+**Verantwortung:** `EngineStartup` ist die öffentliche, implementierungsfreie API-Start-Fassade und löst `IEngineStartup` zur Laufzeit aus der Engine-Runtime-Assembly auf. `EngineIgniter` ist die interne Root-Implementierung und startet die Composition synchron. Die Logger-Erzeugung liegt nicht mehr im Einstieg, sondern in `EngineCompositionBuilder`.
 
 ---
 
@@ -1089,11 +1113,13 @@ TKingEngine.Core.Lifecycle
 ```text
 TKingEngine.Core/Loop/EngineLoop.cs
 TKingEngine.Core/Lifecycle/EngineLifecycle.cs
+TKingEngine.Core/Runtime/EngineRuntimeFactory.cs
+TKingEngine.Core/Runtime/Contracts/EngineRuntimeContracts.cs
 ```
 
 **Verantwortung**
 
-Frame-Timing, Tick-Ausführung, Runtime-Manager und Rendering.
+Frame-Timing, Tick-Ausführung, Runtime-Manager und Rendering. Die Runtime-Factory erzeugt die internen Runtime-Objekte und stellt Composition sie ausschließlich als Contracts (`IEngineRuntimeFactory`, `IEngineOrchestratorContract`, `IEngineLoopContract`) bereit.
 
 ---
 
@@ -1119,11 +1145,13 @@ Dabei besitzt jede Schicht eine klar definierte Verantwortung:
 
 |Bereich|Verantwortlich|
 |---|---|
-|Engine Entry|`EngineIgniter`|
+|Engine Entry (öffentlich)|`EngineStartup` (TKE.API)|
+|Engine Entry (intern)|`EngineIgniter` (TKE.Root)|
 |Module Composition|`EngineCompositionBuilder`|
 |Module Lifecycle|`EngineOrchestrator`|
 |Module Dependencies|`ModuleDependencyPlanner`|
-|Platform Services|`ServiceRegistry`|
+|Runtime-Services|`ServiceRegistry`|
+|Backend-Services|jeweiliges Modul (`IBackendServiceRegistrar`)|
 |Hardware Activation|`IActivatableModule`|
 |Runtime Registration|`IRuntimeableModule`|
 |Frame Execution|`EngineLoop`|

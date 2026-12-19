@@ -1,12 +1,12 @@
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Primitives;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Composition;
-using TKingEngine.Graphics.Commands.Encoder;
-using TKingEngine.Graphics.Commands.Submission;
+using TKingEngine.Neutral.Graphics.Commands.Encoder;
+using TKingEngine.Neutral.Graphics.Commands.Submission;
 
 namespace TKingEngine.Modules.Graphics.Contracts
 {

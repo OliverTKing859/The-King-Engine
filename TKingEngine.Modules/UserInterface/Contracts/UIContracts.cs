@@ -4,7 +4,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.UI.Contracts;
 
 [ModuleContractPolicy("UserInterface", "Composition")]
-internal interface IUIContract
+public interface IUIContract
 {
     IUI UI { get; }
 }

@@ -3,7 +3,7 @@ using TKingEngine.Infrastructure.Configuration.Sources;
 namespace TKingEngine.Infrastructure.Text.Configuration;
 
 /// <summary>Persists a document through an injected format writer.</summary>
-internal sealed class ConfigurationDocumentFileWriter
+public sealed class ConfigurationDocumentFileWriter
 {
     // ════════════════════════════════════════════════════════════════════════════════════
     // DOCUMENT PERSISTENCE

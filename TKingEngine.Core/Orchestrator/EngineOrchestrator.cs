@@ -69,7 +69,7 @@ namespace TKingEngine.Core.Orchestrator
     ///         <seealso cref="IRuntimeRegistry"/>
     ///     </para>
     /// </remarks>
-    internal sealed class EngineOrchestrator
+    internal sealed class EngineOrchestrator : TKingEngine.Core.Runtime.Contracts.IEngineOrchestratorContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

@@ -6,7 +6,7 @@ using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using Buffer = Silk.NET.Vulkan.Buffer;
-using TKingEngine.Graphics.Buffer;
+using TKingEngine.Neutral.Graphics.Buffer;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer
 {

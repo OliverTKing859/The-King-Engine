@@ -6,7 +6,7 @@ namespace TKingEngine.Infrastructure.ShaderCompiler.Services;
 
 /// <summary>Creates the compiler and reflector services supplied to the Shader module.</summary>
 [ModuleContractPolicy("Engine", "Shader")]
-internal interface IShaderCompilerServices
+public interface IShaderCompilerServices
 {
     IShaderCompiler CreateCompiler();
     IShaderReflector CreateReflector();

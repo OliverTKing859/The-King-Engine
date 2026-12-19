@@ -7,7 +7,7 @@ using TKingEngine.Internal.Image;
 
 namespace TKingEngine.Infrastructure.Image.Backend.Services
 {
-    internal sealed class ImageBackendServices : IImageBackendServices
+    public sealed class ImageBackendServices : IImageBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // IMAGE SERVICE CREATION

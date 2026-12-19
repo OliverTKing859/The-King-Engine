@@ -9,7 +9,7 @@ using TKingEngine.Internal.Configuration;
 namespace TKingEngine.Modules.Configuration;
 
 /// <summary>Loads provider-selection configuration before modules are constructed.</summary>
-internal static class ConfigurationBootstrapLoader
+public static class ConfigurationBootstrapLoader
 {
     private const string BootFolderName = "boot";
 

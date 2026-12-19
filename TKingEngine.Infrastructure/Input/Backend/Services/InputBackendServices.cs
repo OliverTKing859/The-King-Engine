@@ -31,7 +31,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
     ///         <seealso cref="InputBackendResolver"/>
     ///     </para>
     /// </remarks>
-    internal sealed class InputBackendServices : IInputBackendServices
+    public sealed class InputBackendServices : IInputBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE

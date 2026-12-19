@@ -7,7 +7,7 @@ using TKingEngine.Internal.Composition;
 ///     and the engine-lifetime cancellation token.
 /// </summary>
 [ModuleContractPolicy("Engine", "Window", "Input", "Cursor", "Graphics", "Time", "Mesh", "Texture", "Material", "Camera", "Renderer", "Shader", "UserInterface", "Configuration")]
-internal interface IEngineThreadingContext : IDisposable
+public interface IEngineThreadingContext : IDisposable
 {
     ThreadingLifecycleState State { get; }
 

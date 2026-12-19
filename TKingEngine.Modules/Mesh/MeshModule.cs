@@ -9,7 +9,7 @@ using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.Modules.Mesh.Facade;
 using TKingEngine.Modules.Mesh.Manager;
 

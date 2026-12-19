@@ -7,7 +7,7 @@ using TKingEngine.Mathematics.Albredo.Vector2;
 namespace TKingEngine.Internal.Input.Sink;
 
 /// <summary>Neutral normalized input event transferred from Platform to Game ownership.</summary>
-internal readonly record struct PlatformInputEvent(
+public readonly record struct PlatformInputEvent(
     PlatformInputEventKind Kind,
     KeyCode Key = default,
     MouseButton MouseButton = default,
@@ -17,7 +17,7 @@ internal readonly record struct PlatformInputEvent(
     Vec2F<double> Position = default,
     Vec2F<double> Delta = default);
 
-internal enum PlatformInputEventKind
+public enum PlatformInputEventKind
 {
     KeyDown,
     KeyUp,

@@ -4,7 +4,7 @@ namespace TKingEngine.Core.HotReload
     /// Coalesces filesystem bursts per resource and emits changes after a resource is readable.
     /// It never parses, validates, applies, or commits settings.
     /// </summary>
-    internal sealed class ResourceChangeStabilizer : IDisposable
+    public sealed class ResourceChangeStabilizer : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

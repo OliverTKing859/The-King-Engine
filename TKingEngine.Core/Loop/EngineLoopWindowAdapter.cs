@@ -7,7 +7,7 @@ using Vec2I = TKingEngine.Mathematics.Albredo.Vector2.Vec2I<int>;
 namespace TKingEngine.Core.Loop;
 
 /// <summary>Adapts an internal window device to the engine-loop window contract.</summary>
-internal sealed class EngineLoopWindowAdapter : IEngineLoopWindow
+internal sealed class EngineLoopWindowAdapter : IEngineLoopWindow, TKingEngine.Core.Runtime.Contracts.IEngineLoopWindowContract
 {
     private readonly EngineWindowDevice _device;
     private Action? _processPlatformCommands;

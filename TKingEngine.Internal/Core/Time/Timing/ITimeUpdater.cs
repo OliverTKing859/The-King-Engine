@@ -23,7 +23,7 @@
         /// <param name="rawDeltaTime">⌛ <i>Raw elapsed wall-clock time since the previous frame in seconds.</i></param>
         void BeginFrame(double rawDeltaTime);
 
-        /// <summary>📜 Clears all accumulated tick time, frame counters, and internal measurement history.</summary>
+        /// <summary>📜 Clears all accumulated tick time, frame counters, and public measurement history.</summary>
         void Reset();
     }
 }

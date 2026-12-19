@@ -4,7 +4,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Modules.Shader.Contracts;
 
 [ModuleContractPolicy("Shader", "Material", "Composition")]
-internal interface IShaderContract
+public interface IShaderContract
 {
     IShader Shader { get; }
 }

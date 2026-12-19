@@ -3,8 +3,8 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Presentation.Targets;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Presentation.Targets;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
 {

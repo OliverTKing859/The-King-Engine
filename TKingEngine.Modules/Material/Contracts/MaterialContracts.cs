@@ -4,7 +4,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Modules.Material.Contracts;
 
 [ModuleContractPolicy("Material", "Composition")]
-internal interface IMaterialContract
+public interface IMaterialContract
 {
     IMaterial Material { get; }
 }

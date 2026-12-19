@@ -3,7 +3,7 @@ namespace TKingEngine.Internal.Mesh.Data
     /// <summary>
     ///     Interne logische Mesh-Repräsentation aus Vertexdaten, Indexdaten und Layout.
     /// </summary>
-    internal sealed class MeshData
+    public sealed class MeshData
     {
         public MeshData(
             string name,
@@ -39,6 +39,6 @@ namespace TKingEngine.Internal.Mesh.Data
 
         public uint IndexCount { get; }
 
-        internal MeshVertexLayout LayoutDefinition { get; }
+        public MeshVertexLayout LayoutDefinition { get; }
     }
 }

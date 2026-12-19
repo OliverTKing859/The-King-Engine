@@ -4,7 +4,7 @@ using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Internal.Core.Threading;
 
-internal interface IEngineWorkerJob
+public interface IEngineWorkerJob
 {
     ulong Id { get; }
     ulong Generation { get; }
@@ -12,7 +12,7 @@ internal interface IEngineWorkerJob
     void WaitForCompletion();
 }
 
-internal interface IEngineWorkerResult
+public interface IEngineWorkerResult
 {
     bool IsCompleted { get; }
     bool IsFailed { get; }
@@ -21,7 +21,7 @@ internal interface IEngineWorkerResult
 }
 
 [ModuleContractPolicy("Engine", "Shader", "Configuration")]
-internal interface IEngineWorkerPool
+public interface IEngineWorkerPool : IDisposable
 {
     IEngineWorkerJob? Submit<T>(
         Func<CancellationToken, T> work,
@@ -33,10 +33,15 @@ internal interface IEngineWorkerPool
 }
 
 [ModuleContractPolicy("Engine", "Shader")]
-internal interface IEngineGameThreadServices
+public interface IEngineGameThreadServices
 {
     bool PostAction(Action action);
     bool PostWindowConfiguration(WindowSettingsChange change);
     bool PostInputEvent(PlatformInputEvent inputEvent);
     void Wake();
+    void Bind(
+        Func<Action, bool> postAction,
+        Func<WindowSettingsChange, bool> postWindowConfiguration,
+        Func<PlatformInputEvent, bool> postInputEvent,
+        Action wake);
 }

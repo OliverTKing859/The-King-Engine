@@ -1,6 +1,6 @@
 using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Texture;
-using TKingEngine.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
 using TKingEngine.Internal.Assets;
 using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Texture.Data;
@@ -8,20 +8,20 @@ using TKingEngine.Internal.Texture.Data;
 namespace TKingEngine.Modules.Texture.Contracts;
 
 [ModuleContractPolicy("Texture", "Composition")]
-internal interface ITextureContract
+public interface ITextureContract
 {
     ITexture Texture { get; }
 }
 
 [ModuleContractPolicy("Texture", "Renderer", "Composition")]
-internal interface ITextureRenderDataProvider
+public interface ITextureRenderDataProvider
 {
     TextureRenderData CaptureRenderData(ITexture texture);
     GraphicsResourceSet? CreateResourceSet(IReadOnlyDictionary<string, TextureRenderData> textures);
 }
 
 [ModuleContractPolicy("Texture", "Assets")]
-internal interface ITextureAssetContract
+public interface ITextureAssetContract
 {
     TextureImageData LoadImage(string path, IAssetLoader loader);
     ITexture CreateTexture(string name, TextureImageData image);
@@ -32,7 +32,7 @@ internal interface ITextureAssetContract
 
 /// <summary>Tracks completion of a texture module's sampler preparation operation.</summary>
 [ModuleContractPolicy("Texture", "Assets")]
-internal interface ITextureSamplerPreparationState
+public interface ITextureSamplerPreparationState
 {
     bool IsCompleted { get; }
     bool Succeeded { get; }

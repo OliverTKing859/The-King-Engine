@@ -25,7 +25,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
     ///     </para>
     /// </remarks>
     [ModuleContractPolicy("Engine", "Input")]
-    internal interface IInputBackendServices
+    public interface IInputBackendServices
     {
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IInputBackendResolver"/> bound to an initialized execution context.

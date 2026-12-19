@@ -2,7 +2,7 @@ using TKingEngine.Internal.Image;
 
 namespace TKingEngine.Infrastructure.Image.Integration.StbImage
 {
-    internal interface IImageBackend : IDisposable
+    public interface IImageBackend : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // IMAGE DECODING

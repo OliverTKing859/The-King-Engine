@@ -25,7 +25,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
     ///     </para>
     /// </remarks>
     [ModuleContractPolicy("Engine", "Cursor")]
-    internal interface ICursorBackendServices
+    public interface ICursorBackendServices
     {
         /// <summary>
         ///     🏗️ Creates a new <see cref="ICursorBackendResolver"/> using the supplied runtime dependencies.

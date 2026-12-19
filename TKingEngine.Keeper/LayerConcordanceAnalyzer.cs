@@ -47,7 +47,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
 
     private static readonly ImmutableArray<string> EngineAssemblyNames = ImmutableArray.Create(
         "TKingEngine.API", "TKingEngine.Assets", "TKingEngine.Composition", "TKingEngine.Core",
-        "TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Internal",
+        "TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Internal",
         "TKingEngine.Keeper", "TKingEngine.Mathematics", "TKingEngine.Modules", "TKingEngine.Root");
 
     /// <summary>
@@ -59,22 +59,25 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         {
             ["TKingEngine.Mathematics"]   = ImmutableArray.CreateRange(EngineAssemblyNames),
             ["TKingEngine.API"]           = Forbid("TKingEngine.Internal", "TKingEngine.Composition", "TKingEngine.Core",
-                                                   "TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Modules",
+                                                   "TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Modules",
                                                    "TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Internal"]      = Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Graphics",
+            ["TKingEngine.Internal"]      = Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Neutral",
                                                    "TKingEngine.Infrastructure", "TKingEngine.Modules", "TKingEngine.Root",
                                                    "TKingEngine.Assets"),
-            ["TKingEngine.Graphics"]      = Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Infrastructure",
+            ["TKingEngine.Neutral"]      = Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Infrastructure",
                                                    "TKingEngine.Modules", "TKingEngine.Root", "TKingEngine.Assets"),
-            // Composition is the upper module-assembly boundary: it joins Modules, Core,
-            // Graphics and Infrastructure while neither lower layer points back to it.
-            ["TKingEngine.Composition"]   = Forbid("TKingEngine.Root", "TKingEngine.Assets"),
+            // Composition ist die obere Modul-Integrationsgrenze: sie fügt Modules und Core
+            // zusammen. Graphics (Neutral) wird ausschließlich über Modules integriert;
+            // Infrastructure wird nur für die Backend-Service-Registrierung referenziert
+            // (A3 modulowner-seitige Registrierung ist der Zielzustand).
+            ["TKingEngine.Composition"]   = Forbid("TKingEngine.Root", "TKingEngine.Assets", "TKingEngine.Neutral"),
             ["TKingEngine.Infrastructure"]= Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Modules",
                                                    "TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Core"]          = Forbid("TKingEngine.Graphics", "TKingEngine.Infrastructure", "TKingEngine.Modules",
+            ["TKingEngine.Core"]          = Forbid("TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Modules",
                                                    "TKingEngine.Root", "TKingEngine.Assets"),
             ["TKingEngine.Modules"]       = Forbid("TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Root"]          = Forbid("TKingEngine.Core", "TKingEngine.Graphics", "TKingEngine.Modules")
+            ["TKingEngine.Root"]          = Forbid("TKingEngine.Core", "TKingEngine.Neutral", "TKingEngine.Modules",
+                                                   "TKingEngine.Infrastructure")
         });
 
     /// <summary>

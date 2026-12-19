@@ -10,20 +10,20 @@ public interface IOverlayFrameSource
     OverlayFrameSnapshot? CurrentFrame { get; }
 }
 
-internal sealed record OverlayOptions(
+public sealed record OverlayOptions(
     bool Enabled,
     bool ShowLeftWing,
     bool ShowRightWing,
     float Scale,
     IReadOnlyList<(string Label, string Value)>? GamePanelRows);
 
-internal interface IOverlayBackend : IDisposable
+public interface IOverlayBackend : IDisposable
 {
     OverlayFrameSnapshot Render(EngineDiagnosticsSnapshot diagnostics, OverlayOptions options);
 }
 
 [ModuleContractPolicy("Engine", "UserInterface")]
-internal interface IOverlayBackendFactory
+public interface IOverlayBackendFactory
 {
     IOverlayBackend Create();
 }

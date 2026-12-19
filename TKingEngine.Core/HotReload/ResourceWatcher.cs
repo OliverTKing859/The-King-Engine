@@ -4,7 +4,7 @@ namespace TKingEngine.Core.HotReload
     /// Observes filesystem changes below one resource root.
     /// It does not load, parse, validate, diff, or apply settings.
     /// </summary>
-    internal sealed class ResourceWatcher : IDisposable
+    public sealed class ResourceWatcher : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

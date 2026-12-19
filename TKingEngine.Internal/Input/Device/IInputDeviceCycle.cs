@@ -15,7 +15,7 @@ namespace TKingEngine.Internal.Input.Backend.Device
     ///         <list type="number">
     ///             <item>
     ///                 <term><see cref="Initialize"/></term>
-    ///                 <description>🟢 <i>Prepares internal hardware bindings and backend device states.</i></description>
+    ///                 <description>🟢 <i>Prepares public hardware bindings and backend device states.</i></description>
     ///             </item>
     ///             <item>
     ///                 <term><see cref="RegisterEvents"/></term>
@@ -41,7 +41,7 @@ namespace TKingEngine.Internal.Input.Backend.Device
     ///         <seealso cref="IDisposable"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputDeviceCycle : IDisposable
+    public interface IInputDeviceCycle : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -55,7 +55,7 @@ namespace TKingEngine.Internal.Input.Backend.Device
         // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🟢 Prepares internal backend handles and allocates required device resources.</summary>
+        /// <summary>🟢 Prepares public backend handles and allocates required device resources.</summary>
         void Initialize();
         /// <summary>
         ///     🔌 Attaches hardware event callbacks to the specified target input sink.

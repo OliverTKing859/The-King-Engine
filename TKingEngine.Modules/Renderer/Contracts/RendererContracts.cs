@@ -4,7 +4,7 @@ using TKingEngine.Internal.Composition;
 namespace TKingEngine.Modules.Renderer.Contracts;
 
 [ModuleContractPolicy("Renderer", "Composition")]
-internal interface IRendererContract
+public interface IRendererContract
 {
     IRenderer Renderer { get; }
     double RenderRateHz { get; }

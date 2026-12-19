@@ -147,7 +147,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         }
 
         if (assemblyName is "TKingEngine.API" or "TKingEngine.Composition" or "TKingEngine.Core"
-            or "TKingEngine.Graphics" or "TKingEngine.Modules" or "TKingEngine.Root")
+            or "TKingEngine.Neutral" or "TKingEngine.Modules" or "TKingEngine.Root")
         {
             context.RegisterSyntaxNodeAction(node => AnalyzeBackendType(node),
                 SyntaxKind.IdentifierName,

@@ -14,4 +14,8 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- R4/R5: einzige erlaubte IVT-Ausnahme (Tests/Keeper). Hauptschichten: kein gegenseitiges IVT. -->
+    <InternalsVisibleTo Include="TKingEngine.Tests" />
+  </ItemGroup>
 </Project>

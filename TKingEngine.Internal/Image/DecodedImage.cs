@@ -3,7 +3,7 @@ namespace TKingEngine.Internal.Image
     /// <summary>
     /// Backend-neutral decoded image data.
     /// </summary>
-    internal readonly record struct DecodedImage
+    public readonly record struct DecodedImage
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES

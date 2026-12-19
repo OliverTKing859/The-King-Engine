@@ -3,10 +3,10 @@ using System.Collections.ObjectModel;
 namespace TKingEngine.Infrastructure.Text.Configuration
 {
     /// <summary>Format-neutral value used by parsed configuration documents.</summary>
-    internal abstract record ConfigurationValue;
+    public abstract record ConfigurationValue;
 
     /// <summary>Represents a supported primitive configuration value.</summary>
-    internal sealed record ConfigurationScalar : ConfigurationValue
+    public sealed record ConfigurationScalar : ConfigurationValue
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -47,7 +47,7 @@ namespace TKingEngine.Infrastructure.Text.Configuration
     }
 
     /// <summary>Represents a nested configuration section.</summary>
-    internal sealed record ConfigurationTable : ConfigurationValue
+    public sealed record ConfigurationTable : ConfigurationValue
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -68,7 +68,7 @@ namespace TKingEngine.Infrastructure.Text.Configuration
     }
 
     /// <summary>Represents an ordered configuration array or list.</summary>
-    internal sealed record ConfigurationArray : ConfigurationValue
+    public sealed record ConfigurationArray : ConfigurationValue
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR

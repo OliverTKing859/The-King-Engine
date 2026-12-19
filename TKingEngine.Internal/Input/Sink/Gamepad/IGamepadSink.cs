@@ -17,7 +17,7 @@ namespace TKingEngine.Internal.Input.Sink.Gamepad
     ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
-    internal interface IGamepadSink
+    public interface IGamepadSink
     {
         // ════════════════════════════════════════════════════════════
         // GAMEPAD INPUT
