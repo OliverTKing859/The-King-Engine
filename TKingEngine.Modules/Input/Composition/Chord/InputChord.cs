@@ -82,7 +82,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
             => _tokens.Length > 1;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTUCTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="InputChord"/> struct.

@@ -128,7 +128,7 @@ namespace TKingEngine.Modules.Input.Manager
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INITIALIZION
+        // INITIALIZATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🟢 Initializes the input device subsystem and associates it with the shared input state.

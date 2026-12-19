@@ -1,4 +1,4 @@
-using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Device.Type;
 
 namespace TKingEngine.Modules.Input.Composition.Token
 {
@@ -34,7 +34,7 @@ namespace TKingEngine.Modules.Input.Composition.Token
         public int Code { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTUCTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="InputToken"/> struct.

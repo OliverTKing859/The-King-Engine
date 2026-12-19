@@ -45,7 +45,7 @@ namespace TKingEngine.Modules.Input.Map.Set
             => _mapNames;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRUCTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new <see cref="InputMapSet" /> with a context name

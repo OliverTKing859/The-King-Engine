@@ -35,7 +35,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
         public readonly T Z;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec3I{T}"/> struct with specified scalar component values.

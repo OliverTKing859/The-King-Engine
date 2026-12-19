@@ -98,7 +98,7 @@ namespace TKingEngine.Core.Lifecycle
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // REGISTRIERUNG
+        // REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 <b>Registers</b> a system for the initialization phase.

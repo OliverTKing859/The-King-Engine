@@ -48,7 +48,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
         public readonly T W;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec4I{T}"/> struct with individual scalar components.

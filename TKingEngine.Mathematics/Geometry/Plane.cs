@@ -57,7 +57,7 @@ namespace TKingEngine.Mathematics.Geometry
         public readonly T        D;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Plane{T}"/> struct from a normal vector and a scalar distance.

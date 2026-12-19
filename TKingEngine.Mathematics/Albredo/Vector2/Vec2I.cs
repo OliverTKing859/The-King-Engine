@@ -40,7 +40,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
         public readonly T Y;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec2I{T}"/> struct with specified scalar component values.

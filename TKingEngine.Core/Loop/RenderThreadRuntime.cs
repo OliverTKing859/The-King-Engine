@@ -36,7 +36,6 @@ internal sealed class RenderThreadRuntime : IDisposable
     private int _stopRequested;
     private int _firstFrameReceived;
     private int _firstFrameDispatched;
-    private int _firstFrameQueued;
     private long _renderIteration;
     private long _previousRenderFrameTimestamp;
     private long _presentationDispatchSequence;
@@ -147,21 +146,6 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"Render runtime started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
     }
 
-    public RenderMessageWriteResult PostFrame(long platformRenderCallbackSequence = 0, long resizeSequence = 0)
-    {
-        _threading.RequireRole(ThreadRole.Platform);
-
-        if (_threading.CancellationToken.IsCancellationRequested ||
-            State != ThreadingLifecycleState.Running)
-            return RenderMessageWriteResult.Stopping;
-
-        if (Interlocked.Exchange(ref _firstFrameQueued, 1) == 0)
-            _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                $"FIRST RENDER FRAME OBSERVED FROM PLATFORM | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
-
-        return RenderMessageWriteResult.Accepted;
-    }
-
     public RenderMessageWriteResult PostPresentationChange(RenderPresentationChange change)
     {
         _threading.RequireRole(ThreadRole.Platform);
@@ -246,17 +230,6 @@ internal sealed class RenderThreadRuntime : IDisposable
         _stopped.Dispose();
         _wake.Dispose();
         Volatile.Write(ref _state, (int)ThreadingLifecycleState.Disposed);
-    }
-
-    private RenderMessageWriteResult TryWrite(RenderMessage message)
-    {
-        if (_threading.CancellationToken.IsCancellationRequested ||
-            State != ThreadingLifecycleState.Running)
-            return RenderMessageWriteResult.Stopping;
-
-        return _messages.TryWrite(message)
-            ? RenderMessageWriteResult.Accepted
-            : RenderMessageWriteResult.Full;
     }
 
     private void Run()

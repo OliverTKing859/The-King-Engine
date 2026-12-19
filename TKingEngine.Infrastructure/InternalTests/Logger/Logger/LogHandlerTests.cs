@@ -39,6 +39,12 @@ namespace TKingEngine.Tests.Infrastructure.Logger
             public void DisableCategory(string category)          { }
             public void Enable(string category, LogLevel level)   { }
             public void Disable(string category, LogLevel level)  { }
+            public bool IsEnabled(LogCategory category, LogLevel level)
+                => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
+
+            public bool IsTraceEnabled(LogCategory category) => IsEnabled(category, LogLevel.Trace);
+
+            public bool IsDebugEnabled(LogCategory category) => IsEnabled(category, LogLevel.Debug);
 
             private void AddEntry(LogLevel level, LogCategory cat, string msg)
             {

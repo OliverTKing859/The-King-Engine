@@ -63,7 +63,7 @@ public sealed class ModuleOptionsTests
     public void GraphicsAndInputPoliciesBelongToTheirModules()
     {
         Assert.Equal(
-            GraphicsSettingPolicy.RestartRequired,
+            GraphicsSettingPolicy.RuntimeConfigurable,
             GraphicsConfigurationPolicy.Get(GraphicsSetting.VSync));
         Assert.Equal(
             InputSettingPolicy.StartupOnly,

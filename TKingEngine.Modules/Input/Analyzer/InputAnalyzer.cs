@@ -5,7 +5,7 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Device.Type;
 using TKingEngine.Modules.Input.Analyzer.Axis;
 using TKingEngine.Modules.Input.Analyzer.Gamepad;
 using TKingEngine.Modules.Input.Analyzer.Keyboard;

@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 
 namespace TKingEngine.API.Infrastructure.Logger
@@ -43,22 +43,21 @@ namespace TKingEngine.API.Infrastructure.Logger
         ///     filter rules (minimum level, debug switch, category suppressions).
         ///     The interpolated string handlers call this before evaluating any interpolated holes.
         /// </summary>
-        bool IsEnabled(LogCategory category, LogLevel level)
-            => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
+        bool IsEnabled(LogCategory category, LogLevel level);
 
         /// <summary>
         ///     Returns <see langword="true"/> when Trace-level messages will be emitted.
         ///     Prefer <see cref="IsEnabled"/> for centralized filtering; this method is
         ///     retained for callers that cannot use the interpolated string handler overloads.
         /// </summary>
-        bool IsTraceEnabled(LogCategory category) => IsEnabled(category, LogLevel.Trace);
+        bool IsTraceEnabled(LogCategory category);
 
         /// <summary>
         ///     Returns <see langword="true"/> when Debug-level messages will be emitted.
         ///     Prefer <see cref="IsEnabled"/> for centralized filtering; this method is
         ///     retained for callers that cannot use the interpolated string handler overloads.
         /// </summary>
-        bool IsDebugEnabled(LogCategory category) => IsEnabled(category, LogLevel.Debug);
+        bool IsDebugEnabled(LogCategory category);
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>

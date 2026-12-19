@@ -602,5 +602,11 @@ public sealed class ShaderHotReloadTests : IDisposable
         public void DisableCategory(string cat) { }
         public void Enable (string cat, LogLevel l) { }
         public void Disable(string cat, LogLevel l) { }
+        public bool IsEnabled(LogCategory category, LogLevel level)
+            => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
+
+        public bool IsTraceEnabled(LogCategory category) => IsEnabled(category, LogLevel.Trace);
+
+        public bool IsDebugEnabled(LogCategory category) => IsEnabled(category, LogLevel.Debug);
     }
 }

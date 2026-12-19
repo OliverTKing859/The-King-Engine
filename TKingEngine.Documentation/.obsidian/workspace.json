@@ -29,16 +29,30 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Schichtensystem.md",
+                "file": "API/Obsidian/02 - PersonalDev/Private/Private Todos 1.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Engine Schichtensystem"
+              "title": "Private Todos 1"
+            }
+          },
+          {
+            "id": "e90f9b4de36d5681",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/01 - WikiProjects/02 - TemplateFormat/Code/Code Architektur.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Code Architektur"
             }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -202,10 +216,13 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "57086e8ac0f2f2e7",
+  "active": "e90f9b4de36d5681",
   "lastOpenFiles": [
-    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Vertragsentwurf Sichtbarkeit und Assembly-Isolation.md",
+    "API/Obsidian/02 - PersonalDev/Private/Private Todos 1.md",
+    "API/Obsidian/02 - PersonalDev/Private/Private Todos.md",
+    "API/Obsidian/02 - PersonalDev/Moltivation/Moltivation.md",
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Schichtensystem.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Vertragsentwurf Sichtbarkeit und Assembly-Isolation.md",
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/ENGINE SCHICHT.md",
     "obj/Release/net10.0/TKingEngine.Documentation.csproj.FileListAbsolute.txt",
     "bin/Release/net10.0/TKingEngine.Documentation.xml",
@@ -221,7 +238,6 @@
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Lifecycle.md",
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Keeper.md",
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Architektur.md",
-    "API/Obsidian/02 - PersonalDev/Private/Private Todos.md",
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Renderer/RendererModule.md",
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Graphics/GraphicsModule.md",
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Cursor/CursorModule.md",
@@ -238,8 +254,6 @@
     "API/Obsidian/01 - WikiProjects/01 - CyA/Ideas/Builder-Weapon Mode/CyA – Kamera- und Input-Konzept.md",
     "API/Obsidian/01 - WikiProjects/02 - TemplateFormat/XML/XML Prompt.md",
     "API/Obsidian/03 - LokalAI/Strata/Input/Audit Keeper und CyA.md",
-    "API/Obsidian/03 - LokalAI/Strata/Input/Audit Internal und SilkNet.md",
-    "API/Obsidian/03 - LokalAI/Strata/Input/Audit Input Semantic.md",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",

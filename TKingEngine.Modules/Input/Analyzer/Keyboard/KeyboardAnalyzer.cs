@@ -2,7 +2,7 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
-using TKingEngine.Modules.Device.Type;
+using TKingEngine.Modules.Input.Device.Type;
 using TKingEngine.Modules.Input.Composition.Token;
 using TKingEngine.Modules.Input.Constant;
 using TKingEngine.Modules.Input.State;

@@ -69,7 +69,7 @@ namespace TKingEngine.Mathematics.Albredo
         public float M44;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Mat4x4"/> struct with specified matrix components.
@@ -193,7 +193,7 @@ namespace TKingEngine.Mathematics.Albredo
         public readonly T M44;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Mat4x4{T}"/> struct with specified floating-point components.

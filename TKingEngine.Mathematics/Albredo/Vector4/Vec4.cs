@@ -34,7 +34,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
         public float W;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec4"/> struct with specified component values.

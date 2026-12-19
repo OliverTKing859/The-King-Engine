@@ -33,7 +33,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
         public float Y;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec2"/> struct with specified component values.

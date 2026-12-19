@@ -33,7 +33,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
         public float Z;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec3"/> struct with specified component values.

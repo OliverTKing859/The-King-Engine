@@ -74,6 +74,16 @@ namespace TKingEngine.Infrastructure.Logger
             return !IsBlocked(category.ToCategoryString(), level);
         }
 
+        /// <summary>
+        ///     Returns <see langword="true"/> when Trace-level messages will be emitted.
+        /// </summary>
+        public bool IsTraceEnabled(LogCategory category) => IsEnabled(category, LogLevel.Trace);
+
+        /// <summary>
+        ///     Returns <see langword="true"/> when Debug-level messages will be emitted.
+        /// </summary>
+        public bool IsDebugEnabled(LogCategory category) => IsEnabled(category, LogLevel.Debug);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // ILogger — CATEGORY RULES
         // ════════════════════════════════════════════════════════════════════════════════

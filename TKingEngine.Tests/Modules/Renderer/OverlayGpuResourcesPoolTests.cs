@@ -111,6 +111,12 @@ namespace TKingEngine.Tests.Modules.Renderer
             public void DisableCategory(string cat) { }
             public void Enable(string cat, TKingEngine.API.Infrastructure.Logger.Level.LogLevel lvl) { }
             public void Disable(string cat, TKingEngine.API.Infrastructure.Logger.Level.LogLevel lvl) { }
+            public bool IsEnabled(TKingEngine.API.Infrastructure.Logger.Category.LogCategory category, TKingEngine.API.Infrastructure.Logger.Level.LogLevel level)
+                => MinimumLevel <= level && !(level == TKingEngine.API.Infrastructure.Logger.Level.LogLevel.Debug && !IsEnableDebug);
+
+            public bool IsTraceEnabled(TKingEngine.API.Infrastructure.Logger.Category.LogCategory category) => IsEnabled(category, TKingEngine.API.Infrastructure.Logger.Level.LogLevel.Trace);
+
+            public bool IsDebugEnabled(TKingEngine.API.Infrastructure.Logger.Category.LogCategory category) => IsEnabled(category, TKingEngine.API.Infrastructure.Logger.Level.LogLevel.Debug);
         }
 
         private static OverlayFrameSnapshot MakeSnapshot(int vertexCount = 4, int indexCount = 6)

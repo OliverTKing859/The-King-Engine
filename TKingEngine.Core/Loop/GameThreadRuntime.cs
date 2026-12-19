@@ -251,8 +251,6 @@ internal sealed class GameThreadRuntime : IDisposable
 
     public void WakeGameThread() => _wake.Set();
 
-    public void WakeGameBoundary() => _wake.Set();
-
     public void StopAndJoin()
     {
         Thread? gameThread = _thread;
