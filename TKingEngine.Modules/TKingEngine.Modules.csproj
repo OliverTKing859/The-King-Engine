@@ -23,9 +23,4 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="TKingEngine.Composition" />
-    <InternalsVisibleTo Include="TKingEngine.Root" />
-    <InternalsVisibleTo Include="TKingEngine.Test" />
-  </ItemGroup>
 </Project>

@@ -17,9 +17,4 @@
                       ReferenceOutputAssembly="false" />
   </ItemGroup>
 
-  <ItemGroup>
-    <InternalsVisibleTo Include="TKingEngine.Root" />
-    <InternalsVisibleTo Include="TKingEngine.Test" />
-  </ItemGroup>
-
 </Project>

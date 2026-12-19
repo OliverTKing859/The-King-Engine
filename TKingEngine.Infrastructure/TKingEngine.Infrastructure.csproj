@@ -34,12 +34,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    	<InternalsVisibleTo Include="TKingEngine.Root" />
-      <InternalsVisibleTo Include="TKingEngine.Modules" />
-      <InternalsVisibleTo Include="TKingEngine.Test" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Folder Include="Graphics\Integration\DX12\" />
     <Folder Include="ImGui\Panels\LeftWing\" />
     <Folder Include="ImGui\Panels\RightWing\" />
