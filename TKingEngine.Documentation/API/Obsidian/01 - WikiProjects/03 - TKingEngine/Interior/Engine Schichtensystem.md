@@ -1,12 +1,13 @@
 ---
 Datum: 02.08.2026
-Aktualisiert: 14.12.2026
+Aktualisiert: 19.12.2026 – Abhängigkeitsstand ab Commit `f9643cd` (Referenzkorrekturen `fe06dd3`, vollständiger IVT-Entzug)
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
   - "[[Engine Lifecycle]]"
   - "[[Engine Module Lifecycle]]"
   - "[[Engine Threading]]"
+  - "[[Vertragsentwurf Sichtbarkeit und Assembly-Isolation]]"
 tags:
   - Documentation
   - Engine
@@ -98,10 +99,16 @@ Composition besitzt keine Modul-Domänenimplementierungen. Sie referenziert die 
 
 * `TKE.API`
 * `TKE.Core`
-* `TKE.Graphics`
 * `TKE.Infrastructure`
 * `TKE.Internal`
 * `TKE.Modules`
+
+> **Hinweis (Stand `f9643cd`):** Die direkte Referenz auf `TKE.Graphics` wurde entfernt
+> (Commit `fe06dd3`). `EngineCompositionBuilder` verwendet allerdings weiterhin
+> `GraphicsExtent2D` aus `TKingEngine.Graphics.Primitives` – ein transitiver
+> Compile-Zugriff über `Modules`/`Infrastructure`. Die vollständige Entfernung der
+> Graphics-Symbole aus Composition folgt der Contract-Migration aus dem
+> [[Vertragsentwurf Sichtbarkeit und Assembly-Isolation|Vertragsentwurf]] (4.3 A4).
 
 ### Sichtbarkeit
 
@@ -173,14 +180,12 @@ Dazu gehören unter anderem:
 
 ### InternalsVisibleTo
 
-```text
-TKE.Core
-   ├── InternalsVisibleTo → TKE.Modules
-   ├── InternalsVisibleTo → TKE.Composition
-   └── InternalsVisibleTo → TKE.Test
-```
-
-Composition erhält gezielten Zugriff auf interne Core-Runtime-Implementierungen. Root kommuniziert mit Core nicht direkt.
+Entfernt (Stand Commit `f9643cd`). `TKE.Core` deklariert keine
+`InternalsVisibleTo`-Freigaben mehr. Der Zugriff von Composition auf Core-Runtime-
+Komponenten wird durch die Contract-Migration gelöst
+([[Vertragsentwurf Sichtbarkeit und Assembly-Isolation|Vertragsentwurf]], 4.3 A5);
+bis dahin ist die Solution in diesem Bereich nicht compilebar. Root kommuniziert mit
+Core nicht direkt.
 
 > **Grundsatz:** Core ist die **Steuerzentrale der Runtime**, nicht die öffentliche Engine-API.
 
@@ -239,7 +244,7 @@ Das vollständige Regelwerk mit allen Diagnose-Nummern, ihren Verletzungen und d
 
 ### Abhängigkeiten und Einbindung
 
-Der Analyzer verwendet die Roslyn-Assemblies des installierten .NET-SDKs und hat keine Engine-Runtime-Abhängigkeiten. `TKE.Modules` und `TKE.Root` binden ihn als Analyzer ein; `TKE.Test` prüft seine Diagnosen mit positiven und negativen Compiler-Tests.
+Der Analyzer verwendet die Roslyn-Assemblies des installierten .NET-SDKs und hat keine Engine-Runtime-Abhängigkeiten. Alle Runtime-Engine-Assemblies binden ihn als Analyzer ein (`TKE.API`, `TKE.Composition`, `TKE.Core`, `TKE.Graphics`, `TKE.Infrastructure`, `TKE.Internal`, `TKE.Modules`, `TKE.Root`); `TKE.Test` prüft seine Diagnosen mit positiven und negativen Compiler-Tests.
 
 `TKingEngine.Keeper` wird nicht als Runtime-Assembly in die Engine geladen und stellt keine Laufzeitdienste bereit.
 
@@ -278,13 +283,11 @@ Keine direkten. Konkrete API-Bibliotheken werden ausschließlich in `TKE.Infrast
 
 ### InternalsVisibleTo
 
-```text
-TKE.Graphics
-   ├── InternalsVisibleTo → TKE.Composition
-   ├── InternalsVisibleTo → TKE.Modules
-   ├── InternalsVisibleTo → TKE.Root
-   └── InternalsVisibleTo → TKE.Test
-```
+Entfernt (Stand Commit `f9643cd`). `TKE.Graphics` deklariert keine
+`InternalsVisibleTo`-Freigaben mehr. Die ehemaligen Freigaben an `TKE.Composition`,
+`TKE.Modules` und `TKE.Root` für die interne Graphics-Kompositionsoberfläche sind
+hinfällig; die notwendige Zusammenarbeit läuft über contractsfähige, explizit
+freigegebene Typen (Contract-Migration, Vertragsentwurf 4.2.1/4.3).
 
 > **Grundsatz:** Graphics kennt weder Infrastructure noch Window- oder Engine-Lifecycle-Typen. Native Window-Daten gelangen ausschließlich als neutrale Surface-Daten in den Layer.
 
@@ -326,18 +329,10 @@ Die konkreten Implementierungen verbleiben in den jeweils zuständigen Layern.
 
 ### InternalsVisibleTo
 
-```text
-TKE.Internal
-   ├── InternalsVisibleTo → TKE.Graphics
-   ├── InternalsVisibleTo → TKE.Infrastructure
-   ├── InternalsVisibleTo → TKE.Core
-   ├── InternalsVisibleTo → TKE.Composition
-   ├── InternalsVisibleTo → TKE.Modules
-   ├── InternalsVisibleTo → TKE.Root
-   └── InternalsVisibleTo → TKE.Test
-```
-
-Damit wird der Zugriff gezielt auf ausgewählte Engine-Assemblies beschränkt.
+Entfernt (Stand Commit `f9643cd`). `TKE.Internal` deklariert keine
+`InternalsVisibleTo`-Freigaben mehr. Die Verträge bleiben bis zur Contract-Migration
+`internal`; die für die Engine-Zusammenarbeit notwendigen Sichtbarkeitsanpassungen
+sind im Vertragsentwurf (4.3 A1/A5) festgelegt.
 
 ### Architekturprinzip
 
@@ -376,14 +371,13 @@ Er kapselt externe Wrapper und Plattformimplementierungen und verhindert, dass e
 
 ### InternalsVisibleTo
 
-```text
-TKE.Infrastructure
-   ├── InternalsVisibleTo → TKE.Root
-   ├── InternalsVisibleTo → TKE.Modules
-   └── InternalsVisibleTo → TKE.Test
-```
-
-Dadurch kann `TKE.Root` interne Infrastructure-Komponenten für das Bootstrapping verwenden.
+Entfernt (Stand Commit `f9643cd`) – mit einer Ausnahme: das handgeschriebene
+Assembly-Attribut in `Configuration/InfrastructureConfigurationVisibility.cs`
+(`InternalsVisibleTo("TKingEngine.Composition")`) besteht fort, solange Composition
+die Infrastructure-Backend-Services direkt registriert. Es wird mit der Backend-Service-
+Migration entfernt (Vertragsentwurf 4.3 A3). `TKE.Root` verwendet für die Logger-
+Baseline weiterhin `TKingEngine.Infrastructure.Logger.Console` über eine direkte
+Projektreferenz (gesondert zu begründen, Vertragsentwurf Abschnitt 2).
 
 **Zentrale Fragestellung:**
 
@@ -499,14 +493,11 @@ Jedes Modul besitzt die für seine Funktion benötigte interne Verwaltung und gi
 
 ### InternalsVisibleTo
 
-```text
-TKE.Modules
-   ├── InternalsVisibleTo → TKE.Composition
-   ├── InternalsVisibleTo → TKE.Root
-   └── InternalsVisibleTo → TKE.Test
-```
-
-Composition kann intern auf die Modulregistrierungsoberfläche zugreifen. Root erhält keinen internen Modules-Zugriff.
+Entfernt (Stand Commit `f9643cd`). `TKE.Modules` deklariert keine
+`InternalsVisibleTo`-Freigaben mehr. Die Modul-Verträge mit
+`ModuleContractPolicyAttribute` sind aktuell `internal` und für Composition damit
+nicht mehr sichtbar; die Umstellung auf provider-owned, public Contracts folgt dem
+Vertragsentwurf (4.3 A2/A3/A4).
 
 > **Grundsatz:** Modules enthalten die **konkreten Engine-Features**, nicht deren zentrale Orchestrierung.
 
@@ -539,16 +530,15 @@ Root darf keine konkreten Module instanziieren oder über Root-eigene Registrier
 - [[Engine Schichtensystem#🎮 TKE.API|TKE.API]]
 - [[Engine Schichtensystem#📜 TKE.Composition|TKE.Composition]]
 - [[Engine Schichtensystem#🔒 TKE.Internal|TKE.Internal]]
-- `TKingEngine.Assets` (Engine-Content, kein Code-Layer)
-- `TKE.Infrastructure` (logger provider used by the igniter)
-    
+- `TKE.Infrastructure` (Logger-Baseline für den Igniter; gesondert zu begründen, Vertragsentwurf Abschnitt 2)
+
+> **Hinweis (Stand `fe06dd3`):** Die direkte Referenz auf `TKingEngine.Assets`
+> (Engine-Content, kein Code-Layer) wurde entfernt.
 
 ### InternalsVisibleTo
 
-```text
-TKE.Root
-   └── InternalsVisibleTo → TKE.Test
-```
+Entfernt (Stand Commit `f9643cd`). `TKE.Root` deklariert keine
+`InternalsVisibleTo`-Freigaben mehr.
 
 ### Architekturprinzip
 
@@ -606,7 +596,7 @@ graph TD
 
     subgraph Legend["Legende"]
         P["→ ProjectReference"]:::stable
-        I["-.-> InternalsVisibleTo"]:::internal
+        I["-.-> Freigabe (Assembly-Attribut, Migration offen)"]:::internal
         A["-.-> Analyzer reference (Build only)"]:::tooling
     end
 
@@ -645,8 +635,12 @@ graph TD
     %% Application Dependencies
     %% ═══════════════════════════════════════
 
+    %% Stand f9643cd: CyA referenziert API + Mathematics (+ Keeper als Analyzer).
+    %% Die Root-Referenz wurde entfernt (Arbeitskopie); der Game-Start wird über
+    %% einen separaten Host etabliert (Vertragsentwurf Abschnitt 5). Die
+    %% Mathematics-Referenz entfällt mit der Entscheidung 4.3 A7.
     CyA --> API
-    CyA --> Root
+    CyA --> Mathematics
 
     %% ═══════════════════════════════════════
     %% Public API
@@ -660,10 +654,14 @@ graph TD
 
     Composition --> API
     Composition --> Core
-    Composition --> Graphics
     Composition --> Infrastructure
     Composition --> Internal
     Composition --> Modules
+
+    %% Composition → Graphics wurde entfernt (fe06dd3). Der transitiv verbleibende
+    %% Symbolzugriff (GraphicsExtent2D in EngineCompositionBuilder) entfällt mit der
+    %% Contract-Migration (Vertragsentwurf 4.3 A4), bis dahin ist die Kante bewusst
+    %% nicht eingezeichnet.
 
     %% ═══════════════════════════════════════
     %% Core Runtime
@@ -709,46 +707,34 @@ graph TD
     %% ═══════════════════════════════════════
 
     Root --> API
-    Root --> Assets
     Root --> Composition
     Root --> Infrastructure
     Root --> Internal
 
+    %% Root → Assets wurde entfernt (fe06dd3).
+
     %% Build-only architecture analysis; these are not runtime references.
+    %% Alle Runtime-Engine-Assemblies binden Keeper als Analyzer ein (Stand f9643cd).
+    API -.->|Analyzer reference| Keeper
+    Composition -.->|Analyzer reference| Keeper
+    Core -.->|Analyzer reference| Keeper
+    Graphics -.->|Analyzer reference| Keeper
+    Infrastructure -.->|Analyzer reference| Keeper
+    Internal -.->|Analyzer reference| Keeper
     Modules -.->|Analyzer reference| Keeper
     Root -.->|Analyzer reference| Keeper
     Test --> Keeper
     Keeper -.->|Build-time SDK references| Roslyn
 
     %% ═══════════════════════════════════════
-    %% InternalsVisibleTo
+    %% InternalsVisibleTo (Stand f9643cd: entfernt)
     %% ═══════════════════════════════════════
 
-    Internal -.->|InternalsVisibleTo| Graphics
-    Internal -.->|InternalsVisibleTo| Infrastructure
-    Internal -.->|InternalsVisibleTo| Modules
-    Internal -.->|InternalsVisibleTo| Root
-    Internal -.->|InternalsVisibleTo| Test
-
-    Composition -.->|InternalsVisibleTo| Root
-    Composition -.->|InternalsVisibleTo| Test
-
-Core -.->|InternalsVisibleTo| Modules
-Core -.->|InternalsVisibleTo| Composition
-Core -.->|InternalsVisibleTo| Test
-
-    Graphics -.->|InternalsVisibleTo| Modules
-    Graphics -.->|InternalsVisibleTo| Composition
-    Graphics -.->|InternalsVisibleTo| Root
-    Graphics -.->|InternalsVisibleTo| Test
-
-Infrastructure -.->|InternalsVisibleTo| Root
-Infrastructure -.->|InternalsVisibleTo| Composition
-Infrastructure -.->|InternalsVisibleTo| Modules
-    Infrastructure -.->|InternalsVisibleTo| Test
-
-    Modules -.->|InternalsVisibleTo| Root
-    Modules -.->|InternalsVisibleTo| Test
+    %% Alle IVT-Freigaben wurden am 19.12.2026 entfernt (Commit f9643cd).
+    %% Fortbestehend: das handgeschriebene Assembly-Attribut in TKE.Infrastructure
+    %% (Configuration/InfrastructureConfigurationVisibility.cs) → TKE.Composition.
+    %% Entfernung geplant mit der Backend-Service-Migration (Vertragsentwurf 4.3 A3).
+    Infrastructure -.->|Assembly-Attribut (Migration offen)| Composition
 
     %% ═══════════════════════════════════════
     %% Documentation
@@ -763,4 +749,4 @@ Infrastructure -.->|InternalsVisibleTo| Modules
 
 `TKE.Graphics` referenziert `TKE.Internal` und `TKE.Mathematics`, aber nicht `TKE.Infrastructure`, `TKE.Modules`, `TKE.Composition` oder `TKE.Root`. Konkrete API-Backends liegen in `TKE.Infrastructure`, das `TKE.Graphics` konsumiert; die Abhängigkeitsrichtung darf nicht umgekehrt werden.
 
-`InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die Freigaben an `TKE.Composition`, `TKE.Modules` und `TKE.Root` begrenzen lediglich die interne Graphics-Kompositionsoberfläche.
+`InternalsVisibleTo` ist weiterhin nicht mit einer `ProjectReference` gleichzusetzen. Die ehemaligen Freigaben an `TKE.Composition`, `TKE.Modules` und `TKE.Root` sind entfernt (Commit `f9643cd`); die Zusammenarbeit erfolgt über explizit freigegebene, contractsfähige Typen (Contract-Migration, Vertragsentwurf 4.3).
