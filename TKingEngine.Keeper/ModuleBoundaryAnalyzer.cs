@@ -551,8 +551,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
     }
 
     private static bool IsModuleNamespace(string ns)
-        => ns.StartsWith("TKingEngine.Modules.", StringComparison.Ordinal)
-            || ns.StartsWith("TKingEngine.UI", StringComparison.Ordinal);
+        => ns.StartsWith("TKingEngine.Modules.", StringComparison.Ordinal);
 
     private static bool IsNamespacePrefix(string prefix, string candidate)
         => candidate == prefix || candidate.StartsWith(prefix + ".", StringComparison.Ordinal);

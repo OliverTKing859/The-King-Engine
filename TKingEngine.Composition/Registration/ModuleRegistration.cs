@@ -19,7 +19,7 @@ using TKingEngine.Modules.Shader;
 using TKingEngine.Modules.Texture;
 using TKingEngine.Modules.Time;
 using TKingEngine.Modules.Window;
-using TKingEngine.UI;
+using TKingEngine.Modules.UserInterface;
 
 using TKingEngine.Modules.Assets.Contracts;
 using TKingEngine.Modules.Camera.Contracts;
@@ -34,7 +34,7 @@ using TKingEngine.Modules.Shader.Contracts;
 using TKingEngine.Modules.Texture.Contracts;
 using TKingEngine.Modules.Time.Contracts;
 using TKingEngine.Modules.Window.Contracts;
-using TKingEngine.UI.Contracts;
+using TKingEngine.Modules.UserInterface.Contracts;
 
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;

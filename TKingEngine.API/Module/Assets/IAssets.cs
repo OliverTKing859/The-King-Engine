@@ -1,4 +1,3 @@
-﻿using TKingEngine.API.Resources;
 using TKingEngine.API.Module.Texture;
 
 namespace TKingEngine.API.Module.Assets
@@ -38,9 +37,6 @@ namespace TKingEngine.API.Module.Assets
         /// <summary>Queues sampler creation on the render thread without changing active material bindings.</summary>
         ITextureSamplerPreparation PrepareTextureSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
             => throw new NotSupportedException("Texture sampler preparation is not supported.");
-
-        /// <summary>Creates an independent, initially empty content registration session.</summary>
-        IContentRegistry CreateContentRegistry() => throw new NotSupportedException("Content registration is not supported.");
 
         /// <summary>Sets a game-provided fallback, or restores the engine default when null.</summary>
         void SetFallbackTexture(ITexture? texture) => throw new NotSupportedException("Texture fallback is not supported.");

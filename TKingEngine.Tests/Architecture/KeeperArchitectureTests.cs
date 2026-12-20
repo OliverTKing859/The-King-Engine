@@ -310,8 +310,6 @@ public sealed class KeeperArchitectureTests
 
     private static string GetFacadeSearchNamespace(Type module)
     {
-        if (module.Name == "UIModule")
-            return "TKingEngine.UI";
         return module.Namespace ?? string.Empty;
     }
 

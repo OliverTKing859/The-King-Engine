@@ -1,7 +1,7 @@
 using TKingEngine.API.Module.UI;
-using TKingEngine.UI.Manager;
+using TKingEngine.Modules.UserInterface.Manager;
 
-namespace TKingEngine.UI.Facade;
+namespace TKingEngine.Modules.UserInterface.Facade;
 
 /// <summary>Thin public boundary that implements <see cref="IUI"/> by delegating to the UI manager.</summary>
 internal sealed class UIFacade : IUI

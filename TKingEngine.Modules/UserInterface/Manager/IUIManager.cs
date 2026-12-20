@@ -3,7 +3,7 @@ using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
 
-namespace TKingEngine.UI.Manager;
+namespace TKingEngine.Modules.UserInterface.Manager;
 
 /// <summary>Internal contract for the UI subsystem manager.</summary>
 internal interface IUIManager : IOverlayFrameSource, IRenderable

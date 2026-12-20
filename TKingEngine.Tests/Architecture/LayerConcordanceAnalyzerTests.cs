@@ -193,20 +193,7 @@ public sealed class LayerConcordanceAnalyzerTests
             diagnostic.Id == LayerConcordanceAnalyzer.NamespaceConcordanceId);
     }
 
-    [Fact]
-    public async Task ApprovedBridgeNamespaceIsTolerated()
-    {
-        // ✅ The UI module namespace is a reviewed bridge inside TKingEngine.Modules.
-        const string source = """
-            namespace TKingEngine.UI.Facade;
-            internal sealed class UIFacade { }
-            """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source, References());
-
-        Assert.DoesNotContain(diagnostics, diagnostic =>
-            diagnostic.Id == LayerConcordanceAnalyzer.NamespaceConcordanceId);
-    }
 
     [Fact]
     public async Task ForeignNamespaceInAnyEngineAssemblyIsAnError()

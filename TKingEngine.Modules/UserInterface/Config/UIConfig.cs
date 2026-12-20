@@ -1,11 +1,11 @@
-namespace TKingEngine.UI.Config;
+namespace TKingEngine.Modules.UserInterface.Config;
 
 /// <summary>
 ///     Runtime configuration for the engine UI overlay.
 /// </summary>
 /// <remarks>
-///     Properties are written on the game thread (via <see cref="TKingEngine.UI.Facade.UIFacade"/>)
-///     and read on the render thread (in <see cref="TKingEngine.UI.Manager.UIManager"/>).
+///     Properties are written on the game thread (via <see cref="TKingEngine.Modules.UserInterface.Facade.UIFacade"/>)
+///     and read on the render thread (in <see cref="TKingEngine.Modules.UserInterface.Manager.UIManager"/>).
 ///     Volatile backing fields and <see cref="System.Threading.Volatile"/> accessors on
 ///     <see cref="Scale"/> ensure cross-thread visibility without additional locks.
 /// </remarks>

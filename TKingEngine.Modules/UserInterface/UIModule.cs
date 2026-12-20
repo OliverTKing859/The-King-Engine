@@ -10,12 +10,12 @@ using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Diagnostics;
 
-using TKingEngine.UI.Facade;
-using TKingEngine.UI.Manager;
+using TKingEngine.Modules.UserInterface.Facade;
+using TKingEngine.Modules.UserInterface.Manager;
 
-using TKingEngine.UI.Contracts;
+using TKingEngine.Modules.UserInterface.Contracts;
 
-namespace TKingEngine.UI;
+namespace TKingEngine.Modules.UserInterface;
 
 /// <summary>Composition module that owns and wires the engine UI subsystem.</summary>
 internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract, IOverlayFrameSource

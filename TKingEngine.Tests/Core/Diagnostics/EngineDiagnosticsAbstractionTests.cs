@@ -1,5 +1,5 @@
 using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.UI.Manager;
+using TKingEngine.Modules.UserInterface.Manager;
 using Xunit;
 
 namespace TKingEngine.Tests.Core.Diagnostics;

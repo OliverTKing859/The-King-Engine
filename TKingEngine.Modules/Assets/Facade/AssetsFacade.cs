@@ -1,10 +1,7 @@
 using TKingEngine.API.Module.Assets;
-using TKingEngine.API.Resources;
 using TKingEngine.API.Module.Texture;
 
 using TKingEngine.Internal.Assets;
-
-using TKingEngine.Modules.Resources;
 
 using TKingEngine.Modules.Texture.Contracts;
 
@@ -48,8 +45,6 @@ namespace TKingEngine.Modules.Assets.Facade
 
         public ITextureSamplerPreparation PrepareTextureSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
             => new TextureSamplerPreparationFacade(_textures.PrepareSamplers(profiles));
-
-        public IContentRegistry CreateContentRegistry() => new ContentRegistryFacade(new ContentRegistry());
 
         public void SetFallbackTexture(ITexture? texture) => _fallback = texture;
 

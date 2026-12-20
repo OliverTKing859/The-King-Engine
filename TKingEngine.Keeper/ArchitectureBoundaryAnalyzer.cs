@@ -779,8 +779,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         => namespaceName.Split('.').Contains("Facade", StringComparer.Ordinal);
 
     private static bool IsModuleNamespace(string namespaceName)
-        => namespaceName.StartsWith("TKingEngine.Modules.", StringComparison.Ordinal)
-            || namespaceName.StartsWith("TKingEngine.UI", StringComparison.Ordinal);
+        => namespaceName.StartsWith("TKingEngine.Modules.", StringComparison.Ordinal);
 
     private static bool IsNamespacePrefix(string prefix, string candidate)
         => candidate == prefix || candidate.StartsWith(prefix + ".", StringComparison.Ordinal);

@@ -1,9 +1,9 @@
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.UI.Config;
+using TKingEngine.Modules.UserInterface.Config;
 
-namespace TKingEngine.UI.Manager;
+namespace TKingEngine.Modules.UserInterface.Manager;
 
 /// <summary>
 ///     Coordinates UI frame execution and overlay publication for the engine UI subsystem.

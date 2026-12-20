@@ -89,8 +89,6 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
     private static readonly ImmutableDictionary<string, ImmutableArray<string>> ApprovedNamespaceBridges =
         ImmutableDictionary.CreateRange(StringComparer.Ordinal, new Dictionary<string, ImmutableArray<string>>
         {
-            // ✅ Established bridge: the UI module uses its own short root namespace.
-            ["TKingEngine.Modules"] = ImmutableArray.Create("TKingEngine.UI")
         });
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics

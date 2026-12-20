@@ -1,4 +1,4 @@
-namespace TKingEngine.UI;
+namespace TKingEngine.Modules.UserInterface;
 
 /// <summary>
 ///     Provider-owned creation entry for the UIModule module.
