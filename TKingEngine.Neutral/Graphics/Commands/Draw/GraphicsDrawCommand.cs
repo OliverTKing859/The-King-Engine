@@ -2,6 +2,7 @@ using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.Neutral.Graphics.Binding.Resource;
 using TKingEngine.Neutral.Graphics.Pipeline;
 using TKingEngine.Neutral.Graphics.Shader.Pipeline;
+
 using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Neutral.Graphics.Commands.Draw
@@ -18,7 +19,7 @@ namespace TKingEngine.Neutral.Graphics.Commands.Draw
         Mat4x4<float>               Model,
         Mat4x4<float>               View,
         Mat4x4<float>               Projection,
-        GraphicsPolygonMode         PolygonMode = GraphicsPolygonMode.Fill,
-        GraphicsPrimitiveTopology   Topology = GraphicsPrimitiveTopology.TriangleList,
+        GraphicsPolygonMode         PolygonMode   = GraphicsPolygonMode.Fill,
+        GraphicsPrimitiveTopology   Topology      = GraphicsPrimitiveTopology.TriangleList,
         uint                        InstanceCount = 0);
 }

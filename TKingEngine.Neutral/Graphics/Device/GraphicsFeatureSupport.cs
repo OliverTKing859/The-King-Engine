@@ -18,7 +18,7 @@ namespace TKingEngine.Neutral.Graphics.Device
         ///     Whether geometry shader stages were enabled on the logical device.
         ///     Requires <c>VkPhysicalDeviceFeatures.geometryShader</c>.
         /// </summary>
-        public bool GeometryShaders { get; init; }
+        public bool GeometryShaders    { get; init; }
 
         /// <summary>
         ///     Whether tessellation shader stages were enabled on the logical device.
@@ -30,18 +30,18 @@ namespace TKingEngine.Neutral.Graphics.Device
         ///     Whether multi-draw indirect commands were enabled on the logical device.
         ///     Requires <c>VkPhysicalDeviceFeatures.multiDrawIndirect</c>.
         /// </summary>
-        public bool MultiDrawIndirect { get; init; }
+        public bool MultiDrawIndirect  { get; init; }
 
         /// <summary>
         ///     Whether sampler anisotropic filtering was enabled on the logical device.
         ///     Requires <c>VkPhysicalDeviceFeatures.samplerAnisotropy</c>.
         /// </summary>
-        public bool SamplerAnisotropy { get; init; }
+        public bool SamplerAnisotropy  { get; init; }
 
         /// <summary>
         ///     Whether non-solid polygon fill modes (Line, Point) were enabled on the logical device.
         ///     Requires <c>VkPhysicalDeviceFeatures.fillModeNonSolid</c>.
         /// </summary>
-        public bool FillModeNonSolid { get; init; }
+        public bool FillModeNonSolid   { get; init; }
     }
 }

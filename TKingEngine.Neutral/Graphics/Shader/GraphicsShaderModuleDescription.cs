@@ -12,35 +12,52 @@ namespace TKingEngine.Neutral.Graphics.Shader;
 /// </remarks>
 public sealed class GraphicsShaderModuleDescription
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public ShaderArtifactId     Artifact   { get; }
+    public ShaderArtifactFormat Format     { get; }
+    public ShaderStage          Stage      { get; }
+    public string               EntryPoint { get; }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // SHADER MODULE DESCRIPTION
+    // ════════════════════════════════════════════════════════════════════════════════
     public GraphicsShaderModuleDescription(
-        ShaderArtifactId artifact,
+        ShaderArtifactId     artifact,
         ShaderArtifactFormat format,
-        ShaderStage stage,
-        string entryPoint)
+        ShaderStage          stage,
+        string               entryPoint
+        )
     {
         if (!artifact.IsValid)
-            throw new ArgumentException("The shader artifact identity is invalid.", nameof(artifact));
+            throw new ArgumentException("The shader artifact identity is invalid.", nameof(artifact)
+            );
+
         if (!format.IsValid)
-            throw new ArgumentException("The shader artifact format is invalid.", nameof(format));
+            throw new ArgumentException("The shader artifact format is invalid.", nameof(format)
+            );
+
         if (!Enum.IsDefined(stage))
-            throw new ArgumentOutOfRangeException(nameof(stage));
+            throw new ArgumentOutOfRangeException(nameof(stage)
+            );
+
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
 
-        Artifact = artifact;
-        Format = format;
-        Stage = stage;
+        Artifact   = artifact;
+        Format     = format;
+        Stage      = stage;
         EntryPoint = entryPoint;
     }
-
-    public ShaderArtifactId Artifact { get; }
-    public ShaderArtifactFormat Format { get; }
-    public ShaderStage Stage { get; }
-    public string EntryPoint { get; }
 }
 
+// ════════════════════════════════════════════════════════════════════════════════
+// PROGRAMM REFERENCE
+// ════════════════════════════════════════════════════════════════════════════════
 public readonly record struct GraphicsProgramReference(
     ShaderProgramId Program,
-    string CompositionFingerprint)
+    string          CompositionFingerprint
+    )
 {
     public bool IsValid => Program.IsValid && !string.IsNullOrWhiteSpace(CompositionFingerprint);
 }

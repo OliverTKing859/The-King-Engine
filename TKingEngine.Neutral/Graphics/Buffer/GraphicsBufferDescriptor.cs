@@ -5,21 +5,27 @@ namespace TKingEngine.Neutral.Graphics.Buffer
     /// </summary>
     public sealed record class GraphicsBufferDescriptor
     {
-        private const GraphicsBufferUsage KnownUsage =
-            GraphicsBufferUsage.Vertex
-            | GraphicsBufferUsage.Index
-            | GraphicsBufferUsage.Uniform
-            | GraphicsBufferUsage.Storage
-            | GraphicsBufferUsage.Indirect
-            | GraphicsBufferUsage.TransferSource
-            | GraphicsBufferUsage.TransferDestination;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public       GraphicsBufferUsage            Usage            { get; }
+        public       GraphicsBufferCpuAccess        CPUAccess        { get; }
+        public       GraphicsBufferUpdateMode       UpdateMode       { get; }
+        public       GraphicsBufferMemoryPreference MemoryPreference { get; }
+        public ulong SizeInBytes                                     { get; }
+        public bool  AllowsCpuRead  => CPUAccess is GraphicsBufferCpuAccess.Read  or GraphicsBufferCpuAccess.ReadWrite;
+        public bool  AllowsCpuWrite => CPUAccess is GraphicsBufferCpuAccess.Write or GraphicsBufferCpuAccess.ReadWrite;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BUFFER DESCRIPTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsBufferDescriptor(
-            ulong                         sizeInBytes,
-            GraphicsBufferUsage           usage,
-            GraphicsBufferCpuAccess       cpuAccess = GraphicsBufferCpuAccess.None,
-            GraphicsBufferUpdateMode       updateMode = GraphicsBufferUpdateMode.Static,
-            GraphicsBufferMemoryPreference memoryPreference = GraphicsBufferMemoryPreference.Auto)
+            ulong                          sizeInBytes,
+            GraphicsBufferUsage            usage,
+            GraphicsBufferCpuAccess        cpuAccess        = GraphicsBufferCpuAccess.None,
+            GraphicsBufferUpdateMode       updateMode       = GraphicsBufferUpdateMode.Static,
+            GraphicsBufferMemoryPreference memoryPreference = GraphicsBufferMemoryPreference.Auto
+            )
         {
             if (sizeInBytes == 0)
                 throw new ArgumentOutOfRangeException(nameof(sizeInBytes), "Graphics buffer size must be greater than zero.");
@@ -36,23 +42,23 @@ namespace TKingEngine.Neutral.Graphics.Buffer
             if (!Enum.IsDefined(memoryPreference))
                 throw new ArgumentOutOfRangeException(nameof(memoryPreference), "Unknown memory preference value.");
 
-            SizeInBytes = sizeInBytes;
-            Usage = usage;
-            CPUAccess = cpuAccess;
-            UpdateMode = updateMode;
+            SizeInBytes      = sizeInBytes;
+            Usage            = usage;
+            CPUAccess        = cpuAccess;
+            UpdateMode       = updateMode;
             MemoryPreference = memoryPreference;
         }
 
-        public ulong                         SizeInBytes       { get; }
-        public GraphicsBufferUsage           Usage             { get; }
-        public GraphicsBufferCpuAccess       CPUAccess         { get; }
-        public GraphicsBufferUpdateMode       UpdateMode       { get; }
-        public GraphicsBufferMemoryPreference MemoryPreference { get; }
-
         // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
+        // BUFFER USAGE
         // ════════════════════════════════════════════════════════════════════════════════
-        public bool AllowsCpuRead => CPUAccess is GraphicsBufferCpuAccess.Read or GraphicsBufferCpuAccess.ReadWrite;
-        public bool AllowsCpuWrite => CPUAccess is GraphicsBufferCpuAccess.Write or GraphicsBufferCpuAccess.ReadWrite;
+        private const GraphicsBufferUsage KnownUsage =
+            GraphicsBufferUsage.Vertex
+            | GraphicsBufferUsage.Index
+            | GraphicsBufferUsage.Uniform
+            | GraphicsBufferUsage.Storage
+            | GraphicsBufferUsage.Indirect
+            | GraphicsBufferUsage.TransferSource
+            | GraphicsBufferUsage.TransferDestination;
     }
 }

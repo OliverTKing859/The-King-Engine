@@ -24,7 +24,8 @@ namespace TKingEngine.Neutral.Graphics.Commands.Encoder.Render
             GraphicsCommandEncoder             commandEncoder,
             List<GraphicsDrawCommand>          draws,
             List<GraphicsScissoredDrawCommand> scissoredDraws,
-            Action                             onDisposed)
+            Action                             onDisposed
+            )
         {
             CommandEncoder       = commandEncoder;
             _draws               = draws;

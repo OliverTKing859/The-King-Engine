@@ -18,6 +18,7 @@ internal sealed class EngineBootstrap
         ArgumentNullException.ThrowIfNull(gameConfig);
 
         Action run = EngineComposition.Compose(game, gameConfig);
+
         run();
     }
 }

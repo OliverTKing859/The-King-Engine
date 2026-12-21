@@ -50,16 +50,19 @@ namespace TKingEngine.Neutral.Graphics.Pipeline
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsVertexLayout(
             IReadOnlyList<MeshVertexElement> elements,
-            int stride,
-            GraphicsVertexInputRate inputRate = GraphicsVertexInputRate.Vertex)
+            int                              stride,
+            GraphicsVertexInputRate          inputRate = GraphicsVertexInputRate.Vertex
+            )
         {
             ArgumentNullException.ThrowIfNull(elements);
 
             if (elements.Count == 0)
-                throw new ArgumentException("A graphics vertex layout must contain elements.", nameof(elements));
+                throw new ArgumentException("A graphics vertex layout must contain elements.", nameof(elements)
+                );
 
             if (stride <= 0)
-                throw new ArgumentOutOfRangeException(nameof(stride));
+                throw new ArgumentOutOfRangeException(nameof(stride)
+                );
 
             this._elements = [.. elements];
 
@@ -68,11 +71,13 @@ namespace TKingEngine.Neutral.Graphics.Pipeline
             foreach (MeshVertexElement element in this._elements)
             {
                 int end = checked(element.Offset + element.GetSizeInBytes());
+
                 if (end > stride)
                     throw new ArgumentException(
                         $"Element '{element.Semantic}' spans bytes [{element.Offset}, {end}) " +
                         $"which exceeds stride {stride}.",
-                        nameof(elements));
+                        nameof(elements)
+                    );
             }
 
             Stride          = stride;
@@ -85,7 +90,7 @@ namespace TKingEngine.Neutral.Graphics.Pipeline
         // ════════════════════════════════════════════════════════════════════════════════
         public bool Equals(GraphicsVertexLayout? other)
             => other is not null
-                && Stride == other.Stride
+                && Stride    == other.Stride
                 && InputRate == other.InputRate
                 && _elements.SequenceEqual(other._elements);
 
@@ -100,10 +105,13 @@ namespace TKingEngine.Neutral.Graphics.Pipeline
         private int ComputeHashCode()
         {
             HashCode hash = new();
+
             hash.Add(Stride);
             hash.Add(InputRate);
+
             foreach (MeshVertexElement element in _elements)
                 hash.Add(element);
+
             return hash.ToHashCode();
         }
     }

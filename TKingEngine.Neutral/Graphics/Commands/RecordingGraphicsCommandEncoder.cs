@@ -56,7 +56,9 @@ namespace TKingEngine.Neutral.Graphics.Commands
                     "The command encoder has already been finished.");
 
             _state = CommandEncoderState.Recording;
+
             _activeRenderEncoder = new RecordingGraphicsRenderEncoder(this, _draws, _scissoredDraws, OnRenderEncoderEnded);
+
             return _activeRenderEncoder;
         }
 
@@ -74,7 +76,9 @@ namespace TKingEngine.Neutral.Graphics.Commands
 
             var draws          = _draws.ToArray();
             var scissoredDraws = _scissoredDraws.ToArray();
+
             _state = CommandEncoderState.Finished;
+
             return new GraphicsSubmission(frameId, draws, scissoredDraws);
         }
 
@@ -85,8 +89,10 @@ namespace TKingEngine.Neutral.Graphics.Commands
 
             _activeRenderEncoder?.Invalidate();
             _activeRenderEncoder = null;
+
             _draws.Clear();
             _scissoredDraws.Clear();
+
             _state = CommandEncoderState.Disposed;
         }
 

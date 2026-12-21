@@ -9,5 +9,6 @@ namespace TKingEngine.Neutral.Graphics.Commands.Submission
     public sealed record class GraphicsSubmission(
         ulong FrameId,
         IReadOnlyList<GraphicsDrawCommand>          Draws,
-        IReadOnlyList<GraphicsScissoredDrawCommand> ScissoredDraws);
+        IReadOnlyList<GraphicsScissoredDrawCommand> ScissoredDraws
+    );
 }

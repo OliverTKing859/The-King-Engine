@@ -48,7 +48,7 @@ namespace TKingEngine.Neutral.Graphics.Device
         ///     Allocates a GPU image without uploading any initial data.
         ///     Use with <see cref="CreateTransferBatch"/> to upload data asynchronously.
         /// </summary>
-        public abstract GraphicsImage CreateImage(GraphicsImageDescriptor descriptor);
+        public abstract GraphicsImage          CreateImage(GraphicsImageDescriptor descriptor);
 
         /// <summary>
         ///     Allocates a GPU image and synchronously uploads <paramref name="data"/> into it.
@@ -56,13 +56,13 @@ namespace TKingEngine.Neutral.Graphics.Device
         ///     The payload must match the described image (mip level 0); a mismatch is rejected
         ///     and the allocated image is released again.
         /// </summary>
-        public abstract GraphicsImage CreateImage(
+        public abstract GraphicsImage          CreateImage(
             GraphicsImageDescriptor descriptor,
             ReadOnlySpan<byte>      data
         );
 
         public abstract GraphicsImageView      CreateImageView(
-            GraphicsImage             image,
+            GraphicsImage               image,
             GraphicsImageViewDescriptor descriptor
         );
 

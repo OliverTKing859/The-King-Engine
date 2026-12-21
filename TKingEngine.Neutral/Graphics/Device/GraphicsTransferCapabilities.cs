@@ -17,7 +17,7 @@ namespace TKingEngine.Neutral.Graphics.Device
         ///     Whether the device exposes a queue family dedicated exclusively to transfer operations.
         ///     A dedicated transfer queue can execute uploads concurrently with rendering on the graphics queue.
         /// </summary>
-        public bool HasDedicatedTransferQueue { get; init; }
+        public bool HasDedicatedTransferQueue     { get; init; }
 
         /// <summary>
         ///     Whether the backend supports non-blocking transfer submission via

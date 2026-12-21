@@ -10,5 +10,5 @@ namespace TKingEngine.Neutral.Graphics.Binding.Buffer
         GraphicsBuffer       VertexBuffer,
         GraphicsBuffer?      IndexBuffer,
         GraphicsVertexLayout VertexLayout
-        );
+    );
 }
