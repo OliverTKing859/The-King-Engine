@@ -26,7 +26,10 @@ namespace TKingEngine.Keeper;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
 {
-    public const string LayerDependencyId = "TKE019";
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public const string LayerDependencyId      = "TKE019";
     public const string NamespaceConcordanceId = "TKE020";
 
     private static readonly DiagnosticDescriptor LayerDependency = new(
@@ -35,7 +38,8 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         "Engine assembly '{0}' may not reference engine assembly '{1}' ({2})",
         "Architecture.LayerBoundaries",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor NamespaceConcordance = new(
         NamespaceConcordanceId,
@@ -43,12 +47,22 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         "Type '{0}' is compiled into '{1}' but declares namespace '{2}'; move the type or declare an approved bridge",
         "Architecture.LayerBoundaries",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly ImmutableArray<string> EngineAssemblyNames = ImmutableArray.Create(
-        "TKingEngine.API", "TKingEngine.Assets", "TKingEngine.Composition", "TKingEngine.Core",
-        "TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Internal",
-        "TKingEngine.Keeper", "TKingEngine.Mathematics", "TKingEngine.Modules", "TKingEngine.Root");
+        "TKingEngine.API",
+        "TKingEngine.Assets",
+        "TKingEngine.Composition",
+        "TKingEngine.Core",
+        "TKingEngine.Neutral",
+        "TKingEngine.Infrastructure",
+        "TKingEngine.Internal",
+        "TKingEngine.Keeper",
+        "TKingEngine.Mathematics",
+        "TKingEngine.Modules",
+        "TKingEngine.Root"
+    );
 
     /// <summary>
     ///     🔀 <i>Forbidden referenced engine assemblies per compiled engine assembly.</i>
@@ -58,27 +72,73 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         ImmutableDictionary.CreateRange(StringComparer.Ordinal, new Dictionary<string, ImmutableArray<string>>
         {
             ["TKingEngine.Mathematics"]   = ImmutableArray.CreateRange(EngineAssemblyNames),
-            ["TKingEngine.API"]           = Forbid("TKingEngine.Internal", "TKingEngine.Composition", "TKingEngine.Core",
-                                                   "TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Modules",
-                                                   "TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Internal"]      = Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Neutral",
-                                                   "TKingEngine.Infrastructure", "TKingEngine.Modules", "TKingEngine.Root",
-                                                   "TKingEngine.Assets"),
-            ["TKingEngine.Neutral"]      = Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Infrastructure",
-                                                   "TKingEngine.Modules", "TKingEngine.Root", "TKingEngine.Assets"),
+            ["TKingEngine.API"]           = Forbid("TKingEngine.Internal",
+                "TKingEngine.Composition",
+                "TKingEngine.Core",
+                "TKingEngine.Neutral",
+                "TKingEngine.Infrastructure",
+                "TKingEngine.Modules",
+                "TKingEngine.Assets"
+            ),
+
+            ["TKingEngine.Internal"]      = Forbid(
+                "TKingEngine.Composition",
+                "TKingEngine.Core",
+                "TKingEngine.Neutral",
+                "TKingEngine.Infrastructure",
+                "TKingEngine.Modules",
+                "TKingEngine.Root",
+                "TKingEngine.Assets"
+            ),
+
+            ["TKingEngine.Neutral"]      = Forbid(
+                "TKingEngine.Composition",
+                "TKingEngine.Core",
+                "TKingEngine.Infrastructure",
+                "TKingEngine.Modules",
+                "TKingEngine.Root",
+                "TKingEngine.Assets"
+            ),
+
             // Composition ist die obere Modul-Integrationsgrenze: sie fügt Modules und Core
             // zusammen. Graphics (Neutral) wird ausschließlich über Modules integriert;
             // Infrastructure wird nur für die Backend-Service-Registrierung referenziert
             // (A3 modulowner-seitige Registrierung ist der Zielzustand).
-            ["TKingEngine.Composition"]   = Forbid("TKingEngine.Root", "TKingEngine.Assets", "TKingEngine.Neutral"),
-            ["TKingEngine.Infrastructure"]= Forbid("TKingEngine.Composition", "TKingEngine.Core", "TKingEngine.Modules",
-                                                   "TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Core"]          = Forbid("TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Modules",
-                                                   "TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Modules"]       = Forbid("TKingEngine.Root", "TKingEngine.Assets"),
-            ["TKingEngine.Root"]          = Forbid("TKingEngine.Core", "TKingEngine.Neutral", "TKingEngine.Modules",
-                                                   "TKingEngine.Infrastructure")
-        });
+            ["TKingEngine.Composition"]   = Forbid(
+                "TKingEngine.Root",
+                "TKingEngine.Assets",
+                "TKingEngine.Neutral"
+            ),
+
+            ["TKingEngine.Infrastructure"]= Forbid(
+                "TKingEngine.Composition",
+                "TKingEngine.Core",
+                "TKingEngine.Modules",
+                "TKingEngine.Root",
+                "TKingEngine.Assets"
+            ),
+
+            ["TKingEngine.Core"]          = Forbid(
+                "TKingEngine.Neutral",
+                "TKingEngine.Infrastructure",
+                "TKingEngine.Modules",
+                "TKingEngine.Root",
+                "TKingEngine.Assets"
+            ),
+
+            ["TKingEngine.Modules"]       = Forbid(
+                "TKingEngine.Root",
+                "TKingEngine.Assets"
+            ),
+
+            ["TKingEngine.Root"]          = Forbid(
+                "TKingEngine.Core",
+                "TKingEngine.Neutral",
+                "TKingEngine.Modules",
+                "TKingEngine.Infrastructure"
+            )
+        }
+    );
 
     /// <summary>
     ///     🏷️ <i>Reviewed namespace bridges and known drift ratchet.</i>
@@ -89,7 +149,8 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
     private static readonly ImmutableDictionary<string, ImmutableArray<string>> ApprovedNamespaceBridges =
         ImmutableDictionary.CreateRange(StringComparer.Ordinal, new Dictionary<string, ImmutableArray<string>>
         {
-        });
+        }
+    );
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(LayerDependency, NamespaceConcordance);
@@ -115,9 +176,14 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         // architecture test DirectProjectReferencesFollowTheEngineLayerGraph instead.
         if (ForbiddenReferences.TryGetValue(assemblyName, out ImmutableArray<string> forbidden)
             && !forbidden.IsDefaultOrEmpty)
+
         {
             context.RegisterSyntaxNodeAction(
-                node => AnalyzeLayerReference(node, assemblyName, forbidden),
+                node => AnalyzeLayerReference(
+                    node,
+                    assemblyName,
+                    forbidden
+                    ),
                 SyntaxKind.IdentifierName,
                 SyntaxKind.GenericName,
                 SyntaxKind.QualifiedName,
@@ -128,7 +194,8 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.AsExpression,
                 SyntaxKind.IsExpression,
                 SyntaxKind.TypeOfExpression,
-                SyntaxKind.Attribute);
+                SyntaxKind.Attribute
+            );
         }
 
         // 🏷️ TKE020: namespace ownership guard for declared types.
@@ -140,13 +207,15 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
             SyntaxKind.RecordStructDeclaration,
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.EnumDeclaration,
-            SyntaxKind.DelegateDeclaration);
+            SyntaxKind.DelegateDeclaration
+        );
     }
 
     private static void AnalyzeLayerReference(
         SyntaxNodeAnalysisContext context,
-        string assemblyName,
-        ImmutableArray<string> forbidden)
+        string                    assemblyName,
+        ImmutableArray<string>    forbidden
+        )
     {
         ISymbol? symbol = context.SemanticModel.GetSymbolInfo(context.Node).Symbol;
         if (symbol is IAliasSymbol alias)
@@ -167,9 +236,14 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
             context.Node.GetLocation(),
             assemblyName,
             containingAssembly.Name,
-            $"type '{referenced.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"));
+            $"type '{referenced.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)}'"
+            )
+        );
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE DECLARED NAMESPACE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeDeclaredNamespace(SyntaxNodeAnalysisContext context, string assemblyName)
     {
         // 🏷️ Every engine assembly is namespace-concordance checked, not only the ones with
@@ -197,7 +271,9 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
             ((TypeDeclarationSyntax)context.Node).Identifier.GetLocation(),
             type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
             assemblyName,
-            namespaceName));
+            namespaceName
+            )
+        );
     }
 
     private static ImmutableArray<string> Forbid(params string[] names)

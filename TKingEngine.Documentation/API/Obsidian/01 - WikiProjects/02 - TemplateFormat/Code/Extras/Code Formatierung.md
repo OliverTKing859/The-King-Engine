@@ -1,6 +1,6 @@
 ---
 Datum: 20.07.2026
-Aktualisiert: 24.08.2026
+Aktualisiert: 21.12.2026
 Siehe auch:
   - "[[Code Architektur]]"
 tags:
@@ -304,7 +304,11 @@ Dabei beschreibt die Abschnittsüberschrift nicht allgemein die Kategorie `METHO
     
 - Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
     
-- Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen.
+- Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen (ausgerichtet mit dem ersten Parameter).
+    
+- Läuft ein Aufruf oder eine Anweisung über mehrere Zeilen, **MUSS** die schließende Klammer ebenfalls in einer eigenen Zeile stehen: eine Zeile unter dem letzten Argument, ausgerichtet mit der ersten Zeile der Anweisung. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
+    
+- Innerhalb eines Methodenrumpfes trennt eine einzelne Leerzeile logische Arbeitsschritte (z. B. Guard-Clause, Berechnung, `return`). Mehrere aufeinanderfolgende Leerzeilen **SOLLTEN NICHT** verwendet werden.
     
 
 ### 🧩 Referenz

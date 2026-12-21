@@ -1,6 +1,6 @@
 ---
 Datum: 20.07.2026
-Aktualisiert: 26.09.2026
+Aktualisiert: 21.12.2026
 Siehe auch:
   - "[[Code Formatierung]]"
 tags:
@@ -146,6 +146,10 @@ Eine einzelne Leerzeile **KANN** verwendet werden, um unterschiedliche logische 
 **Abschnittstrennlinien werden ausschließlich zwischen unterschiedlichen strukturellen Abschnitten verwendet und nicht zwischen einzelnen Elementen desselben Abschnitts.**
 
 > **Eine Leerzeile trennt logische Gruppen, nicht einzelne Codeelemente.**
+
+Dies gilt ebenfalls für den Inhalt von Methoden: eine einzelne Leerzeile trennt logische Arbeitsschritte (z. B. Guard-Clause von Berechnung, Berechnung von `return`), nicht einzelne Anweisungen. Mehrere aufeinanderfolgende Leerzeilen **SOLLTEN NICHT** verwendet werden.
+
+Die schließende Klammer einer mehrzeiligen Methodendefinition oder ein mehrzeiligen Aufrufs **MUSS** in einer eigenen Zeile stehen und eine Zeile unter dem letzten Argument platziert werden. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
 
 ### 🧩 Referenz
 

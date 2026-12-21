@@ -9,20 +9,23 @@ namespace TKingEngine.Keeper;
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 {
-    public const string FacadeOwnershipId = "TKE005";
-    public const string PublicApiLeakId = "TKE006";
-    public const string ServiceContractId = "TKE007";
-    public const string WorkerSchedulingId = "TKE010";
-    public const string FacadeBoundaryId = "TKE013";
-    public const string GameBoundaryId = "TKE014";
-    public const string BackendLeakId = "TKE015";
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public const string FacadeOwnershipId        = "TKE005";
+    public const string PublicApiLeakId          = "TKE006";
+    public const string ServiceContractId        = "TKE007";
+    public const string WorkerSchedulingId       = "TKE010";
+    public const string FacadeBoundaryId         = "TKE013";
+    public const string GameBoundaryId           = "TKE014";
+    public const string BackendLeakId            = "TKE015";
     public const string ForeignResourceCleanupId = "TKE018";
 
     private const string ModuleContractMetadataName = "TKingEngine.Core.Module.IModule";
     private const string ServiceContextMetadataName = "TKingEngine.Core.Services.IServiceContext";
-    private const string ModuleContextMetadataName = "TKingEngine.Core.Module.IModuleContext";
+    private const string ModuleContextMetadataName  = "TKingEngine.Core.Module.IModuleContext";
     private const string ContractPolicyMetadataName = "TKingEngine.Internal.Composition.ModuleContractPolicyAttribute";
-    private const string OwnedResourceMetadataName = "TKingEngine.Internal.Composition.EngineOwnedResourceAttribute";
+    private const string OwnedResourceMetadataName  = "TKingEngine.Internal.Composition.EngineOwnedResourceAttribute";
 
     private static readonly DiagnosticDescriptor FacadeOwnership = new(
         FacadeOwnershipId,
@@ -30,7 +33,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "API facade '{0}' implements '{1}'; module lifetime must remain owned by its module",
         "Architecture.ResourceOwnership",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor PublicApiLeak = new(
         PublicApiLeakId,
@@ -38,7 +42,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "Public API member '{0}' exposes non-API type '{1}'",
         "Architecture.PublicApi",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor ServiceContractViolation = new(
         ServiceContractId,
@@ -46,7 +51,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "Module '{0}' cannot resolve contract '{1}' through this context: {2}",
         "Architecture.ContractContexts",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor WorkerScheduling = new(
         WorkerSchedulingId,
@@ -54,7 +60,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "Module code must submit background work through IEngineWorkerPool instead of '{0}'",
         "Architecture.Threading",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor FacadeBoundary = new(
         FacadeBoundaryId,
@@ -62,7 +69,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "Type '{0}' implements public API contract '{1}' outside a Facade namespace",
         "Architecture.ModuleFacadeBoundary",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor GameBoundary = new(
         GameBoundaryId,
@@ -70,7 +78,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "Game code references forbidden engine type or assembly '{0}' from '{1}'",
         "Architecture.GameBoundary",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor BackendLeak = new(
         BackendLeakId,
@@ -78,7 +87,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "Technology-specific type '{0}' is referenced outside TKingEngine.Infrastructure",
         "Architecture.BackendIsolation",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     private static readonly DiagnosticDescriptor ForeignResourceCleanup = new(
         ForeignResourceCleanupId,
@@ -86,7 +96,8 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         "Module '{0}' calls '{1}' on a resource owned by '{2}'; only the owning module may release it",
         "Architecture.ResourceOwnership",
         DiagnosticSeverity.Error,
-        isEnabledByDefault: true);
+        isEnabledByDefault: true
+    );
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(
@@ -97,8 +108,12 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             FacadeBoundary,
             GameBoundary,
             BackendLeak,
-            ForeignResourceCleanup);
+            ForeignResourceCleanup
+        );
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // INITIALIZE
+    // ════════════════════════════════════════════════════════════════════════════════
     public override void Initialize(AnalysisContext context)
     {
         context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
@@ -106,48 +121,83 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(StartCompilation);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // START COMPILATION
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void StartCompilation(CompilationStartAnalysisContext context)
     {
         string assemblyName = context.Compilation.AssemblyName ?? string.Empty;
+
         INamedTypeSymbol? moduleContract = context.Compilation.GetTypeByMetadataName(ModuleContractMetadataName);
 
         if (assemblyName == "TKingEngine.API")
         {
             context.RegisterSymbolAction(AnalyzePublicApiSymbol,
                 SymbolKind.NamedType, SymbolKind.Method, SymbolKind.Property,
-                SymbolKind.Field, SymbolKind.Event);
+                SymbolKind.Field,     SymbolKind.Event
+            );
         }
 
         if (assemblyName == "TKingEngine.Modules" && moduleContract is not null)
         {
-            ImmutableArray<INamedTypeSymbol> moduleTypes = FindModuleTypes(context.Compilation, moduleContract);
+            ImmutableArray<INamedTypeSymbol> moduleTypes
+                = FindModuleTypes(context.Compilation, moduleContract);
+
             context.RegisterSyntaxNodeAction(
                 AnalyzeModuleType,
                 SyntaxKind.ClassDeclaration,
                 SyntaxKind.RecordDeclaration,
-                SyntaxKind.StructDeclaration);
+                SyntaxKind.StructDeclaration
+            );
+
             context.RegisterSyntaxNodeAction(
-                node => AnalyzeServiceAccess(node, moduleContract, moduleTypes),
-                SyntaxKind.InvocationExpression);
+                node => AnalyzeServiceAccess(
+                    node,
+                    moduleContract,
+                    moduleTypes
+                    ),
+                SyntaxKind.InvocationExpression
+            );
+
             context.RegisterSyntaxNodeAction(
-                node => AnalyzeForeignDisposal(node, moduleContract, moduleTypes),
-                SyntaxKind.InvocationExpression);
+                node => AnalyzeForeignDisposal(
+                    node,
+                    moduleContract,
+                    moduleTypes
+                ),
+                SyntaxKind.InvocationExpression
+            );
+
             context.RegisterSyntaxNodeAction(AnalyzeWorkerScheduling,
                 SyntaxKind.InvocationExpression,
                 SyntaxKind.ObjectCreationExpression,
-                SyntaxKind.ImplicitObjectCreationExpression);
+                SyntaxKind.ImplicitObjectCreationExpression
+            );
         }
+
         else if ((assemblyName == "TKingEngine.Root" || assemblyName == "TKingEngine.Composition")
-            && moduleContract is not null)
+            && moduleContract is not null
+            )
         {
             ImmutableArray<INamedTypeSymbol> moduleTypes = FindModuleTypes(context.Compilation, moduleContract);
             context.RegisterSyntaxNodeAction(
-                node => AnalyzeServiceRegistration(node, moduleContract, moduleTypes),
-                SyntaxKind.InvocationExpression);
+                node => AnalyzeServiceRegistration(
+                    node,
+                    moduleContract,
+                    moduleTypes
+                ),
+                SyntaxKind.InvocationExpression
+            );
         }
 
-        if (assemblyName is "TKingEngine.API" or "TKingEngine.Composition" or "TKingEngine.Core"
-            or "TKingEngine.Neutral" or "TKingEngine.Modules" or "TKingEngine.Root")
+        if (assemblyName
+            is "TKingEngine.API"
+            or "TKingEngine.Composition"
+            or "TKingEngine.Core"
+            or "TKingEngine.Neutral"
+            or "TKingEngine.Modules"
+            or "TKingEngine.Root"
+        )
         {
             context.RegisterSyntaxNodeAction(node => AnalyzeBackendType(node),
                 SyntaxKind.IdentifierName,
@@ -160,8 +210,10 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.AsExpression,
                 SyntaxKind.IsExpression,
                 SyntaxKind.TypeOfExpression,
-                SyntaxKind.Attribute);
+                SyntaxKind.Attribute
+            );
         }
+
         else if (!assemblyName.StartsWith("TKingEngine.", StringComparison.Ordinal))
         {
             context.RegisterSyntaxNodeAction(AnalyzeGameReference,
@@ -175,7 +227,9 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.AsExpression,
                 SyntaxKind.IsExpression,
                 SyntaxKind.TypeOfExpression,
-                SyntaxKind.Attribute);
+                SyntaxKind.Attribute
+            );
+
             context.RegisterSyntaxNodeAction(
                 node => AnalyzeBackendType(node, gameConsumer: true),
                 SyntaxKind.IdentifierName,
@@ -188,11 +242,16 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.AsExpression,
                 SyntaxKind.IsExpression,
                 SyntaxKind.TypeOfExpression,
-                SyntaxKind.Attribute);
+                SyntaxKind.Attribute
+            );
+
             context.RegisterCompilationEndAction(AnalyzeGameReferences);
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE MODULE TYPE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeModuleType(SyntaxNodeAnalysisContext context)
     {
         if (context.SemanticModel.GetDeclaredSymbol(context.Node) is not INamedTypeSymbol type)
@@ -203,7 +262,12 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             return;
 
         bool implementsGameContract = type.AllInterfaces.Any(static iface =>
-            iface.ContainingAssembly.Name == "TKingEngine.API" && iface.TypeKind == TypeKind.Interface);
+            iface.ContainingAssembly.Name
+            == "TKingEngine.API"
+            && iface.TypeKind
+            == TypeKind.Interface
+            );
+
         if (implementsGameContract && !IsFacadeNamespace(namespaceName))
         {
             INamedTypeSymbol apiContract = type.AllInterfaces.First(static iface =>
@@ -212,11 +276,15 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 FacadeBoundary,
                 type.Locations.FirstOrDefault(),
                 type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                apiContract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+                apiContract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
+                )
+            );
         }
 
-        INamedTypeSymbol? gameInterface = type.AllInterfaces.FirstOrDefault(static iface =>
-            iface.ContainingAssembly.Name == "TKingEngine.API");
+        INamedTypeSymbol? gameInterface = type.AllInterfaces.FirstOrDefault(static iface
+            => iface.ContainingAssembly.Name
+            == "TKingEngine.API"
+        );
         if (gameInterface is null)
             return;
 
@@ -230,17 +298,25 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        bool disposable = type.AllInterfaces.Any(static iface =>
-            iface.SpecialType == SpecialType.System_IDisposable
-            || iface.ToDisplayString() == "System.IAsyncDisposable");
+        bool disposable = type.AllInterfaces.Any(static iface
+            => iface.SpecialType
+            == SpecialType.System_IDisposable
+            || iface.ToDisplayString()
+            == "System.IAsyncDisposable"
+        );
         if (disposable && !HasAttribute(type, OwnedResourceMetadataName))
             context.ReportDiagnostic(Diagnostic.Create(
                 FacadeOwnership,
                 type.Locations.FirstOrDefault(),
                 type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                gameInterface.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+                gameInterface.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
+            )
+        );
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE PUBLIC API SYMBOL
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzePublicApiSymbol(SymbolAnalysisContext context)
     {
         ISymbol symbol = context.Symbol;
@@ -256,10 +332,14 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 PublicApiLeak,
                 symbol.Locations.FirstOrDefault(),
                 symbol.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat),
-                type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+                type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
+            ));
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GET ATTRIBUTE TYPES
+    // ════════════════════════════════════════════════════════════════════════════════
     private static IEnumerable<ITypeSymbol> GetAttributeTypes(ISymbol symbol)
     {
         foreach (AttributeData attribute in symbol.GetAttributes())
@@ -277,16 +357,23 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GET TYPED CONSTANT TYPES
+    // ════════════════════════════════════════════════════════════════════════════════
     private static IEnumerable<ITypeSymbol> GetTypedConstantTypes(TypedConstant value)
     {
         if (value.Kind == TypedConstantKind.Type && value.Value is ITypeSymbol type)
             yield return type;
+
         else if (value.Kind == TypedConstantKind.Array)
             foreach (TypedConstant element in value.Values)
                 foreach (ITypeSymbol elementType in GetTypedConstantTypes(element))
                     yield return elementType;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GET SIGNATURE TYPES
+    // ════════════════════════════════════════════════════════════════════════════════
     private static IEnumerable<ITypeSymbol> GetSignatureTypes(ISymbol symbol)
     {
         switch (symbol)
@@ -294,54 +381,72 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             case INamedTypeSymbol named:
                 if (named.BaseType is not null)
                     yield return named.BaseType;
+
                 foreach (INamedTypeSymbol iface in named.Interfaces)
                     yield return iface;
+
                 if (named.TypeKind == TypeKind.Delegate && named.DelegateInvokeMethod is { } invoke)
                 {
                     yield return invoke.ReturnType;
                     foreach (IParameterSymbol parameter in invoke.Parameters)
                         yield return parameter.Type;
                 }
+
                 foreach (ITypeParameterSymbol parameter in named.TypeParameters)
                     foreach (ITypeSymbol constraint in parameter.ConstraintTypes)
                         yield return constraint;
+
                 break;
 
             case IMethodSymbol method:
                 yield return method.ReturnType;
+
                 foreach (IParameterSymbol parameter in method.Parameters)
                     yield return parameter.Type;
+
                 foreach (ITypeParameterSymbol parameter in method.TypeParameters)
                     foreach (ITypeSymbol constraint in parameter.ConstraintTypes)
                         yield return constraint;
+
                 break;
 
             case IPropertySymbol property:
                 yield return property.Type;
+
                 foreach (IParameterSymbol parameter in property.Parameters)
                     yield return parameter.Type;
+
                 break;
 
             case IFieldSymbol field:
                 yield return field.Type;
+
                 break;
 
             case IEventSymbol @event:
                 yield return @event.Type;
+
                 break;
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IS ALLOW PUBLIC API TYPE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool IsAllowedPublicApiType(ITypeSymbol type)
     {
         if (type is ITypeParameterSymbol parameter)
             return parameter.ConstraintTypes.All(IsAllowedPublicApiType);
+
         if (type is IArrayTypeSymbol array)
             return IsAllowedPublicApiType(array.ElementType);
+
         if (type is IPointerTypeSymbol pointer)
             return IsAllowedPublicApiType(pointer.PointedAtType);
+
         if (type is not INamedTypeSymbol named)
             return true;
+
         if (named.TypeKind == TypeKind.Error || named.ContainingAssembly is null)
             return true;
 
@@ -350,13 +455,20 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 
         string ns = named.ContainingNamespace.ToDisplayString();
         string assembly = named.ContainingAssembly.Name;
-        if (ns == "System" || ns.StartsWith("System.", StringComparison.Ordinal)
+
+        if (ns
+            == "System"
+            || ns.StartsWith("System.", StringComparison.Ordinal)
             || assembly is "System.Private.CoreLib" or "mscorlib" or "netstandard")
+
             return named.TypeArguments.All(IsAllowedPublicApiType);
 
         return false;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IS EXTERNALLY VISIBLE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool IsExternallyVisible(ISymbol symbol)
     {
         if (symbol.DeclaredAccessibility is not (Accessibility.Public or Accessibility.Protected or Accessibility.ProtectedOrInternal))
@@ -369,9 +481,12 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         return true;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYSE SERVICE ACCESS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeServiceAccess(
-        SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol moduleContract,
+        SyntaxNodeAnalysisContext        context,
+        INamedTypeSymbol                 moduleContract,
         ImmutableArray<INamedTypeSymbol> moduleTypes)
     {
         if (context.SemanticModel.GetSymbolInfo(context.Node).Symbol is not IMethodSymbol method
@@ -392,7 +507,10 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 context.Node.GetLocation(),
                 moduleName,
                 method.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                "IServiceContext is available only during Wire; Configure has no service context"));
+                "IServiceContext is available only during Wire; Configure has no service context"
+                )
+            );
+
             return;
         }
 
@@ -404,7 +522,10 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 context.Node.GetLocation(),
                 moduleName,
                 method.TypeArguments[0].ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                "the contract has no provider/consumer policy"));
+                "the contract has no provider/consumer policy"
+                )
+            );
+
             return;
         }
 
@@ -414,8 +535,9 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             if (policy is null || policy.ConstructorArguments.Length < 2)
                 continue;
 
-            string provider = policy.ConstructorArguments[0].Value as string ?? "<unknown>";
-            bool moduleContextLookup = method.ContainingType.ToDisplayString() == ModuleContextMetadataName;
+            string provider            = policy.ConstructorArguments[0].Value as string ?? "<unknown>";
+            bool   moduleContextLookup = method.ContainingType.ToDisplayString() == ModuleContextMetadataName;
+
             if (moduleContextLookup && provider == "Engine")
             {
                 context.ReportDiagnostic(Diagnostic.Create(
@@ -423,7 +545,10 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                     context.Node.GetLocation(),
                     moduleName,
                     contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                    "engine/backend contracts must be resolved through IServiceContext"));
+                    "engine/backend contracts must be resolved through IServiceContext"
+                    )
+                );
+
                 continue;
             }
 
@@ -434,14 +559,18 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                     context.Node.GetLocation(),
                     moduleName,
                     contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                    "module-owned contracts must be resolved through IModuleContext"));
+                    "module-owned contracts must be resolved through IModuleContext"
+                    )
+                );
+
                 continue;
             }
 
             ImmutableArray<string> consumers = policy.ConstructorArguments[1].Values
-                .Where(static value => value.Value is string)
+                .Where(static value  => value.Value is string)
                 .Select(static value => (string)value.Value!)
                 .ToImmutableArray();
+
             if (consumers.Contains(moduleName, StringComparer.Ordinal))
                 continue;
 
@@ -450,35 +579,51 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 context.Node.GetLocation(),
                 moduleName,
                 contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                $"provider '{provider}' does not declare this module as a consumer"));
+                $"provider '{provider}' does not declare this module as a consumer"
+                )
+            );
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IS SERVICE OR MODULE CONTRACT LOOKUP
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool IsServiceOrModuleContractLookup(IMethodSymbol method)
     {
         string declaringType = method.ContainingType.ToDisplayString();
-        return declaringType == ServiceContextMetadataName
-                && method.Name is "Get" or "TryGet" or "Has"
-            || declaringType == ModuleContextMetadataName
-                && method.Name is "GetContract" or "TryGetContract" or "GetContracts";
+        return declaringType
+            == ServiceContextMetadataName
+            && method.Name is "Get" or "TryGet" or "Has"
+            || declaringType
+            == ModuleContextMetadataName
+            && method.Name is "GetContract" or "TryGetContract" or "GetContracts";
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IS MODULE CONFIGURE METHOD
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool IsModuleConfigureMethod(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol module)
+        INamedTypeSymbol          module
+        )
     {
         MethodDeclarationSyntax? declaration = context.Node.AncestorsAndSelf()
             .OfType<MethodDeclarationSyntax>()
             .FirstOrDefault(static candidate => candidate.Identifier.ValueText == "Configure");
+
         return declaration is not null
             && context.SemanticModel.GetDeclaredSymbol(declaration) is IMethodSymbol method
             && SymbolEqualityComparer.Default.Equals(method.ContainingType, module);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE SERVICE REGISTRATION
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeServiceRegistration(
-        SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol moduleContract,
-        ImmutableArray<INamedTypeSymbol> moduleTypes)
+        SyntaxNodeAnalysisContext        context,
+        INamedTypeSymbol                 moduleContract,
+        ImmutableArray<INamedTypeSymbol> moduleTypes
+        )
     {
         if (context.SemanticModel.GetSymbolInfo(context.Node).Symbol is not IMethodSymbol method
             || method.Name != "Register"
@@ -499,11 +644,12 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 
         ITypeSymbol? instanceType = context.SemanticModel.GetTypeInfo(
             invocation.ArgumentList.Arguments[^1].Expression).Type;
+
         if (instanceType is not INamedTypeSymbol instanceNamed)
             return;
 
         INamedTypeSymbol? providerModule = FindOwningModule(instanceNamed, moduleTypes, moduleContract);
-        string actualProvider = providerModule is null ? "Engine" : GetModuleName(providerModule);
+        string            actualProvider = providerModule is null ? "Engine" : GetModuleName(providerModule);
 
         foreach (INamedTypeSymbol contract in contracts)
         {
@@ -518,40 +664,64 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                     context.Node.GetLocation(),
                     "Service registration",
                     contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                    "module-owned contracts belong in ModuleRegistry/IModuleContext, not IServiceRegistry/IServiceContext"));
+                    "module-owned contracts belong in ModuleRegistry/IModuleContext, not IServiceRegistry/IServiceContext"
+                    )
+                );
+
                 continue;
             }
 
-            if (string.Equals(expectedProvider, actualProvider, StringComparison.Ordinal))
-                continue;
+            if (string.Equals(
+                expectedProvider,
+                actualProvider,
+                StringComparison.Ordinal
+                )
+            )
+
+            continue;
 
             context.ReportDiagnostic(Diagnostic.Create(
                 ServiceContractViolation,
                 context.Node.GetLocation(),
                 "Root registration",
                 contract.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                $"declared provider is '{expectedProvider}', but the registered instance belongs to '{actualProvider}'"));
+                $"declared provider is '{expectedProvider}', but the registered instance belongs to '{actualProvider}'"
+                )
+            );
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE FOREIGN DISPOSAL
+    // ════════════════════════════════════════════════════════════════════════════════
+
     private static void AnalyzeForeignDisposal(
-        SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol moduleContract,
+        SyntaxNodeAnalysisContext        context,
+        INamedTypeSymbol                 moduleContract,
         ImmutableArray<INamedTypeSymbol> moduleTypes)
     {
         var invocation = (InvocationExpressionSyntax)context.Node;
         if (context.SemanticModel.GetSymbolInfo(invocation).Symbol is not IMethodSymbol method
             || (method.Name is not ("Dispose" or "DisposeAsync")
-                && !method.Name.StartsWith("Release", StringComparison.Ordinal)))
+                && !method.Name.StartsWith("Release", StringComparison.Ordinal)
+                )
+            )
+
             return;
 
-        INamedTypeSymbol? sourceModule = FindSourceModule(context, moduleContract, moduleTypes);
+        INamedTypeSymbol? sourceModule = FindSourceModule(
+            context,
+            moduleContract,
+            moduleTypes
+        );
         if (sourceModule is null)
             return;
+
         string consumer = GetModuleName(sourceModule);
 
         foreach (InvocationExpressionSyntax serviceLookup in invocation.Expression
-                     .DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>())
+                     .DescendantNodesAndSelf().OfType<InvocationExpressionSyntax>()
+                 )
         {
             if (context.SemanticModel.GetSymbolInfo(serviceLookup).Symbol is not IMethodSymbol lookup
             || lookup.ContainingType.ToDisplayString() is not (ServiceContextMetadataName or ModuleContextMetadataName)
@@ -563,7 +733,9 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                 && lookup.Name == "Get"
                 && lookup.TypeArguments[0] is INamedTypeSymbol peerModule
                 && peerModule.AllInterfaces.Any(iface =>
-                    iface.ToDisplayString() == ModuleContractMetadataName))
+                    iface.ToDisplayString() == ModuleContractMetadataName
+                    )
+                )
             {
                 string moduleProvider = GetModuleName(peerModule);
                 if (moduleProvider != consumer)
@@ -593,13 +765,21 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIND POLICY CONTRACT TYPES
+    // ════════════════════════════════════════════════════════════════════════════════
     private static ImmutableArray<INamedTypeSymbol> FindPolicyContractTypes(ITypeSymbol type)
     {
         var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
+
         VisitServiceType(type, builder);
+
         return builder.ToImmutable();
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // VISIT SERVICE TYPE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void VisitServiceType(ITypeSymbol type, ImmutableArray<INamedTypeSymbol>.Builder builder)
     {
         if (type is not INamedTypeSymbol named)
@@ -608,6 +788,7 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         if (GetAttribute(named, ContractPolicyMetadataName) is not null)
         {
             builder.Add(named);
+
             return;
         }
 
@@ -615,15 +796,20 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             VisitServiceType(argument, builder);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE WORKER SCHEDULING
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeWorkerScheduling(SyntaxNodeAnalysisContext context)
     {
-        IMethodSymbol? method = null;
-        string? operation = null;
+        IMethodSymbol? method    = null;
+        string?        operation = null;
 
         if (context.Node is InvocationExpressionSyntax invocation
-            && context.SemanticModel.GetSymbolInfo(invocation).Symbol is IMethodSymbol called)
+            && context.SemanticModel.GetSymbolInfo(invocation).Symbol is IMethodSymbol called
+            )
         {
             method = called;
+
             if ((called.ContainingType.ToDisplayString() is "System.Threading.Tasks.Task"
                     or "System.Threading.Tasks.TaskFactory"
                     && called.Name is "Run" or "StartNew")
@@ -631,8 +817,11 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
                     && called.Name.StartsWith("Queue", StringComparison.Ordinal)))
                 operation = called.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat);
         }
-        else if (context.Node is ObjectCreationExpressionSyntax or ImplicitObjectCreationExpressionSyntax
-                 && context.SemanticModel.GetTypeInfo(context.Node).Type?.ToDisplayString() == "System.Threading.Thread")
+
+        else if (context.Node is ObjectCreationExpressionSyntax
+            or ImplicitObjectCreationExpressionSyntax
+                 && context.SemanticModel.GetTypeInfo(context.Node).Type?.ToDisplayString()
+                 == "System.Threading.Thread")
         {
             operation = "new Thread(...)";
         }
@@ -643,6 +832,9 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(WorkerScheduling, context.Node.GetLocation(), operation));
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE GAME REFERENCE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeGameReference(SyntaxNodeAnalysisContext context)
     {
         INamedTypeSymbol? referenced = ResolveReferencedType(context);
@@ -662,9 +854,14 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             GameBoundary,
             context.Node.GetLocation(),
             referenced.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-            assembly));
+            assembly
+            )
+        );
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE GAME REFERENCES
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeGameReferences(CompilationAnalysisContext context)
     {
         foreach (AssemblyIdentity reference in context.Compilation.ReferencedAssemblyNames)
@@ -682,6 +879,9 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE BACKEND TYPE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeBackendType(SyntaxNodeAnalysisContext context, bool gameConsumer = false)
     {
         INamedTypeSymbol? referenced = ResolveReferencedType(context);
@@ -689,17 +889,20 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             || referenced.ContainingAssembly is not { } containingAssembly)
             return;
 
-        string namespaceName = referenced.ContainingNamespace.ToDisplayString();
+        string namespaceName      = referenced.ContainingNamespace.ToDisplayString();
         string referencedAssembly = containingAssembly.Name;
-        bool frameworkAssembly = referencedAssembly is "mscorlib" or "netstandard" or "System"
+
+        bool frameworkAssembly    = referencedAssembly is "mscorlib" or "netstandard" or "System"
             || referencedAssembly.StartsWith("System.", StringComparison.Ordinal);
-        bool engineAssembly = referencedAssembly.StartsWith("TKingEngine.", StringComparison.Ordinal);
-        bool forbiddenTechnology = namespaceName.StartsWith("Silk.NET.", StringComparison.Ordinal)
-            || namespaceName.StartsWith("Vulkan.", StringComparison.Ordinal)
+
+        bool engineAssembly       = referencedAssembly.StartsWith("TKingEngine.", StringComparison.Ordinal);
+
+        bool forbiddenTechnology  = namespaceName.StartsWith("Silk.NET.", StringComparison.Ordinal)
+            || namespaceName.StartsWith("Vulkan.",         StringComparison.Ordinal)
             || namespaceName.StartsWith("System.Drawing.", StringComparison.Ordinal)
             || namespaceName.StartsWith("System.Windows.", StringComparison.Ordinal)
-            || namespaceName.StartsWith("Windows.", StringComparison.Ordinal)
-            || namespaceName.Contains(".Integration.", StringComparison.Ordinal)
+            || namespaceName.StartsWith("Windows.",        StringComparison.Ordinal)
+            || namespaceName.Contains(".Integration.",     StringComparison.Ordinal)
             || (!gameConsumer && !frameworkAssembly && !engineAssembly);
         if (!forbiddenTechnology)
             return;
@@ -707,49 +910,71 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
         context.ReportDiagnostic(Diagnostic.Create(
             BackendLeak,
             context.Node.GetLocation(),
-            referenced.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+            referenced.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)
+            )
+        );
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOLVE REFERENCED TYPE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static INamedTypeSymbol? ResolveReferencedType(SyntaxNodeAnalysisContext context)
     {
         ISymbol? symbol = context.SemanticModel.GetSymbolInfo(context.Node).Symbol;
         if (symbol is IAliasSymbol alias)
             symbol = alias.Target;
+
         if (symbol is INamedTypeSymbol { TypeKind: not TypeKind.Error } named)
             return named;
+
         return context.SemanticModel.GetTypeInfo(context.Node).Type is INamedTypeSymbol { TypeKind: not TypeKind.Error } type
             ? type
             : null;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIND MODULE TYPES
+    // ════════════════════════════════════════════════════════════════════════════════
     private static ImmutableArray<INamedTypeSymbol> FindModuleTypes(
-        Compilation compilation,
-        INamedTypeSymbol moduleContract)
+        Compilation      compilation,
+        INamedTypeSymbol moduleContract
+        )
     {
         var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
+
         AddModuleTypes(compilation.Assembly.GlobalNamespace, moduleContract, builder);
+
         foreach (IAssemblySymbol assembly in compilation.SourceModule.ReferencedAssemblySymbols)
             if (assembly.Name == "TKingEngine.Modules")
                 AddModuleTypes(assembly.GlobalNamespace, moduleContract, builder);
+
         return builder.ToImmutable();
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ADD MODULE TYPES
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void AddModuleTypes(
-        INamespaceSymbol ns,
-        INamedTypeSymbol moduleContract,
+        INamespaceSymbol                         ns,
+        INamedTypeSymbol                         moduleContract,
         ImmutableArray<INamedTypeSymbol>.Builder builder)
     {
         foreach (INamedTypeSymbol type in ns.GetTypeMembers())
             if (Implements(type, moduleContract))
                 builder.Add(type);
+
         foreach (INamespaceSymbol child in ns.GetNamespaceMembers())
             AddModuleTypes(child, moduleContract, builder);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIND SOURCE MODULE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static INamedTypeSymbol? FindSourceModule(
-        SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol moduleContract,
-        ImmutableArray<INamedTypeSymbol> moduleTypes)
+        SyntaxNodeAnalysisContext        context,
+        INamedTypeSymbol                 moduleContract,
+        ImmutableArray<INamedTypeSymbol> moduleTypes
+        )
     {
         for (ISymbol? symbol = context.SemanticModel.GetEnclosingSymbol(context.Node.SpanStart);
              symbol is not null;
@@ -759,38 +984,58 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
 
         string sourceNamespace = context.SemanticModel.GetEnclosingSymbol(context.Node.SpanStart)?
             .ContainingNamespace.ToDisplayString() ?? string.Empty;
+
         return moduleTypes
             .Where(type => IsNamespacePrefix(type.ContainingNamespace.ToDisplayString(), sourceNamespace))
             .OrderByDescending(type => type.ContainingNamespace.ToDisplayString().Length)
             .FirstOrDefault();
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GET MODULE NAME
+    // ════════════════════════════════════════════════════════════════════════════════
     private static string GetModuleName(INamedTypeSymbol type)
         => type.Name switch
         {
             "UIModule" => "UserInterface",
             "ConfigModule" => "Configuration",
             _ when type.Name.EndsWith("Module", StringComparison.Ordinal)
-                => type.Name[..^"Module".Length],
+              => type.Name[..^"Module".Length],
             _ => type.Name
         };
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IS FACADE NAMESPACE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool IsFacadeNamespace(string namespaceName)
         => namespaceName.Split('.').Contains("Facade", StringComparer.Ordinal);
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IS MODULE NAMESPACE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool IsModuleNamespace(string namespaceName)
         => namespaceName.StartsWith("TKingEngine.Modules.", StringComparison.Ordinal);
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IS NAMESPACE PREFIX
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool IsNamespacePrefix(string prefix, string candidate)
         => candidate == prefix || candidate.StartsWith(prefix + ".", StringComparison.Ordinal);
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ?IMPLEMENTS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool Implements(INamedTypeSymbol type, INamedTypeSymbol contract)
         => type.AllInterfaces.Any(iface => SymbolEqualityComparer.Default.Equals(iface, contract));
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ANALYZE FOREEIGN DISPOSAL
+    // ════════════════════════════════════════════════════════════════════════════════
     private static INamedTypeSymbol? FindOwningModule(
-        INamedTypeSymbol type,
+        INamedTypeSymbol                 type,
         ImmutableArray<INamedTypeSymbol> moduleTypes,
-        INamedTypeSymbol moduleContract)
+        INamedTypeSymbol                 moduleContract
+        )
     {
         if (Implements(type, moduleContract))
             return type;
@@ -802,9 +1047,15 @@ public sealed class ArchitectureBoundaryAnalyzer : DiagnosticAnalyzer
             .FirstOrDefault();
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HAS ATTRIBUTE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool HasAttribute(ISymbol symbol, string metadataName)
         => GetAttribute(symbol, metadataName) is not null;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GET ATTRIBUTE
+    // ════════════════════════════════════════════════════════════════════════════════
     private static AttributeData? GetAttribute(ISymbol symbol, string metadataName)
         => symbol.GetAttributes().FirstOrDefault(attribute =>
             attribute.AttributeClass?.ToDisplayString() == metadataName);
