@@ -1,9 +1,11 @@
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
+
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Variant;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Variant;

@@ -243,7 +243,6 @@ namespace TKingEngine.Mathematics.Albredo
             M44 = m44;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧭 Gets the element at the specified zero-based row and column coordinates.
         /// </summary>
@@ -303,7 +302,6 @@ namespace TKingEngine.Mathematics.Albredo
                 translation.X, translation.Y, translation.Z, T.One
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🏗️ Creates a non-uniform scaling matrix along three-dimensional spatial axes.</summary>
         /// <param name="scale">📦 <i>Scaling factors on the X, Y, and Z axes.</i></param>
         /// <returns>🏗️ <i>A new scaling matrix instance.</i></returns>
@@ -316,7 +314,6 @@ namespace TKingEngine.Mathematics.Albredo
                 T.Zero,  T.Zero,  T.Zero,  T.One
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🏗️ Creates a uniform scaling matrix mapping identical scaling across all three-dimensional spatial axes.</summary>
         /// <param name="scale">📦 <i>Uniform scaling factor to apply.</i></param>
         /// <returns>🏗️ <i>A new uniform scaling matrix instance.</i></returns>
@@ -329,7 +326,6 @@ namespace TKingEngine.Mathematics.Albredo
             )
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🏗️ Creates a matrix representing a rotation around the X-axis.</summary>
         /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
         /// <returns>🏗️ <i>A new X-axis rotation matrix.</i></returns>
@@ -347,7 +343,6 @@ namespace TKingEngine.Mathematics.Albredo
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🏗️ Creates a matrix representing a rotation around the Y-axis.</summary>
         /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
         /// <returns>🏗️ <i>A new Y-axis rotation matrix.</i></returns>
@@ -365,7 +360,6 @@ namespace TKingEngine.Mathematics.Albredo
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🏗️ Creates a matrix representing a rotation around the Z-axis.</summary>
         /// <param name="angleRadians">📦 <i>The rotation angle measured in radians.</i></param>
         /// <returns>🏗️ <i>A new Z-axis rotation matrix.</i></returns>
@@ -383,7 +377,6 @@ namespace TKingEngine.Mathematics.Albredo
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🏗️ Creates a rotation matrix from a rotation quaternion instance.</summary>
         /// <param name="q">📦 <i>The rotation quaternion configuration.</i></param>
         /// <returns>🏗️ <i>A new rotation matrix matching the quaternion orientation.</i></returns>
@@ -451,7 +444,6 @@ namespace TKingEngine.Mathematics.Albredo
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ 🧭 Creates a right-handed perspective projection matrix with a zero-to-one near-to-far depth range.
         /// </summary>
@@ -524,7 +516,6 @@ namespace TKingEngine.Mathematics.Albredo
                 M14, M24, M34, M44
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔍 Calculates the scalar determinant value of this 4×4 matrix.</summary>
         /// <returns>🔍 <i>The scalar matrix determinant.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -548,7 +539,6 @@ namespace TKingEngine.Mathematics.Albredo
                    M14 * num10;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Calculates the inverse-state transformation matrix of this instance.
         /// </summary>
@@ -623,7 +613,6 @@ namespace TKingEngine.Mathematics.Albredo
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Calculates the algebraic matrix multiplication product of two matrices, applying transformations sequentially.</summary>
         /// <param name="a">📦 <i>The first matrices transformed operand (applied first).</i></param>
         /// <param name="b">📦 <i>The second matrices transformed operand (applied second).</i></param>
@@ -692,7 +681,6 @@ namespace TKingEngine.Mathematics.Albredo
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Transforms a three-dimensional direction vector component by this matrix (implicitly setting W = 0), ignoring translation elements.
         /// </summary>
@@ -706,7 +694,6 @@ namespace TKingEngine.Mathematics.Albredo
                 direction.X * M13 + direction.Y * M23 + direction.Z * M33
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Transforms a three-dimensional surface normal vector component by this matrix.
         /// </summary>
@@ -734,7 +721,6 @@ namespace TKingEngine.Mathematics.Albredo
                 b
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Transforms a homogeneous 4D vector by a matrix.</summary>
         /// <param name="v">📦 <i>The homogeneous 4D vector operand.</i></param>
         /// <param name="m">📦 <i>The target transform matrix.</i></param>
@@ -749,7 +735,6 @@ namespace TKingEngine.Mathematics.Albredo
                 v.X * m.M14 + v.Y * m.M24 + v.Z * m.M34 + v.W * m.M44
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise equality between two matrix instances.</summary>
         /// <param name="a">📦 <i>First matrix to compare.</i></param>
         /// <param name="b">📦 <i>Second matrix to compare.</i></param>
@@ -759,7 +744,6 @@ namespace TKingEngine.Mathematics.Albredo
             == (Mat4x4<T> a, Mat4x4<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise inequality between two matrix instances.</summary>
         /// <param name="a">📦 <i>First matrix to compare.</i></param>
         /// <param name="b">📦 <i>Second matrix to compare.</i></param>
@@ -781,13 +765,11 @@ namespace TKingEngine.Mathematics.Albredo
             && M31 == other.M31 && M32 == other.M32 && M33 == other.M33 && M34 == other.M34
             && M41 == other.M41 && M42 == other.M42 && M43 == other.M43 && M44 == other.M44;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Mat4x4<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
         {
@@ -816,7 +798,6 @@ namespace TKingEngine.Mathematics.Albredo
             return hc.ToHashCode();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"[{M11}, {M12}, {M13}, {M14}]\n"

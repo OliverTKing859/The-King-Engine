@@ -192,7 +192,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
             return (_state.Mouse.CurrentMouseButtons & mask) != 0;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a mouse button transitioned to the pressed state
         ///     during the current frame.
@@ -206,7 +205,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
                 && (_state.Mouse.PreviousMouseButtons & mask) == 0;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔽 Determines whether a mouse button transitioned to the released state
         ///     during the current frame.
@@ -231,7 +229,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
                 && IsDown((MouseButton)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a mouse input token was pressed during
         ///     the current frame.
@@ -243,7 +240,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
                 && IsPressed((MouseButton)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔽 Determines whether a mouse input token was released during
         ///     the current frame.
@@ -255,7 +251,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
                 && IsReleased((MouseButton)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a mouse input token has remained held
         ///     for at least the configured long-press threshold.
@@ -265,7 +260,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
             => token.Device == InputDeviceType.Mouse
             && GetHoldTime(token) >= InputConstants.LongPressThreshold;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a mouse input token was detected as
         ///     double-pressed during the current frame.

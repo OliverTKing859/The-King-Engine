@@ -1,6 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Internal.Input.Sink.Gamepad;
 
 namespace TKingEngine.Modules.Input.State.Gamepad
@@ -67,8 +68,9 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // FRAME MANAGEMENT (called by InputManager)
+        // FRAME MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Called by InputManager.
         /// <inheritdoc />
         /// <remarks>
         ///     This operation establishes the temporal boundary between consecutive
@@ -80,11 +82,10 @@ namespace TKingEngine.Modules.Input.State.Gamepad
             PreviousGamepadButtons = CurrentGamepadButtons;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
-            // Reserved for future input post-processing pipeline
+            // ═══ Reserved for future input post-processing pipeline
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -95,7 +96,6 @@ namespace TKingEngine.Modules.Input.State.Gamepad
             => CurrentGamepadButtons
             |= 1UL << (int)button;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonUp(GamepadButton button)
             => CurrentGamepadButtons

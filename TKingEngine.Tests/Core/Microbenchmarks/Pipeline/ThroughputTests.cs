@@ -1,13 +1,19 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Modules.Time.State;
+
 using Xunit;
 using Xunit.Abstractions;
 

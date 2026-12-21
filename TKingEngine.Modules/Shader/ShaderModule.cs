@@ -4,9 +4,12 @@ using IShader = TKingEngine.API.Module.Shader.IShader;
 
 using TKingEngine.Internal.Assets;
 using TKingEngine.Internal.Shader.Binary;
+
 using TKingEngine.Modules.Graphics.Contracts;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
@@ -18,15 +21,17 @@ using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Modules.Shader.Reflection;
+
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Reflection;
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Infrastructure.ShaderCompiler.Services;
-using TKingEngine.Internal.Shader.Stage;
 
+using TKingEngine.Infrastructure.ShaderCompiler.Services;
+
+using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.Contracts;
 using TKingEngine.Modules.Assets.Contracts;

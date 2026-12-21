@@ -37,7 +37,7 @@ namespace TKingEngine.Infrastructure.Logger
         protected readonly LoggerConfig Config = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // ILogger — CONFIGURATION PROPERTIES
+        // CONFIGURATION PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public LogLevel MinimumLevel
         {
@@ -52,7 +52,7 @@ namespace TKingEngine.Infrastructure.Logger
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // ILogger — CENTRAL FILTER
+        // CENTRAL FILTER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     Returns <see langword="true"/> when a message at the given level and category
@@ -85,7 +85,7 @@ namespace TKingEngine.Infrastructure.Logger
         public bool IsDebugEnabled(LogCategory category) => IsEnabled(category, LogLevel.Debug);
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // ILogger — CATEGORY RULES
+        // CATEGORY RULES
         // ════════════════════════════════════════════════════════════════════════════════
         public void EnableCategory(string category)
             => Config.DisabledRules.Remove((category.ToUpperInvariant(), null));
@@ -100,8 +100,9 @@ namespace TKingEngine.Infrastructure.Logger
             => Config.DisabledRules.Add((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // ADDITIONAL CATEGORY OVERLOADS (not on ILogger; available to callers with the concrete type)
+        // ADDITIONAL CATEGORY OVERLOADS
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Not on ILogger; available to callers with the concrete type.
         /// <summary>Suppresses messages for <paramref name="category"/> at a specific level.</summary>
         public void DisableCategory(string category, LogLevel level)
             => Config.DisabledRules.Add((category.ToUpperInvariant(), level));
@@ -121,12 +122,12 @@ namespace TKingEngine.Infrastructure.Logger
         {
             category = category.ToUpperInvariant();
 
-            // Exact category rule
+            // ═══ Exact category rule
             if (Config.DisabledRules.Contains((category, null)) ||
                 Config.DisabledRules.Contains((category, level)))
                 return true;
 
-            // Walk up the category hierarchy (e.g. "VULKAN:RENDERER" → "VULKAN")
+            // ═══ Walk up the category hierarchy (e.g. "VULKAN:RENDERER" → "VULKAN")
             int separator = category.IndexOf(':');
             while (separator >= 0)
             {
@@ -141,8 +142,9 @@ namespace TKingEngine.Infrastructure.Logger
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // ABSTRACT OUTPUT — implemented by concrete loggers
+        // ABSTRACT OUTPUT
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Implemented by concrete loggers.
         public abstract void Trace(LogCategory category, string context, string message);
         public abstract void Debug(LogCategory category, string context, string message);
         public abstract void Info(LogCategory category, string context, string message);

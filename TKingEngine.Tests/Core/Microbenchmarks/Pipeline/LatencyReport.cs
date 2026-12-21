@@ -6,7 +6,7 @@ namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 /// </summary>
 internal sealed class LatencyReport
 {
-    // ── Insufficient factory ────────────────────────────────────────────────
+    // ═══ Insufficient factory
     public static LatencyReport Insufficient(int attemptedCount, int warmupCount,
         int overflowCount, string reason) => new()
     {
@@ -19,7 +19,7 @@ internal sealed class LatencyReport
         MinNs = 0, MeanNs = 0, P50Ns = 0, P95Ns = 0, P99Ns = 0, MaxNs = 0,
     };
 
-    // ── State ───────────────────────────────────────────────────────────────
+    // ═══ State
     public bool    IsInsufficient     { get; init; }
     public string? InsufficientReason { get; init; }
 
@@ -28,7 +28,7 @@ internal sealed class LatencyReport
     public int OverflowCount  { get; init; }   // samples attempted beyond capacity
     public int AttemptedCount { get; init; }   // recorded + overflow
 
-    // ── Statistics (nanoseconds) ────────────────────────────────────────────
+    // ═══ Statistics (nanoseconds)
     public long   MinNs  { get; init; }
     public double MeanNs { get; init; }
     public long   P50Ns  { get; init; }
@@ -36,7 +36,7 @@ internal sealed class LatencyReport
     public long   P99Ns  { get; init; }
     public long   MaxNs  { get; init; }
 
-    // ── Convenience (milliseconds) ──────────────────────────────────────────
+    // ═══ Convenience (milliseconds)
     public double MinMs  => MinNs  / 1_000_000.0;
     public double MeanMs => MeanNs / 1_000_000.0;
     public double P50Ms  => P50Ns  / 1_000_000.0;
@@ -44,7 +44,7 @@ internal sealed class LatencyReport
     public double P99Ms  => P99Ns  / 1_000_000.0;
     public double MaxMs  => MaxNs  / 1_000_000.0;
 
-    // ── Formatting ──────────────────────────────────────────────────────────
+    // ═══ Formatting
     public string Format(string label)
     {
         if (IsInsufficient)

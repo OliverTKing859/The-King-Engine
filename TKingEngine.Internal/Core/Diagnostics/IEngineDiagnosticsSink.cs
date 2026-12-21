@@ -1,6 +1,6 @@
-namespace TKingEngine.Internal.Core.Diagnostics;
-
 using TKingEngine.Internal.Composition;
+
+namespace TKingEngine.Internal.Core.Diagnostics;
 
 /// <summary>
 ///     Internal bridge for structured runtime diagnostics. Producers publish data through

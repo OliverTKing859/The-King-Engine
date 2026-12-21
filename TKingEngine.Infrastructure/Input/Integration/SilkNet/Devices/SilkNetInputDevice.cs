@@ -1,5 +1,6 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Internal.Input.Backend.Device;
 using TKingEngine.Internal.Input.Sink;
 
@@ -132,7 +133,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
             return true;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🛠️ Unregisters the active input sink and resets the registration state.
         /// </summary>

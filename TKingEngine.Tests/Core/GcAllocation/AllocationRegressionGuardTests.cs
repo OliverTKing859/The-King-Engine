@@ -1,12 +1,17 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
+
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Modules.Renderer.Submission;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -33,9 +38,7 @@ public sealed class AllocationRegressionGuardTests
     public AllocationRegressionGuardTests(ITestOutputHelper output)
         => _output = output;
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // EngineDiagnosticsStore — closure eliminated, snapshot allocation remains
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ EngineDiagnosticsStore — closure eliminated, snapshot allocation remains.
 
     /// <summary>
     ///     Per-call ceiling after eliminating the Func&lt;&gt; closure.
@@ -69,8 +72,9 @@ public sealed class AllocationRegressionGuardTests
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
-    // Logger IsEnabled — category string caching, zero allocation at production level
+    // LOGGER ENABLE CHECK GUARDS
     // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ Category string caching, zero allocation at production level.
 
     /// <summary>
     ///     IsEnabled(Trace) with MinimumLevel=Info must exit before ToCategoryString.
@@ -106,9 +110,7 @@ public sealed class AllocationRegressionGuardTests
         Assert.Equal(0, bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // Logger handler — single $"..." must never allocate when level is disabled
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ Logger handler — single $"..." must never allocate when level is disabled.
 
     [Fact]
     public void LogHandler_SingleInterpolation_WhenLevelDisabled_AllocatesZero()
@@ -124,20 +126,18 @@ public sealed class AllocationRegressionGuardTests
         Assert.Equal(0, bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // VulkanRenderer LogDiagnosticTiming guard — $"..." stage must not allocate when
-    // guarded with if (traceEnabled)
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ VulkanRenderer LogDiagnosticTiming guard — $"..." stage must not allocate when
+    // ═══ guarded with if (traceEnabled).
 
     [Fact]
     public void VulkanRenderer_GuardedTimingCall_AllocatesZero_WhenTraceDisabled()
     {
-        // Mirrors the actual guarded call site: if (traceEnabled) LogDiagnosticTiming(...)
+        // ═══ Mirrors the actual guarded call site: if (traceEnabled) LogDiagnosticTiming(...)
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
         int currentFrame = 0;
 
-        // The guard prevents the $"..." from being evaluated when trace is off.
+        // ═══ The guard prevents the $"..." from being evaluated when trace is off.
         bool traceEnabled = ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace);
         void LogTiming(string stage)
             => ilogger.Trace(LogCategory.Vulkan, "Renderer",
@@ -152,9 +152,7 @@ public sealed class AllocationRegressionGuardTests
         Assert.Equal(0, bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // EnterRole — documented intentional allocation
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ EnterRole — documented intentional allocation.
 
     /// <summary>
     ///     EnterRole allocates RoleFrame + RoleScope per call. This is an INTENTIONAL
@@ -180,9 +178,7 @@ public sealed class AllocationRegressionGuardTests
             "If this grew due to new fields on RoleFrame/RoleScope, update AllocationBudgets.EnterRole.");
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // FrameContextSnapshot — documented intentional allocation
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ FrameContextSnapshot — documented intentional allocation.
 
     /// <summary>
     ///     FrameContextSnapshot.Capture is an intentional allocation:
@@ -207,9 +203,7 @@ public sealed class AllocationRegressionGuardTests
             "If this grew due to new fields added to FrameContext, update AllocationBudgets.FrameContextSnapshotCapture.");
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // RenderFrame — intentional allocation, ReadOnlyCollection regression guard
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ RenderFrame — intentional allocation, ReadOnlyCollection regression guard.
 
     /// <summary>
     ///     <c>RenderFrame</c> is allocated once per rendered frame; that allocation is

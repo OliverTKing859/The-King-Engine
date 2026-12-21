@@ -1,14 +1,13 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Internal.Core.Time;
 
 using TKingEngine.Modules.Time.Facade;
 using TKingEngine.Modules.Time.State;
-
 using TKingEngine.Modules.Time.Contracts;
 
 namespace TKingEngine.Modules.Time
@@ -88,13 +87,13 @@ namespace TKingEngine.Modules.Time
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            // EngineLoop drives Manager through ITimeUpdater; no second runtime system is registered.
+            // ═══ EngineLoop drives Manager through ITimeUpdater; no second runtime system is registered.
             _logger.Info(LogCategory, LogContext, "Runtime connected to EngineLoop timing");
         }
 
         public void Shutdown()
         {
-            // Time state has no independent runtime activity.
+            // ═══ Time state has no independent runtime activity.
         }
 
         public void Disposed()

@@ -1,7 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Internal.Input.Sink.Mouse;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.State.Mouse
@@ -77,8 +79,9 @@ namespace TKingEngine.Modules.Input.State.Mouse
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // FRAME MANAGEMENT (called by InputManager)
+        // FRAME MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Called by InputManager.
         /// <inheritdoc />
         /// <remarks>
         ///     <para>
@@ -98,19 +101,18 @@ namespace TKingEngine.Modules.Input.State.Mouse
 
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
             MouseDelta  = Vec2F<double>.Zero;
             ScrollDelta = Vec2F<double>.Zero;
 
-            // Future:
-            // - Mouse smoothing!!!
-            // - Input filtering
-            // - Raw input post-processing
-            // - Gesture cleanup
-            // - Temporal buffering
+            // ═══ Future:
+            // ═══ - Mouse smoothing!!!
+            // ═══ - Input filtering
+            // ═══ - Raw input post-processing
+            // ═══ - Gesture cleanup
+            // ═══ - Temporal buffering
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -120,12 +122,10 @@ namespace TKingEngine.Modules.Input.State.Mouse
         public void OnMouseButtonDown(MouseButton button)
             => CurrentMouseButtons |= 1UL << (int)button;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseButtonUp(MouseButton button)
             => CurrentMouseButtons &= ~(1UL << (int)button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(
             Vec2F<double> position,
@@ -138,12 +138,10 @@ namespace TKingEngine.Modules.Input.State.Mouse
             MouseDelta   += delta;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void MouseResetDelta()
             => MouseDelta = Vec2F<double>.Zero;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnScroll(Vec2F<double> delta)
             => ScrollDelta += delta;

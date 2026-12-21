@@ -79,7 +79,6 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
             Far    = far;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧭 Gets the clipping plane associated with the specified frustum plane index key.
         /// </summary>
@@ -186,7 +185,6 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
             && Near.DistanceToPoint(point)   >= -MathConstants<T>.GeometryEpsilon
             && Far.DistanceToPoint(point)    >= -MathConstants<T>.GeometryEpsilon;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Determines whether a given axis-aligned bounding box lies at least partially inside the frustum volume.
         /// </summary>
@@ -209,7 +207,6 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 && IsInFrontOfOrIntersecting(Far,    box);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⚙️ Tests whether the farthest corner vertex of an axis-aligned bounding box lies on the positive side of a specified clipping plane.</summary>
         /// <param name="plane">📦 <i>The clipping plane boundary.</i></param>
         /// <param name="box">📦 <i>The target bounding box.</i></param>
@@ -241,7 +238,6 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
             == (Frustum<T> a, Frustum<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise inequality between two frustum boundary configurations.</summary>
         /// <param name="a">📦 <i>First frustum operand.</i></param>
         /// <param name="b">📦 <i>Second frustum operand.</i></param>
@@ -266,13 +262,11 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
             && Near.Equals(other.Near)
             && Far.Equals(other.Far);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Frustum<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
@@ -284,7 +278,6 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 Far
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"Left: {Left}, Right: {Right}, Bottom: {Bottom}, Top: {Top}, Near: {Near}, Far: {Far}";

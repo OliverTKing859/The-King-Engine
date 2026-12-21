@@ -1,7 +1,9 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Infrastructure.Logger.Console;
+
 using TKingEngine.Modules.Window.Config;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 using Xunit;

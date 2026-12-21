@@ -23,11 +23,26 @@ namespace TKingEngine.Internal.Mesh.Data
     /// </remarks>
     public sealed class MeshVertexLayout : IEquatable<MeshVertexLayout>
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+
         private readonly MeshVertexElement[] _elements;
 
-        // ════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTORS
-        // ════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+
+        public IReadOnlyList<MeshVertexElement> Elements => _elements;
+
+        /// <summary>
+        ///     Byte distance between the start of consecutive vertices in the buffer.
+        /// </summary>
+        public int Stride { get; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
 
         /// <summary>
         ///     Creates a vertex layout whose stride is automatically computed from
@@ -79,20 +94,9 @@ namespace TKingEngine.Internal.Mesh.Data
             Stride = explicitStride;
         }
 
-        // ════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════
-
-        public IReadOnlyList<MeshVertexElement> Elements => _elements;
-
-        /// <summary>
-        ///     Byte distance between the start of consecutive vertices in the buffer.
-        /// </summary>
-        public int Stride { get; }
-
-        // ════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
-        // ════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
 
         public static MeshVertexLayout CreatePackedFloat32()
             => new(
@@ -104,9 +108,9 @@ namespace TKingEngine.Internal.Mesh.Data
                 new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
                 new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32, 8, 1));
 
-        // ════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY
-        // ════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
 
         public bool Equals(MeshVertexLayout? other)
         {
@@ -135,9 +139,9 @@ namespace TKingEngine.Internal.Mesh.Data
             return hash.ToHashCode();
         }
 
-        // ════════════════════════════════════════════════════════════════════════
-        // HELPERS
-        // ════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
 
         private static int ComputeStride(MeshVertexElement[] elements)
             => checked(elements.Max(e => e.Offset + e.GetSizeInBytes()));

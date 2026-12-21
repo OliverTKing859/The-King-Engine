@@ -19,9 +19,9 @@ namespace TKingEngine.Internal.Input.Sink.Gamepad
     /// </remarks>
     public interface IGamepadSink
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // GAMEPAD INPUT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🎮 Handles a gamepad button press event.</summary>
         /// <param name="button">🎮 <i>Gamepad button that was pressed.</i></param>
         void OnGamepadButtonDown(GamepadButton button);

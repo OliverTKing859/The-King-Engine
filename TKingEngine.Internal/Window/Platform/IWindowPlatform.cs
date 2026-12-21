@@ -1,4 +1,5 @@
 using TKingEngine.Internal.Window.Context.Handle;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Internal.Window.Platform

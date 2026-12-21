@@ -167,7 +167,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🕹️ Gets the processed right analog stick vector.
         /// </summary>
@@ -231,7 +230,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             => Math.Pow(Math.Abs(value), curve)
             * Math.Sign(value);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🎯 Applies radial deadzone clamping and normalization to a two-dimensional axis.
         /// </summary>

@@ -3,6 +3,7 @@ using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Neutral.Graphics.Presentation;
+
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan

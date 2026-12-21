@@ -36,7 +36,6 @@ namespace TKingEngine.API.Core.Event
         /// <param name="handler">🎆 <i>Callback invoked when an event of type <typeparamref name="T"/> is published.</i></param>
         void Subscribe<T>(Action<T> handler) where T : struct;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 <b>Removes</b> a previously registered callback handler for a specific struct event type.
         /// </summary>

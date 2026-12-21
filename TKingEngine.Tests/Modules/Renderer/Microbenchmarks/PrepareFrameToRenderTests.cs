@@ -1,17 +1,24 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Time.State;
+
 using TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -29,7 +36,7 @@ public sealed class PrepareFrameToRenderTests
     private readonly ITestOutputHelper _output;
     public PrepareFrameToRenderTests(ITestOutputHelper output) => _output = output;
 
-    // ── Deterministic handoff latency correctness ─────────────────────────
+    // ═══ Deterministic handoff latency correctness
 
     [Fact]
     public void NewFrame_HandoffLatencyMs_IsRecordedOnFirstRender()
@@ -121,7 +128,7 @@ public sealed class PrepareFrameToRenderTests
         }
     }
 
-    // ── Integration: Handoff latency distribution (SYNTHETIC) ────────────
+    // ═══ Integration: Handoff latency distribution (SYNTHETIC)
 
     [Fact]
     public void Measure_HandoffLatency_Distribution_Synthetic()
@@ -186,7 +193,7 @@ public sealed class PrepareFrameToRenderTests
         Assert.True(report.MinNs <= report.P99Ns && report.P99Ns <= report.MaxNs);
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────
+    // ═══ Helpers
 
     private static FrameContext MakeFrame(ulong seq) => new()
     {

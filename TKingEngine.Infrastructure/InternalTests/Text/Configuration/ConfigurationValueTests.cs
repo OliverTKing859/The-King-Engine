@@ -1,5 +1,6 @@
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Infrastructure.Text.Configuration;

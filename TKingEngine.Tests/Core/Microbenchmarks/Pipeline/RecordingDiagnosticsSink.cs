@@ -19,19 +19,19 @@ internal sealed class RecordingDiagnosticsSink : IEngineDiagnosticsSink
 
     public EngineDiagnosticsSnapshot Snapshot => _inner.Snapshot;
 
-    // ── Game Thread Collectors (written from Game thread only) ────────────
+    // ═══ Game Thread Collectors (written from Game thread only)
     public FrameLatencySampleCollector? GameUpdateDurationCollector { get; set; }
     public FrameLatencySampleCollector? GameTickIntervalCollector   { get; set; }
     public FrameLatencySampleCollector? GameWaitDurationCollector   { get; set; }
 
-    // ── Render Thread Collectors (written from Render thread only) ────────
+    // ═══ Render Thread Collectors (written from Render thread only)
     public FrameLatencySampleCollector? RenderExecDurationCollector { get; set; }  // from PublishRenderSchedule
     public FrameLatencySampleCollector? RenderTickIntervalCollector { get; set; }  // from PublishRenderSchedule
     public FrameLatencySampleCollector? RenderWaitDurationCollector { get; set; }  // from PublishRenderSchedule
     public FrameLatencySampleCollector? HandoffLatencyCollector     { get; set; }  // from PublishRender (new frames only)
     public FrameLatencySampleCollector? FrameAgeCollector           { get; set; }  // from PublishRender (all frames)
 
-    // ── IEngineDiagnosticsSink ────────────────────────────────────────────
+    // ═══ IEngineDiagnosticsSink
 
     public void PublishRender(
         long frameId, double frameAgeMs, double executeTotalMs,

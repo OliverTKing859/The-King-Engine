@@ -50,7 +50,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             Y = y;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with both components set to zero.</summary>
         public static Vec2 Zero
             => new(
@@ -58,7 +57,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 0f
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with both components set to one.</summary>
         public static Vec2 One
             => new(
@@ -66,7 +64,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 1f
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override readonly string ToString()
             => $"({X}, {Y})";

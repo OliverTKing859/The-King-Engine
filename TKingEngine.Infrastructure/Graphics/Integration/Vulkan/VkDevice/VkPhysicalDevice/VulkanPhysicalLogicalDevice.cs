@@ -307,7 +307,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                         }
                     }
 
-                    // optional early exit (nur wenn beide gefunden)
+                    // ═══ Optional early exit (only when both are found)
                     if (graphicsFamily != uint.MaxValue &&
                         presentFamily != uint.MaxValue)
                     {
@@ -352,10 +352,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
             {
                 PhysicalDeviceFeatures features = new()
                 {
-                    // Optional: devices without sampler anisotropy remain usable, while the
-                    // enabled-feature contract accurately reports whether it can be requested.
+                    // ═══ Optional: devices without sampler anisotropy remain usable, while the
+                    // ═══ enabled-feature contract accurately reports whether it can be requested.
                     SamplerAnisotropy = SupportedFeatures.SamplerAnisotropy,
-                    // Required for polygon mode Line/Point (wireframe/vertex debug visualization).
+                    // ═══ Required for polygon mode Line/Point (wireframe/vertex debug visualization).
                     FillModeNonSolid  = SupportedFeatures.FillModeNonSolid
                 };
 

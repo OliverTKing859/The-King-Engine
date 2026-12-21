@@ -51,7 +51,7 @@ namespace TKingEngine.Internal.Core.Frame
         /// </remarks>
         public uint Height { get; set; }
 
-        // Diagnostic-only producer metadata carried with the immutable frame snapshot.
+        // ═══ Diagnostic-only producer metadata carried with the immutable frame snapshot.
         public long DiagnosticUpdateSequence { get; set; }
         public long DiagnosticInputSequence { get; set; }
         public long DiagnosticResizeSequence { get; set; }

@@ -95,9 +95,9 @@ namespace TKingEngine.Neutral.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         private void OnRenderEncoderEnded()
         {
-            // Transition back to Ready so sequential render sections are permitted.
-            // If the encoder was disposed while a render encoder was still outstanding,
-            // the child has already been invalidated — ignore the late callback.
+            // ═══ Transition back to Ready so sequential render sections are permitted.
+            // ═══ If the encoder was disposed while a render encoder was still outstanding,
+            // ═══ the child has already been invalidated — ignore the late callback.
             if (_state == CommandEncoderState.Recording)
             {
                 _activeRenderEncoder = null;

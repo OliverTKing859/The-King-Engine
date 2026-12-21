@@ -83,7 +83,6 @@ namespace TKingEngine.Modules.Input.Action
         /// <inheritdoc />
         public bool            Consumed { get; private set; }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsHeld          => _isActive;
         /// <inheritdoc />
@@ -133,7 +132,6 @@ namespace TKingEngine.Modules.Input.Action
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void AddMouse(params MouseButton[] buttons)
         {
@@ -146,7 +144,6 @@ namespace TKingEngine.Modules.Input.Action
                 )
             );
         }
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void AddGamepad(params GamepadButton[] buttons)
         {
@@ -160,7 +157,6 @@ namespace TKingEngine.Modules.Input.Action
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void AddAxis(GamepadAxis axis)
         {

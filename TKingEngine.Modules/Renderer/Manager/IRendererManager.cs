@@ -4,13 +4,19 @@ using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
+
 using TKingEngine.Modules.Graphics.Contracts;
+
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
+
 using TKingEngine.Mathematics.Albredo;
+
 using TKingEngine.API.Module.Texture;
+
 using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.Neutral.Graphics.Binding.Resource;
+
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;

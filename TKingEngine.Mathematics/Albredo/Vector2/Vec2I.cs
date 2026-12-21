@@ -67,7 +67,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
         public static Vec2I<T> One
             => new(
@@ -75,7 +74,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 T.One
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets a unit vector pointing along the positive X-axis.</summary>
         public static Vec2I<T> UnitX
             => new(
@@ -83,7 +81,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets a unit vector pointing along the positive Y-axis.</summary>
         public static Vec2I<T> UnitY
             => new(
@@ -104,7 +101,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 Y + other.Y
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Calculates the component-wise subtraction of another vector instance from this vector.</summary>
         /// <param name="other">📦 <i>The second vector operand to subtract.</i></param>
         /// <returns>🔄 <i>A new vector containing the component differences.</i></returns>
@@ -115,7 +111,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                Y - other.Y
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Scales both vector components uniformly by a scalar factor.</summary>
         /// <param name="scalar">📦 <i>The scalar value to multiply components by.</i></param>
         /// <returns>🔄 <i>A new scaled vector instance.</i></returns>
@@ -126,7 +121,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 Y * scalar
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Inverts the sign of both vector components.</summary>
         /// <returns>🔄 <i>A new vector with negated component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -136,7 +130,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 -Y
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Converts each component value to its absolute magnitude.</summary>
         /// <returns>🔄 <i>A new vector containing absolute component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -157,7 +150,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => X * other.X
              + Y * other.Y;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Calculates the 2D scalar cross product (perpendicular dot product).</summary>
         /// <param name="other">📦 <i>The target vector operand.</i></param>
         /// <returns>👋 <i>The resulting scalar cross product.</i></returns>
@@ -182,7 +174,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 T.Clamp(Y, min.Y, max.Y)
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Determines the component-wise minimum values across two vector instances.</summary>
         /// <param name="a">📦 <i>First vector instance.</i></param>
         /// <param name="b">📦 <i>Second vector instance.</i></param>
@@ -197,7 +188,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 T.Min(a.Y, b.Y)
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Determines the component-wise maximum values across two vector instances.</summary>
         /// <param name="a">📦 <i>First vector instance.</i></param>
         /// <param name="b">📦 <i>Second vector instance.</i></param>
@@ -224,7 +214,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             +  (Vec2I<T> a, Vec2I<T> b)
             => a.Add(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Subtracts the second vector operand from the first component-wise.</summary>
         /// <param name="a">📦 <i>Minuend vector operand.</i></param>
         /// <param name="b">📦 <i>Subtrahend vector operand.</i></param>
@@ -234,7 +223,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             -  (Vec2I<T> a, Vec2I<T> b)
             => a.Sub(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Negates both components of a vector instance.</summary>
         /// <param name="a">📦 <i>Target vector operand.</i></param>
         /// <returns>🔄 <i>Negated vector result.</i></returns>
@@ -243,7 +231,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             -  (Vec2I<T> a)
             => a.Negate();
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
         /// <param name="a">📦 <i>Vector operand.</i></param>
         /// <param name="scalar">📦 <i>Scalar operand.</i></param>
@@ -253,7 +240,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             *  (Vec2I<T> a, T scalar)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
         /// <param name="scalar">📦 <i>Scalar operand.</i></param>
         /// <param name="a">📦 <i>Vector operand.</i></param>
@@ -263,7 +249,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             *  (T scalar, Vec2I<T> a)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Divides vector components by a scalar factor.</summary>
         /// <param name="a">📦 <i>Vector dividend.</i></param>
         /// <param name="scalar">📦 <i>Scalar divisor.</i></param>
@@ -276,7 +261,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
                 a.Y / scalar
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise equality between two vector instances.</summary>
         /// <param name="a">📦 <i>First vector to compare.</i></param>
         /// <param name="b">📦 <i>Second vector to compare.</i></param>
@@ -286,7 +270,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             == (Vec2I<T> a, Vec2I<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise inequality between two vector instances.</summary>
         /// <param name="a">📦 <i>First vector to compare.</i></param>
         /// <param name="b">📦 <i>Second vector to compare.</i></param>
@@ -307,18 +290,15 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => X == other.X
             && Y == other.Y;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Vec2I<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(X, Y);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"({X}, {Y})";

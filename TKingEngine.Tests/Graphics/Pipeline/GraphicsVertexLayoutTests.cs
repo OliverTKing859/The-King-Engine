@@ -1,6 +1,8 @@
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
+
 using TKingEngine.Neutral.Graphics.Pipeline;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Pipeline;
@@ -11,9 +13,9 @@ namespace TKingEngine.Tests.Graphics.Pipeline;
 /// </summary>
 public sealed class GraphicsVertexLayoutTests
 {
-    // ══════════════════════════════════════════════════════════════════════════
-    // Helpers
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
 
     private static MeshVertexElement Position2D(int offset = 0, uint location = 0)
         => new("POSITION", 2, MeshVertexElementFormat.Float32, offset, location);
@@ -24,9 +26,9 @@ public sealed class GraphicsVertexLayoutTests
     private static MeshVertexElement Color(int offset = 16, uint location = 2)
         => new("COLOR", 1, MeshVertexElementFormat.UInt32, offset, location);
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Constructor — guard conditions
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR GUARD CONDITIONS
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void Constructor_NullElements_Throws()
@@ -56,15 +58,16 @@ public sealed class GraphicsVertexLayoutTests
             new GraphicsVertexLayout([Position2D()], -1));
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Stride validation — backend invariant: element must fit within stride
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // STRIDE VALIDATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Backend invariant: element must fit within stride.
 
     [Fact]
     public void Constructor_ElementExceedsStride_Throws()
     {
-        // POSITION at offset 0 with 2×Float32 = 8 bytes → ends at byte 8.
-        // Stride of 7 is insufficient.
+        // ═══ POSITION at offset 0 with 2×Float32 = 8 bytes → ends at byte 8.
+        // ═══ Stride of 7 is insufficient.
         Assert.Throws<ArgumentException>(() =>
             new GraphicsVertexLayout([Position2D(offset: 0)], stride: 7));
     }
@@ -72,7 +75,7 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_ElementAtExactStrideEdge_Succeeds()
     {
-        // 2 components × Float32 (4 bytes) = 8 bytes → exactly fills stride 8.
+        // ═══ 2 components × Float32 (4 bytes) = 8 bytes → exactly fills stride 8.
         var layout = new GraphicsVertexLayout([Position2D(offset: 0)], stride: 8);
         Assert.Equal(8, layout.Stride);
     }
@@ -80,9 +83,9 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_MultiElement_AllFitWithinStride_Succeeds()
     {
-        // POSITION: offset 0, size 8 → ends at 8
-        // UV:       offset 8, size 8 → ends at 16
-        // stride = 16 — all elements fit
+        // ═══ POSITION: offset 0, size 8 → ends at 8
+        // ═══ UV:       offset 8, size 8 → ends at 16
+        // ═══ stride = 16 — all elements fit
         var layout = new GraphicsVertexLayout([Position2D(0), UV(8)], stride: 16);
         Assert.NotNull(layout);
     }
@@ -90,7 +93,7 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_SecondElementExceedsStride_Throws()
     {
-        // UV at offset 8, size 8 → ends at 16; stride 15 is too small.
+        // ═══ UV at offset 8, size 8 → ends at 16; stride 15 is too small.
         Assert.Throws<ArgumentException>(() =>
             new GraphicsVertexLayout([Position2D(0), UV(8)], stride: 15));
     }
@@ -98,14 +101,14 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_ExplicitStrideWithTrailingPadding_Succeeds()
     {
-        // Auto-computed stride would be 16; explicit 32 adds trailing padding.
+        // ═══ Auto-computed stride would be 16; explicit 32 adds trailing padding.
         var layout = new GraphicsVertexLayout([Position2D(0), UV(8)], stride: 32);
         Assert.Equal(32, layout.Stride);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Properties
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // STRIDE AND ELEMENTS PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void Stride_ReflectsConstructorArgument()
@@ -140,9 +143,9 @@ public sealed class GraphicsVertexLayoutTests
         Assert.Equal(el1, layout.Elements[1]);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Equality
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // EQUALITY BEHAVIOR
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void Equals_SameElementsAndStride_ReturnsTrue()
@@ -177,7 +180,7 @@ public sealed class GraphicsVertexLayoutTests
     public void Equals_DifferentElementOffset_ReturnsFalse()
     {
         var a = new GraphicsVertexLayout([Position2D(0)], stride: 8);
-        // Same format but offset differs — different layout
+        // ═══ Same format but offset differs — different layout
         var b = new GraphicsVertexLayout(
             [new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0)],
             stride: 8);
@@ -212,9 +215,9 @@ public sealed class GraphicsVertexLayoutTests
         Assert.True(layout.Equals(layout));
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Hash code — correctness and caching contract
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HASH CODE CORRECTNESS AND CACHING CONTRACT
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void GetHashCode_EqualLayouts_SameHashCode()
@@ -262,16 +265,17 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void GetHashCode_IsConsistentWithEquals()
     {
-        // Any two equal objects must have equal hash codes.
+        // ═══ Any two equal objects must have equal hash codes.
         var a = new GraphicsVertexLayout([Position2D(0), UV(8), Color(16)], stride: 20);
         var b = new GraphicsVertexLayout([Position2D(0), UV(8), Color(16)], stride: 20);
         Assert.Equal(a, b);
         Assert.Equal(a.GetHashCode(), b.GetHashCode());
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Dictionary key behaviour — simulates pipeline cache lookup
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DICTIONARY KEY BEHAVIOR
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Simulates pipeline cache lookup.
 
     [Fact]
     public void DictionaryKey_EqualLayouts_ResolveSameEntry()
@@ -301,19 +305,20 @@ public sealed class GraphicsVertexLayoutTests
         Assert.Equal(2, dict[key2]);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Format support — stride validation for each format family
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FORMAT SUPPORT
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Stride validation for each format family.
 
     [Fact]
     public void Constructor_UInt8Format_ValidatesCorrectSize()
     {
-        // 4 components × UInt8 (1 byte) = 4 bytes
+        // ═══ 4 components × UInt8 (1 byte) = 4 bytes
         var el = new MeshVertexElement("COLOR", 4, MeshVertexElementFormat.UInt8, 0, 0);
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
 
-        // stride 3 is too small for 4 bytes
+        // ═══ stride 3 is too small for 4 bytes
         Assert.Throws<ArgumentException>(() =>
             new GraphicsVertexLayout([el], stride: 3));
     }
@@ -321,7 +326,7 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_Int8NormalizedFormat_ValidatesCorrectSize()
     {
-        // 3 components × Int8Normalized (1 byte) = 3 bytes
+        // ═══ 3 components × Int8Normalized (1 byte) = 3 bytes
         var el = new MeshVertexElement("NORMAL", 3, MeshVertexElementFormat.Int8Normalized, 0, 0);
         var ok = new GraphicsVertexLayout([el], stride: 3);
         Assert.Equal(3, ok.Stride);
@@ -330,7 +335,7 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_Float16Format_ValidatesCorrectSize()
     {
-        // 2 components × Float16 (2 bytes) = 4 bytes
+        // ═══ 2 components × Float16 (2 bytes) = 4 bytes
         var el = new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float16, 0, 0);
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
@@ -339,7 +344,7 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_UInt16NormalizedFormat_ValidatesCorrectSize()
     {
-        // 2 components × UInt16Normalized (2 bytes) = 4 bytes
+        // ═══ 2 components × UInt16Normalized (2 bytes) = 4 bytes
         var el = new MeshVertexElement("UV", 2, MeshVertexElementFormat.UInt16Normalized, 0, 0);
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
@@ -348,24 +353,22 @@ public sealed class GraphicsVertexLayoutTests
     [Fact]
     public void Constructor_Int32Format_ValidatesCorrectSize()
     {
-        // 1 component × Int32 (4 bytes) = 4 bytes
+        // ═══ 1 component × Int32 (4 bytes) = 4 bytes
         var el = new MeshVertexElement("FLAGS", 1, MeshVertexElementFormat.Int32, 0, 0);
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Overlay layout regression — matches OverlayGpuResources.OverlayVertexLayout
-    // ══════════════════════════════════════════════════════════════════════════
+    // ═══ Overlay layout regression — matches OverlayGpuResources.OverlayVertexLayout.
 
     [Fact]
     public void OverlayLayout_Position2_UV2_Color1UInt32_Stride20_IsValid()
     {
-        // Mirrors the static OverlayVertexLayout defined in OverlayGpuResources:
-        // Position: 2×Float32 at 0 → ends at 8
-        // UV:       2×Float32 at 8 → ends at 16
-        // Color:    1×UInt32  at 16 → ends at 20
-        // stride = 20 — all elements fit
+        // ═══ Mirrors the static OverlayVertexLayout defined in OverlayGpuResources:
+        // ═══ Position: 2×Float32 at 0 → ends at 8
+        // ═══ UV:       2×Float32 at 8 → ends at 16
+        // ═══ Color:    1×UInt32  at 16 → ends at 20
+        // ═══ stride = 20 — all elements fit
         var layout = new GraphicsVertexLayout(
         [
             new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32,  0, 0),

@@ -171,7 +171,6 @@ namespace TKingEngine.Modules.Input.Registry
             return map;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="name"/> is null, empty, or consists only of whitespace.
@@ -469,7 +468,6 @@ namespace TKingEngine.Modules.Input.Registry
             return action;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📊 Rebuilds the cached action map evaluation order from the registered maps.
         /// </summary>

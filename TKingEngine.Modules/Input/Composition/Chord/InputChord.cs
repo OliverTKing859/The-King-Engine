@@ -1,4 +1,5 @@
 using TKingEngine.API.Module.Input.Action.Type;
+
 using TKingEngine.Modules.Input.Composition.Token;
 
 namespace TKingEngine.Modules.Input.Composition.Chord

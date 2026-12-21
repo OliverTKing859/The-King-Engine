@@ -1,7 +1,10 @@
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
+
 using TKingEngine.Neutral.Graphics.Pipeline;
+
 using TKingEngine.Tests.Core.Microbenchmarks;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -39,13 +42,13 @@ public sealed class GraphicsVertexLayoutBenchmarks
 {
     private readonly ITestOutputHelper _output;
 
-    // Pre-built layouts reused across benchmark iterations to isolate the
-    // operation under test from construction overhead.
+    // ═══ Pre-built layouts reused across benchmark iterations to isolate the
+    // ═══ operation under test from construction overhead.
     private readonly GraphicsVertexLayout _layout2;
     private readonly GraphicsVertexLayout _layout2b;
     private readonly GraphicsVertexLayout _layout4;
 
-    // Pre-built dict simulating the pipeline cache keyed by layout.
+    // ═══ Pre-built dict simulating the pipeline cache keyed by layout.
     private readonly Dictionary<GraphicsVertexLayout, int> _cache2;
 
     public GraphicsVertexLayoutBenchmarks(ITestOutputHelper output)
@@ -58,7 +61,7 @@ public sealed class GraphicsVertexLayoutBenchmarks
             new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32, 8,  1),
         ], 16);
 
-        // Equal to _layout2 by value — a distinct instance with the same elements and stride.
+        // ═══ Equal to _layout2 by value — a distinct instance with the same elements and stride.
         _layout2b = new GraphicsVertexLayout(
         [
             new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0,  0),
@@ -79,9 +82,10 @@ public sealed class GraphicsVertexLayoutBenchmarks
     private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
         => _output.WriteLine($"{label}: {profile}");
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // GetHashCode — isolates hash calculation cost
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HASH CODE BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Isolates hash calculation cost.
 
     [Fact]
     public void Bench_GetHashCode_2ElementLayout()
@@ -101,9 +105,7 @@ public sealed class GraphicsVertexLayoutBenchmarks
         Report("[GetHashCode — 4-element layout]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Equals — isolates equality comparison cost
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Equals — isolates equality comparison cost.
 
     [Fact]
     public void Bench_Equals_EqualLayouts_2Elements()
@@ -114,9 +116,7 @@ public sealed class GraphicsVertexLayoutBenchmarks
         Report("[Equals — equal 2-element layouts]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Construction — one-time cost per mesh upload
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Construction — one-time cost per mesh upload.
 
     [Fact]
     public void Bench_Construction_2ElementLayout()
@@ -133,9 +133,7 @@ public sealed class GraphicsVertexLayoutBenchmarks
         Report("[Construction — 2-element layout]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Dict lookup — simulates per-draw pipeline cache query
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Dict lookup — simulates per-draw pipeline cache query.
 
     [Fact]
     public void Bench_DictLookup_Hit_2ElementKey()

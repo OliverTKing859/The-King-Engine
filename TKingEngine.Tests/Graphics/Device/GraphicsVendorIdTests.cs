@@ -1,4 +1,5 @@
 using TKingEngine.Neutral.Graphics.Device;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Device
@@ -111,7 +112,7 @@ namespace TKingEngine.Tests.Graphics.Device
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // IsKnown
+        // ISKNOWN VENDOR RECOGNITION
         // ════════════════════════════════════════════════════════════════════════════════
 
         [Theory]
@@ -226,7 +227,7 @@ namespace TKingEngine.Tests.Graphics.Device
         [Fact]
         public void InequalInstances_HashCodesAreTypicallyDifferent()
         {
-            // This is a probabilistic check on a controlled pair of distinct values.
+            // ═══ This is a probabilistic check on a controlled pair of distinct values.
             var a = new GraphicsVendorId(0x1002);
             var b = new GraphicsVendorId(0x10DE);
 

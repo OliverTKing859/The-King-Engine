@@ -32,9 +32,7 @@ namespace TKingEngine.Tests.Core.GcAllocation;
 /// </remarks>
 internal static class AllocationBudgets
 {
-    // ══════════════════════════════════════════════════════════════════════════════
-    // EngineDiagnosticsStore / EngineDiagnosticsSink — intentional snapshot
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ EngineDiagnosticsStore / EngineDiagnosticsSink — intentional snapshot.
 
     /// <summary>
     ///     <b>What:</b> Per-call allocation for
@@ -51,9 +49,7 @@ internal static class AllocationBudgets
     /// </summary>
     public const long DiagnosticsPublish = 320;
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // EngineThreadingContext.EnterRole — intentional per-call allocation
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ EngineThreadingContext.EnterRole — intentional per-call allocation.
 
     /// <summary>
     ///     <b>What:</b> Per-call allocation for
@@ -68,9 +64,7 @@ internal static class AllocationBudgets
     /// </summary>
     public const long EnterRole = 128;
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // FrameContextSnapshot.Capture — intentional reference-type snapshot
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ FrameContextSnapshot.Capture — intentional reference-type snapshot.
 
     /// <summary>
     ///     <b>What:</b> Per-call allocation for
@@ -85,9 +79,7 @@ internal static class AllocationBudgets
     /// </summary>
     public const long FrameContextSnapshotCapture = 320;
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // RenderFrame construction — intentional allocation, ReadOnlyCollection guard
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ RenderFrame construction — intentional allocation, ReadOnlyCollection guard.
 
     /// <summary>
     ///     <b>What:</b> Per-call allocation for

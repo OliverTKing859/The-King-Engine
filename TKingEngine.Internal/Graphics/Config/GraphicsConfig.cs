@@ -17,6 +17,6 @@
         /// <summary>Enables or disables vertical synchronization with the display refresh rate.</summary>
         public bool VSync { get; init; } = true;
 
-        // Future: MSAA sample count, target framerate, HDR, etc.
+        // ═══ Future: MSAA sample count, target framerate, HDR, etc.
     }
 }

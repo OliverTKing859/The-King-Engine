@@ -1,4 +1,5 @@
 using TKingEngine.API.Core.Game;
+
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace TKingEngine.Core.Game.Adapter

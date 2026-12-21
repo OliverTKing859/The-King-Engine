@@ -1,4 +1,5 @@
 ﻿using System.Collections.Frozen;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 namespace TKingEngine.Infrastructure.Logger.Extensions

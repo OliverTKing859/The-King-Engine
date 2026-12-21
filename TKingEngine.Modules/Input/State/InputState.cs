@@ -127,7 +127,6 @@ namespace TKingEngine.Modules.Input.State
             _axis.CommitFrame();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
@@ -144,7 +143,6 @@ namespace TKingEngine.Modules.Input.State
         public void OnKeyDown(KeyCode key)
             => _keyboard.OnKeyDown(key);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyUp(KeyCode key)
             => _keyboard.OnKeyUp(key);
@@ -156,22 +154,18 @@ namespace TKingEngine.Modules.Input.State
         public void OnMouseButtonDown(MouseButton button)
             => _mouse.OnMouseButtonDown(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseButtonUp(MouseButton button)
             => _mouse.OnMouseButtonUp(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(Vec2F<double> position, Vec2F<double> delta)
             => _mouse.OnMouseMove(position, delta);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnScroll(Vec2F<double> delta)
             => _mouse.OnScroll(delta);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void MouseResetDelta()
             => _mouse.MouseResetDelta();
@@ -183,12 +177,10 @@ namespace TKingEngine.Modules.Input.State
         public void OnGamepadButtonDown(GamepadButton button)
             => _gamepad.OnGamepadButtonDown(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonUp(GamepadButton button)
             => _gamepad.OnGamepadButtonUp(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadAxis(GamepadAxis gamepadAxis, double value)
             => _axis.OnGamepadAxis(gamepadAxis, value);

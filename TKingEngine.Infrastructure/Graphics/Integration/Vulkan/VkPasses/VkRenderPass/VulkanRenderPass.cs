@@ -155,9 +155,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
             // ═══ TODO:
             // ═══ Support HDR render targets
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — COLOR ATTACHMENT DESCRIPTION
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             AttachmentDescription colorAttachment = new()
             {
                 // ═══ Match the swapchain image format exactly
@@ -178,9 +178,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 FinalLayout    = ImageLayout.PresentSrcKhr
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — COLOR ATTACHMENT REFERENCE
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             AttachmentReference colorAttachmentRef = new()
             {
                 // ═══ Index into the attachment descriptions array (= colorAttachment)
@@ -189,9 +189,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 Layout     = ImageLayout.ColorAttachmentOptimal
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 3 — SUBPASS DESCRIPTION
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             SubpassDescription subpass = new()
             {
                 // ═══ This subpass belongs to the graphics pipeline
@@ -205,9 +205,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 // ═══ PDepthStencilAttachment, PResolveAttachments, etc.
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 4 — SUBPASS DEPENDENCY
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             SubpassDependency dependency = new()
             {
                 // ═══ Operations outside the render pass (e.g. the presentation engine releasing the image)
@@ -227,9 +227,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 DstAccessMask = AccessFlags.ColorAttachmentWriteBit
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 5 — RENDER PASS CREATE INFO
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             RenderPassCreateInfo renderPassCreateInfo = new()
             {
                 SType           = StructureType.RenderPassCreateInfo,

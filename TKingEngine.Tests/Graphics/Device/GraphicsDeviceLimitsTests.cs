@@ -1,4 +1,5 @@
 using TKingEngine.Neutral.Graphics.Device;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Device

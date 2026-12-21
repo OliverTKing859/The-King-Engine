@@ -57,7 +57,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             W = w;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
         public static Vec4 Zero
             => new(
@@ -67,7 +66,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 0f
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
         public static Vec4 One
             => new(
@@ -77,7 +75,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 1f
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override readonly string ToString()
             => $"({X}, {Y}, {Z}, {W})";

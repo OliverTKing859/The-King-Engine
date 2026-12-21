@@ -40,7 +40,7 @@ internal static class AllocationMeasurementHelper
     /// </param>
     public static long MeasureBytesPerCall(Action action, int iterations = 1000)
     {
-        // Warmup: ensure JIT compilation and static initializers fire before measuring.
+        // ═══ Warmup: ensure JIT compilation and static initializers fire before measuring.
         action();
         GC.Collect(2, GCCollectionMode.Forced, blocking: true);
         GC.WaitForPendingFinalizers();

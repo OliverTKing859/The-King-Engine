@@ -1,7 +1,10 @@
 using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Internal.Mesh.Data;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
+
 using TKingEngine.Neutral.Graphics.Device;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -13,7 +16,7 @@ using TKingEngine.Neutral.Graphics.Buffer;
 namespace TKingEngine.Modules.Mesh.Manager
 {
     /// <summary>
-    ///     Verwaltet logische Meshes und deren GPU-Ressourcen über die API-neutrale Graphics-Schicht.
+    ///     Manages logical meshes and their GPU resources through the API-neutral graphics layer.
     /// </summary>
     internal sealed class MeshManager : IMeshManager, IInitializable
     {
@@ -182,7 +185,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             if (!_meshes.Remove(name))
                 return false;
 
-            // GPU resources remain render-owned and are retired with the manager.
+            // ═══ GPU resources remain render-owned and are retired with the manager.
             return true;
         }
 

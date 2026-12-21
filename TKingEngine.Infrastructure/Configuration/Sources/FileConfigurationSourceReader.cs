@@ -4,7 +4,7 @@ namespace TKingEngine.Infrastructure.Configuration.Sources
     internal sealed class FileConfigurationSourceReader : IConfigurationSourceReader
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // METHODS
+        // SOURCE READING
         // ════════════════════════════════════════════════════════════════════════════════
         public Stream OpenRead(ConfigurationSource source)
         {

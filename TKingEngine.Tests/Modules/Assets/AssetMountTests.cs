@@ -1,7 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
+
 using TKingEngine.Modules.Assets.Loader;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Assets;
@@ -40,7 +42,7 @@ public sealed class AssetMountTests : IDisposable
     [Fact]
     public void EngineMountAndGameMount_SameRelativeFilename_ResolveToDistinctPhysicalFiles()
     {
-        // Arrange: two separate assets/ trees, one for engine, one for game.
+        // ═══ Arrange: two separate assets/ trees, one for engine, one for game.
         string engineAssetsDir = CreateAssetsDir("engine");
         string gameAssetsDir   = CreateAssetsDir("game");
 
@@ -51,11 +53,11 @@ public sealed class AssetMountTests : IDisposable
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
         loader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
 
-        // Act
+        // ═══ Act
         string? enginePath = loader.ResolveAssetPath("engine://shaders/shared.vert");
         string? gamePath   = loader.ResolveAssetPath("game://shaders/shared.vert");
 
-        // Assert: both paths found, and they point to different physical files.
+        // ═══ Assert: both paths found, and they point to different physical files.
         Assert.NotNull(enginePath);
         Assert.NotNull(gamePath);
         Assert.NotEqual(enginePath, gamePath);
@@ -92,11 +94,11 @@ public sealed class AssetMountTests : IDisposable
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
         loader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
 
-        // Prime the cache for both mounts.
+        // ═══ Prime the cache for both mounts.
         string? first  = loader.ResolveAssetPath("engine://textures/shared.png");
         string? second = loader.ResolveAssetPath("game://textures/shared.png");
 
-        // Resolve again to exercise the cache path.
+        // ═══ Resolve again to exercise the cache path.
         string? firstCached  = loader.ResolveAssetPath("engine://textures/shared.png");
         string? secondCached = loader.ResolveAssetPath("game://textures/shared.png");
 
@@ -116,7 +118,7 @@ public sealed class AssetMountTests : IDisposable
         string legacyAssetsDir = CreateAssetsDir("legacy");
         WriteBaseFile(legacyAssetsDir, "shaders/cube/cube.vert", "cube-source");
 
-        // Internal constructor: supply legacy root directly.
+        // ═══ Internal constructor: supply legacy root directly.
         AssetLoader loader = BuildLoader(new[] { legacyAssetsDir });
 
         string? resolved = loader.ResolveAssetPath("shaders/cube/cube.vert");
@@ -130,7 +132,7 @@ public sealed class AssetMountTests : IDisposable
     {
         AssetLoader loader = BuildLoader(Array.Empty<string>());
 
-        // Must return null (not found), NOT throw InvalidOperationException for unknown mount.
+        // ═══ Must return null (not found), NOT throw InvalidOperationException for unknown mount.
         string? resolved = loader.ResolveAssetPath("shaders/cube/cube.vert");
 
         Assert.Null(resolved);
@@ -144,7 +146,7 @@ public sealed class AssetMountTests : IDisposable
     {
         string gameAssetsDir = CreateAssetsDir("game");
 
-        // Both base and modded contain the same relative path.
+        // ═══ Both base and modded contain the same relative path.
         WriteBaseFile(  gameAssetsDir, "shaders/foo.vert", "base-version");
         WriteModdedFile(gameAssetsDir, "shaders/foo.vert", "modded-version");
 
@@ -285,7 +287,7 @@ public sealed class AssetMountTests : IDisposable
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
 
-        // Register engine first, then game.
+        // ═══ Register engine first, then game.
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
         loader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
 
@@ -304,7 +306,7 @@ public sealed class AssetMountTests : IDisposable
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId);  // declared, no roots
 
-        // Must return null (not found), NOT throw "mount not registered".
+        // ═══ Must return null (not found), NOT throw "mount not registered".
         string? resolved = loader.ResolveAssetPath("engine://shaders/imgui/imgui.vert");
 
         Assert.Null(resolved);
@@ -319,7 +321,7 @@ public sealed class AssetMountTests : IDisposable
         FileNotFoundException ex = Assert.Throws<FileNotFoundException>(
             () => loader.LoadBinaryAsset("engine://shaders/imgui/imgui.vert"));
 
-        // Error message should mention the engine mount state.
+        // ═══ Error message should mention the engine mount state.
         Assert.Contains("engine", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -329,10 +331,10 @@ public sealed class AssetMountTests : IDisposable
     [Fact]
     public void LegacyAndGameMount_SameRelativeFilename_DoNotCollide()
     {
-        // The 'game://' mount auto-includes the legacy roots by design.
-        // A loader with no legacy roots makes the separation explicit:
-        // - 'game://...' resolves through the explicitly registered game mount root.
-        // - Legacy paths (no prefix) search only legacy roots, which are empty here.
+        // ═══ The 'game://' mount auto-includes the legacy roots by design.
+        // ═══ A loader with no legacy roots makes the separation explicit:
+        // ═══ - 'game://...' resolves through the explicitly registered game mount root.
+        // ═══ - Legacy paths (no prefix) search only legacy roots, which are empty here.
         string gameAssetsDir = CreateAssetsDir("game_mount");
         WriteBaseFile(gameAssetsDir, "shaders/foo.vert", "game-mount-content");
 
@@ -342,12 +344,12 @@ public sealed class AssetMountTests : IDisposable
         string? gamePath   = loader.ResolveAssetPath("game://shaders/foo.vert");
         string? legacyPath = loader.ResolveAssetPath("shaders/foo.vert");
 
-        // Game-mounted path resolves to the registered game root.
+        // ═══ Game-mounted path resolves to the registered game root.
         Assert.NotNull(gamePath);
         Assert.Equal("game-mount-content", File.ReadAllText(gamePath));
 
-        // Legacy path searches legacy roots (empty) — returns null, not the game mount.
-        // This confirms that legacy and game:// paths use independent root sets.
+        // ═══ Legacy path searches legacy roots (empty) — returns null, not the game mount.
+        // ═══ This confirms that legacy and game:// paths use independent root sets.
         Assert.Null(legacyPath);
     }
 
@@ -362,9 +364,9 @@ public sealed class AssetMountTests : IDisposable
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
 
-        // A path that does NOT contain traversal but after combination could escape
-        // is simply not found — the containment check in SearchInFolder rejects it.
-        // We verify here that a non-existent path returns null rather than throwing.
+        // ═══ A path that does NOT contain traversal but after combination could escape
+        // ═══ is simply not found — the containment check in SearchInFolder rejects it.
+        // ═══ We verify here that a non-existent path returns null rather than throwing.
         string? resolved = loader.ResolveAssetPath("game://shaders/nonexistent.vert");
 
         Assert.Null(resolved);
@@ -428,7 +430,7 @@ public sealed class AssetMountTests : IDisposable
 }
 
 // ════════════════════════════════════════════════════════════════════════════════
-// F2 — Engine overlay shader resolution tests
+// ENGINE OVERLAY SHADER RESOLUTION
 // ════════════════════════════════════════════════════════════════════════════════
 
 /// <summary>
@@ -472,7 +474,7 @@ public sealed class EngineShaderMountTests : IDisposable
         Assert.NotNull(fragPath);
         Assert.Contains("imgui.vert", vertPath, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("imgui.frag", fragPath, StringComparison.OrdinalIgnoreCase);
-        // Both files must be inside the engine mount root — not the game or legacy roots.
+        // ═══ Both files must be inside the engine mount root — not the game or legacy roots.
         Assert.StartsWith(engineAssetsDir, vertPath, StringComparison.OrdinalIgnoreCase);
         Assert.StartsWith(engineAssetsDir, fragPath, StringComparison.OrdinalIgnoreCase);
     }
@@ -485,7 +487,7 @@ public sealed class EngineShaderMountTests : IDisposable
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
-        // game:// mount has no roots (empty preconfigured roots) → must return null.
+        // ═══ game:// mount has no roots (empty preconfigured roots) → must return null.
 
         string? gameImgui = loader.ResolveAssetPath("game://shaders/imgui/imgui.vert");
 
@@ -498,11 +500,11 @@ public sealed class EngineShaderMountTests : IDisposable
         string engineAssetsDir = CreateEngineAssetsDir();
         WriteBaseFile(engineAssetsDir, "shaders/imgui/imgui.vert", "#version 450");
 
-        // No legacy roots — loader has only the engine mount.
+        // ═══ No legacy roots — loader has only the engine mount.
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
 
-        // Legacy path (no mount prefix) must not accidentally serve engine assets.
+        // ═══ Legacy path (no mount prefix) must not accidentally serve engine assets.
         string? legacyImgui = loader.ResolveAssetPath("shaders/imgui/imgui.vert");
 
         Assert.Null(legacyImgui);
@@ -532,9 +534,7 @@ public sealed class EngineShaderMountTests : IDisposable
         Assert.Equal("game-cube-frag", File.ReadAllText(cubeFrag));
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // FRAGMENT SHADER DERIVATION (engine://...vert → engine://...frag)
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ FRAGMENT SHADER DERIVATION (engine://...vert → engine://...frag).
     [Fact]
     public void EngineFragPath_DerivedFromVertPath_ResolvesDifferentFile()
     {
@@ -555,20 +555,18 @@ public sealed class EngineShaderMountTests : IDisposable
         Assert.Equal("frag-content", File.ReadAllText(fragPath));
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // DISCOVERY: engine-assets/ found near binary → mount auto-populated
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ DISCOVERY: engine-assets/ found near binary → mount auto-populated.
     [Fact]
     public void EngineAssetRoot_IsInTestOutputDirectory_WhenBuildPropagates()
     {
-        // The TKingEngine.Assets.csproj copies engine-assets/ to the output directory.
-        // Since TKingEngine.Tests references TKingEngine.Root, the SDK propagates it.
-        // This test validates that the build output contains the engine shaders.
+        // ═══ The TKingEngine.Assets.csproj copies engine-assets/ to the output directory.
+        // ═══ Since TKingEngine.Tests references TKingEngine.Root, the SDK propagates it.
+        // ═══ This test validates that the build output contains the engine shaders.
         string outputDir     = AppContext.BaseDirectory;
         string engineAssetsDir = Path.Combine(outputDir, "engine-assets");
 
-        // If the build propagation works (which earlier PowerShell verified),
-        // both overlay shaders must exist in the test output.
+        // ═══ If the build propagation works (which earlier PowerShell verified),
+        // ═══ both overlay shaders must exist in the test output.
         bool vertExists = File.Exists(
             Path.Combine(engineAssetsDir, "base", "shaders", "imgui", "imgui.vert"));
         bool fragExists = File.Exists(

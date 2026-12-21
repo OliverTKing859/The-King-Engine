@@ -4,8 +4,8 @@ using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
 
 using TKingEngine.Internal.Image;
-
 using TKingEngine.Internal.Assets;
+
 using TKingEngine.Modules.Texture.Facade;
 using TKingEngine.Modules.Texture.Manager;
 
@@ -46,7 +46,7 @@ namespace TKingEngine.Modules.Texture.Loader
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
 
-            string normalizedAssetPath = NormalizeAssetPath(assetPath);
+            string normalizedAssetPath = AssetPathParser.NormalizeRelativePath(assetPath);
 
             if (_textureManager.Get(normalizedAssetPath) is { } cachedTexture)
                 return new TextureFacade(_textureManager, cachedTexture);
@@ -111,12 +111,6 @@ namespace TKingEngine.Modules.Texture.Loader
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
-        private static string NormalizeAssetPath(string assetPath)
-            => assetPath
-                .Replace(Path.DirectorySeparatorChar, '/')
-                .Replace(Path.AltDirectorySeparatorChar, '/')
-                .TrimStart('/');
-
         private static TextureFormat ToTextureFormat(ImagePixelFormat format)
             => format switch
             {

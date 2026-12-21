@@ -80,8 +80,9 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // FRAME MANAGEMENT (called by InputManager)
+        // FRAME MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Called by InputManager.
         /// <inheritdoc />
         /// <remarks>
         ///     This operation synchronizes the temporal keyboard state used to determine
@@ -94,11 +95,10 @@ namespace TKingEngine.Modules.Input.State.Keyboard
             PreviousKeysHigh = CurrentKeysHigh;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
-            // Reserved for future input post-processing pipeline
+            // ═══ Reserved for future input post-processing pipeline
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -117,7 +117,6 @@ namespace TKingEngine.Modules.Input.State.Keyboard
                 CurrentKeysLow  |= bit;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyUp(KeyCode key)
         {
@@ -149,7 +148,6 @@ namespace TKingEngine.Modules.Input.State.Keyboard
                 : (CurrentKeysLow  & bit) != 0;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚙️ Determines whether the specified keyboard key was pressed in the previous frame.
         /// </summary>

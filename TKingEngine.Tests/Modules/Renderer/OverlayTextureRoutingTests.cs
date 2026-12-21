@@ -1,4 +1,5 @@
 using TKingEngine.Internal.Core.Overlay;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Renderer;
@@ -11,13 +12,13 @@ namespace TKingEngine.Tests.Modules.Renderer;
 public sealed class OverlayTextureRoutingTests
 {
     // ════════════════════════════════════════════════════════════════════════════════
-    // OverlayTextureHandle CONTRACT
+    // OVERLAY TEXTURE HANDLE CONTRACT
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void FontAtlas_HasNonZeroValue()
     {
-        // Zero is the sentinel for "no texture" in ImGui; FontAtlas must be non-zero.
+        // ═══ Zero is the sentinel for "no texture" in ImGui; FontAtlas must be non-zero.
         Assert.NotEqual(0UL, OverlayTextureHandle.FontAtlas.Value);
     }
 
@@ -46,7 +47,7 @@ public sealed class OverlayTextureRoutingTests
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // OverlayDrawCommand TEXTURE FIELD
+    // OVERLAY DRAW COMMAND TEXTURE FIELD
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
@@ -78,7 +79,7 @@ public sealed class OverlayTextureRoutingTests
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // OverlayFrameSnapshot HANDLES ARE CORRECTLY PROPAGATED
+    // OVERLAY FRAME SNAPSHOT HANDLES ARE CORRECTLY PROPAGATED
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
@@ -108,7 +109,7 @@ public sealed class OverlayTextureRoutingTests
     [Fact]
     public void FontAtlasHandle_DistinguishedFromCustomHandle_ByValueEquality()
     {
-        // Verify the routing predicate used in the renderer: FontAtlas vs. custom.
+        // ═══ Verify the routing predicate used in the renderer: FontAtlas vs. custom.
         var fontAtlas = OverlayTextureHandle.FontAtlas;
         var custom    = new OverlayTextureHandle(2UL);
 

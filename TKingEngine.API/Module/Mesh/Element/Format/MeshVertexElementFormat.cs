@@ -18,7 +18,7 @@ namespace TKingEngine.API.Module.Mesh.Element.Format
     /// </remarks>
     public enum MeshVertexElementFormat
     {
-        // ── 32-bit ──────────────────────────────────────────────────────────────
+        // ═══ 32-bit
         /// <summary>32-bit IEEE 754 single-precision float (4 bytes/component).</summary>
         Float32,
         /// <summary>32-bit unsigned integer (4 bytes/component).</summary>
@@ -26,7 +26,7 @@ namespace TKingEngine.API.Module.Mesh.Element.Format
         /// <summary>32-bit signed integer (4 bytes/component).</summary>
         Int32,
 
-        // ── 16-bit ──────────────────────────────────────────────────────────────
+        // ═══ 16-bit
         /// <summary>16-bit IEEE 754 half-precision float (2 bytes/component).</summary>
         Float16,
         /// <summary>16-bit unsigned integer (2 bytes/component).</summary>
@@ -38,7 +38,7 @@ namespace TKingEngine.API.Module.Mesh.Element.Format
         /// <summary>16-bit signed integer normalized to [−1, 1] in shader (2 bytes/component).</summary>
         Int16Normalized,
 
-        // ── 8-bit ───────────────────────────────────────────────────────────────
+        // ═══ 8-bit
         /// <summary>8-bit unsigned integer (1 byte/component).</summary>
         UInt8,
         /// <summary>8-bit signed integer (1 byte/component).</summary>

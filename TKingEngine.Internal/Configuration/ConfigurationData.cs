@@ -1,4 +1,5 @@
 using System.Globalization;
+
 using TKingEngine.API.Core.Game;
 
 namespace TKingEngine.Internal.Configuration

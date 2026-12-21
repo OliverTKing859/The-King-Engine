@@ -213,7 +213,7 @@ namespace TKingEngine.Modules.Input.Manager
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PRE TICKABLE  →  BeginFrame
+        // PRE TICKABLE → BeginFrame
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Processes the complete input update stage before the main simulation tick.

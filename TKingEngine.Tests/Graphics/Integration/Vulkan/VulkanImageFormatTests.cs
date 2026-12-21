@@ -3,6 +3,7 @@ using Silk.NET.Vulkan;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
 
 using Xunit;
+
 using TKingEngine.Neutral.Graphics.Image;
 
 namespace TKingEngine.Tests.Graphics.Integration.Vulkan
@@ -37,8 +38,8 @@ namespace TKingEngine.Tests.Graphics.Integration.Vulkan
         [Fact]
         public void ImageAndImageViewShareOneFormatDefinition()
         {
-            // Image and image view both resolve their native format through this single
-            // translation, so they cannot drift apart.
+            // ═══ Image and image view both resolve their native format through this single
+            // ═══ translation, so they cannot drift apart.
             Format fromImage = VulkanImage.ToVulkanFormat(GraphicsImageFormat.Rgba8Unorm);
             Format fromView  = VulkanImage.ToVulkanFormat(
                 new GraphicsImageDescriptor(8, 8, GraphicsImageFormat.Rgba8Unorm, 1).Format);

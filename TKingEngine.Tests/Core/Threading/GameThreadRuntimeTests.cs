@@ -4,18 +4,24 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger.Console;
+
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Sink;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Modules.Time.State;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Core.Threading;
@@ -99,9 +105,9 @@ public sealed class GameThreadRuntimeTests
             Assert.NotNull(snapshot);
             Assert.Equal((uint)1280, snapshot.Width);
             Assert.Equal((uint)720, snapshot.Height);
-            // Use the DeltaTime captured directly from the first signalling FrameContext
-            // to avoid a race where the game thread publishes a later frame before this
-            // thread reads LatestFrame.
+            // ═══ Use the DeltaTime captured directly from the first signalling FrameContext
+            // ═══ to avoid a race where the game thread publishes a later frame before this
+            // ═══ thread reads LatestFrame.
             Assert.Equal(time.FixedDeltaTime, recordingPreparer.CapturedFirstDeltaTime, precision: 3);
             Assert.All(observations, observation =>
             {
@@ -198,9 +204,9 @@ public sealed class GameThreadRuntimeTests
         ConcurrentQueue<(string Phase, ThreadRole Role, int ThreadId)> observations,
         ManualResetEventSlim framePrepared) : IGameFramePreparable
     {
-        // Captured from the first FrameContext with UpdateSequence > 0 at signal time.
-        // ManualResetEventSlim.Set() / Wait() provide the required acquire-release fence:
-        // the test reads this field only after Wait() returns, guaranteeing visibility.
+        // ═══ Captured from the first FrameContext with UpdateSequence > 0 at signal time.
+        // ═══ ManualResetEventSlim.Set() / Wait() provide the required acquire-release fence:
+        // ═══ the test reads this field only after Wait() returns, guaranteeing visibility.
         private double _capturedFirstDeltaTime;
         private int _firstFrameCaptured;
         public double CapturedFirstDeltaTime => _capturedFirstDeltaTime;

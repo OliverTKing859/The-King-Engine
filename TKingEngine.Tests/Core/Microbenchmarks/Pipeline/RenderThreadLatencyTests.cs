@@ -1,12 +1,18 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
+
 using TKingEngine.Modules.Renderer.Manager;
+
 using TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -64,7 +70,7 @@ public sealed class RenderThreadLatencyTests
         manager.AttachTextureDataCapture(_ => null!);
         manager.AttachDiagnosticsSink(diag);
 
-        // Seed a game frame so Render has something to work on from tick 1.
+        // ═══ Seed a game frame so Render has something to work on from tick 1.
         using (threading.EnterRole(ThreadRole.Game))
         {
             manager.PrepareFrame(new global::TKingEngine.Internal.Core.Frame.FrameContext
@@ -101,7 +107,7 @@ public sealed class RenderThreadLatencyTests
         _output.WriteLine(intervalReport.Format("RenderThread.TickInterval (elapsed ms)"));
         _output.WriteLine(waitReport.Format("RenderThread.WaitDuration (elapsed ms)"));
 
-        // Validity assertions (not performance thresholds).
+        // ═══ Validity assertions (not performance thresholds).
         Assert.False(execReport.IsInsufficient, "ExecutionDuration measurement was insufficient: " + execReport.InsufficientReason);
         Assert.True(execReport.MinMs >= 0, "ExecutionDuration must be non-negative.");
         Assert.True(execReport.MinNs <= execReport.P99Ns && execReport.P99Ns <= execReport.MaxNs);

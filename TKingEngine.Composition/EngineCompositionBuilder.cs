@@ -1,10 +1,13 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Composition.Bootstrap;
 using TKingEngine.Composition.Registration;
 using TKingEngine.Composition.Runtime;
+
 using TKingEngine.Core.Runtime;
 using TKingEngine.Core.Runtime.Contracts;
+
 using TKingEngine.Infrastructure.Logger.Boot;
 using TKingEngine.Infrastructure.Logger.Console;
 
@@ -50,8 +53,8 @@ namespace TKingEngine.Composition
             ArgumentNullException.ThrowIfNull(game);
             ArgumentNullException.ThrowIfNull(gameConfig);
 
-            // Logger is available before any runtime or module work; visibility is applied
-            // from the boot configuration as soon as it is loaded.
+            // ═══ Logger is available before any runtime or module work; visibility is applied
+            // ═══ from the boot configuration as soon as it is loaded.
             ILogger logger = ConsoleLoggerFactory.Create();
 
             IEngineRuntimeFactory factory = EngineRuntimeFactory.Instance;
@@ -59,8 +62,8 @@ namespace TKingEngine.Composition
 
             try
             {
-                // Bootstrap: resolve configuration roots, load boot files and resolve backend
-                // selections before any module is instantiated.
+                // ═══ Bootstrap: resolve configuration roots, load boot files and resolve backend
+                // ═══ selections before any module is instantiated.
                 ConfigurationBootstrapResult bootstrap = ConfigurationBootstrap.Resolve(logger);
                 LoggerBootVisibility.Apply(logger, bootstrap.Configuration);
 

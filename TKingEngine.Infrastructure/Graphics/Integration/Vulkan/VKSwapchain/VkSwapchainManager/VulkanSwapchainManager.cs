@@ -333,7 +333,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
             _lastRecreationEndTimestamp = Stopwatch.GetTimestamp();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Instantiates and initializes a new <see cref="VulkanSwapchain"/> instance from build parameters.
         /// </summary>
@@ -407,9 +406,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
             bool isWindowResize = triggerSource == "WindowResize";
             bool isSuboptimal = triggerSource.Contains("Suboptimal", StringComparison.Ordinal);
 
-            // SUBOPTIMAL still gets recorded and remains visible in diagnostics, but the
-            // current swapchain is valid. A window resize or OUT_OF_DATE owns recreation;
-            // SUBOPTIMAL must not create a second recreation immediately afterwards.
+            // ═══ SUBOPTIMAL still gets recorded and remains visible in diagnostics, but the
+            // ═══ current swapchain is valid. A window resize or OUT_OF_DATE owns recreation;
+            // ═══ SUBOPTIMAL must not create a second recreation immediately afterwards.
             if (isSuboptimal)
             {
                 _logger.Trace(
@@ -423,8 +422,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 return;
             }
 
-            // Preserve a newer window-resize extent when OUT_OF_DATE is reported by an
-            // acquire/present operation in the same frame.
+            // ═══ Preserve a newer window-resize extent when OUT_OF_DATE is reported by an
+            // ═══ acquire/present operation in the same frame.
             if (isWindowResize || Volatile.Read(ref _swapchainDirty) == 0)
             {
                 _pendingWidth  = width;

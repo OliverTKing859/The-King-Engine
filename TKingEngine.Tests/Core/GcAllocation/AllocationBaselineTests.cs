@@ -1,12 +1,17 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
+
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Modules.Renderer.Submission;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -32,8 +37,9 @@ public sealed class AllocationBaselineTests
         => _output.WriteLine($"{label}: {bytes} bytes/call");
 
     // ══════════════════════════════════════════════════════════════════════════════════
-    // EngineDiagnosticsStore — Confirmed-01
+    // DIAGNOSTICS STORE PUBLISH BASELINES
     // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ Confirmed-01.
 
     [Fact]
     public void Measure_DiagnosticsStore_PublishRender()
@@ -75,8 +81,8 @@ public sealed class AllocationBaselineTests
     public void Measure_DiagnosticsStore_PublishRenderSchedule_ViaSink()
     {
         var sink = new EngineDiagnosticsSink();
-        // Prime with an initial render snapshot so PublishRenderSchedule has a
-        // previous value to merge into.
+        // ═══ Prime with an initial render snapshot so PublishRenderSchedule has a
+        // ═══ previous value to merge into.
         sink.PublishRender(1, 0, 0, 0, 0, 0, 0, false, 0, double.NaN);
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
@@ -85,9 +91,7 @@ public sealed class AllocationBaselineTests
         Report("[DiagnosticsSink.PublishRenderSchedule]", bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // EngineThreadingContext.EnterRole — Confirmed-10
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ EngineThreadingContext.EnterRole — Confirmed-10.
 
     [Fact]
     public void Measure_EnterRole_Platform()
@@ -95,7 +99,7 @@ public sealed class AllocationBaselineTests
         using var threading = new EngineThreadingContext();
         threading.Start();
 
-        // Prime: ensure the thread is the Platform owner.
+        // ═══ Prime: ensure the thread is the Platform owner.
         using (threading.EnterRole(ThreadRole.Platform)) { }
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
@@ -106,9 +110,7 @@ public sealed class AllocationBaselineTests
         Report("[EnterRole(Platform)] (RoleFrame + RoleScope)", bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // FrameContextSnapshot.Capture — Confirmed-03
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ FrameContextSnapshot.Capture — Confirmed-03.
 
     [Fact]
     public void Measure_FrameContextSnapshot_Capture()
@@ -125,9 +127,7 @@ public sealed class AllocationBaselineTests
         Report("[FrameContextSnapshot.Capture]", bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // new FrameContext — Confirmed-04
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ new FrameContext — Confirmed-04.
 
     [Fact]
     public void Measure_FrameContext_New()
@@ -144,14 +144,12 @@ public sealed class AllocationBaselineTests
         Report("[new FrameContext()]", bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // new RenderFrame — Confirmed-05
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ new RenderFrame — Confirmed-05.
 
     [Fact]
     public void Measure_RenderFrame_New()
     {
-        // Raw T[] is passed directly; T[] implements IReadOnlyList<T> so no wrapper is needed.
+        // ═══ Raw T[] is passed directly; T[] implements IReadOnlyList<T> so no wrapper is needed.
         var snapshot = FrameContextSnapshot.Capture(new FrameContext
             { UpdateSequence = 1, DeltaTime = 0.016, Width = 1920, Height = 1080 });
         var submissions = Array.Empty<RenderSubmission>();
@@ -164,9 +162,7 @@ public sealed class AllocationBaselineTests
         Report("[new RenderFrame()]", bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // Array.AsReadOnly() wrapper — Confirmed-11
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ Array.AsReadOnly() wrapper — Confirmed-11.
 
     [Fact]
     public void Measure_ArrayAsReadOnly_Wrapper()
@@ -180,14 +176,15 @@ public sealed class AllocationBaselineTests
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
-    // Logger IsEnabled — via LoggerBase (ToCategoryString path) — C-10/C-12
+    // LOGGER ENABLE CHECK BASELINES
     // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ Via LoggerBase (ToCategoryString path) — C-10/C-12.
 
     [Fact]
     public void Measure_LoggerBase_IsEnabled_Trace_WhenMinLevelIsInfo()
     {
-        // LoggerBase.IsEnabled with MinimumLevel=Info and a Trace query:
-        // early exit before ToCategoryString → should be 0 bytes.
+        // ═══ LoggerBase.IsEnabled with MinimumLevel=Info and a Trace query:
+        // ═══ early exit before ToCategoryString → should be 0 bytes.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
 
@@ -200,8 +197,8 @@ public sealed class AllocationBaselineTests
     [Fact]
     public void Measure_LoggerBase_IsEnabled_Trace_WhenMinLevelIsTrace()
     {
-        // LoggerBase.IsEnabled with MinimumLevel=Trace and a Trace query:
-        // proceeds to IsBlocked → calls ToCategoryString → allocates.
+        // ═══ LoggerBase.IsEnabled with MinimumLevel=Trace and a Trace query:
+        // ═══ proceeds to IsBlocked → calls ToCategoryString → allocates.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Trace };
         ILogger ilogger = logger;
 
@@ -212,22 +209,23 @@ public sealed class AllocationBaselineTests
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
-    // String concatenation bypass — Confirmed-12
+    // LOGGER STRING BUILDING BASELINES
     // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ Confirmed-12.
 
     [Fact]
     public void Measure_MultiPartInterpolation_Bypass_WhenTraceDisabled()
     {
-        // Demonstrates the $"..." + $"..." + $"..." concatenation pattern.
-        // Concatenation produces a plain string before the method call, so the
-        // interpolated-string-handler overload is never selected. In production
-        // code with a real (non-trivial) logger, strings are always built before
-        // the call regardless of log level.
-        // NOTE: This test uses NullLoggerBase (empty Trace method). In Release,
-        // the JIT devirtualizes and inlines the no-op, eliminating string-building
-        // as dead code, so the measured allocation may be 0. The pattern remains
-        // architecturally problematic in production where the logger cannot be
-        // inlined away. See AllocationRegressionGuardTests for the guarded fix.
+        // ═══ Demonstrates the $"..." + $"..." + $"..." concatenation pattern.
+        // ═══ Concatenation produces a plain string before the method call, so the
+        // ═══ interpolated-string-handler overload is never selected. In production
+        // ═══ code with a real (non-trivial) logger, strings are always built before
+        // ═══ the call regardless of log level.
+        // ═══ NOTE: This test uses NullLoggerBase (empty Trace method). In Release,
+        // ═══ the JIT devirtualizes and inlines the no-op, eliminating string-building
+        // ═══ as dead code, so the measured allocation may be 0. The pattern remains
+        // ═══ architecturally problematic in production where the logger cannot be
+        // ═══ inlined away. See AllocationRegressionGuardTests for the guarded fix.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
         long timestamp = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -235,7 +233,7 @@ public sealed class AllocationBaselineTests
         int   slot     = 0;
         uint  image    = 0;
 
-        // Exactly mirrors the pattern at VulkanRenderer.cs:309–311.
+        // ═══ Exactly mirrors the pattern at VulkanRenderer.cs:309–311.
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             ilogger.Trace(LogCategory.Vulkan, "Renderer",
@@ -250,8 +248,8 @@ public sealed class AllocationBaselineTests
     [Fact]
     public void Measure_SingleInterpolation_Handler_WhenTraceDisabled()
     {
-        // Simulates single $"..." that DOES use the handler.
-        // Should be near 0 bytes when Trace is disabled.
+        // ═══ Simulates single $"..." that DOES use the handler.
+        // ═══ Should be near 0 bytes when Trace is disabled.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
         uint imageIndex = 5;
@@ -268,35 +266,33 @@ public sealed class AllocationBaselineTests
     [Fact]
     public void Measure_LogDiagnosticTiming_StageStringParameter_WhenTraceDisabled()
     {
-        // Simulates calling LogDiagnosticTiming with a $"..." stage arg.
-        // The $"..." is a STRING parameter → materializes before the call.
+        // ═══ Simulates calling LogDiagnosticTiming with a $"..." stage arg.
+        // ═══ The $"..." is a STRING parameter → materializes before the call.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
         int currentFrame = 0;
 
-        // Helper mimicking LogDiagnosticTiming signature.
+        // ═══ Helper mimicking LogDiagnosticTiming signature.
         void LogTiming(string stage) =>
             ilogger.Trace(LogCategory.Vulkan, "Renderer",
                 $"DIAGNOSTIC FRAME TIMING | Stage={stage}");
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
-            // $"..." stage arg: materializes before LogTiming is called.
+            // ═══ $"..." stage arg: materializes before LogTiming is called.
             LogTiming($"FenceWait slot={currentFrame}");
         });
 
         Report("[LogDiagnosticTiming with $\"...\" stage when MinLevel=Info]", bytes);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════════
-    // OverlayFrameSnapshot — Confirmed-02 (residual allocations)
-    // ══════════════════════════════════════════════════════════════════════════════════
+    // ═══ OverlayFrameSnapshot — Confirmed-02 (residual allocations).
 
     [Fact]
     public void Measure_ImGuiLike_ToArray_Triple_CurrentState()
     {
-        // Measures the three .ToArray() calls in ImGuiService.ExtractFrameSnapshot().
-        // Uses realistic list sizes (typical debug overlay).
+        // ═══ Measures the three .ToArray() calls in ImGuiService.ExtractFrameSnapshot().
+        // ═══ Uses realistic list sizes (typical debug overlay).
         var vertices = new System.Collections.Generic.List<int>(capacity: 512);
         var indices  = new System.Collections.Generic.List<ushort>(capacity: 512);
         var commands = new System.Collections.Generic.List<int>(capacity: 16);
@@ -331,7 +327,7 @@ public sealed class AllocationBaselineTests
         public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
     }
 
-    // Internal accessor for EngineDiagnosticsStore (internal type).
+    // ═══ Internal accessor for EngineDiagnosticsStore (internal type).
     private sealed class EngineDiagnosticsStore_Accessor
     {
         private readonly EngineDiagnosticsStore _store = new();

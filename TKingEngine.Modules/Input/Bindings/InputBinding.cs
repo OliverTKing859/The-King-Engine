@@ -77,19 +77,15 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <inheritdoc />
         public abstract bool IsHeld(IInputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public abstract bool IsPressed(IInputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public abstract bool IsReleased(IInputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public abstract bool IsLongPressed(IInputAnalyzer analyzer);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public abstract bool IsDoublePressed(IInputAnalyzer analyzer);
 

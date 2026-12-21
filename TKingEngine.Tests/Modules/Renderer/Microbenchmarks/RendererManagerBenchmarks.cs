@@ -4,16 +4,23 @@ using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
+
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Renderer.Submission;
+
 using TKingEngine.Neutral.Graphics.Pipeline;
+
 using TKingEngine.Tests.Core.Microbenchmarks;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -45,10 +52,10 @@ public sealed class RendererManagerBenchmarks : IDisposable
     private readonly StubMesh     _mesh;
     private readonly StubMaterial _material;
 
-    // Pre-built MeshData used by the mesh-data-capture factory.
+    // ═══ Pre-built MeshData used by the mesh-data-capture factory.
     private readonly MeshData _meshData;
 
-    // Pre-built submission array for RenderFrame construction benchmarks.
+    // ═══ Pre-built submission array for RenderFrame construction benchmarks.
     private readonly RenderSubmission[] _submissions8;
     private readonly RenderSubmission[] _submissions32;
 
@@ -56,40 +63,40 @@ public sealed class RendererManagerBenchmarks : IDisposable
     {
         _output = output;
 
-        // Build a minimal MeshData — 1 vertex, packed float32 layout.
-        // CreatePackedFloat32 stride = max(0+8, 8+12) = 20 bytes.
+        // ═══ Build a minimal MeshData — 1 vertex, packed float32 layout.
+        // ═══ CreatePackedFloat32 stride = max(0+8, 8+12) = 20 bytes.
         var layout     = MeshVertexLayout.CreatePackedFloat32();
         var vertexData = new byte[layout.Stride]; // 1 vertex
         _meshData      = new MeshData("benchmark-mesh", vertexData, Array.Empty<byte>(), layout);
 
-        // Build RenderSubmission arrays for direct RenderFrame construction benchmarks.
+        // ═══ Build RenderSubmission arrays for direct RenderFrame construction benchmarks.
         var pipeline    = new GraphicsShaderPipelineDescription("engine://shaders/benchmark/stub.vert");
         var textures    = new Dictionary<string, TextureRenderData>(0, StringComparer.Ordinal);
         var singleSub   = new RenderSubmission(_meshData, pipeline, textures, default);
         _submissions8   = Enumerable.Repeat(singleSub, 8).ToArray();
         _submissions32  = Enumerable.Repeat(singleSub, 32).ToArray();
 
-        // Threading context — Game role entered for all benchmark iterations.
+        // ═══ Threading context — Game role entered for all benchmark iterations.
         _threading = new EngineThreadingContext();
         _threading.Start();
 
-        // Create the manager and wire minimal dependencies for PrepareFrame + Enqueue.
+        // ═══ Create the manager and wire minimal dependencies for PrepareFrame + Enqueue.
         _manager = new RendererManager(new NullLogger());
         _manager.AttachThreadingContext(_threading);
         _manager.AttachMeshDataCapture(_  => _meshData);
-        // Required to satisfy the null-check in CaptureTextureSnapshots.
-        // With an untextured material the lambda is never actually invoked.
+        // ═══ Required to satisfy the null-check in CaptureTextureSnapshots.
+        // ═══ With an untextured material the lambda is never actually invoked.
         _manager.AttachTextureDataCapture(_ => null!);
 
-        // Stubs reused across all Enqueue benchmark iterations.
+        // ═══ Stubs reused across all Enqueue benchmark iterations.
         _mesh     = new StubMesh();
         _material = new StubMaterial();
 
-        // Enter Game role before the measurement loop starts.
+        // ═══ Enter Game role before the measurement loop starts.
         _gameRole = _threading.EnterRole(ThreadRole.Game);
 
-        // Warm the material-texture-snapshot cache so Enqueue measurements
-        // reflect the steady-state (cache-hit) path, not first-use allocation.
+        // ═══ Warm the material-texture-snapshot cache so Enqueue measurements
+        // ═══ reflect the steady-state (cache-hit) path, not first-use allocation.
         _manager.Enqueue(_mesh, _material, default);
         _manager.PrepareFrame(new FrameContext
             { UpdateSequence = 0, DeltaTime = 0.016, Width = 1920, Height = 1080 });
@@ -114,23 +121,22 @@ public sealed class RendererManagerBenchmarks : IDisposable
     private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
         => _output.WriteLine($"{label}: {profile}");
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // PrepareFrame — 0 submissions
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ PrepareFrame — 0 submissions.
 
     [Fact]
     public void Bench_PrepareFrame_0Submissions()
     {
-        // No pending submissions: array copy is a no-op; only snapshot + Volatile.Write.
+        // ═══ No pending submissions: array copy is a no-op; only snapshot + Volatile.Write.
         var profile = MicrobenchmarkHelper.MeasureProfile(
             () => _manager.PrepareFrame(_frameContext));
 
         Report("[PrepareFrame — 0 submissions]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Enqueue + PrepareFrame combined — steady-state Game-thread work per frame
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ENQUEUE AND PREPARE FRAME BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Steady-state Game-thread work per frame.
 
     [Fact]
     public void Bench_EnqueueAndPrepareFrame_1Submission()
@@ -170,9 +176,10 @@ public sealed class RendererManagerBenchmarks : IDisposable
         Report("[Enqueue×32 + PrepareFrame — 32 submissions, cached material]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // RenderFrame construction — direct allocation cost (bypasses manager)
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RENDERFRAME CONSTRUCTION BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Direct allocation cost (bypasses manager).
 
     [Fact]
     public void Bench_RenderFrame_New_0Submissions()
@@ -208,9 +215,10 @@ public sealed class RendererManagerBenchmarks : IDisposable
         Report("[new RenderFrame — 32 submissions]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // HELPERS — minimal stubs required for Enqueue
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Minimal stubs required for Enqueue.
 
     private sealed class NullLogger : LoggerBase
     {

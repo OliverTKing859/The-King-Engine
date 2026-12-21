@@ -121,10 +121,10 @@ public sealed class FrameLatencySampleCollectorTests
     [Fact]
     public void ComputeReport_KnownData_NearestRankPercentiles()
     {
-        // Sorted values 1..100 (nanoseconds)
-        // p50 at index ceil(0.50 * 100) - 1 = 49 → value 50
-        // p95 at index ceil(0.95 * 100) - 1 = 94 → value 95
-        // p99 at index ceil(0.99 * 100) - 1 = 98 → value 99
+        // ═══ Sorted values 1..100 (nanoseconds)
+        // ═══ p50 at index ceil(0.50 * 100) - 1 = 49 → value 50
+        // ═══ p95 at index ceil(0.95 * 100) - 1 = 94 → value 95
+        // ═══ p99 at index ceil(0.99 * 100) - 1 = 98 → value 99
         var c = new FrameLatencySampleCollector(100);
         for (long i = 1; i <= 100; i++) c.Record(i);
         var r = c.ComputeReport(warmupCount: 0);
@@ -140,7 +140,7 @@ public sealed class FrameLatencySampleCollectorTests
     [Fact]
     public void ComputeReport_Ordering_SortedCorrectly()
     {
-        // Recorded in reverse order; must be sorted before percentile calculation
+        // ═══ Recorded in reverse order; must be sorted before percentile calculation
         var c = new FrameLatencySampleCollector(5);
         c.Record(500); c.Record(400); c.Record(300); c.Record(200); c.Record(100);
         var r = c.ComputeReport(warmupCount: 0);

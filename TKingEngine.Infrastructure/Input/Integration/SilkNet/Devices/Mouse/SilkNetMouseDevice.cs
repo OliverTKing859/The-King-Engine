@@ -1,8 +1,12 @@
 ﻿using Silk.NET.Input;
+
 using System.Numerics;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Mouse;
+
 using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Sink;
 
@@ -171,7 +175,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override void UnregisterEvents()
         {
@@ -217,7 +220,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             sink.OnMouseButtonDown(buttonCode);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Handles a native mouse button press event and forwards the converted button action to the input sink.</summary>
         private void OnMouseButtonUp(
             IMouse          mouse,
@@ -295,7 +297,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             sink.OnMouseMove(current, delta);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Handles a native mouse scroll event and forwards the scroll movement to the input sink.</summary>
         private void OnScroll(
             IMouse      mouse,

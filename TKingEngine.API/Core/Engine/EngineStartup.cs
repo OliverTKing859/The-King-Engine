@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.Loader;
+
 using TKingEngine.API.Core.Game;
 
 namespace TKingEngine.API.Core.Engine
@@ -49,8 +50,8 @@ namespace TKingEngine.API.Core.Engine
                     $"The engine runtime '{RuntimeAssemblyName}.dll' was not found in '{AppContext.BaseDirectory}'. " +
                     "Ensure the engine runtime is deployed alongside the game.");
 
-            // The engine closure is deployed as loose assemblies outside the game's
-            // deps.json; resolve them from the application base on demand.
+            // ═══ The engine closure is deployed as loose assemblies outside the game's
+            // ═══ deps.json; resolve them from the application base on demand.
             AssemblyLoadContext.Default.Resolving -= ResolveEngineAssembly;
             AssemblyLoadContext.Default.Resolving += ResolveEngineAssembly;
 

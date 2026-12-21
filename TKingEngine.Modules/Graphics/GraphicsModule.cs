@@ -7,11 +7,14 @@ using TKingEngine.API.Module.Graphics;
 using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Window.Contracts;
+
 using TKingEngine.Internal.Shader.Binary;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
+
 using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Device;
@@ -26,8 +29,8 @@ using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
 using TKingEngine.Modules.Graphics.Config;
-using TKingEngine.Neutral.Graphics.Presentation.Targets;
 
+using TKingEngine.Infrastructure.Graphics.Presentation.Targets;
 
 namespace TKingEngine.Modules.Graphics
 {
@@ -56,7 +59,6 @@ namespace TKingEngine.Modules.Graphics
         private static readonly string      LogContext  = nameof(GraphicsModule);
         private readonly GraphicsSettings _settings;
         private GraphicsConfig _config;
-        private GraphicsConfigurationService Configuration { get; set; } = null!;
         private readonly GraphicsBackendBinding _binding = new();
 
         private IGraphicsBackendServices _backendServices = null!;
@@ -69,8 +71,6 @@ namespace TKingEngine.Modules.Graphics
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Graphics";
 
-        public void RegisterBackendServices(IServiceRegistry services)
-            => services.Register<IGraphicsBackendServices>(new TKingEngine.Infrastructure.Graphics.Backend.Services.GraphicsBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration", "Window"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal
@@ -82,6 +82,12 @@ namespace TKingEngine.Modules.Graphics
         public GraphicsFacade   Facade { get; private set; } = null!;
 
         public IGraphics Graphics => Facade;
+
+        public bool VerticesEnabled => Facade.VerticesEnabled;
+        public bool IndicesEnabled => Facade.IndicesEnabled;
+        public bool TexturesEnabled => Facade.TexturesEnabled;
+
+        private GraphicsConfigurationService Configuration { get; set; } = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -108,8 +114,11 @@ namespace TKingEngine.Modules.Graphics
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // LIFECYCLE
+        // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IGraphicsBackendServices>(new TKingEngine.Infrastructure.Graphics.Backend.Services.GraphicsBackendServices());
+
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
@@ -233,35 +242,6 @@ namespace TKingEngine.Modules.Graphics
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PRESENTATION TARGET CONSTRUCTION
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Constructs the platform-specific <see cref="INativePresentationTarget"/> from the native window handle.
-        ///     Platform detection and handle validation are centralized here.
-        /// </summary>
-        private INativePresentationTarget BuildPresentationTarget(INativeWindowHandle native)
-        {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                if (native.Hwnd is not { } hwnd)
-                    throw new InvalidOperationException(
-                        "Win32 HWND is not available from the native window handle on Windows."
-                    );
-
-                if (native.HInstance is not { } hinstance)
-                    throw new InvalidOperationException(
-                        "Win32 HINSTANCE is not available from the native window handle on Windows."
-                    );
-
-                return new Win32PresentationTarget(hwnd, hinstance);
-            }
-
-            throw new PlatformNotSupportedException(
-                $"Native presentation target construction is not supported on platform: {RuntimeInformation.OSDescription}"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME
         // ════════════════════════════════════════════════════════════════════════════════
         public void Runtime(IRuntimeRegistry registry)
@@ -278,11 +258,26 @@ namespace TKingEngine.Modules.Graphics
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void Resize(uint width, uint height)
+            => Manager.Resize(new GraphicsExtent2D(width, height));
+
+        public void Resize(GraphicsExtent2D extent)
+            => Manager.Resize(extent);
+
+        public GraphicsDevice? TryGetDevice()
+            => Manager.TryGetDevice();
+
+        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
+            => Manager.RequestPipelineInvalidation(vertexShaderLogicalPath);
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISPOSE
         // ════════════════════════════════════════════════════════════════════════════════
         public void Shutdown()
         {
-            // Graphics runtime work is owned by the Render runtime, stopped before this phase.
+            // ═══ Graphics runtime work is owned by the Render runtime, stopped before this phase.
         }
 
         public void Disposed()
@@ -309,20 +304,33 @@ namespace TKingEngine.Modules.Graphics
             );
         }
 
-        public void Resize(uint width, uint height)
-            => Manager.Resize(new GraphicsExtent2D(width, height));
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     Constructs the platform-specific <see cref="INativePresentationTarget"/> from the native window handle.
+        ///     Platform detection and handle validation are centralized here.
+        /// </summary>
+        private INativePresentationTarget BuildPresentationTarget(INativeWindowHandle native)
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                if (native.Hwnd is not { } hwnd)
+                    throw new InvalidOperationException(
+                        "Win32 HWND is not available from the native window handle on Windows."
+                    );
 
-        public void Resize(GraphicsExtent2D extent)
-            => Manager.Resize(extent);
+                if (native.HInstance is not { } hinstance)
+                    throw new InvalidOperationException(
+                        "Win32 HINSTANCE is not available from the native window handle on Windows."
+                    );
 
-        public GraphicsDevice? TryGetDevice()
-            => Manager.TryGetDevice();
+                return new Win32PresentationTarget(hwnd, hinstance);
+            }
 
-        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
-            => Manager.RequestPipelineInvalidation(vertexShaderLogicalPath);
-
-        public bool VerticesEnabled => Facade.VerticesEnabled;
-        public bool IndicesEnabled => Facade.IndicesEnabled;
-        public bool TexturesEnabled => Facade.TexturesEnabled;
+            throw new PlatformNotSupportedException(
+                $"Native presentation target construction is not supported on platform: {RuntimeInformation.OSDescription}"
+            );
+        }
     }
 }

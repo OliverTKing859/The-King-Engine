@@ -1,5 +1,7 @@
 using TKingEngine.API.Core.Game;
+
 using TKingEngine.Modules.Configuration;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Bootstrap;
@@ -72,10 +74,10 @@ public sealed class BootstrapConfigServiceTests : IDisposable
 
         IGameConfiguration config = ConfigurationBootstrapLoader.Load(engineBoot, gameBoot);
 
-        // Game override wins for Graphics GPU API.
+        // ═══ Game override wins for Graphics GPU API.
         Assert.True(config.TryGet("Graphics", "GpuApi", out string? gpuApi));
         Assert.Equal("OpenGL", gpuApi);
-        // Engine default is preserved for Window.
+        // ═══ Engine default is preserved for Window.
         Assert.True(config.TryGet("Window", "Provider", out string? window));
         Assert.Equal("SilkNet", window);
     }
@@ -91,19 +93,17 @@ public sealed class BootstrapConfigServiceTests : IDisposable
 
         Assert.True(config.TryGet("Graphics", "GpuApi", out string? gpuApi));
         Assert.Equal("OpenGL", gpuApi);
-        // No Window provider was declared.
+        // ═══ No Window provider was declared.
         Assert.False(config.TryGet("Window", "Provider", out string? _));
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // MULTIPLE FILES — merge order
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ MULTIPLE FILES — merge order.
 
     [Fact]
     public void MultipleEngineFiles_MergeAlphabetically()
     {
         string engineBoot = Path.Combine(_root, "engine", "boot");
-        // "a" comes before "b" alphabetically; "b" should win.
+        // ═══ "a" comes before "b" alphabetically; "b" should win.
         Write(Path.Combine(engineBoot, "a_first.toml"),  "[Graphics]\nGpuApi = \"OpenGL\"\n");
         Write(Path.Combine(engineBoot, "b_second.toml"), "[Graphics]\nGpuApi = \"Vulkan\"\n");
 

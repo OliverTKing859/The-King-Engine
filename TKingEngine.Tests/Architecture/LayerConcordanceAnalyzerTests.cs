@@ -1,10 +1,13 @@
 using System.Collections.Immutable;
 using System.Reflection;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Emit;
+
 using TKingEngine.Keeper;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Architecture;
@@ -146,7 +149,7 @@ public sealed class LayerConcordanceAnalyzerTests
     [Fact]
     public async Task CoreMayReferenceAllowedLowerLayers()
     {
-        // ✅ TKingEngine.Internal is part of the reviewed Core dependency set.
+        // ═══ ✅ TKingEngine.Internal is part of the reviewed Core dependency set.
         const string source = """
             namespace TKingEngine.Core.Loop;
             internal sealed class EngineLoop
@@ -198,8 +201,8 @@ public sealed class LayerConcordanceAnalyzerTests
     [Fact]
     public async Task ForeignNamespaceInAnyEngineAssemblyIsAnError()
     {
-        // 🏷️ The concordance gate covers every engine assembly, not only the ones with a
-        //    TKE019 dependency entry — Keeper included.
+        // ═══ 🏷️ The concordance gate covers every engine assembly, not only the ones with a
+        // ═══ TKE019 dependency entry — Keeper included.
         const string source = """
             namespace TKingEngine.SomeForeign.Place;
             internal sealed class StrayAnalyzerType { }

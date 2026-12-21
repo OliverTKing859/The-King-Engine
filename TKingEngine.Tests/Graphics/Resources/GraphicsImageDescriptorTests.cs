@@ -1,4 +1,5 @@
 using TKingEngine.Neutral.Graphics.Image;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Resources
@@ -124,8 +125,8 @@ namespace TKingEngine.Tests.Graphics.Resources
             GraphicsImageDescriptor singleMip = new(64, 32, GraphicsImageFormat.Rgba8Unorm, 1);
             GraphicsImageDescriptor mipChain  = new(64, 32, GraphicsImageFormat.Rgba8Unorm, 7);
 
-            // The current upload path fills mip level 0 only, so the required payload
-            // is independent of the allocated mip-chain depth.
+            // ═══ The current upload path fills mip level 0 only, so the required payload
+            // ═══ is independent of the allocated mip-chain depth.
             Assert.Equal(singleMip.GetMipLevel0ByteCount(), mipChain.GetMipLevel0ByteCount());
         }
 

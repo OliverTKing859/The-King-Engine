@@ -72,7 +72,6 @@ namespace TKingEngine.Core.Services
             return (TService)service;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <returns><b>True</b> if the service exists within the registry; otherwise, <b>false</b>.</returns>
         public bool TryGet<TService>(out TService? service) where TService : class
@@ -89,7 +88,6 @@ namespace TKingEngine.Core.Services
             return false;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <returns><b>True</b> if the service is registered; otherwise, <b>false</b>.</returns>
         public bool Has<TService>() where TService : class

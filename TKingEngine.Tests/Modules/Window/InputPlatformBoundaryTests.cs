@@ -1,8 +1,12 @@
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
+
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Sink;
+
 using TKingEngine.Modules.Input.Device;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Window;

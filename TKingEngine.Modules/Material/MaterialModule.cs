@@ -4,10 +4,9 @@ using TKingEngine.API.Module.Material;
 
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Modules.Material.Facade;
 using TKingEngine.Modules.Material.Manager;
-
-
 using TKingEngine.Modules.Material.Contracts;
 using TKingEngine.Modules.Shader.Contracts;
 
@@ -67,7 +66,7 @@ namespace TKingEngine.Modules.Material
 
         public void Shutdown()
         {
-            // Materials do not own independent runtime activity.
+            // ═══ Materials do not own independent runtime activity.
         }
 
         public void Disposed()

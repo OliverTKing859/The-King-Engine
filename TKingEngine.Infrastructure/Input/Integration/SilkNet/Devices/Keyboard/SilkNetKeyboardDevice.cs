@@ -1,7 +1,10 @@
 ﻿using Silk.NET.Input;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Keyboard;
+
 using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
@@ -138,7 +141,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override void UnregisterEvents()
         {
@@ -183,7 +185,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
             sink.OnKeyDown(keyCode);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Handles a native key release event and forwards the converted key action to the input sink.</summary>
         private void OnKeyUp(
             IKeyboard keyboard,

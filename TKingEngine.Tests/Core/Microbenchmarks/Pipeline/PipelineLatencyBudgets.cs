@@ -24,9 +24,7 @@ namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 /// </remarks>
 internal static class PipelineLatencyBudgets
 {
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Game Thread — INFORMATIONAL until baseline stability demonstrated
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Game Thread — INFORMATIONAL until baseline stability demonstrated.
 
     /// <summary>
     ///     p99 elapsed duration for one complete game frame (PreTick + Tick + FixedTick × N +
@@ -37,9 +35,7 @@ internal static class PipelineLatencyBudgets
     /// </summary>
     public const double GameUpdateDurationP99Ms = double.MaxValue;
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Render Thread — INFORMATIONAL (synthetic graphics only)
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Render Thread — INFORMATIONAL (synthetic graphics only).
 
     /// <summary>
     ///     p99 elapsed duration for one complete render execution on the Render Thread,
@@ -50,9 +46,7 @@ internal static class PipelineLatencyBudgets
     /// </summary>
     public const double RenderExecutionDurationP99Ms = double.MaxValue;
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // PrepareFrame → Render — INFORMATIONAL
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ PrepareFrame → Render — INFORMATIONAL.
 
     /// <summary>
     ///     p99 elapsed time from game frame creation (<c>RenderFrame.CreatedTimestamp</c>)

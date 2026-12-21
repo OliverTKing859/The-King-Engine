@@ -22,7 +22,7 @@ namespace TKingEngine.Modules.Configuration.Manager
         }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // METHODS
+    // CONFIGURATION OPERATIONS
     // ════════════════════════════════════════════════════════════════════════════════
         public void Register<TConfig>(TConfig configuration)
             where TConfig : class
@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Configuration.Manager
         }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // HELPERS
+    // HELPER METHODS
     // ════════════════════════════════════════════════════════════════════════════════
         private void SynchronizeState()
             => _state.SetRegisteredConfigurationCount(_registry.RegisteredTypes.Count);

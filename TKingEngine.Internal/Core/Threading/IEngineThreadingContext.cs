@@ -1,6 +1,6 @@
-namespace TKingEngine.Internal.Core.Threading;
-
 using TKingEngine.Internal.Composition;
+
+namespace TKingEngine.Internal.Core.Threading;
 
 /// <summary>
 ///     Internal contract for engine-owned execution-role scopes, affinity checks,

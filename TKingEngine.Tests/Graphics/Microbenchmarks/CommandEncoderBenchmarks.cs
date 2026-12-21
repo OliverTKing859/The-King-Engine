@@ -8,7 +8,9 @@ using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
+
 using TKingEngine.Tests.Core.Microbenchmarks;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -41,9 +43,7 @@ public sealed class CommandEncoderBenchmarks
 
     private RecordingGraphicsCommandEncoder CreateEncoder() => new(_device);
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Finish — empty recording (no render sections opened)
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Finish — empty recording (no render sections opened).
 
     [Fact]
     public void Bench_Finish_Empty()
@@ -57,9 +57,7 @@ public sealed class CommandEncoderBenchmarks
         Report("[Finish — 0 commands]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // BeginRender + Dispose — single render section lifecycle
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ BeginRender + Dispose — single render section lifecycle.
 
     [Fact]
     public void Bench_BeginRender_Dispose()
@@ -74,9 +72,10 @@ public sealed class CommandEncoderBenchmarks
         Report("[BeginRender + Dispose — no draws]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Full encode cycle: BeginRender → N×Draw → Dispose render → Finish
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FULL ENCODE CYCLE BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ BeginRender → N×Draw → Dispose render → Finish.
 
     [Fact]
     public void Bench_FullCycle_8Draws()
@@ -114,17 +113,18 @@ public sealed class CommandEncoderBenchmarks
         Report("[Full cycle — 32 draw commands]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Finish-only with pre-recorded draws — isolates the snapshot creation cost
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FINISH SNAPSHOT BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Finish-only with pre-recorded draws — isolates the snapshot creation cost.
 
     [Fact]
     public void Bench_Finish_After8Draws()
     {
         var cmd = MakeDrawCommand();
 
-        // Setup: record 8 draws per iteration before measuring Finish.
-        // The encoder is recreated per iteration inside the action to get a clean recording.
+        // ═══ Setup: record 8 draws per iteration before measuring Finish.
+        // ═══ The encoder is recreated per iteration inside the action to get a clean recording.
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
         {
             using var encoder = CreateEncoder();
@@ -156,17 +156,15 @@ public sealed class CommandEncoderBenchmarks
         Report("[Finish after 32 draws — GraphicsSubmission snapshot]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Individual Draw recording — isolates per-command cost
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Individual Draw recording — isolates per-command cost.
 
     [Fact]
     public void Bench_Draw_SingleCommand()
     {
         var cmd = MakeDrawCommand();
 
-        // Keep the encoder and render encoder alive for the full benchmark duration.
-        // Measure only the Draw call itself.
+        // ═══ Keep the encoder and render encoder alive for the full benchmark duration.
+        // ═══ Measure only the Draw call itself.
         using var encoder = CreateEncoder();
         using var render  = encoder.BeginRender(_presenter);
 
@@ -176,9 +174,9 @@ public sealed class CommandEncoderBenchmarks
         Report("[render.Draw — single command per iteration]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
 
     private static GraphicsDrawCommand MakeDrawCommand()
         => new(

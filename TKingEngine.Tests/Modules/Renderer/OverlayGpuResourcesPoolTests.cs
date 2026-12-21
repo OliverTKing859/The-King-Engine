@@ -164,7 +164,7 @@ namespace TKingEngine.Tests.Modules.Renderer
             resources.CreateFrameGeometry(device, snapshot, frameId: 2);
             int buffersAfterSecond = device.CreatedBuffers.Count;
 
-            // No new buffer creation because retired pair was pooled and reused.
+            // ═══ No new buffer creation because retired pair was pooled and reused.
             Assert.Equal(buffersAfterFirst, buffersAfterSecond);
         }
 
@@ -179,7 +179,7 @@ namespace TKingEngine.Tests.Modules.Renderer
             resources.RetireFrame(1);
             resources.CreateFrameGeometry(device, snapshot, frameId: 2);
 
-            // Two frames both write vertex and index data (2 writes each = 4 total).
+            // ═══ Two frames both write vertex and index data (2 writes each = 4 total).
             Assert.Equal(4, device.Writes.Count);
         }
 
@@ -195,11 +195,11 @@ namespace TKingEngine.Tests.Modules.Renderer
 
             resources.RetireFrame(1);
 
-            // Create a snapshot that is enormously larger to force capacity growth.
+            // ═══ Create a snapshot that is enormously larger to force capacity growth.
             var largeSnapshot = MakeSnapshot(vertexCount: 100_000, indexCount: 200_000);
             resources.CreateFrameGeometry(device, largeSnapshot, frameId: 2);
 
-            // Growth should allocate at least one new buffer (vertex, index, or both).
+            // ═══ Growth should allocate at least one new buffer (vertex, index, or both).
             Assert.True(device.CreatedBuffers.Count > buffersAfterSmall);
         }
 
@@ -214,7 +214,7 @@ namespace TKingEngine.Tests.Modules.Renderer
 
             resources.Dispose();
 
-            // All created tracking buffers should be disposed.
+            // ═══ All created tracking buffers should be disposed.
             Assert.All(device.CreatedBuffers, b => Assert.True(b.IsDisposed));
         }
 
@@ -230,7 +230,7 @@ namespace TKingEngine.Tests.Modules.Renderer
 
             resources.Dispose();
 
-            // Pooled buffers must also be disposed.
+            // ═══ Pooled buffers must also be disposed.
             Assert.All(device.CreatedBuffers, b => Assert.True(b.IsDisposed));
         }
 
@@ -255,7 +255,7 @@ namespace TKingEngine.Tests.Modules.Renderer
             var device = new TrackingDevice();
             var snapshot = MakeSnapshot();
 
-            // Two frames in flight simultaneously — each must have its own buffers.
+            // ═══ Two frames in flight simultaneously — each must have its own buffers.
             var binding1 = resources.CreateFrameGeometry(device, snapshot, frameId: 1);
             var binding2 = resources.CreateFrameGeometry(device, snapshot, frameId: 2);
 
@@ -267,7 +267,7 @@ namespace TKingEngine.Tests.Modules.Renderer
         public void RetireUnknownFrame_IsIgnored()
         {
             using var resources = new OverlayGpuResources(new FakeLogger());
-            // Retiring a frame that was never created should not throw.
+            // ═══ Retiring a frame that was never created should not throw.
             resources.RetireFrame(999);
         }
 
@@ -280,7 +280,7 @@ namespace TKingEngine.Tests.Modules.Renderer
 
             var binding = resources.CreateFrameGeometry(device, snapshot, frameId: 1);
 
-            // Buffers are created with at least the initial capacity.
+            // ═══ Buffers are created with at least the initial capacity.
             Assert.NotNull(binding.VertexBuffer);
             Assert.NotNull(binding.IndexBuffer);
         }

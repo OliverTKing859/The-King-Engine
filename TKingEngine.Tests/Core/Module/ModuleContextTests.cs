@@ -3,7 +3,9 @@ using TKingEngine.Core.Module.Context;
 using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Module.Registry;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Internal.Composition;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Core.Module;

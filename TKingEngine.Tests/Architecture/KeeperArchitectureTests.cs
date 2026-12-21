@@ -1,9 +1,13 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
+
 using TKingEngine.API.Core.Game;
+
 using TKingEngine.Core.Module;
+
 using TKingEngine.Modules.Configuration;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Architecture;
@@ -189,9 +193,9 @@ public sealed class KeeperArchitectureTests
     [Fact]
     public void InternalsVisibleToIsRestrictedToTestsAndKeeper()
     {
-        // Verbindliche IVT-Regel (R4/R5): InternalsVisibleTo ist ausschließlich für
-        // TKingEngine.Tests und TKingEngine.Keeper zulässig. Die Hauptschichten dürfen
-        // keine gegenseitigen IVT-Freigaben erhalten.
+        // ═══ Binding IVT rule (R4/R5): InternalsVisibleTo is permitted exclusively for
+        // ═══ TKingEngine.Tests and TKingEngine.Keeper. The core layers must not receive
+        // ═══ mutual IVT grants.
         var permittedFriends = new HashSet<string>(StringComparer.Ordinal)
         {
             "TKingEngine.Tests",

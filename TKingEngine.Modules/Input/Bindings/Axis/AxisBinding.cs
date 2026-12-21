@@ -96,7 +96,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsHeld(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.
@@ -104,7 +103,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsPressed(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.
@@ -112,7 +110,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsReleased(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.
@@ -120,7 +117,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsLongPressed(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.

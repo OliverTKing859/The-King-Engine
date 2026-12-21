@@ -202,9 +202,9 @@ namespace TKingEngine.Tests.Graphics.Commands
         [Fact]
         public void Dispose_WhileRenderEncoderActive_ThenRenderDispose_DoesNotThrow()
         {
-            // The encoder is disposed while a render encoder is outstanding.
-            // When the render encoder is eventually disposed, the callback must
-            // be a safe no-op rather than corrupting encoder state.
+            // ═══ The encoder is disposed while a render encoder is outstanding.
+            // ═══ When the render encoder is eventually disposed, the callback must
+            // ═══ be a safe no-op rather than corrupting encoder state.
             var encoder = CreateEncoder();
             var render  = encoder.BeginRender(CreatePresenter());
             encoder.Dispose();
@@ -225,10 +225,10 @@ namespace TKingEngine.Tests.Graphics.Commands
         [Fact]
         public void BeginRender_NullPresenter_DoesNotTransitionState()
         {
-            // Verify that a failed BeginRender call due to null does not corrupt state.
+            // ═══ Verify that a failed BeginRender call due to null does not corrupt state.
             using var encoder = CreateEncoder();
             try { encoder.BeginRender(null!); } catch (ArgumentNullException) { }
-            // Encoder must still be in Ready state and able to Finish.
+            // ═══ Encoder must still be in Ready state and able to Finish.
             var submission = encoder.Finish(1);
             Assert.NotNull(submission);
         }
@@ -243,7 +243,7 @@ namespace TKingEngine.Tests.Graphics.Commands
             var render = encoder.BeginRender(CreatePresenter());
             render.Dispose();
 
-            // Pass default to reach the disposal guard before argument validation.
+            // ═══ Pass default to reach the disposal guard before argument validation.
             Assert.Throws<ObjectDisposedException>(() => render.Draw(default));
         }
 
@@ -269,15 +269,15 @@ namespace TKingEngine.Tests.Graphics.Commands
         [Fact]
         public void RenderEncoder_DisposedTwice_DoesNotCallbackTwice()
         {
-            // A second Dispose on the render encoder must not push the parent encoder
-            // from Ready back into an inconsistent state.
+            // ═══ A second Dispose on the render encoder must not push the parent encoder
+            // ═══ from Ready back into an inconsistent state.
             using var encoder = CreateEncoder();
             var render = encoder.BeginRender(CreatePresenter());
             render.Dispose(); // encoder → Ready
 
             render.Dispose(); // must not re-enter OnRenderEncoderEnded
 
-            // Encoder must still be in Ready state, not Recording.
+            // ═══ Encoder must still be in Ready state, not Recording.
             var submission = encoder.Finish(1);
             Assert.NotNull(submission);
         }
@@ -301,7 +301,7 @@ namespace TKingEngine.Tests.Graphics.Commands
             var render  = encoder.BeginRender(CreatePresenter());
             encoder.Dispose();
 
-            // The parent must have invalidated the child; Draw must not silently succeed.
+            // ═══ The parent must have invalidated the child; Draw must not silently succeed.
             Assert.Throws<ObjectDisposedException>(() => render.Draw(default));
         }
 
@@ -318,16 +318,16 @@ namespace TKingEngine.Tests.Graphics.Commands
         [Fact]
         public void RenderEncoder_Dispose_AfterParentDispose_DoesNotCorruptParentState()
         {
-            // Disposing the child after the parent must not invoke OnRenderEncoderEnded
-            // and must not move the parent out of Disposed state.
+            // ═══ Disposing the child after the parent must not invoke OnRenderEncoderEnded
+            // ═══ and must not move the parent out of Disposed state.
             var encoder = CreateEncoder();
             var render  = encoder.BeginRender(CreatePresenter());
             encoder.Dispose();
 
             render.Dispose();
 
-            // Parent must remain Disposed: Finish throws ObjectDisposedException, not
-            // InvalidOperationException.
+            // ═══ Parent must remain Disposed: Finish throws ObjectDisposedException, not
+            // ═══ InvalidOperationException.
             Assert.Throws<ObjectDisposedException>(() => encoder.Finish(1));
         }
     }

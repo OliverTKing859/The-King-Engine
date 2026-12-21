@@ -190,14 +190,12 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         internal bool IsDown(KeyCode key)
             => _state.Keyboard.GetCurrentKey((int)key);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Determines whether a keyboard key transitioned to the pressed state during the current frame.</summary>
         /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
         internal bool IsPressed(KeyCode key)
             => _state.Keyboard.GetCurrentKey((int)key)
             && !_state.Keyboard.GetPreviousKey((int)key);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔽 Determines whether a keyboard key transitioned to the released state during the current frame.</summary>
         /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
         internal bool IsReleased(KeyCode key)
@@ -215,7 +213,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
                 && IsDown((KeyCode)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Determines whether a keyboard input token was pressed during the current frame.</summary>
         /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
         internal bool IsPressed(InputToken token)
@@ -224,7 +221,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
                 && IsPressed((KeyCode)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔽 Determines whether a keyboard input token was released during the current frame.</summary>
         /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
         internal bool IsReleased(InputToken token)
@@ -233,7 +229,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
                 && IsReleased((KeyCode)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a keyboard input token has remained held
         ///     for at least the configured long-press threshold.
@@ -243,7 +238,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             => token.Device == InputDeviceType.Keyboard
             && GetHoldTime(token) >= InputConstants.LongPressThreshold;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a keyboard input token was detected as
         ///     double-pressed during the current frame.

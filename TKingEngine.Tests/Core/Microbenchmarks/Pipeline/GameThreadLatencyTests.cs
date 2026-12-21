@@ -1,13 +1,19 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Modules.Time.State;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -54,7 +60,7 @@ public sealed class GameThreadLatencyTests
         using (threading.EnterRole(ThreadRole.Platform)) { }
         threading.Start();
 
-        // 500 Hz, but actual OS timer resolution limits to ~64 Hz on Windows.
+        // ═══ 500 Hz, but actual OS timer resolution limits to ~64 Hz on Windows.
         var time      = new TimeState(1.0 / 500.0);
         var lifecycle = new EngineLifecycle(new NullLogger());
         lifecycle.BindThreadingContext(threading);
@@ -90,7 +96,7 @@ public sealed class GameThreadLatencyTests
         _output.WriteLine(intervalReport.Format("GameThread.TickInterval (elapsed ms)"));
         _output.WriteLine(waitReport.Format("GameThread.WaitDuration (elapsed ms)"));
 
-        // Informational: not enforced until baseline stability is demonstrated.
+        // ═══ Informational: not enforced until baseline stability is demonstrated.
         Assert.False(updateReport.IsInsufficient, "UpdateDuration measurement was insufficient: " + updateReport.InsufficientReason);
         Assert.True(updateReport.MinMs >= 0, "UpdateDuration must be non-negative.");
         Assert.True(updateReport.MinNs <= updateReport.P50Ns && updateReport.P50Ns <= updateReport.P99Ns && updateReport.P99Ns <= updateReport.MaxNs,

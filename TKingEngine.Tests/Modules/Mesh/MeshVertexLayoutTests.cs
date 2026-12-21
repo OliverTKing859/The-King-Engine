@@ -1,6 +1,8 @@
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
+
 using TKingEngine.Internal.Mesh.Data;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Mesh;
@@ -11,9 +13,9 @@ namespace TKingEngine.Tests.Modules.Mesh;
 /// </summary>
 public sealed class MeshVertexLayoutTests
 {
-    // ══════════════════════════════════════════════════════════════════════════
-    // Helpers
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
 
     private static MeshVertexElement Float32x2(string semantic, int offset, uint location)
         => new(semantic, 2, MeshVertexElementFormat.Float32, offset, location);
@@ -21,9 +23,9 @@ public sealed class MeshVertexLayoutTests
     private static MeshVertexElement Float32x3(string semantic, int offset, uint location)
         => new(semantic, 3, MeshVertexElementFormat.Float32, offset, location);
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Constructor — guard conditions
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR GUARD CONDITIONS
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void Constructor_NullElements_Throws()
@@ -39,14 +41,15 @@ public sealed class MeshVertexLayoutTests
             () => new MeshVertexLayout());
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Auto-stride — computed from element geometry
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // AUTO-STRIDE
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Computed from element geometry.
 
     [Fact]
     public void AutoStride_SingleFloat32x2_EqualsSizeOfElement()
     {
-        // 2 × Float32 (4 bytes) = 8 bytes
+        // ═══ 2 × Float32 (4 bytes) = 8 bytes
         var layout = new MeshVertexLayout(Float32x2("POSITION", 0, 0));
         Assert.Equal(8, layout.Stride);
     }
@@ -54,9 +57,9 @@ public sealed class MeshVertexLayoutTests
     [Fact]
     public void AutoStride_TwoElements_EqualsFurthestElementEnd()
     {
-        // POSITION: offset 0, size 8 → end 8
-        // UV:       offset 8, size 8 → end 16
-        // Stride = max(8, 16) = 16
+        // ═══ POSITION: offset 0, size 8 → end 8
+        // ═══ UV:       offset 8, size 8 → end 16
+        // ═══ Stride = max(8, 16) = 16
         var layout = new MeshVertexLayout(
             Float32x2("POSITION", 0, 0),
             Float32x2("UV", 8, 1));
@@ -66,7 +69,7 @@ public sealed class MeshVertexLayoutTests
     [Fact]
     public void AutoStride_CreatePackedFloat32_IsCorrect()
     {
-        // POSITION 2×Float32 at 0 → end 8; COLOR 3×Float32 at 8 → end 20
+        // ═══ POSITION 2×Float32 at 0 → end 8; COLOR 3×Float32 at 8 → end 20
         var layout = MeshVertexLayout.CreatePackedFloat32();
         Assert.Equal(20, layout.Stride);
     }
@@ -74,7 +77,7 @@ public sealed class MeshVertexLayoutTests
     [Fact]
     public void AutoStride_CreatePositionUv_IsCorrect()
     {
-        // POSITION 2×Float32 at 0 → end 8; UV 2×Float32 at 8 → end 16
+        // ═══ POSITION 2×Float32 at 0 → end 8; UV 2×Float32 at 8 → end 16
         var layout = MeshVertexLayout.CreatePositionUv();
         Assert.Equal(16, layout.Stride);
     }
@@ -103,9 +106,9 @@ public sealed class MeshVertexLayoutTests
         Assert.Equal(expectedStride, layout.Stride);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Explicit stride
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // EXPLICIT STRIDE
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void ExplicitStride_EqualToAuto_Succeeds()
@@ -120,7 +123,7 @@ public sealed class MeshVertexLayoutTests
     [Fact]
     public void ExplicitStride_GreaterThanAuto_AddsPaddingSuccessfully()
     {
-        // Auto would be 16; explicit 32 adds 16 bytes of trailing padding.
+        // ═══ Auto would be 16; explicit 32 adds 16 bytes of trailing padding.
         var layout = new MeshVertexLayout(32,
             Float32x2("POSITION", 0, 0),
             Float32x2("UV", 8, 1));
@@ -150,9 +153,9 @@ public sealed class MeshVertexLayoutTests
             new MeshVertexLayout(-8, Float32x2("POSITION", 0, 0)));
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Validation
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ELEMENT VALIDATION
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void Validate_DuplicateLocation_Throws()
@@ -195,14 +198,14 @@ public sealed class MeshVertexLayoutTests
                 new MeshVertexElement("   ", 2, MeshVertexElementFormat.Float32, 0, 0)));
     }
 
-    // ══════════════════════════════════════════════════════════════════════════
-    // Elements
-    // ══════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ELEMENTS PROPERTY BEHAVIOR
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void Elements_AreDefensiveCopy()
     {
-        // The input array cannot be used to mutate the layout after construction.
+        // ═══ The input array cannot be used to mutate the layout after construction.
         var el0 = Float32x2("POSITION", 0, 0);
         var el1 = Float32x2("UV", 8, 1);
         var layout = new MeshVertexLayout(el0, el1);

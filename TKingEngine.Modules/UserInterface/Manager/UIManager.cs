@@ -1,6 +1,7 @@
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Modules.UserInterface.Config;
 
 namespace TKingEngine.Modules.UserInterface.Manager;
@@ -26,12 +27,12 @@ internal sealed class UIManager : IUIManager
     public bool RequiresRenderDisposal => _overlayBackend is not null;
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // IOverlayFrameSource
+    // OVERLAY FRAME SOURCE
     // ════════════════════════════════════════════════════════════════════════════════
     public OverlayFrameSnapshot? CurrentFrame => Volatile.Read(ref _currentFrame);
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // IUIManager — configuration
+    // CONFIGURATION AND BINDINGS
     // ════════════════════════════════════════════════════════════════════════════════
     public bool IsEnabled => _config.Enabled;
 
@@ -74,7 +75,7 @@ internal sealed class UIManager : IUIManager
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // IRenderable
+    // OVERLAY RENDERING
     // ════════════════════════════════════════════════════════════════════════════════
     public void Render()
     {
@@ -100,12 +101,12 @@ internal sealed class UIManager : IUIManager
             _config.Scale,
             _config.GamePanelRows));
 
-        // A failed infrastructure frame never publishes partial draw data.
+        // ═══ A failed infrastructure frame never publishes partial draw data.
         Volatile.Write(ref _currentFrame, frame);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // IUIManager — disposal
+    // DISPOSAL
     // ════════════════════════════════════════════════════════════════════════════════
     public void DisposeRenderResources()
     {
@@ -115,8 +116,8 @@ internal sealed class UIManager : IUIManager
         if (RequiresRenderDisposal)
             _threading?.RequireRole(ThreadRole.Render);
 
-        // Mark disposed before releasing resources so that any concurrent
-        // Render() call (unexpected but defensive) is rejected immediately.
+        // ═══ Mark disposed before releasing resources so that any concurrent
+        // ═══ Render() call (unexpected but defensive) is rejected immediately.
         _disposed = true;
 
         try

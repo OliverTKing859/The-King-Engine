@@ -4,13 +4,14 @@ using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Internal.Configuration;
 
 using TKingEngine.Infrastructure.Cursor.Backend;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
+
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Cursor.Settings;
 using TKingEngine.Internal.Window;
@@ -19,8 +20,6 @@ using TKingEngine.Modules.Cursor.Device;
 using TKingEngine.Modules.Cursor.Facade;
 using TKingEngine.Modules.Cursor.Manager;
 using TKingEngine.Modules.Cursor.State;
-
-
 using TKingEngine.Modules.Cursor.Contracts;
 using TKingEngine.Modules.Window.Contracts;
 using TKingEngine.Modules.Input.Contracts;
@@ -204,7 +203,7 @@ namespace TKingEngine.Modules.Cursor
             );
 
             // ═══ Create internal device manager.
-            //     No concrete hardware device exists yet.
+            // ═══ No concrete hardware device exists yet.
             DeviceManager = new CursorDeviceManager(_logger);
         }
 
@@ -263,7 +262,7 @@ namespace TKingEngine.Modules.Cursor
             _input         = inputServices.Input;
 
             // ═══ Store backend services — resolver is created in Activate()
-            //     once input.InputContext is available
+            // ═══ once input.InputContext is available
             _cursorBackendServices = services.Get<ICursorBackendServices>();
 
             // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
@@ -368,7 +367,7 @@ namespace TKingEngine.Modules.Cursor
             _cursorBackend = resolver.Resolve(_cursorSettings);
 
             // ═══ Supply the concrete hardware device to the device manager.
-            //     CursorState remains completely unaware of the backend.
+            // ═══ CursorState remains completely unaware of the backend.
             DeviceManager.AttachDevice(_cursorBackend.GetDevice());
             _windowServices!.BindCursorPlatformHandlers(
                 State.ApplyPlatformMode,

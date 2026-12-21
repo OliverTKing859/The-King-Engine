@@ -1,5 +1,7 @@
 using TKingEngine.API.Core.Game;
+
 using TKingEngine.Modules.Configuration;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Configuration;
@@ -27,9 +29,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
             Directory.Delete(_testRoot, recursive: true);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // GAME CONFIG ONLY — no engine configuration present
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ GAME CONFIG ONLY — no engine configuration present.
 
     [Fact]
     public void GameConfig_LoadedFromGameRoot_WithoutEngineConfig()
@@ -48,8 +48,9 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // ENGINE AND GAME CONFIG SEPARATION — game overrides engine
+    // ENGINE AND GAME CONFIG SEPARATION
     // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Game overrides engine.
 
     [Fact]
     public void GameConfig_OverridesEngineDefaults_WhenBothPresent()
@@ -68,7 +69,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
         Assert.True(
             module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
 
-        // Game values override engine defaults; untouched engine values stay in effect.
+        // ═══ Game values override engine defaults; untouched engine values stay in effect.
         Assert.True(cfg!.TryGet("Window", "Width",  out long width));
         Assert.True(cfg!.TryGet("Window", "Height", out long height));
         Assert.Equal(1280L, width);
@@ -117,7 +118,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
         Assert.True(cfg!.TryGet("Graphics", "Backend", out string? backend));
         Assert.Equal("OpenGL", backend);
 
-        // The engine default file stays untouched.
+        // ═══ The engine default file stays untouched.
         Assert.Contains("Vulkan",
             File.ReadAllText(Path.Combine(engineRoot, "config", "EngineConfigDefault.toml")),
             StringComparison.Ordinal);
@@ -290,14 +291,15 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // ENGINE ASSET OUTPUT — engine configuration ships below the engine asset root
+    // ENGINE ASSET OUTPUT
     // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Engine configuration ships below the engine asset root.
 
     [Fact]
     public void EngineConfig_IsPresent_InEngineAssetOutputDirectory()
     {
-        // TKingEngine.Assets.csproj copies its options/ below engine-assets/options/ so a
-        // game's own options/ folder never collides with engine defaults.
+        // ═══ TKingEngine.Assets.csproj copies its options/ below engine-assets/options/ so a
+        // ═══ game's own options/ folder never collides with engine defaults.
         string outputDir     = AppContext.BaseDirectory;
         string engineOptions = Path.Combine(outputDir, "engine-assets", "options");
 
@@ -318,7 +320,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     [Fact]
     public void EngineConfig_ContainsExpectedDefaults()
     {
-        // Smoke-test that the engine configuration TOML file contains parseable values.
+        // ═══ Smoke-test that the engine configuration TOML file contains parseable values.
         string configFile = Path.Combine(
             AppContext.BaseDirectory,
             "engine-assets",
@@ -328,22 +330,22 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         if (!File.Exists(configFile))
         {
-            // If the file isn't present (isolated test run), skip gracefully.
+            // ═══ If the file isn't present (isolated test run), skip gracefully.
             return;
         }
 
         string content = File.ReadAllText(configFile);
-        // Provider and GPU API selection moved to boot/EngineBootDefault.toml.
-        // The runtime config file must NOT contain backend/provider keys any longer.
+        // ═══ Provider and GPU API selection moved to boot/EngineBootDefault.toml.
+        // ═══ The runtime config file must NOT contain backend/provider keys any longer.
         Assert.DoesNotContain("Backend", content, StringComparison.OrdinalIgnoreCase);
-        // Runtime config must still contain at least one runtime-controllable value.
+        // ═══ Runtime config must still contain at least one runtime-controllable value.
         Assert.Contains("Enable", content, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
     public void EngineBootDefault_ContainsExpectedProviders()
     {
-        // Smoke-test that the engine bootstrap TOML file contains the provider declarations.
+        // ═══ Smoke-test that the engine bootstrap TOML file contains the provider declarations.
         string bootFile = Path.Combine(
             AppContext.BaseDirectory,
             "engine-assets",
@@ -353,7 +355,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         if (!File.Exists(bootFile))
         {
-            // If the file isn't present (isolated test run), skip gracefully.
+            // ═══ If the file isn't present (isolated test run), skip gracefully.
             return;
         }
 
@@ -366,7 +368,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     [Fact]
     public void EngineConfig_DoesNotOwnGameSettings()
     {
-        // Game-facing keys must not live in engine defaults; CyA owns its camera settings.
+        // ═══ Game-facing keys must not live in engine defaults; CyA owns its camera settings.
         string settingsFile = Path.Combine(
             AppContext.BaseDirectory,
             "engine-assets",
@@ -384,8 +386,9 @@ public sealed class ConfigurationOwnershipTests : IDisposable
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // BOOT DIRECTORY — excluded from runtime configuration
+    // BOOT DIRECTORY
     // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Excluded from runtime configuration.
 
     [Fact]
     public void BootFiles_AreNotLoadedIntoRuntimeConfiguration()
@@ -393,7 +396,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
         string engineRoot = Path.Combine(_testRoot, "engine", "options");
         string gameRoot   = Path.Combine(_testRoot, "game",   "options");
 
-        // A runtime config value and a boot value both live under the engine root.
+        // ═══ A runtime config value and a boot value both live under the engine root.
         Write(Path.Combine(engineRoot, "config", "EngineConfigDefault.toml"),
             "[Input]\nEnableKeyboard = true\n");
         Write(Path.Combine(engineRoot, "boot", "EngineBootDefault.toml"),
@@ -405,11 +408,11 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         Assert.True(module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
 
-        // Runtime key from config/ must be present.
+        // ═══ Runtime key from config/ must be present.
         Assert.True(cfg!.TryGet("Input", "EnableKeyboard", out bool keyboard));
         Assert.True(keyboard);
 
-        // Bootstrap key from boot/ must NOT appear in the runtime configuration.
+        // ═══ Bootstrap key from boot/ must NOT appear in the runtime configuration.
         Assert.False(cfg.TryGet("Window", "Provider", out string? _),
             "Bootstrap 'Window.Provider' must not bleed into runtime configuration.");
         Assert.False(cfg.TryGet("Graphics", "GpuApi", out string? _),
@@ -424,7 +427,7 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         Write(Path.Combine(engineRoot, "config", "EngineConfigDefault.toml"),
             "[Input]\nEnableKeyboard = true\n");
-        // Game-side boot override must also be excluded from runtime.
+        // ═══ Game-side boot override must also be excluded from runtime.
         Write(Path.Combine(gameRoot, "boot", "EngineBootOverride.toml"),
             "[Graphics]\nGpuApi = \"OpenGL\"\n");
         Write(Path.Combine(gameRoot, "settings", "GameSettings.toml"),
@@ -436,11 +439,11 @@ public sealed class ConfigurationOwnershipTests : IDisposable
 
         Assert.True(module.Configuration.TryGet<IGameConfiguration>(out IGameConfiguration? cfg));
 
-        // Game-side runtime key must be present.
+        // ═══ Game-side runtime key must be present.
         Assert.True(cfg!.TryGet("world", "chunk_distance", out long dist));
         Assert.Equal(8L, dist);
 
-        // Boot-only key must not be in runtime config.
+        // ═══ Boot-only key must not be in runtime config.
         Assert.False(cfg.TryGet("Graphics", "GpuApi", out string? _),
             "Bootstrap 'Graphics.GpuApi' from game boot file must not appear in runtime config.");
     }

@@ -76,16 +76,15 @@ namespace TKingEngine.Modules.Input.State.Axis
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // FRAME MANAGEMENT (called by InputManager)
+        // FRAME MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Called by InputManager.
         /// <inheritdoc />
         public void CommitFrame() { }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame() { }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadAxis(
             GamepadAxis axis,

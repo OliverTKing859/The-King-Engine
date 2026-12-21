@@ -1,4 +1,5 @@
 using TKingEngine.Internal.Core.Frame;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -20,9 +21,7 @@ public sealed class FrameContextBenchmarks
     private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
         => _output.WriteLine($"{label}: {profile}");
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // FrameContext construction — happens every game tick
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ FrameContext construction — happens every game tick.
 
     [Fact]
     public void Bench_FrameContext_New()
@@ -42,9 +41,10 @@ public sealed class FrameContextBenchmarks
         Report("[new FrameContext { ... }]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // FrameContextSnapshot.Capture — Game-to-Render handoff every game tick
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // SNAPSHOT CAPTURE BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Game-to-Render handoff every game tick.
 
     [Fact]
     public void Bench_FrameContextSnapshot_Capture_Minimal()
@@ -67,7 +67,7 @@ public sealed class FrameContextBenchmarks
     [Fact]
     public void Bench_FrameContextSnapshot_Capture_WithMatrices()
     {
-        // Represents a typical in-flight frame with view/projection matrices set.
+        // ═══ Represents a typical in-flight frame with view/projection matrices set.
         var frame = new TKingEngine.Internal.Core.Frame.FrameContext
         {
             UpdateSequence = 42,
@@ -86,9 +86,7 @@ public sealed class FrameContextBenchmarks
         Report("[FrameContextSnapshot.Capture — with diagnostic fields]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // FrameContextSnapshot.CreateRenderContext — Render-thread frame context
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ FrameContextSnapshot.CreateRenderContext — Render-thread frame context.
 
     [Fact]
     public void Bench_FrameContextSnapshot_CreateRenderContext()

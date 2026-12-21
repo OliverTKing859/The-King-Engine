@@ -11,7 +11,7 @@ namespace TKingEngine.Neutral.Graphics.Presentation
         public abstract PresentationDescription Description { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // METHODS
+        // RESOURCE LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
         public abstract void Dispose();
     }

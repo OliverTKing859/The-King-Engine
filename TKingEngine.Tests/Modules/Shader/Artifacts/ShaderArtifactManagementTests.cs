@@ -3,10 +3,12 @@ using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
+
 using TKingEngine.Modules.Shader.Artifacts;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Source;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Artifacts;

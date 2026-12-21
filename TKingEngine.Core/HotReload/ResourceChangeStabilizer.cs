@@ -66,7 +66,7 @@ namespace TKingEngine.Core.HotReload
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // METHODS
+        // CHANGE OBSERVATION
         // ════════════════════════════════════════════════════════════════════════════════
         public void Observe(ResourceChange change)
         {
@@ -114,7 +114,7 @@ namespace TKingEngine.Core.HotReload
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPERS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private async Task StabilizeAsync(string key, PendingChange expected)
         {

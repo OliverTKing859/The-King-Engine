@@ -192,7 +192,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
             return (_state.Gamepad.CurrentGamepadButtons & mask) != 0;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a gamepad button transitioned to the pressed state
         ///     during the current frame.
@@ -206,7 +205,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
                 && (_state.Gamepad.PreviousGamepadButtons & mask) == 0;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔽 Determines whether a gamepad button transitioned to the released state
         ///     during the current frame.
@@ -231,7 +229,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
                 && IsDown((GamepadButton)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a gamepad input token was pressed during
         ///     the current frame.
@@ -243,7 +240,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
                 && IsPressed((GamepadButton)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔽 Determines whether a gamepad input token was released during
         ///     the current frame.
@@ -255,7 +251,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
                 && IsReleased((GamepadButton)token.Code);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a gamepad input token has remained held
         ///     for at least the configured long-press threshold.
@@ -265,7 +260,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
             => token.Device == InputDeviceType.Gamepad
             && GetHoldTime(token) >= InputConstants.LongPressThreshold;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚩 Determines whether a gamepad input token was detected as
         ///     double-pressed during the current frame.

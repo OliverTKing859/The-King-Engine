@@ -48,7 +48,7 @@ internal static class MicrobenchmarkHelper
     /// </param>
     public static long MeasureNanosecondsPerCall(Action action, int iterations = 10_000)
     {
-        // Warmup: trigger JIT compilation and static initializers.
+        // ═══ Warmup: trigger JIT compilation and static initializers.
         action();
         GC.Collect(2, GCCollectionMode.Forced, blocking: true);
         GC.WaitForPendingFinalizers();
@@ -71,7 +71,7 @@ internal static class MicrobenchmarkHelper
     /// <param name="iterations">Measurement iterations. Defaults to 10 000.</param>
     public static ExecutionProfile MeasureProfile(Action action, int iterations = 10_000)
     {
-        // Warmup: trigger JIT compilation and static initializers.
+        // ═══ Warmup: trigger JIT compilation and static initializers.
         action();
         GC.Collect(2, GCCollectionMode.Forced, blocking: true);
         GC.WaitForPendingFinalizers();

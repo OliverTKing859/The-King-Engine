@@ -1,8 +1,11 @@
 using TKingEngine.Composition.Module.Dependency;
+
 using TKingEngine.API.Core.Game;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Services;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Composition;

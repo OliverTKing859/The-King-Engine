@@ -367,9 +367,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         /// <returns>🎨 The selected surface format.</returns>
         private static SurfaceFormatKHR ChooseSurfaceFormat(SurfaceFormatKHR[] formats)
         {
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 1 — Ideal format (standard modern swapchain)
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 1 — Ideal format (standard modern swapchain).
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -380,9 +378,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 }
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 2 — Alternative SRGB formats
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 2 — Alternative SRGB formats.
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -392,9 +388,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 }
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 3 — Fallback: just pick first available format
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 3 — Fallback: just pick first available format.
             return formats[0];
         }
 
@@ -413,7 +407,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         /// <returns>🎨 The selected HDR or fallback surface format.</returns>
         private static SurfaceFormatKHR ChooseSurfaceFormatWithHDR(SurfaceFormatKHR[] formats)
         {
-            // HDR candidate (future-proof)
+            // ═══ HDR candidate (future-proof)
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -424,7 +418,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 }
             }
 
-            // fallback to SDR pipeline
+            // ═══ fallback to SDR pipeline
             return ChooseSurfaceFormat(formats);
         }
 
@@ -453,27 +447,21 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 return PresentModeKHR.FifoKhr;
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 1 — Tearing-capable low-latency presentation
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 1 — Tearing-capable low-latency presentation.
             for (int i = 0; i < modes.Length; i++)
             {
                 if (modes[i] == PresentModeKHR.ImmediateKhr)
                     return modes[i];
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 2 — Low-latency synchronized fallback
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 2 — Low-latency synchronized fallback.
             for (int i = 0; i < modes.Length; i++)
             {
                 if (modes[i] == PresentModeKHR.MailboxKhr)
                     return modes[i];
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 3 — Guaranteed Vulkan baseline
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 3 — Guaranteed Vulkan baseline.
             return PresentModeKHR.FifoKhr;
         }
 
@@ -799,37 +787,36 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         // 🧠 ARCHITECTURE — GPU RESOURCE NODE SYSTEM (TODO)
         // ════════════════════════════════════════════════════════════════════════════════
         //
-        // CURRENT STATE:
-        // - Swapchain acts as a combined resource container
-        // - RenderPass + Framebuffer are tightly coupled to swapchain
-        // - Manager orchestrates lifecycle externally
+        // ═══ CURRENT STATE:
+        // ═══ - Swapchain acts as a combined resource container
+        // ═══ - RenderPass + Framebuffer are tightly coupled to swapchain
+        // ═══ - Manager orchestrates lifecycle externally
         //
-        // TARGET STATE (FUTURE REFACTOR):
+        // ═══ TARGET STATE (FUTURE REFACTOR):
         //
-        // 👉 Swapchain becomes a full GPU Resource Node
-        //    - Owns VkSwapchainKHR
-        //    - Owns ImageViews
-        //    - Owns RenderPass (format-driven)
-        //    - Owns Framebuffers (image-driven)
+        // ═══ 👉 Swapchain becomes a full GPU Resource Node
+        // ═══ - Owns VkSwapchainKHR
+        // ═══ - Owns ImageViews
+        // ═══ - Owns RenderPass (format-driven)
+        // ═══ - Owns Framebuffers (image-driven)
         //
-        // 👉 RenderPass becomes format-driven immutable node
-        //    - Created from SwapchainFormat
-        //    - No external lifecycle control
+        // ═══ 👉 RenderPass becomes format-driven immutable node
+        // ═══ - Created from SwapchainFormat
+        // ═══ - No external lifecycle control
         //
-        // 👉 Framebuffer becomes image-bound node
-        //    - Recreated only when image set changes
+        // ═══ 👉 Framebuffer becomes image-bound node
+        // ═══ - Recreated only when image set changes
         //
-        // 👉 Manager becomes pure orchestration layer
-        //    - Only triggers Rebuild() / Destroy()
-        //    - No direct GPU resource construction
+        // ═══ 👉 Manager becomes pure orchestration layer
+        // ═══ - Only triggers Rebuild() / Destroy()
+        // ═══ - No direct GPU resource construction
         //
-        // 👉 Future extensions:
-        //    - DepthBufferNode (per swapchain extent)
-        //    - MSAAResolveNode
-        //    - RenderGraph integration
-        //    - Multi-swapchain support (multi-window)
-        //    - Frame-in-flight dependency graph
+        // ═══ 👉 Future extensions:
+        // ═══ - DepthBufferNode (per swapchain extent)
+        // ═══ - MSAAResolveNode
+        // ═══ - RenderGraph integration
+        // ═══ - Multi-swapchain support (multi-window)
+        // ═══ - Frame-in-flight dependency graph
         //
-        // ════════════════════════════════════════════════════════════════════════════════
     }
 }

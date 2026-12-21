@@ -3,6 +3,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Assets;
 
 using TKingEngine.Internal.Assets;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
@@ -10,7 +11,6 @@ using TKingEngine.Modules.Assets.Facade;
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Assets.Manager;
 using TKingEngine.Modules.Assets.Registry;
-
 using TKingEngine.Modules.Assets.Contracts;
 using TKingEngine.Modules.Texture.Contracts;
 
@@ -149,8 +149,8 @@ namespace TKingEngine.Modules.Assets
 
             var assetLoader = new AssetLoader(_logger);
 
-            // Discover the engine asset root from the application binary's directory hierarchy.
-            // Engine assets are packaged in an 'engine-assets/' directory alongside the binary.
+            // ═══ Discover the engine asset root from the application binary's directory hierarchy.
+            // ═══ Engine assets are packaged in an 'engine-assets/' directory alongside the binary.
             string? engineRoot = DiscoverEngineAssetRoot();
             if (engineRoot is not null)
             {

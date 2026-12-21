@@ -1,4 +1,5 @@
 using TKingEngine.Core.Module.Lifecycle;
+
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace TKingEngine.Core.Module
@@ -60,34 +61,29 @@ namespace TKingEngine.Core.Module
 
         void RegisterRenderInitializable(IInitializable system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers a system for the pre-update phase executed before main logic.
         /// </summary>
         /// <param name="system">🕰️ <i>System instance participating in the pre-update tick (<see cref="IPreTickable"/>).</i></param>
         void RegisterPreUpdate(IPreTickable system);
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers a lifecycle participant for the variable frame update phase.
         /// </summary>
         /// <param name="system">🔄 <i>System instance participating in the frame update tick (<see cref="ITickable"/>).</i></param>
         void RegisterUpdate(ITickable system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers a system for the fixed-time accumulator update phase.
         /// </summary>
         /// <param name="system">⏱️ <i>System instance participating in the deterministic fixed tick (<see cref="IFixedTickable"/>).</i></param>
         void RegisterFixedUpdate(IFixedTickable system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers a system for the post-update phase executed after main logic.
         /// </summary>
         /// <param name="system">🕰️ <i>System instance participating in the post-update tick (<see cref="IPostTickable"/>).</i></param>
         void RegisterPostUpdate(IPostTickable system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📜 Registers a system for the rendering phase executed during frame generation.
         /// </summary>

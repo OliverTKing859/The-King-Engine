@@ -8,7 +8,9 @@ using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
+
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Modules.Graphics.Contracts;
 
 namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
@@ -46,7 +48,7 @@ internal sealed class StubGraphicsManager : IGraphicsManager
     public void Resize(GraphicsExtent2D extent) { }
     public void RequestPipelineInvalidation(string vertexShaderLogicalPath) { }
 
-    // ── Nested stubs ──────────────────────────────────────────────────────
+    // ═══ Nested stubs
 
     private sealed class StubDevice : GraphicsDevice
     {

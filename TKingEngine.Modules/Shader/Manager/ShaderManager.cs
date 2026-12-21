@@ -3,7 +3,7 @@ using TKingEngine.Modules.Shader.Asset;
 namespace TKingEngine.Modules.Shader.Manager
 {
     /// <summary>
-    ///     Blueprint für zukünftige Runtime-Verantwortungen des Shader-Subsystems.
+    ///     Blueprint for future runtime responsibilities of the shader subsystem.
     /// </summary>
     internal sealed class ShaderManager : IShaderManager
     {

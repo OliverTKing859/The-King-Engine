@@ -224,9 +224,9 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         private void OnWindowLoad()
         {
-            // Silk.NET may expose its placeholder size before the native window
-            // has completed loading. Refresh the client extent at the real load
-            // boundary before the engine captures its initial baseline.
+            // ═══ Silk.NET may expose its placeholder size before the native window
+            // ═══ has completed loading. Refresh the client extent at the real load
+            // ═══ boundary before the engine captures its initial baseline.
             _size         = _window.Size.ToAbstraction();
             _inputContext = new SilkNetWindowInputContext(_window.CreateInput());
 
@@ -283,10 +283,10 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
 
             if (_inputContext is SilkNetWindowInputContext)
             {
-                // IInputContext is owned by the Silk.NET IWindow and disposed automatically
-                // via _window.Dispose() below. Calling Native.Dispose() here while the window
-                // is already in a closing/invalid state triggers ExecutionEngineException in
-                // native code.
+                // ═══ IInputContext is owned by the Silk.NET IWindow and disposed automatically
+                // ═══ via _window.Dispose() below. Calling Native.Dispose() here while the window
+                // ═══ is already in a closing/invalid state triggers ExecutionEngineException in
+                // ═══ native code.
             }
 
             _inputContext = null;

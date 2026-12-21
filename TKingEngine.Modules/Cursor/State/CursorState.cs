@@ -176,7 +176,6 @@ namespace TKingEngine.Modules.Cursor.State
         public void ApplyPlatformPosition(Vec2F<double> position)
             => _deviceControl.ConstrainPosition(position);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         /// <returns>The active <see cref="CursorMode"/> value.</returns>
         public CursorMode GetCursorMode()

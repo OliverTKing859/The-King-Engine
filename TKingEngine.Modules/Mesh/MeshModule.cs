@@ -3,20 +3,24 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
 
 using TKingEngine.Internal.Mesh.Data;
+
 using TKingEngine.Modules.Graphics.Contracts;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Neutral.Graphics.Binding.Buffer;
+
 using TKingEngine.Modules.Mesh.Facade;
 using TKingEngine.Modules.Mesh.Manager;
-
 using TKingEngine.Modules.Mesh.Contracts;
 
 namespace TKingEngine.Modules.Mesh
 {
     /// <summary>
-    ///     Integriert das Mesh-Subsystem in die Root-Komposition und verbindet Mesh-Fassade, Manager und GraphicsDevice.
+    ///     Integrates the mesh subsystem into the root composition and connects the mesh facade, manager, and graphics device.
     /// </summary>
     internal sealed class MeshModule : IModule, IMeshContract, IMeshRenderDataProvider
     {
@@ -93,7 +97,7 @@ namespace TKingEngine.Modules.Mesh
 
         public void Shutdown()
         {
-            // Mesh runtime work is owned by the Render runtime, stopped before this phase.
+            // ═══ Mesh runtime work is owned by the Render runtime, stopped before this phase.
         }
 
         public void Disposed()

@@ -1,4 +1,5 @@
 using TKingEngine.Modules.Graphics.Facade;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Graphics;

@@ -72,7 +72,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             W = w;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec4F{T}"/> struct from a 3D vector and an explicit W component.
         /// </summary>
@@ -95,7 +94,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector with all components set to one.</summary>
         public static Vec4F<T> One
             => new(
@@ -105,7 +103,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.One
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets the unit vector pointing along the X-axis.</summary>
         public static Vec4F<T> UnitX
             => new(
@@ -115,7 +112,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets the unit vector pointing along the Y-axis.</summary>
         public static Vec4F<T> UnitY
             => new(
@@ -125,7 +121,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets the unit vector pointing along the Z-axis.</summary>
         public static Vec4F<T> UnitZ
             => new(
@@ -135,7 +130,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Zero
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🧭 Gets the unit vector pointing along the W-axis.</summary>
         public static Vec4F<T> UnitW
             => new(
@@ -173,7 +167,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 W + other.W
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Calculates the component-wise difference between this vector and another.
         /// </summary>
@@ -188,7 +181,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 W - other.W
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Scales each component of this vector by a scalar factor.
         /// </summary>
@@ -203,7 +195,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 W * scalar
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Negates each component of this vector.
         /// </summary>
@@ -217,7 +208,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 -W
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Returns a vector containing the component-wise absolute values.
         /// </summary>
@@ -231,9 +221,9 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Abs(W)
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRODUCTS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Computes the dot product of this vector and another.
         /// </summary>
@@ -246,9 +236,9 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
              + Z * other.Z
              + W * other.W;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LENGTH / NORMALIZATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Computes the squared magnitude of the vector.
         /// </summary>
@@ -263,7 +253,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
              + Z * Z
              + W * W;
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Computes the magnitude (length) of the vector.
         /// </summary>
@@ -281,7 +270,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             return T.CreateChecked(System.Math.Sqrt(lengthSquared));
         }
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Calculates a unit-length vector pointing in the same direction.
         /// </summary>
@@ -305,9 +293,9 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DISTANCE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Computes the Euclidean distance to another vector.
         /// </summary>
@@ -317,7 +305,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
         public T Distance(Vec4F<T> other)
             => Sub(other).Length();
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Computes the squared Euclidean distance to another vector.
         /// </summary>
@@ -327,9 +314,9 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
         public T DistanceSquared(Vec4F<T> other)
             => Sub(other).LengthSquared();
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERPOLATION / UTILITY
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Linearly interpolates between two vectors based on an interpolant factor.
         /// </summary>
@@ -350,7 +337,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 a.W + (b.W - a.W) * t
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Reflects this vector off a surface defined by the specified normal vector.
         /// </summary>
@@ -373,7 +359,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             );
         }
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Clamps each vector component between corresponding minimum and maximum bounds.
         /// </summary>
@@ -392,7 +377,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Clamp(W, min.W, max.W)
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Computes the component-wise minimum of two vectors.
         /// </summary>
@@ -411,7 +395,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Min(a.W, b.W)
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Computes the component-wise maximum of two vectors.
         /// </summary>
@@ -430,9 +413,9 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Max(a.W, b.W)
         );
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Adds two vector instances component-wise.</summary>
         /// <param name="a">First vector operand.</param>
         /// <param name="b">Second vector operand.</param>
@@ -442,7 +425,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             +(Vec4F<T> a, Vec4F<T> b)
             => a.Add(b);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🔄 Subtracts the second vector operand from the first component-wise.</summary>
         /// <param name="a">Minuend vector operand.</param>
         /// <param name="b">Subtrahend vector operand.</param>
@@ -452,7 +434,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             -(Vec4F<T> a, Vec4F<T> b)
             => a.Sub(b);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🔄 Negates all components of a vector instance.</summary>
         /// <param name="a">Target vector operand.</param>
         /// <returns>🔄 Negated vector result.</returns>
@@ -461,7 +442,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             -(Vec4F<T> a)
             => a.Negate();
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
         /// <param name="a">Vector operand.</param>
         /// <param name="scalar">Scalar operand.</param>
@@ -471,7 +451,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             *(Vec4F<T> a, T scalar)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
         /// <param name="scalar">Scalar operand.</param>
         /// <param name="a">Vector operand.</param>
@@ -481,7 +460,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             *(T scalar, Vec4F<T> a)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🔄 Divides vector components by a scalar factor.</summary>
         /// <param name="a">Vector dividend.</param>
         /// <param name="scalar">Scalar divisor.</param>
@@ -496,7 +474,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 a.W / scalar
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise equality between two vector instances.</summary>
         /// <param name="a">First vector to compare.</param>
         /// <param name="b">Second vector to compare.</param>
@@ -506,7 +483,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             ==(Vec4F<T> a, Vec4F<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise inequality between two vector instances.</summary>
         /// <param name="a">First vector to compare.</param>
         /// <param name="b">Second vector to compare.</param>
@@ -516,9 +492,9 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             !=(Vec4F<T> a, Vec4F<T> b)
             => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates equality against another vector of the same numeric component type.</summary>
         /// <param name="other">Target vector instance to compare.</param>
         /// <returns>🚩 True if X, Y, Z, and W components match; otherwise false.</returns>
@@ -529,13 +505,11 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             && T.Abs(Z - other.Z) <= MathConstants<T>.Epsilon
             && T.Abs(W - other.W) <= MathConstants<T>.Epsilon;
 
-        // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Vec4F<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
@@ -545,7 +519,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 W
         );
 
-        // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"({X}, {Y}, {Z}, {W})";

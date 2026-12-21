@@ -1,5 +1,7 @@
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Internal.Core.Threading;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -22,7 +24,7 @@ public sealed class EnterRoleBenchmarks : IDisposable
         _output = output;
         _threading = new EngineThreadingContext();
         _threading.Start();
-        // Establish Platform affinity on this thread before benchmarking.
+        // ═══ Establish Platform affinity on this thread before benchmarking.
         using (_threading.EnterRole(ThreadRole.Platform)) { }
     }
 
@@ -31,14 +33,15 @@ public sealed class EnterRoleBenchmarks : IDisposable
     private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
         => _output.WriteLine($"{label}: {profile}");
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Non-nested EnterRole + Dispose — most common per-callback path
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // NON-NESTED ROLE SCOPES BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Most common per-callback path.
 
     [Fact]
     public void Bench_EnterRole_Platform_Dispose()
     {
-        // Prime: establish Platform owner on this thread.
+        // ═══ Prime: establish Platform owner on this thread.
         using (_threading.EnterRole(ThreadRole.Platform)) { }
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
@@ -62,9 +65,7 @@ public sealed class EnterRoleBenchmarks : IDisposable
         Report("[EnterRole(Game) + Dispose — non-nested]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Nested role scopes — game callback inside platform callback
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Nested role scopes — game callback inside platform callback.
 
     [Fact]
     public void Bench_EnterRole_Nested_Platform_Game()
@@ -81,9 +82,10 @@ public sealed class EnterRoleBenchmarks : IDisposable
         Report("[EnterRole(Platform) → EnterRole(Game) nested]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // RequireRole — validation call in hot paths
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // REQUIRE ROLE BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Validation call in hot paths.
 
     [Fact]
     public void Bench_RequireRole_Platform_WhenRoleActive()
@@ -107,14 +109,12 @@ public sealed class EnterRoleBenchmarks : IDisposable
         Report("[RequireRole(Game) — role active, success path]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // IsRoleOwnerThread — read-only affinity check used in render guards
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ IsRoleOwnerThread — read-only affinity check used in render guards.
 
     [Fact]
     public void Bench_IsRoleOwnerThread_Platform_WhenOwner()
     {
-        // Establishes Platform ownership.
+        // ═══ Establishes Platform ownership.
         using (_threading.EnterRole(ThreadRole.Platform)) { }
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
@@ -123,9 +123,10 @@ public sealed class EnterRoleBenchmarks : IDisposable
         Report("[IsRoleOwnerThread(Platform) — current thread is owner]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // CurrentRole property — ThreadStatic frame check
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CURRENT ROLE PROPERTY BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ ThreadStatic frame check.
 
     [Fact]
     public void Bench_CurrentRole_WhenNoRoleActive()

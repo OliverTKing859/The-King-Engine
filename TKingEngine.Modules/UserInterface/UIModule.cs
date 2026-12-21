@@ -2,7 +2,6 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.UI;
 
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
@@ -12,7 +11,6 @@ using TKingEngine.Internal.Core.Diagnostics;
 
 using TKingEngine.Modules.UserInterface.Facade;
 using TKingEngine.Modules.UserInterface.Manager;
-
 using TKingEngine.Modules.UserInterface.Contracts;
 
 namespace TKingEngine.Modules.UserInterface;
@@ -32,9 +30,7 @@ internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract,
     // ════════════════════════════════════════════════════════════════════════════════
     public string Name => "UI";
 
-    public void RegisterBackendServices(IServiceRegistry services)
-        => services.Register<IOverlayBackendFactory>(new TKingEngine.Infrastructure.ImGui.ImGuiOverlayBackendFactory());
-        public IReadOnlyCollection<string> Dependencies { get; } = [];
+    public IReadOnlyCollection<string> Dependencies { get; } = [];
     public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
         => Manager is not null && Manager.RequiresRenderDisposal
             ? TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Render
@@ -53,6 +49,12 @@ internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract,
         ArgumentNullException.ThrowIfNull(logger);
         this._logger = logger;
     }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // SERVICE REGISTRATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<IOverlayBackendFactory>(new TKingEngine.Infrastructure.ImGui.ImGuiOverlayBackendFactory());
 
     // ════════════════════════════════════════════════════════════════════════════════
     // LIFECYCLE
@@ -94,7 +96,7 @@ internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract,
 
     public void Shutdown()
     {
-        // The ImGui context is render-thread owned and disposed at the render boundary.
+        // ═══ The ImGui context is render-thread owned and disposed at the render boundary.
     }
 
     public void Disposed()
@@ -106,5 +108,8 @@ internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract,
         _logger.Info(LogCategory, LogContext, "Dispose completed");
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONTRACT SURFACE
+    // ════════════════════════════════════════════════════════════════════════════════
     IUI IUIContract.UI => UI;
 }

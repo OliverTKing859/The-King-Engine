@@ -22,9 +22,9 @@ namespace TKingEngine.Infrastructure.Cursor.Backend
     /// </remarks>
     public interface ICursorBackend : ICursorConfinementCapability
     {
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖱️ Provides the platform-specific cursor device instance managed by this backend.
         /// </summary>

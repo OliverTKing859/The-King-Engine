@@ -1,4 +1,5 @@
 using TKingEngine.Internal.Core.Diagnostics;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -21,9 +22,10 @@ public sealed class DiagnosticsStoreBenchmarks
     private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
         => _output.WriteLine($"{label}: {profile}");
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // EngineDiagnosticsStore — isolated store (no Sink overhead)
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DIAGNOSTICS STORE PUBLISH BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Isolated store (no Sink overhead).
 
     [Fact]
     public void Bench_DiagnosticsStore_PublishRender()
@@ -61,9 +63,10 @@ public sealed class DiagnosticsStoreBenchmarks
         Report("[DiagnosticsStore.PublishPlatform]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // EngineDiagnosticsSink — covers the PublishRenderSchedule merge path
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DIAGNOSTICS SINK PUBLISH BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Covers the PublishRenderSchedule merge path.
 
     [Fact]
     public void Bench_DiagnosticsSink_PublishRender()
@@ -101,7 +104,7 @@ public sealed class DiagnosticsStoreBenchmarks
     [Fact]
     public void Bench_DiagnosticsSink_PublishRenderSchedule()
     {
-        // Prime the sink so PublishRenderSchedule has an existing snapshot to merge.
+        // ═══ Prime the sink so PublishRenderSchedule has an existing snapshot to merge.
         var sink = new EngineDiagnosticsSink();
         sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN);
 
@@ -111,14 +114,12 @@ public sealed class DiagnosticsStoreBenchmarks
         Report("[DiagnosticsSink.PublishRenderSchedule]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Snapshot read — consumer path
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Snapshot read — consumer path.
 
     [Fact]
     public void Bench_DiagnosticsSink_SnapshotRead()
     {
-        // Measures the Volatile.Read path consumed by the UI / overlay.
+        // ═══ Measures the Volatile.Read path consumed by the UI / overlay.
         var sink = new EngineDiagnosticsSink();
         sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN);
 

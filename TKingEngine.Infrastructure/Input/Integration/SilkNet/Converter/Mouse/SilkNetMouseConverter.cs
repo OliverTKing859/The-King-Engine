@@ -1,4 +1,5 @@
 ﻿using System.Collections.Frozen;
+
 using TKingEngine.Infrastructure.Input.Backend.Converter.Helper;
 using EngineMouseButton = TKingEngine.API.Module.Input.Mapping.Mouse.MouseButton;
 
@@ -46,9 +47,9 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Mouse
         internal static bool TryConvert(SilkMouseButton button, out EngineMouseButton value)
             => Map.TryGetValue(button, out value);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MAPPING SOURCE
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🗺️ Provides the defined mappings between Silk.NET mouse buttons
         ///     and engine <see cref="EngineMouseButton"/> values.

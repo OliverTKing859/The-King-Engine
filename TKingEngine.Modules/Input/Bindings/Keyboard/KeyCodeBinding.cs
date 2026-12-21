@@ -93,22 +93,18 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         public override bool IsHeld(IInputAnalyzer analyzer)
             => analyzer.IsComboHeld(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsPressed(IInputAnalyzer analyzer)
             => analyzer.IsComboPressed(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(IInputAnalyzer analyzer)
             => analyzer.IsComboReleased(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsDoublePressed(IInputAnalyzer analyzer)
             => analyzer.IsComboDoublePressed(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsLongPressed(IInputAnalyzer analyzer)
             => analyzer.IsComboLongPressed(Chord);

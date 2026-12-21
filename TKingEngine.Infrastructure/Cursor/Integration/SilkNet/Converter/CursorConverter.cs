@@ -28,9 +28,9 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter
     /// </remarks>
     internal static class CursorConverter
     {
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // ENGINE → SILK.NET
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🗺️ Converts an engine cursor mode into the closest supported <see cref="SilkNetCursorMode"/>.</summary>
         /// <param name="CursorMode">🗺️ <i>Engine-defined cursor mode to convert.</i></param>
         /// <returns>The corresponding <see cref="SilkNetCursorMode"/> representation.</returns>

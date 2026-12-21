@@ -1,5 +1,7 @@
 using TKingEngine.Internal.Core.Diagnostics;
+
 using TKingEngine.Modules.UserInterface.Manager;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Core.Diagnostics;
@@ -17,7 +19,7 @@ public sealed class EngineDiagnosticsAbstractionTests
     [Fact]
     public void IEngineDiagnosticsSink_ExposesSnapshotProperty()
     {
-        // The Snapshot property must be on the interface, not just on the concrete class.
+        // ═══ The Snapshot property must be on the interface, not just on the concrete class.
         IEngineDiagnosticsSink sink = new EngineDiagnosticsSink();
 
         EngineDiagnosticsSnapshot snapshot = sink.Snapshot;
@@ -47,24 +49,24 @@ public sealed class EngineDiagnosticsAbstractionTests
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // UIManager ACCEPTS INTERFACE, NOT CONCRETE CLASS
+    // UI MANAGER DIAGNOSTICS SINK BINDING
     // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void UIManager_BindDiagnosticsSink_AcceptsInterfaceImplementation()
     {
-        // Arrange: stub implementing only the interface.
+        // ═══ Arrange: stub implementing only the interface.
         var manager = new UIManager();
         IEngineDiagnosticsSink stub = new StubDiagnosticsSink();
 
-        // Act + Assert: must not throw.
+        // ═══ Act + Assert: must not throw.
         manager.BindDiagnosticsSink(stub);
     }
 
     [Fact]
     public void UIManager_BindDiagnosticsSink_AcceptsConcreteEngineDiagnosticsSink()
     {
-        // The concrete class must still be accepted (it implements the interface).
+        // ═══ The concrete class must still be accepted (it implements the interface).
         var manager  = new UIManager();
         var concrete = new EngineDiagnosticsSink();
 

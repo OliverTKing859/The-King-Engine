@@ -1,9 +1,12 @@
 ﻿using Silk.NET.Input;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Gamepad;
+
 using TKingEngine.Internal.Input.Sink;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
@@ -182,7 +185,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override void UnregisterEvents()
         {
@@ -349,7 +351,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
             sink.OnGamepadButtonDown(buttonCode);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Handles a native digital gamepad button release event and forwards the converted button action to the input sink.</summary>
         private void OnButtonUp(
             IGamepad gamepad,

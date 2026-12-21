@@ -2,6 +2,7 @@
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Input;
+
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;
 
@@ -62,7 +63,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
             var silkNetWindowContext = (SilkNetWindowInputContext)windowInputContext;
 
             // ═══ Infrastructure seam: cast the abstract window input context
-            //     to the native Silk.NET IInputContext.
+            // ═══ to the native Silk.NET IInputContext.
             Native = silkNetWindowContext.Native;
             Config = deviceConfig;
         }

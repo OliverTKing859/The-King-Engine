@@ -23,7 +23,7 @@ internal sealed class ConfigState
     public int RegisteredConfigurationCount { get; private set; }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // METHODS
+    // LIFECYCLE STATE TRACKING
     // ════════════════════════════════════════════════════════════════════════════════
     internal void SetRegisteredConfigurationCount(int count)
     {

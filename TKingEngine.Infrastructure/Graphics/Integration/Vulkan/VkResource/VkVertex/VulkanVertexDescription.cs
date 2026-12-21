@@ -59,73 +59,73 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVe
         private static Format ToVulkanFormat(MeshVertexElement element)
             => (element.Format, element.ComponentCount) switch
             {
-                // ── Float32 ─────────────────────────────────────────────────────
+                // ═══ Float32
                 (MeshVertexElementFormat.Float32, 1) => Format.R32Sfloat,
                 (MeshVertexElementFormat.Float32, 2) => Format.R32G32Sfloat,
                 (MeshVertexElementFormat.Float32, 3) => Format.R32G32B32Sfloat,
                 (MeshVertexElementFormat.Float32, 4) => Format.R32G32B32A32Sfloat,
 
-                // ── UInt32 ──────────────────────────────────────────────────────
+                // ═══ UInt32
                 (MeshVertexElementFormat.UInt32, 1) => Format.R32Uint,
                 (MeshVertexElementFormat.UInt32, 2) => Format.R32G32Uint,
                 (MeshVertexElementFormat.UInt32, 3) => Format.R32G32B32Uint,
                 (MeshVertexElementFormat.UInt32, 4) => Format.R32G32B32A32Uint,
 
-                // ── Int32 ───────────────────────────────────────────────────────
+                // ═══ Int32
                 (MeshVertexElementFormat.Int32, 1) => Format.R32Sint,
                 (MeshVertexElementFormat.Int32, 2) => Format.R32G32Sint,
                 (MeshVertexElementFormat.Int32, 3) => Format.R32G32B32Sint,
                 (MeshVertexElementFormat.Int32, 4) => Format.R32G32B32A32Sint,
 
-                // ── Float16 ─────────────────────────────────────────────────────
+                // ═══ Float16
                 (MeshVertexElementFormat.Float16, 1) => Format.R16Sfloat,
                 (MeshVertexElementFormat.Float16, 2) => Format.R16G16Sfloat,
                 (MeshVertexElementFormat.Float16, 3) => Format.R16G16B16Sfloat,
                 (MeshVertexElementFormat.Float16, 4) => Format.R16G16B16A16Sfloat,
 
-                // ── UInt16 ──────────────────────────────────────────────────────
+                // ═══ UInt16
                 (MeshVertexElementFormat.UInt16, 1) => Format.R16Uint,
                 (MeshVertexElementFormat.UInt16, 2) => Format.R16G16Uint,
                 (MeshVertexElementFormat.UInt16, 3) => Format.R16G16B16Uint,
                 (MeshVertexElementFormat.UInt16, 4) => Format.R16G16B16A16Uint,
 
-                // ── Int16 ───────────────────────────────────────────────────────
+                // ═══ Int16
                 (MeshVertexElementFormat.Int16, 1) => Format.R16Sint,
                 (MeshVertexElementFormat.Int16, 2) => Format.R16G16Sint,
                 (MeshVertexElementFormat.Int16, 3) => Format.R16G16B16Sint,
                 (MeshVertexElementFormat.Int16, 4) => Format.R16G16B16A16Sint,
 
-                // ── UInt16Normalized ────────────────────────────────────────────
+                // ═══ UInt16Normalized
                 (MeshVertexElementFormat.UInt16Normalized, 1) => Format.R16Unorm,
                 (MeshVertexElementFormat.UInt16Normalized, 2) => Format.R16G16Unorm,
                 (MeshVertexElementFormat.UInt16Normalized, 3) => Format.R16G16B16Unorm,
                 (MeshVertexElementFormat.UInt16Normalized, 4) => Format.R16G16B16A16Unorm,
 
-                // ── Int16Normalized ─────────────────────────────────────────────
+                // ═══ Int16Normalized
                 (MeshVertexElementFormat.Int16Normalized, 1) => Format.R16SNorm,
                 (MeshVertexElementFormat.Int16Normalized, 2) => Format.R16G16SNorm,
                 (MeshVertexElementFormat.Int16Normalized, 3) => Format.R16G16B16SNorm,
                 (MeshVertexElementFormat.Int16Normalized, 4) => Format.R16G16B16A16SNorm,
 
-                // ── UInt8 ───────────────────────────────────────────────────────
+                // ═══ UInt8
                 (MeshVertexElementFormat.UInt8, 1) => Format.R8Uint,
                 (MeshVertexElementFormat.UInt8, 2) => Format.R8G8Uint,
                 (MeshVertexElementFormat.UInt8, 3) => Format.R8G8B8Uint,
                 (MeshVertexElementFormat.UInt8, 4) => Format.R8G8B8A8Uint,
 
-                // ── Int8 ────────────────────────────────────────────────────────
+                // ═══ Int8
                 (MeshVertexElementFormat.Int8, 1) => Format.R8Sint,
                 (MeshVertexElementFormat.Int8, 2) => Format.R8G8Sint,
                 (MeshVertexElementFormat.Int8, 3) => Format.R8G8B8Sint,
                 (MeshVertexElementFormat.Int8, 4) => Format.R8G8B8A8Sint,
 
-                // ── UInt8Normalized ─────────────────────────────────────────────
+                // ═══ UInt8Normalized
                 (MeshVertexElementFormat.UInt8Normalized, 1) => Format.R8Unorm,
                 (MeshVertexElementFormat.UInt8Normalized, 2) => Format.R8G8Unorm,
                 (MeshVertexElementFormat.UInt8Normalized, 3) => Format.R8G8B8Unorm,
                 (MeshVertexElementFormat.UInt8Normalized, 4) => Format.R8G8B8A8Unorm,
 
-                // ── Int8Normalized ──────────────────────────────────────────────
+                // ═══ Int8Normalized
                 (MeshVertexElementFormat.Int8Normalized, 1) => Format.R8SNorm,
                 (MeshVertexElementFormat.Int8Normalized, 2) => Format.R8G8SNorm,
                 (MeshVertexElementFormat.Int8Normalized, 3) => Format.R8G8B8SNorm,

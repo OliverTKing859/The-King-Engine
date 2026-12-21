@@ -1,7 +1,10 @@
 using System.Reflection;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Modules.Configuration;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Architecture;

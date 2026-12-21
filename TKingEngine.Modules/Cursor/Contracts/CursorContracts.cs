@@ -1,4 +1,5 @@
 using TKingEngine.API.Module.Cursor;
+
 using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Modules.Cursor.Contracts;

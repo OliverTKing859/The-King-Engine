@@ -1,7 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
+
 using TKingEngine.Infrastructure.Logger;
+
 using Xunit;
 using Xunit.Abstractions;
 
@@ -24,14 +26,14 @@ public sealed class LoggerBenchmarks
     private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
         => _output.WriteLine($"{label}: {profile}");
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // IsEnabled — level filter paths
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // LOGGER ISENABLED LEVEL FILTER BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public void Bench_IsEnabled_Trace_WhenMinLevelIsInfo()
     {
-        // Fast path: level < MinimumLevel → early return before ToCategoryString.
+        // ═══ Fast path: level < MinimumLevel → early return before ToCategoryString.
         var logger  = new NullLogger { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
 
@@ -44,7 +46,7 @@ public sealed class LoggerBenchmarks
     [Fact]
     public void Bench_IsEnabled_Trace_WhenMinLevelIsTrace()
     {
-        // Full path: proceeds to IsBlocked → ToCategoryString (cached FrozenDictionary lookup).
+        // ═══ Full path: proceeds to IsBlocked → ToCategoryString (cached FrozenDictionary lookup).
         var logger  = new NullLogger { MinimumLevel = LogLevel.Trace };
         ILogger ilogger = logger;
 
@@ -57,7 +59,7 @@ public sealed class LoggerBenchmarks
     [Fact]
     public void Bench_IsEnabled_Info_WhenMinLevelIsInfo()
     {
-        // Production path: Info level with MinLevel=Info, no category suppression.
+        // ═══ Production path: Info level with MinLevel=Info, no category suppression.
         var logger  = new NullLogger { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
 
@@ -67,9 +69,7 @@ public sealed class LoggerBenchmarks
         Report("[IsEnabled(Info) MinLevel=Info — full path]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Single-interpolation handler — disabled path (zero allocation expected)
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Single-interpolation handler — disabled path (zero allocation expected).
 
     [Fact]
     public void Bench_TraceHandler_SingleInterpolation_Disabled()
@@ -85,15 +85,13 @@ public sealed class LoggerBenchmarks
         Report("[Trace $\"...\" handler, Trace disabled]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Single-interpolation handler — enabled path (full string build)
-    // Using SinkLogger to prevent dead-code elimination of the string in Release.
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ═══ Single-interpolation handler — enabled path (full string build)
+    // ═══ Using SinkLogger to prevent dead-code elimination of the string in Release.
 
     [Fact]
     public void Bench_TraceHandler_SingleInterpolation_Enabled()
     {
-        // SinkLogger stores the last message so the JIT cannot eliminate string building.
+        // ═══ SinkLogger stores the last message so the JIT cannot eliminate string building.
         var logger  = new SinkLogger { MinimumLevel = LogLevel.Trace };
         ILogger ilogger = logger;
         uint imageIndex = 42;
@@ -105,9 +103,10 @@ public sealed class LoggerBenchmarks
         Report("[Trace $\"...\" handler, Trace enabled — full string build]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
-    // Direct string Trace — bypasses handler, string already built by caller
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DIRECT STRING TRACE BENCHMARKS
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ Bypasses handler, string already built by caller.
 
     [Fact]
     public void Bench_Trace_DirectStringCall_Enabled()
@@ -135,9 +134,9 @@ public sealed class LoggerBenchmarks
         Report("[Trace(string) direct call, disabled]", profile);
     }
 
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
-    // ══════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
 
     private sealed class NullLogger : LoggerBase
     {
@@ -157,7 +156,7 @@ public sealed class LoggerBenchmarks
     /// </summary>
     private sealed class SinkLogger : LoggerBase
     {
-        // Volatile write prevents the assignment from being optimised away.
+        // ═══ Volatile write prevents the assignment from being optimised away.
         private string? _last;
 
         public override void Trace(LogCategory c, string ctx, string m) => _last = m;

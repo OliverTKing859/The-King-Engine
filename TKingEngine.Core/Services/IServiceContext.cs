@@ -26,7 +26,6 @@ namespace TKingEngine.Core.Services
         /// <typeparam name="TService">The target service class type.</typeparam>
         TService Get<TService>() where TService : class;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Attempts to retrieve a registered engine service by its type without throwing an exception.
         /// </summary>
@@ -34,7 +33,6 @@ namespace TKingEngine.Core.Services
         /// <param name="service">🧷 <i>Output parameter containing the service instance if found; otherwise, <c>null</c>.</i></param>
         bool TryGet<TService>(out TService? service) where TService : class;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Checks whether a service of the specified type is registered within the container.
         /// </summary>

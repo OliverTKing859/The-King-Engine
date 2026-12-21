@@ -91,7 +91,7 @@ internal sealed class FrameLatencySampleCollector
                 $"All {recorded} recorded samples were consumed by warm-up ({warmupCount} requested). " +
                 "Increase sample capacity or reduce warm-up count.");
 
-        // Sort a temporary copy — never mutate _samples.
+        // ═══ Sort a temporary copy — never mutate _samples.
         long[] working = new long[usable];
         Array.Copy(_samples, warmupCount, working, 0, usable);
         Array.Sort(working);

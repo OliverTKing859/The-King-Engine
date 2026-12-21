@@ -2,7 +2,9 @@ using System.Collections.Concurrent;
 using System.Reflection;
 
 using TKingEngine.API.Infrastructure.Logger;
+
 using TKingEngine.Internal.Assets;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Modules.Assets.Mount;
@@ -55,13 +57,13 @@ namespace TKingEngine.Modules.Assets.Loader
         private readonly ConcurrentDictionary<string, string> _pathCache =
             new(StringComparer.OrdinalIgnoreCase);
 
-        // Reverse lookup: canonical physical path → logical cache key, used by hot-reload.
+        // ═══ Reverse lookup: canonical physical path → logical cache key, used by hot-reload.
         private readonly ConcurrentDictionary<string, string> _reversePathCache =
             new(StringComparer.OrdinalIgnoreCase);
 
         private readonly string[] _assetRoots;
 
-        // Mount registration happens during the composition Build phase (single-threaded).
+        // ═══ Mount registration happens during the composition Build phase (single-threaded).
         private readonly Dictionary<string, AssetMountEntry> _mounts =
             new(StringComparer.OrdinalIgnoreCase);
 
@@ -215,7 +217,7 @@ namespace TKingEngine.Modules.Assets.Loader
             }
             catch
             {
-                // Ignore invalid path strings.
+                // ═══ Ignore invalid path strings.
             }
         }
 
@@ -402,7 +404,7 @@ namespace TKingEngine.Modules.Assets.Loader
         {
             string candidatePath = Path.GetFullPath(Path.Combine(searchRoot, relativePath));
 
-            // Safety: verify the resolved path remains inside the intended root.
+            // ═══ Safety: verify the resolved path remains inside the intended root.
             string normalizedRoot  = Path.GetFullPath(searchRoot);
             string expectedPrefix  = normalizedRoot.TrimEnd(Path.DirectorySeparatorChar)
                                    + Path.DirectorySeparatorChar;

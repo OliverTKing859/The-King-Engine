@@ -1,6 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Shader;
+
 using TKingEngine.Internal.Core.Threading;
 
 using MaterialData = TKingEngine.Modules.Material.Domain.Material;

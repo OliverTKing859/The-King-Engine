@@ -1,20 +1,23 @@
 using System.Collections.Concurrent;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.API.Module.Shader;
+
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Contracts;
-
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Source;
+
 using Xunit;
 
 using ApiComputeDefinition = TKingEngine.API.Module.Shader.ComputeShaderProgramDefinition;
@@ -48,9 +51,7 @@ public sealed class ShaderHotReloadTests : IDisposable
             Directory.Delete(_testRoot, recursive: true);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 1 — Detected and reloaded when shader source changes
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 1 — Detected and reloaded when shader source changes.
     [Fact]
     public void Coordinator_DetectsShaderChange_TriggersReloadAndInvalidation()
     {
@@ -65,7 +66,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         var signal = new ManualResetEventSlim(false);
 
         var mockShaderLoader = new RecordingShaderLoader(key => reloadedKeys.Add(key));
-        // Signal after the pipeline invalidation is requested (sequential to the reload call).
+        // ═══ Signal after the pipeline invalidation is requested (sequential to the reload call).
         var mockGraphics     = new RecordingGraphicsManager(path =>
         {
             invalidatedPaths.Add(path);
@@ -85,9 +86,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.Contains("shaders/test.vert", invalidatedPaths);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 2 — Unrelated file changes are ignored
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 2 — Unrelated file changes are ignored.
     [Fact]
     public async Task Coordinator_IgnoresNonShaderFileChanges()
     {
@@ -113,9 +112,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.Equal(0, mockShaderLoader.ReloadCount);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 3 — Fragment shader change requests invalidation of the vertex-shader path
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 3 — Fragment shader change requests invalidation of the vertex-shader path.
     [Fact]
     public void Coordinator_FragmentShaderChange_InvalidatesVertexPath()
     {
@@ -128,9 +125,9 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         var invalidatedPaths = new ConcurrentBag<string>();
         var signal           = new ManualResetEventSlim(false);
-        // Signal only after the coordinator has completed the post-reload
-        // invalidation step. The loader callback represents compilation, not the
-        // completion of the coordinator's handoff.
+        // ═══ Signal only after the coordinator has completed the post-reload
+        // ═══ invalidation step. The loader callback represents compilation, not the
+        // ═══ completion of the coordinator's handoff.
         var mockShaderLoader = new RecordingShaderLoader(_ => { });
         var mockGraphics     = new RecordingGraphicsManager(path =>
         {
@@ -151,9 +148,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.DoesNotContain("shaders/cube.frag", invalidatedPaths);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 4 — Compilation failure preserves last known-good state
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 4 — Compilation failure preserves last known-good state.
     [Fact]
     public async Task Coordinator_CompilationFailure_DoesNotRequestInvalidation()
     {
@@ -182,9 +177,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.Empty(invalidatedPaths);  // no invalidation on compile failure
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 5 — Engine and game mount paths remain distinct
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 5 — Engine and game mount paths remain distinct.
     [Fact]
     public void AssetLoader_EngineAndGameReverseCache_DoNotCollide()
     {
@@ -210,9 +203,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.Equal("game://shaders/shared.vert",   gameKey);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 6 — ClearCachedPath causes re-read from disk
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 6 — ClearCachedPath causes re-read from disk.
     [Fact]
     public void AssetLoader_ClearCachedPath_ForcesReReadFromDisk()
     {
@@ -223,25 +214,23 @@ public sealed class ShaderHotReloadTests : IDisposable
         string? first = assetLoader.ResolveAssetPath("shaders/reload.vert");
         Assert.NotNull(first);
 
-        // Update file content on disk.
+        // ═══ Update file content on disk.
         WriteBaseShader(assetsDir, "shaders/reload.vert", "updated");
 
-        // Without clearing the cache the same physical path is returned.
+        // ═══ Without clearing the cache the same physical path is returned.
         string? cached = assetLoader.ResolveAssetPath("shaders/reload.vert");
         Assert.Equal(first, cached);
 
         assetLoader.ClearCachedPath("shaders/reload.vert");
 
-        // After clearing: re-resolves the (same) physical path, proving re-probe occurred.
+        // ═══ After clearing: re-resolves the (same) physical path, proving re-probe occurred.
         string? afterClear = assetLoader.ResolveAssetPath("shaders/reload.vert");
         Assert.NotNull(afterClear);
-        // Physical file is the same file (just different content), so path should still match.
+        // ═══ Physical file is the same file (just different content), so path should still match.
         Assert.Equal(first, afterClear);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 7 — TryGetLogicalPath returns false for paths not loaded yet
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 7 — TryGetLogicalPath returns false for paths not loaded yet.
     [Fact]
     public void AssetLoader_TryGetLogicalPath_ReturnsFalseForUnloadedAsset()
     {
@@ -255,9 +244,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.Null(key);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 8 — GetMountRoots returns registered roots
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 8 — GetMountRoots returns registered roots.
     [Fact]
     public void AssetLoader_GetMountRoots_ReturnsRegisteredRoots()
     {
@@ -271,9 +258,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.Equal(Path.GetFullPath(engineDir), roots[0]);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 9 — StopAll prevents further notifications
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 9 — StopAll prevents further notifications.
     [Fact]
     public async Task Coordinator_StopAll_PreventsFurtherReloads()
     {
@@ -301,9 +286,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.Equal(0, reloadCount);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // TEST 10 — ShaderLoader.Reload bypasses load cache and calls compiler
-    // ════════════════════════════════════════════════════════════════════════════════
+    // ═══ TEST 10 — ShaderLoader.Reload bypasses load cache and calls compiler.
     [Fact]
     public void ShaderLoader_Reload_BypassesLoadCacheAndUpdatesRegistry()
     {
@@ -328,15 +311,15 @@ public sealed class ShaderHotReloadTests : IDisposable
                     new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
             compilationService);
 
-        // Initial load: compiles once.
+        // ═══ Initial load: compiles once.
         shaderLoader.Load("shaders/hot.vert");
         Assert.Equal(1, compilations);
 
-        // Normal Load again: cache hit, no recompile.
+        // ═══ Normal Load again: cache hit, no recompile.
         shaderLoader.Load("shaders/hot.vert");
         Assert.Equal(1, compilations);
 
-        // Reload: must recompile even though already cached.
+        // ═══ Reload: must recompile even though already cached.
         shaderLoader.Reload("shaders/hot.vert");
         Assert.Equal(2, compilations);
     }
@@ -447,7 +430,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
             => _onInvalidation(vertexShaderLogicalPath);
 
-        // Remaining IGraphicsManager members — unused in these tests.
+        // ═══ Remaining IGraphicsManager members — unused in these tests.
         public void BindThreadingContext(TKingEngine.Internal.Core.Threading.IEngineThreadingContext t) { }
         public void BindFrameCompletionHandler(Action<ulong> h) { }
         public TKingEngine.Neutral.Graphics.Device.GraphicsDevice?    TryGetDevice()    => null;

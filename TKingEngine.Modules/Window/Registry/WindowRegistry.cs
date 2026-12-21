@@ -1,5 +1,7 @@
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Window;
+
 using TKingEngine.Modules.Window.Instance;
 
 namespace TKingEngine.Modules.Window.Registry

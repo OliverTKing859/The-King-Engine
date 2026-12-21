@@ -1,6 +1,8 @@
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Modules.Window.Config.State;
 using TKingEngine.Modules.Window.State;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Window;

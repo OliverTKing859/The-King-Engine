@@ -69,7 +69,6 @@ namespace TKingEngine.Modules.Input.Action
         /// <summary>📦 Indicates whether this input action has been consumed during the current evaluation frame.</summary>
         bool            Consumed { get; }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Indicates whether this input action is currently active.</summary>
         bool IsHeld          { get; }
         /// <summary>🚩 Indicates whether this input action became active during the current evaluation.</summary>

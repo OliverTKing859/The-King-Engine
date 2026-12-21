@@ -1,9 +1,13 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Input.Backend.Context;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
+
 using TKingEngine.Internal.Input;
+
 using TKingEngine.Infrastructure.Input.Backend;
+
 using TKingEngine.Internal.Input.Backend.Device;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
@@ -101,7 +105,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public IReadOnlyList<IInputDeviceCycle> GetDevices()
         {
@@ -147,7 +150,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
             _disposed = true;
 
             // ═══ The native Silk.NET IInputContext is owned by the Window subsystem.
-            //     This backend only clears its reference — it does not dispose the native context.
+            // ═══ This backend only clears its reference — it does not dispose the native context.
             _silkNetInputContext = null;
         }
     }

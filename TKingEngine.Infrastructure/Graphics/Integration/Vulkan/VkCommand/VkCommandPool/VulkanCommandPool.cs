@@ -92,9 +92,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         /// <exception cref="InvalidOperationException">💥 Thrown when native command pool creation fails.</exception>
         private void CreateCommandPool(uint graphicsFamilyIndex, CommandPoolCreateFlags flags)
         {
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — COMMAND POOL CREATE INFO
-            // ════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             CommandPoolCreateInfo commandPoolCreateInfo = new()
             {
                 SType            = StructureType.CommandPoolCreateInfo,

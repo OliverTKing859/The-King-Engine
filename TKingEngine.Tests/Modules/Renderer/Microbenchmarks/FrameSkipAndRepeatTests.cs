@@ -1,11 +1,17 @@
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Modules.Renderer.Manager;
+
 using TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
@@ -62,7 +68,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         return _diag.Snapshot.Render;
     }
 
-    // ── 1. First observed game frame ─────────────────────────────────────
+    // ═══ 1. First observed game frame
 
     [Fact]
     public void FirstObservedFrame_IsNotRepeat_ZeroSkips()
@@ -75,7 +81,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         Assert.Equal(1L, diag.FrameId); // first RenderFrameId
     }
 
-    // ── 2. Same sequence rendered twice ──────────────────────────────────
+    // ═══ 2. Same sequence rendered twice
 
     [Fact]
     public void SecondRenderSameFrame_IsRepeat_ZeroSkips()
@@ -104,7 +110,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
     {
         GamePrepare(1);
         var d1 = RenderAndCapture();
-        // Small delay to ensure time advances
+        // ═══ Small delay to ensure time advances
         System.Threading.Thread.Sleep(1);
         var d2 = RenderAndCapture();
 
@@ -112,7 +118,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
             $"FrameAgeMs should increase or stay same on repeat: d1={d1.FrameAgeMs:F3} d2={d2.FrameAgeMs:F3}");
     }
 
-    // ── 3. Consecutive sequence advancement ──────────────────────────────
+    // ═══ 3. Consecutive sequence advancement
 
     [Fact]
     public void NewFrame_ConsecutiveSequence_NotRepeat_ZeroSkips()
@@ -138,7 +144,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         Assert.True(diag.HandoffLatencyMs >= 0.0);
     }
 
-    // ── 4. Sequence gap = 1 skip ─────────────────────────────────────────
+    // ═══ 4. Sequence gap = 1 skip
 
     [Fact]
     public void SequenceGap1_ProducesOneSkip()
@@ -153,7 +159,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         Assert.Equal(1, diag.SkippedGameFrames);
     }
 
-    // ── 5. Multiple skipped frames ────────────────────────────────────────
+    // ═══ 5. Multiple skipped frames
 
     [Fact]
     public void SequenceGap3_ProducesThreeSkips()
@@ -168,7 +174,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         Assert.Equal(3, diag.SkippedGameFrames);
     }
 
-    // ── 6. Repeat followed by new frame with skip ─────────────────────────
+    // ═══ 6. Repeat followed by new frame with skip
 
     [Fact]
     public void RepeatThenSkip_SkipCountRelativeToLastUniqueFrame()
@@ -184,7 +190,7 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         Assert.Equal(2, diag.SkippedGameFrames);
     }
 
-    // ── HELPERS ──────────────────────────────────────────────────────────
+    // ═══ HELPERS
 
     private sealed class NullLogger : LoggerBase
     {

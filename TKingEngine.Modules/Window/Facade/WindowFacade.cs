@@ -1,5 +1,7 @@
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Modules.Window.State;
 
 namespace TKingEngine.Modules.Window.Facade

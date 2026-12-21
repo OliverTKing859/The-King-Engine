@@ -1,9 +1,12 @@
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Modules.Window.Mode.Registry;
 using TKingEngine.Modules.Window.Mode.Specification;
 using TKingEngine.Modules.Window.State;
 using TKingEngine.Modules.Window.Transition;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Window;

@@ -3,15 +3,15 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Infrastructure.Input.Backend.Services;
-
 using TKingEngine.Infrastructure.Input.Backend;
+
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Window;
@@ -26,8 +26,6 @@ using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
 using TKingEngine.Modules.Input.Config;
-
-
 using TKingEngine.Modules.Input.Contracts;
 using TKingEngine.Modules.Window.Contracts;
 using TKingEngine.Modules.Configuration.Contracts;
@@ -149,8 +147,6 @@ namespace TKingEngine.Modules.Input
         /// </summary>
         private InputConfig _inputConfig;
         private InputConfigurationService? _configuration;
-        private InputConfigurationService Configuration
-            => _configuration ?? throw new InvalidOperationException("Input configuration has not been configured.");
 
         /// <summary>
         ///     🛠️ <i>Owned concrete input backend resolved and initialized during <see cref="Activate"/>.
@@ -174,8 +170,6 @@ namespace TKingEngine.Modules.Input
         /// <inheritdoc />
         public string Name => "Input";
 
-    public void RegisterBackendServices(IServiceRegistry services)
-        => services.Register<IInputBackendServices>(new TKingEngine.Infrastructure.Input.Backend.Services.InputBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration", "Window"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
@@ -239,6 +233,9 @@ namespace TKingEngine.Modules.Input
         /// </remarks>
         public IInput Input => Facade;
 
+        private InputConfigurationService Configuration
+            => _configuration ?? throw new InvalidOperationException("Input configuration has not been configured.");
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -269,8 +266,11 @@ namespace TKingEngine.Modules.Input
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // LIFECYCLE
+        // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<IInputBackendServices>(new TKingEngine.Infrastructure.Input.Backend.Services.InputBackendServices());
+
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
@@ -499,9 +499,9 @@ namespace TKingEngine.Modules.Input
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME
-        // ════════════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     🔁 Registers the <see cref="Manager"/> with the runtime registry
@@ -531,6 +531,55 @@ namespace TKingEngine.Modules.Input
             registry.RegisterPostUpdate(Manager);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PLATFORM CONTRACT
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void ApplyPlatformInputEvent(PlatformInputEvent inputEvent)
+            => Manager.ApplyPlatformInputEvent(inputEvent);
+
+        public void PollPlatformDevices()
+            => Manager.PollPlatformDevices();
+
+        public void BindPlatformInputDispatcher(Func<PlatformInputEvent, bool> dispatcher)
+            => Manager.BindPlatformInputDispatcher(dispatcher);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     🧹 Disposes the <see cref="Manager"/>, allowing the input lifecycle
+        ///     manager to release attached physical device resources and associated
+        ///     runtime state.
+        /// </remarks>
+        public void Shutdown()
+        {
+            // ═══ Input activity is owned by the Platform/Game runtimes, stopped before this phase.
+        }
+
+        public void Disposed()
+        {
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose started"
+            );
+
+            Manager?.Dispose();
+            _inputBackend?.Dispose();
+            _inputBackend = null;
+            _configuration = null;
+
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private sealed class WindowModeDeltaControl : IPreTickable
         {
             private readonly IWindow _window;
@@ -552,49 +601,6 @@ namespace TKingEngine.Modules.Input
                 _lastMode = _window.Mode;
                 _deltaControl.MouseDeltaControl();
             }
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        /// <remarks>
-        ///     🧹 Disposes the <see cref="Manager"/>, allowing the input lifecycle
-        ///     manager to release attached physical device resources and associated
-        ///     runtime state.
-        /// </remarks>
-        public void Shutdown()
-        {
-            // Input activity is owned by the Platform/Game runtimes, stopped before this phase.
-        }
-
-        public void ApplyPlatformInputEvent(PlatformInputEvent inputEvent)
-            => Manager.ApplyPlatformInputEvent(inputEvent);
-
-        public void PollPlatformDevices()
-            => Manager.PollPlatformDevices();
-
-        public void BindPlatformInputDispatcher(Func<PlatformInputEvent, bool> dispatcher)
-            => Manager.BindPlatformInputDispatcher(dispatcher);
-
-        public void Disposed()
-        {
-            _logger.Info(
-                LogCategory,
-                LogContext,
-                "Dispose started"
-            );
-
-            Manager?.Dispose();
-            _inputBackend?.Dispose();
-            _inputBackend = null;
-            _configuration = null;
-
-            _logger.Info(
-                LogCategory,
-                LogContext,
-                "Dispose completed"
-            );
         }
     }
 }

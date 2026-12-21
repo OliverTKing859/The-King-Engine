@@ -34,7 +34,7 @@ internal sealed class MonotonicTickScheduler
             int timeoutMs;
             if (_intervalTicks == 0)
             {
-                // No engine rate limit: yield to the OS instead of spinning.
+                // ═══ No engine rate limit: yield to the OS instead of spinning.
                 timeoutMs = UnboundedWaitQuantumMs;
             }
             else

@@ -45,7 +45,7 @@ internal sealed class UIConfig
         set => _showRightWing = value;
     }
 
-    // Written from the game thread, read from the render thread.
+    // ═══ Written from the game thread, read from the render thread.
     private IReadOnlyList<(string Label, string Value)>? _gamePanelRows;
 
     public IReadOnlyList<(string Label, string Value)>? GamePanelRows

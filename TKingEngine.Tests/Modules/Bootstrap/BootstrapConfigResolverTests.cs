@@ -1,6 +1,9 @@
 using TKingEngine.API.Core.Game;
+
 using TKingEngine.Internal.Configuration;
+
 using TKingEngine.Modules.Configuration;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Bootstrap;
@@ -108,9 +111,9 @@ public sealed class BootstrapConfigResolverTests
     [Fact]
     public void MismatchedProviders_ThrowsInvalidOperationException()
     {
-        // Input uses an unknown provider while Window uses SilkNet → triggers
-        // the unsupported-value error before the compatibility check, but the
-        // important thing is resolution must fail.
+        // ═══ Input uses an unknown provider while Window uses SilkNet → triggers
+        // ═══ the unsupported-value error before the compatibility check, but the
+        // ═══ important thing is resolution must fail.
         IGameConfiguration config = ConfigWith(
             ("Window", "Provider", "SilkNet"),
             ("Input",  "Provider", "GLFW"),   // unknown
@@ -126,7 +129,7 @@ public sealed class BootstrapConfigResolverTests
     [Fact]
     public void ProviderValue_IsTrimmed()
     {
-        // Provider normalization keeps the selected integration ID technology-neutral.
+        // ═══ Provider normalization keeps the selected integration ID technology-neutral.
         IGameConfiguration config = ConfigWith(("Window", "Provider", " SilkNet "));
         ConfigurationProviderSelection resolved = ConfigurationProviderResolver.Resolve(config);
         Assert.Equal("SilkNet", resolved.WindowProvider.Provider);

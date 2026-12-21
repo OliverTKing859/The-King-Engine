@@ -1,4 +1,5 @@
 using TKingEngine.Internal.Core.Diagnostics;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Core.Diagnostics;
@@ -111,10 +112,10 @@ public sealed class EngineDiagnosticsSinkTests
             executeDurationMs: 6.0);
 
         RenderDiagnostics render = sink.Snapshot.Render;
-        // Render fields from the first publish are preserved.
+        // ═══ Render fields from the first publish are preserved.
         Assert.Equal(7, render.FrameId);
         Assert.Equal(1280u, render.Width);
-        // Schedule fields are updated.
+        // ═══ Schedule fields are updated.
         Assert.Equal(16.0, render.TickIntervalMs);
         Assert.Equal(10.0, render.WaitDurationMs);
         Assert.Equal(6.0, render.ExecutionDurationMs);
@@ -147,7 +148,7 @@ public sealed class EngineDiagnosticsSinkTests
 
         Task.WaitAll(t1, t2);
 
-        // Snapshot is always coherent — no exceptions and fields in range.
+        // ═══ Snapshot is always coherent — no exceptions and fields in range.
         EngineDiagnosticsSnapshot snapshot = sink.Snapshot;
         Assert.InRange(snapshot.Render.FrameId, 0, iterations - 1);
         Assert.InRange(snapshot.Game.UpdateSequence, 0, iterations - 1);

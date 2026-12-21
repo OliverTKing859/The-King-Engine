@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+
 using Xunit;
 
 namespace TKingEngine.Tests.Architecture;
@@ -11,7 +12,7 @@ public sealed class ProjectPurityArchitectureTests
     [Fact]
     public void DocumentationProjectContainsNoHandWrittenSourceCode()
     {
-        // 📚 TKE021: TKingEngine.Documentation is a pure Markdown project.
+        // ═══ 📚 TKE021: TKingEngine.Documentation is a pure Markdown project.
         string projectDirectory = Path.Combine(FindRepositoryRoot(), "TKingEngine.Documentation");
 
         string[] violations = Directory
@@ -29,7 +30,7 @@ public sealed class ProjectPurityArchitectureTests
     [Fact]
     public void KeeperProjectIsABuildToolWithoutEngineDependencies()
     {
-        // 🛡️ TKE022: the Keeper must not carry engine runtime responsibility.
+        // ═══ 🛡️ TKE022: the Keeper must not carry engine runtime responsibility.
         XDocument project = XDocument.Load(
             Path.Combine(FindRepositoryRoot(), "TKingEngine.Keeper", "TKingEngine.Keeper.csproj"));
 
@@ -38,7 +39,7 @@ public sealed class ProjectPurityArchitectureTests
         Assert.All(projectReferences, include =>
             Assert.DoesNotContain("TKingEngine", Path.GetFileNameWithoutExtension(include), StringComparison.Ordinal));
 
-        // The only permitted package family is the Roslyn compiler platform.
+        // ═══ The only permitted package family is the Roslyn compiler platform.
         string[] packageReferences = GetElementAttributeValues(project, "PackageReference", "Include");
         Assert.All(packageReferences, package =>
             Assert.StartsWith("Microsoft.CodeAnalysis", package, StringComparison.Ordinal));
@@ -47,7 +48,7 @@ public sealed class ProjectPurityArchitectureTests
     [Fact]
     public void MathematicsHasNoEngineDependenciesAtAll()
     {
-        // 📐 TKE023: Mathematics is the isolated base layer.
+        // ═══ 📐 TKE023: Mathematics is the isolated base layer.
         string root = FindRepositoryRoot();
         XDocument project = XDocument.Load(
             Path.Combine(root, "TKingEngine.Mathematics", "TKingEngine.Mathematics.csproj"));
@@ -59,10 +60,10 @@ public sealed class ProjectPurityArchitectureTests
     [Fact]
     public void DirectProjectReferencesFollowTheEngineLayerGraph()
     {
-        // 🔀 Build-level complement of TKE019: a forbidden engine assembly must not even be
-        //    present as a direct project reference, independent of whether a type uses it.
-        //    Transitive references are intentionally not checked here because MSBuild flows
-        //    them through the compiler; the analyzer enforces the type-level direction.
+        // ═══ 🔀 Build-level complement of TKE019: a forbidden engine assembly must not even be
+        // ═══ present as a direct project reference, independent of whether a type uses it.
+        // ═══ Transitive references are intentionally not checked here because MSBuild flows
+        // ═══ them through the compiler; the analyzer enforces the type-level direction.
         string root = FindRepositoryRoot();
 
         foreach ((string projectName, HashSet<string> allowed) in AllowedDirectReferences)
@@ -73,7 +74,7 @@ public sealed class ProjectPurityArchitectureTests
 
             XDocument project = XDocument.Load(projectFile);
             string[] references = GetElementAttributeValues(project, "ProjectReference", "Include")
-                // 🛡️ The Keeper is a build tool, not a runtime layer reference.
+                // ═══ 🛡️ The Keeper is a build tool, not a runtime layer reference.
                 .Where(include => !Path.GetFileNameWithoutExtension(include).Equals("TKingEngine.Keeper", StringComparison.Ordinal))
                 .ToArray();
 
@@ -89,7 +90,7 @@ public sealed class ProjectPurityArchitectureTests
     [Fact]
     public void RootUsesCompositionWithoutDirectCoreGraphicsOrModulesReferences()
     {
-        // Root owns the public ignition surface only; Composition is the designated module bridge.
+        // ═══ Root owns the public ignition surface only; Composition is the designated module bridge.
         string root = FindRepositoryRoot();
         XDocument project = XDocument.Load(
             Path.Combine(root, "TKingEngine.Root", "TKingEngine.Root.csproj"));

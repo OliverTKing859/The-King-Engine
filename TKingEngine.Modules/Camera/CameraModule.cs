@@ -2,13 +2,12 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Camera;
 
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Modules.Camera.Facade;
 using TKingEngine.Modules.Camera.Registry;
 using TKingEngine.Modules.Camera.Manager;
-
 using TKingEngine.Modules.Camera.Contracts;
 
 namespace TKingEngine.Modules.Camera
@@ -80,7 +79,7 @@ namespace TKingEngine.Modules.Camera
 
         public void Shutdown()
         {
-            // Camera state is Game-owned and has no independent runtime loop.
+            // ═══ Camera state is Game-owned and has no independent runtime loop.
         }
 
         public void Disposed()

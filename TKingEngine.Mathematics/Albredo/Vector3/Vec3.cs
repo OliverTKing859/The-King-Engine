@@ -53,7 +53,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             Z = z;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
         public static Vec3 Zero
             => new(
@@ -62,7 +61,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 0f
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
         public static Vec3 One
             => new(
@@ -71,7 +69,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 1f
         );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override readonly string ToString()
             => $"({X}, {Y}, {Z})";

@@ -8,13 +8,6 @@ internal sealed class WorkerJob : IDisposable, IEngineWorkerJob
     private readonly CancellationTokenSource _cancellation;
     private readonly ManualResetEventSlim _completed = new(false);
 
-    internal WorkerJob(ulong id, ulong generation, CancellationTokenSource cancellation)
-    {
-        Id = id;
-        Generation = generation;
-        this._cancellation = cancellation;
-    }
-
     public ulong Id { get; }
 
     public ulong Generation { get; }
@@ -22,6 +15,13 @@ internal sealed class WorkerJob : IDisposable, IEngineWorkerJob
     public CancellationToken Token => _cancellation.Token;
 
     internal Action<WorkerResult>? Completed { get; set; }
+
+    internal WorkerJob(ulong id, ulong generation, CancellationTokenSource cancellation)
+    {
+        Id = id;
+        Generation = generation;
+        this._cancellation = cancellation;
+    }
 
     public void Cancel() => _cancellation.Cancel();
 

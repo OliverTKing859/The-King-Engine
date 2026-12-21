@@ -29,7 +29,6 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <summary>🎚️ <i>Minimum severity threshold required for log processing.</i></summary>
         LogLevel MinimumLevel { get; set; }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔼 <i>Global switch enabling or suppressing debug-level log emission.</i></summary>
         bool IsEnableDebug { get; set; }
 
@@ -59,7 +58,6 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// </summary>
         bool IsDebugEnabled(LogCategory category);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a high-density <b>trace message</b> for detailed diagnostic tracking.
         /// </summary>
@@ -82,7 +80,6 @@ namespace TKingEngine.API.Infrastructure.Logger
                 Trace(category, context, message.ToStringAndClear());
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>debug message</b> intended for development and troubleshooting context.
         /// </summary>
@@ -105,7 +102,6 @@ namespace TKingEngine.API.Infrastructure.Logger
                 Debug(category, context, message.ToStringAndClear());
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits an <b>informational log entry</b> describing routine system events.
         /// </summary>
@@ -128,7 +124,6 @@ namespace TKingEngine.API.Infrastructure.Logger
                 Info(category, context, message.ToStringAndClear());
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>warning message</b> highlighting unexpected occurrences or non-fatal issues.
         /// </summary>
@@ -151,7 +146,6 @@ namespace TKingEngine.API.Infrastructure.Logger
                 Warn(category, context, message.ToStringAndClear());
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits an <b>error message</b> describing a recoverable subsystem failure.
         /// </summary>
@@ -174,7 +168,6 @@ namespace TKingEngine.API.Infrastructure.Logger
                 Error(category, context, message.ToStringAndClear());
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits an <b>error message with exception details</b> for caught operational exceptions.
         /// </summary>
@@ -184,7 +177,6 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="ex">💥 <i>Exception instance associated with the failure.</i></param>
         void Error(LogCategory category, string context, string message, Exception ex);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>fatal error log entry</b> describing an unrecoverable subsystem failure.
         /// </summary>
@@ -207,7 +199,6 @@ namespace TKingEngine.API.Infrastructure.Logger
                 Fatal(category, context, message.ToStringAndClear());
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>fatal error log entry with exception details</b> preceding emergency recovery or panic handling.
         /// </summary>
@@ -226,14 +217,12 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="category">📄 <i>Target logging category string.</i></param>
         void EnableCategory(string category);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Suppresses diagnostic output for a specified <b>category name</b>.
         /// </summary>
         /// <param name="category">📄 <i>Target logging category string to suppress.</i></param>
         void DisableCategory(string category);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Re-enables diagnostic output for a specific <b>category and log severity combination</b>.
         /// </summary>
@@ -241,7 +230,6 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="level">🎚️ <i>Log severity level to restore.</i></param>
         void Enable(string category, LogLevel level);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Suppresses diagnostic output for a specific <b>category and log severity combination</b>.
         /// </summary>

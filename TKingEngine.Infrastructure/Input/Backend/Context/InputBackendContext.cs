@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Context
@@ -28,7 +28,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Context
     internal sealed class InputBackendContext
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // PUBLIC / PROPERTIES
+        // CONSTRUCTION DEPENDENCIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪟 Native window input context available to the input backend.</summary>
         public IWindowInputContext WindowInputContext { get; }

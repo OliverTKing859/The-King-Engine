@@ -1,10 +1,12 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.InputContext;
 using TKingEngine.Internal.Window.Device;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.Contracts;

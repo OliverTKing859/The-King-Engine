@@ -17,6 +17,18 @@ public interface IShaderPipeline
 
 public sealed class ShaderPipeline : IShaderPipeline
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public ShaderPipelineId Id { get; }
+
+    public ShaderProgramId Program { get; }
+
+    public string? Label { get; }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderPipeline(ShaderPipelineId id, ShaderProgramId program, string? label = null)
     {
         if (!id.IsValid)
@@ -28,10 +40,4 @@ public sealed class ShaderPipeline : IShaderPipeline
         Program = program;
         Label = string.IsNullOrWhiteSpace(label) ? null : label;
     }
-
-    public ShaderPipelineId Id { get; }
-
-    public ShaderProgramId Program { get; }
-
-    public string? Label { get; }
 }

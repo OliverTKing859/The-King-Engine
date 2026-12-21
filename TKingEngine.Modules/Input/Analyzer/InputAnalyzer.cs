@@ -255,7 +255,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsPressed(InputToken token)
         {
@@ -269,7 +268,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsReleased(InputToken token)
         {
@@ -283,7 +281,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsLongPressed(InputToken token)
         {
@@ -297,7 +294,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsDoublePressed(InputToken token)
         {
@@ -331,7 +327,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return true;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -353,7 +348,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return IsPressed(chord.PrimaryToken);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -375,7 +369,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return IsReleased(chord.PrimaryToken);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -397,7 +390,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return IsDoublePressed(chord.PrimaryToken);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -445,7 +437,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             )
             => _axis.GetLeftStick(deadzone, curve);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Processing is delegated to the <see cref="AxisAnalyzer"/>.
