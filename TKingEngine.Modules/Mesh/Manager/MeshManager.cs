@@ -1,17 +1,14 @@
 using TKingEngine.API.Infrastructure.Logger;
-
-using TKingEngine.Internal.Mesh.Data;
-
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
 
-using TKingEngine.Neutral.Graphics.Device;
-
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Mesh.Data;
 
 using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.Neutral.Graphics.Buffer;
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
@@ -30,12 +27,15 @@ namespace TKingEngine.Modules.Mesh.Manager
         private readonly Dictionary<string, MeshData> _meshes = new(StringComparer.Ordinal);
         private readonly Dictionary<MeshData, MeshGpuResource> _resources = new();
 
-        private Func<GraphicsDevice?>? _deviceAccessor;
-        private GraphicsDevice?        _graphicsDevice;
+        private Func<GraphicsDevice?>?   _deviceAccessor;
+        private GraphicsDevice?          _graphicsDevice;
         private IEngineThreadingContext? _threading;
 
         private bool _isDisposed;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool RequiresRenderDisposal => _graphicsDevice is not null || _resources.Count > 0;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -119,36 +119,6 @@ namespace TKingEngine.Modules.Mesh.Manager
             return mesh;
         }
 
-        private void CreateGpuResource(MeshData mesh)
-        {
-            if (_graphicsDevice is null || _resources.ContainsKey(mesh))
-                return;
-
-            GraphicsBuffer vertexBuffer = _graphicsDevice.CreateBuffer(
-                new GraphicsBufferDescriptor(
-                    (ulong)mesh.VertexData.Length,
-                    GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
-                    GraphicsBufferCpuAccess.None,
-                    GraphicsBufferUpdateMode.Static,
-                    GraphicsBufferMemoryPreference.DeviceLocalPreferred),
-                mesh.VertexData.Span
-            );
-
-            GraphicsBuffer? indexBuffer = mesh.IndexData.IsEmpty
-                ? null
-                : _graphicsDevice.CreateBuffer(
-                    new GraphicsBufferDescriptor(
-                        (ulong)mesh.IndexData.Length,
-                        GraphicsBufferUsage.Index | GraphicsBufferUsage.TransferDestination,
-                        GraphicsBufferCpuAccess.None,
-                        GraphicsBufferUpdateMode.Static,
-                        GraphicsBufferMemoryPreference.DeviceLocalPreferred),
-                    mesh.IndexData.Span
-            );
-
-            _resources.Add(mesh, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
-        }
-
         public MeshData? Get(string name)
         {
             _threading?.RequireRole(ThreadRole.Game);
@@ -212,6 +182,39 @@ namespace TKingEngine.Modules.Mesh.Manager
             _isDisposed     = true;
 
             _logger.Info(LogCategory, LogContext, "Mesh manager disposed.");
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private void CreateGpuResource(MeshData mesh)
+        {
+            if (_graphicsDevice is null || _resources.ContainsKey(mesh))
+                return;
+
+            GraphicsBuffer vertexBuffer = _graphicsDevice.CreateBuffer(
+                new GraphicsBufferDescriptor(
+                    (ulong)mesh.VertexData.Length,
+                    GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
+                    GraphicsBufferCpuAccess.None,
+                    GraphicsBufferUpdateMode.Static,
+                    GraphicsBufferMemoryPreference.DeviceLocalPreferred),
+                mesh.VertexData.Span
+            );
+
+            GraphicsBuffer? indexBuffer = mesh.IndexData.IsEmpty
+                ? null
+                : _graphicsDevice.CreateBuffer(
+                    new GraphicsBufferDescriptor(
+                        (ulong)mesh.IndexData.Length,
+                        GraphicsBufferUsage.Index | GraphicsBufferUsage.TransferDestination,
+                        GraphicsBufferCpuAccess.None,
+                        GraphicsBufferUpdateMode.Static,
+                        GraphicsBufferMemoryPreference.DeviceLocalPreferred),
+                    mesh.IndexData.Span
+            );
+
+            _resources.Add(mesh, new MeshGpuResource(mesh, vertexBuffer, indexBuffer));
         }
     }
 }

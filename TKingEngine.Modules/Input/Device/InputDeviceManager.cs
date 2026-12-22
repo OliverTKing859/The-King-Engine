@@ -84,7 +84,7 @@ namespace TKingEngine.Modules.Input.Device
         /// <summary>📦 <i>Logging category used for device manager messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifying the input device subsystem.</i></summary>
-        private static readonly string      LogContext = "DeviceManager";
+        private static readonly string      LogContext  = "DeviceManager";
 
         /// <summary>📚 <i>Input devices currently owned by the manager.</i></summary>
         private IReadOnlyList<IInputDeviceCycle> _devices = [];

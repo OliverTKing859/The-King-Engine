@@ -13,6 +13,9 @@ namespace TKingEngine.Modules.Window.Transition
     /// </remarks>
     internal sealed class WindowTransition
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly WindowRuntimeState          _runtimeState;
         private readonly WindowBaseline              _baseline;
         private readonly WindowModeRegistry          _modeRegistry;
@@ -22,6 +25,12 @@ namespace TKingEngine.Modules.Window.Transition
         private readonly object                      _gate = new();
 
         private bool _isExecuting;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public WindowMode CurrentMode => _runtimeState.Mode;
+        internal bool IsExecuting     => _isExecuting;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -45,9 +54,6 @@ namespace TKingEngine.Modules.Window.Transition
         // ════════════════════════════════════════════════════════════════════════════════
         // TRANSITION EXECUTION
         // ════════════════════════════════════════════════════════════════════════════════
-        public WindowMode CurrentMode => _runtimeState.Mode;
-        internal bool IsExecuting     => _isExecuting;
-
         /// <summary>Executes a mode transition and returns whether a change occurred.</summary>
         public bool Execute(WindowMode targetMode)
         {
@@ -55,6 +61,9 @@ namespace TKingEngine.Modules.Window.Transition
             return ExecuteCore(targetMode);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private bool ExecuteCore(WindowMode targetMode)
         {
             WindowModeSpecification target = _modeRegistry.Get(targetMode);

@@ -7,11 +7,21 @@ namespace TKingEngine.Modules.Shader.Source;
 
 internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static readonly Regex ReferencePattern = new(
         @"^\s*#\s*(?<kind>include|import)\s*[<""](?<path>[^>""]+)[>""]",
         RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant);
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public string Language => "GLSL";
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROCESSING
+    // ════════════════════════════════════════════════════════════════════════════════
 
     public ShaderSourceProcessingFragment Process(IShaderSourceUnit sourceUnit)
     {
@@ -36,9 +46,11 @@ internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
                     path,
                     string.Equals(kind, "import", StringComparison.OrdinalIgnoreCase)
                         ? ShaderSourceReferenceKind.Import
-                        : ShaderSourceReferenceKind.Include),
+                        : ShaderSourceReferenceKind.Include
+                ),
                 line,
-                match.Index));
+                match.Index
+            ));
         }
 
         return new ShaderSourceProcessingFragment(sourceUnit.Content, references);

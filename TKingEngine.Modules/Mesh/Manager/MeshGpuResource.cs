@@ -1,7 +1,8 @@
 using TKingEngine.Internal.Mesh.Data;
+
 using TKingEngine.Neutral.Graphics.Binding.Buffer;
-using TKingEngine.Neutral.Graphics.Pipeline;
 using TKingEngine.Neutral.Graphics.Buffer;
+using TKingEngine.Neutral.Graphics.Pipeline;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
@@ -14,6 +15,15 @@ namespace TKingEngine.Modules.Mesh.Manager
     {
         private bool _isDisposed;
 
+        public MeshData Mesh { get; }
+
+        public GraphicsBuffer VertexBuffer { get; }
+
+        public GraphicsBuffer? IndexBuffer { get; }
+
+        /// <summary>Pre-built, immutable binding reused every render frame.</summary>
+        public GraphicsBufferBinding Binding { get; }
+
         public MeshGpuResource(
             MeshData mesh,
             GraphicsBuffer vertexBuffer,
@@ -25,15 +35,6 @@ namespace TKingEngine.Modules.Mesh.Manager
 
             Binding = BuildBinding(mesh, vertexBuffer, indexBuffer);
         }
-
-        public MeshData Mesh { get; }
-
-        public GraphicsBuffer VertexBuffer { get; }
-
-        public GraphicsBuffer? IndexBuffer { get; }
-
-        /// <summary>Pre-built, immutable binding reused every render frame.</summary>
-        public GraphicsBufferBinding Binding { get; }
 
         public void Dispose()
         {

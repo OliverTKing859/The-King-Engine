@@ -1,5 +1,3 @@
-using TKingEngine.Neutral.Graphics.Device;
-
 using TKingEngine.API.Module.Mesh;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
@@ -7,6 +5,7 @@ using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
 
 using TKingEngine.Neutral.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {

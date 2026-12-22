@@ -11,9 +11,15 @@ internal interface IShaderProgramRegistry
 
 internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderProgramId, IShaderProgram> _programs = new();
     private readonly object _lock = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROGRAM REGISTRY
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Publish(IShaderProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
@@ -30,7 +36,8 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
                     StringComparison.Ordinal))
                 {
                     throw new InvalidOperationException(
-                        $"Program identity '{program.Id}' is already registered with another composition.");
+                        $"Program identity '{program.Id}' is already registered with another composition."
+                    );
                 }
 
                 return;
@@ -46,6 +53,9 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
             return _programs.TryGetValue(id, out program!);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Clear()
     {
         lock (_lock)

@@ -90,6 +90,7 @@ namespace TKingEngine.Modules.Input.State
         public IGamepadState  Gamepad  => _gamepad;
         /// <inheritdoc />
         public IAxisState     Axis     => _axis;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -106,7 +107,6 @@ namespace TKingEngine.Modules.Input.State
             _mouse    = new MouseState(logger);
             _gamepad  = new GamepadState(logger);
             _axis     = new AxisState(logger);
-            
 
             logger.Debug(
                 LogCategory,

@@ -2,13 +2,12 @@ using System.Collections.Concurrent;
 using System.Reflection;
 
 using TKingEngine.API.Infrastructure.Logger;
-
-using TKingEngine.Internal.Assets;
-
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Modules.Assets.Mount;
+using TKingEngine.Internal.Assets;
 using AssetPathParser = TKingEngine.Internal.Assets.AssetPathParser;
+
+using TKingEngine.Modules.Assets.Mount;
 
 namespace TKingEngine.Modules.Assets.Loader
 {
@@ -53,16 +52,12 @@ namespace TKingEngine.Modules.Assets.Loader
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger _logger;
-
         private readonly ConcurrentDictionary<string, string> _pathCache =
             new(StringComparer.OrdinalIgnoreCase);
-
         // ═══ Reverse lookup: canonical physical path → logical cache key, used by hot-reload.
         private readonly ConcurrentDictionary<string, string> _reversePathCache =
             new(StringComparer.OrdinalIgnoreCase);
-
         private readonly string[] _assetRoots;
-
         // ═══ Mount registration happens during the composition Build phase (single-threaded).
         private readonly Dictionary<string, AssetMountEntry> _mounts =
             new(StringComparer.OrdinalIgnoreCase);
@@ -238,10 +233,13 @@ namespace TKingEngine.Modules.Assets.Loader
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(mountedDirectory);
             ArgumentException.ThrowIfNullOrWhiteSpace(searchPattern);
+
             if (searchPattern.Contains('/') || searchPattern.Contains('\\') || searchPattern.Contains(':')
                 || searchPattern.Contains("..", StringComparison.Ordinal))
                 throw new ArgumentException("The file search pattern must be a name pattern without path segments.", nameof(searchPattern));
+
             (string? mountId, string relativeDirectory) = AssetPathParser.Parse(mountedDirectory);
+
             if (mountId is null)
                 throw new ArgumentException("Enumeration requires an explicit asset mount URI.", nameof(mountedDirectory));
             if (!_mounts.TryGetValue(mountId, out AssetMountEntry? mount))

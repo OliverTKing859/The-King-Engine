@@ -1,18 +1,24 @@
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Device;
+
+using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Modules.Window.Facade;
 using TKingEngine.Modules.Window.Mode.Registry;
 using TKingEngine.Modules.Window.Mode.Specification;
 using TKingEngine.Modules.Window.State;
 using TKingEngine.Modules.Window.Transition;
-using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.Instance
 {
     /// <summary>Owns the engine state and technical resource of one window.</summary>
     internal sealed class WindowInstance : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly IWindowResource _resource;
         private readonly Action _loadedHandler;
         private readonly Action<Vec2I<int>> _resizedHandler;
@@ -20,6 +26,9 @@ namespace TKingEngine.Modules.Window.Instance
         private WindowSnapshot _snapshot;
         private int _disposeStarted;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public WindowId Id { get; }
         public IWindowContext Context => _resource.Context;
         internal IWindowDevice Device => _resource.Device;
@@ -30,6 +39,9 @@ namespace TKingEngine.Modules.Window.Instance
         internal WindowSnapshot Snapshot => Volatile.Read(ref _snapshot);
         internal WindowTransition Transition { get; }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public WindowInstance(
             IWindowResource resource,
             WindowId id,
@@ -65,12 +77,18 @@ namespace TKingEngine.Modules.Window.Instance
             Facade = new WindowFacade(() => Snapshot);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // WINDOW OPERATIONS
+        // ════════════════════════════════════════════════════════════════════════════════
         internal void RequestMode(WindowMode mode) => Transition.Execute(mode);
 
         internal void RequestClose() => _resource.Device.Close();
 
         internal bool TryCenter() => _resource.Device.TryCenter();
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Dispose()
         {
             if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
@@ -82,6 +100,9 @@ namespace TKingEngine.Modules.Window.Instance
             _resource.Dispose();
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private void CaptureInitialWindowedBaseline()
         {
             UpdateRuntimePresentation();
@@ -149,8 +170,8 @@ namespace TKingEngine.Modules.Window.Instance
             public void Apply(WindowModeSpecification target, WindowBaseline baseline)
             {
                 _device.SetResizable(target.AllowsUserResize);
-                // Apply the final decoration state last because native resizable/style
-                // operations may otherwise overwrite borderless presentation.
+                // ═══ Apply the final decoration state last because native resizable/style
+                // ═══ operations may otherwise overwrite borderless presentation.
                 _device.SetDecorated(!target.RequiresBorderlessPresentation);
 
                 if (target.UsesMonitorBounds)

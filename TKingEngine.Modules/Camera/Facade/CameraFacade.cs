@@ -12,6 +12,9 @@ namespace TKingEngine.Modules.Camera.Facade
     /// </summary>
     internal sealed class CameraFacade : ICamera
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly CameraManager _manager;
 
         // ════════════════════════════════════════════════════════════════════════════════

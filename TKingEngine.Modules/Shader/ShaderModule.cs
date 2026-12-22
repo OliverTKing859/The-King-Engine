@@ -2,39 +2,35 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using IShader = TKingEngine.API.Module.Shader.IShader;
 
-using TKingEngine.Internal.Assets;
-using TKingEngine.Internal.Shader.Binary;
-
-using TKingEngine.Modules.Graphics.Contracts;
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
-using TKingEngine.Modules.Shader.Facade;
-using TKingEngine.Modules.Shader.Loader;
-using TKingEngine.Modules.Shader.Manager;
-using TKingEngine.Modules.Shader.Registry;
-using TKingEngine.Modules.Shader.Stage;
-using TKingEngine.Modules.Shader.HotReload;
-using TKingEngine.Modules.Shader.Source;
-using TKingEngine.Modules.Shader.Compilation;
-using TKingEngine.Modules.Shader.Program;
-using TKingEngine.Modules.Shader.Variant;
-using TKingEngine.Modules.Shader.Reflection;
-
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Shader.Compiler;
-using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Source;
-using TKingEngine.Internal.Shader.Reflection;
-using TKingEngine.Internal.Shader.Domain;
-
 using TKingEngine.Infrastructure.ShaderCompiler.Services;
 
+using TKingEngine.Internal.Assets;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Internal.Shader.Compiler;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Source;
 using TKingEngine.Internal.Shader.Stage;
 
-using TKingEngine.Modules.Shader.Contracts;
 using TKingEngine.Modules.Assets.Contracts;
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Contracts;
+using TKingEngine.Modules.Shader.Facade;
+using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Loader;
+using TKingEngine.Modules.Shader.Manager;
+using TKingEngine.Modules.Shader.Program;
+using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Modules.Shader.Registry;
+using TKingEngine.Modules.Shader.Source;
+using TKingEngine.Modules.Shader.Stage;
+using TKingEngine.Modules.Shader.Variant;
 
 namespace TKingEngine.Modules.Shader
 {
@@ -123,8 +119,6 @@ namespace TKingEngine.Modules.Shader
         /// <inheritdoc />
         public string Name => "Shader";
 
-    public void RegisterBackendServices(IServiceRegistry services)
-        => services.Register<IShaderCompilerServices>(new TKingEngine.Infrastructure.ShaderCompiler.Services.ShaderCompilerServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Assets"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
@@ -180,10 +174,13 @@ namespace TKingEngine.Modules.Shader
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // SERVICE REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IShaderCompilerServices>(new TKingEngine.Infrastructure.ShaderCompiler.Services.ShaderCompilerServices());
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -224,20 +221,15 @@ namespace TKingEngine.Modules.Shader
             ProgramVariantRegistry = new ShaderProgramVariantRegistry();
             ProgramVariantComposer = new ShaderProgramVariantComposer(
                 ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry, interfaceValidator, _runtimeState,
-                _variantDefinitions);
+                _variantDefinitions
+            );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONFIG
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Configure()
         {
             _logger.Debug(LogCategory, LogContext, "Configure skipped; compiler wiring is deferred to Wire");
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     <para>
@@ -263,7 +255,7 @@ namespace TKingEngine.Modules.Shader
             _services = services;
             IAssetLoader assetLoader = modules.GetContract<IAssetLoader>();
             _assetLoader = assetLoader;
-            
+
             Loader = new ShaderLoader(
                 _logger,
                 assetLoader,
@@ -273,12 +265,12 @@ namespace TKingEngine.Modules.Shader
                     new ShaderSourceResolver(assetLoader),
                     new ShaderSourceProcessorRegistry(
                         new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
-                 new ShaderCompilationService(
-                     new ShaderCompilationRequestValidator(),
-                     new ShaderCompilerResolver(
-                         new ShaderCompilerRegistry(new[] { _compiler }))),
-                  _dependencyIndex
-              );
+                new ShaderCompilationService(
+                    new ShaderCompilationRequestValidator(),
+                    new ShaderCompilerResolver(
+                        new ShaderCompilerRegistry(new[] { _compiler }))),
+                _dependencyIndex
+            );
 
             Facade = new ShaderFacade(
                 Loader,
@@ -313,27 +305,10 @@ namespace TKingEngine.Modules.Shader
                 {
                     _recomposition.Publish(result);
                     Facade.RefreshRuntime(result);
-                });
+                }
+            );
         }
 
-        private static IShaderProgramDefinition ReplaceArtifact(IShaderProgramDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
-        {
-            var references = definition.Artifacts.Select(reference =>
-                reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference);
-            return definition.Kind == ShaderProgramKind.Compute
-                ? new ComputeShaderProgramDefinition(definition.Id, references, definition.Label)
-                : new GraphicsShaderProgramDefinition(definition.Id, references, definition.Label);
-        }
-
-        private static ShaderProgramVariantDefinition ReplaceArtifact(ShaderProgramVariantDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
-            => new(definition.Id, definition.Program,
-                definition.Assignments.Select(assignment => assignment.Stage == stage
-                    ? new ShaderProgramVariantAssignment(stage, assignment.Variant, artifact)
-                    : assignment), definition.Label);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // VALIDATE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
@@ -370,9 +345,6 @@ namespace TKingEngine.Modules.Shader
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ACTIVATE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
@@ -402,9 +374,6 @@ namespace TKingEngine.Modules.Shader
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // RUNTIME
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     <para>
@@ -422,9 +391,6 @@ namespace TKingEngine.Modules.Shader
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
@@ -475,6 +441,9 @@ namespace TKingEngine.Modules.Shader
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
         IShader IShaderContract.Shader => Shader;
 
         public void RegisterAssetTypes(IAssetTypeRegistry registry)
@@ -491,5 +460,23 @@ namespace TKingEngine.Modules.Shader
 
         bool IShaderBinarySource.TryGetArtifact(ShaderArtifactId id, out CompiledShaderArtifact artifact)
             => Registry.TryGetArtifact(id, out artifact);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private static IShaderProgramDefinition ReplaceArtifact(IShaderProgramDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+        {
+            var references = definition.Artifacts.Select(reference =>
+                reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference);
+            return definition.Kind == ShaderProgramKind.Compute
+                ? new ComputeShaderProgramDefinition(definition.Id, references, definition.Label)
+                : new GraphicsShaderProgramDefinition(definition.Id, references, definition.Label);
+        }
+
+        private static ShaderProgramVariantDefinition ReplaceArtifact(ShaderProgramVariantDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+            => new(definition.Id, definition.Program,
+                definition.Assignments.Select(assignment => assignment.Stage == stage
+                    ? new ShaderProgramVariantAssignment(stage, assignment.Variant, artifact)
+                    : assignment), definition.Label);
     }
 }

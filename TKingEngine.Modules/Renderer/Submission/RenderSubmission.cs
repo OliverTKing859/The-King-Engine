@@ -1,7 +1,9 @@
-using TKingEngine.Neutral.Graphics.Pipeline;
-using TKingEngine.Mathematics.Albredo;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Texture.Data;
+
+using TKingEngine.Mathematics.Albredo;
+
+using TKingEngine.Neutral.Graphics.Pipeline;
 
 namespace TKingEngine.Modules.Renderer.Submission;
 
@@ -12,7 +14,7 @@ internal sealed record RenderSubmission(
     IReadOnlyDictionary<string, TextureRenderData> Textures,
     Mat4x4<float> Model)
 {
-    // Assigned by RendererManager immediately before the immutable submission
-    // array is published to the Render thread. It is not changed afterward.
+    // ═══ Assigned by RendererManager immediately before the immutable submission
+    // ═══ array is published to the Render thread. It is not changed afterward.
     public ulong UpdateSequence { get; internal set; }
 }

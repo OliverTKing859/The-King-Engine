@@ -1,25 +1,23 @@
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.API.Module.Material;
+using TKingEngine.API.Module.Mesh;
+using TKingEngine.API.Module.Texture;
+
 using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
-
-using TKingEngine.Modules.Graphics.Contracts;
-
-using TKingEngine.API.Module.Material;
-using TKingEngine.API.Module.Mesh;
-
-using TKingEngine.Mathematics.Albredo;
-
-using TKingEngine.API.Module.Texture;
-
-using TKingEngine.Neutral.Graphics.Binding.Buffer;
-using TKingEngine.Neutral.Graphics.Binding.Resource;
-
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
+using TKingEngine.Internal.Texture.Data;
+
+using TKingEngine.Mathematics.Albredo;
+
+using TKingEngine.Modules.Graphics.Contracts;
+
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -49,19 +47,21 @@ namespace TKingEngine.Modules.Renderer.Manager
         void AttachTextureDataCapture(Func<ITexture, TextureRenderData> capture);
 
         void AttachMaterialResourceSetFactory(
-            Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory);
+            Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory
+            );
 
         void AttachShaderArtifactResolver(Func<string, ShaderStage, CompiledShaderArtifact> resolver);
-            void AttachShaderArtifactIdResolver(Func<ShaderArtifactId, CompiledShaderArtifact?> resolver);
 
-            /// <summary>
-            ///     Attaches a delegate that returns the active polygon mode override.
-            ///     Called once per render frame on the render thread; the delegate must be thread-safe.
-            /// </summary>
+        void AttachShaderArtifactIdResolver(Func<ShaderArtifactId, CompiledShaderArtifact?> resolver);
+
+        /// <summary>
+        ///     Attaches a delegate that returns the active polygon mode override.
+        ///     Called once per render frame on the render thread; the delegate must be thread-safe.
+        /// </summary>
         void AttachVertexDebugSource(Func<bool> source);
 
         void AttachIndexDebugSource(Func<bool> source);
 
         void AttachTextureStateSource(Func<bool> source);
-        }
+    }
 }

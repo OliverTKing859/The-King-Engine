@@ -1,10 +1,12 @@
 using TKingEngine.API.Core.Game;
-using TKingEngine.API.Module.Config;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Core.Threading;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
+
 using TKingEngine.Modules.Window.Config.State;
 using TKingEngine.Modules.Window.Platform;
 
@@ -13,6 +15,9 @@ namespace TKingEngine.Modules.Window.Config;
 /// <summary>Owns Window desired-state interpretation and apply decisions.</summary>
 internal sealed class WindowConfigurationService
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly ILogger _logger;
     private readonly Func<IConfig> _configurationProvider;
     private readonly Action<string, IReadOnlyDictionary<string, object?>>? _persist;
@@ -22,8 +27,14 @@ internal sealed class WindowConfigurationService
     private IEngineThreadingContext? _threading;
     private Func<WindowSettingsChange, bool>? _gameThreadDispatcher;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public WindowConfigState State { get; } = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public WindowConfigurationService(
         ILogger logger,
         Func<IConfig> configurationProvider,
@@ -37,6 +48,9 @@ internal sealed class WindowConfigurationService
         this._persist = persist;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONFIGURATION PREPARATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public EngineWindowConfig Prepare()
     {
         string title = _defaults.Title;
@@ -46,7 +60,8 @@ internal sealed class WindowConfigurationService
         WindowMode mode = _defaults.Mode;
 
         if (_configurationProvider().TryGet<IGameConfiguration>(
-                out IGameConfiguration? configuration)
+                out IGameConfiguration? configuration
+                )
             && configuration is not null)
         {
             if (configuration.TryGet("Window", "Title", out string? configuredTitle)
@@ -74,6 +89,9 @@ internal sealed class WindowConfigurationService
         };
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DEPENDENCY BINDING
+    // ════════════════════════════════════════════════════════════════════════════════
     public void BindTransition(Func<WindowMode, bool> applyMode)
         => this._applyMode = applyMode ?? throw new ArgumentNullException(nameof(applyMode));
 
@@ -87,6 +105,9 @@ internal sealed class WindowConfigurationService
     public void BindGameThreadDispatcher(Func<WindowSettingsChange, bool> dispatcher)
         => _gameThreadDispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // LIFECYCLE ACTIVATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Activate()
     {
         try
@@ -95,8 +116,8 @@ internal sealed class WindowConfigurationService
                 throw new InvalidOperationException(
                     "The window transition has not been wired.");
 
-            // The configuration is desired state. The transition owns the
-            // runtime apply and commits its runtime state only on success.
+            // ═══ The configuration is desired state. The transition owns the
+            // ═══ runtime apply and commits its runtime state only on success.
             bool applied = _applyMode(State.Mode);
             if (!applied && State.Mode != WindowMode.Windowed)
                 throw new InvalidOperationException(
@@ -118,6 +139,9 @@ internal sealed class WindowConfigurationService
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONFIGURATION APPLY
+    // ════════════════════════════════════════════════════════════════════════════════
     public bool ApplyExternalConfiguration(IGameConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -218,6 +242,9 @@ internal sealed class WindowConfigurationService
         return ApplyRuntimeSettingsOnGameThread(change);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private RuntimeSettingsChangeResult ApplyRuntimeSettingsOnGameThread(WindowSettingsChange change)
     {
         _threading?.RequireRole(ThreadRole.Game);

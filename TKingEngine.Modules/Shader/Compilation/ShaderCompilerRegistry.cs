@@ -11,8 +11,19 @@ internal interface IShaderCompilerRegistry
 
 internal sealed class ShaderCompilerRegistry : IShaderCompilerRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly List<IShaderCompiler> _compilers = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public IReadOnlyList<IShaderCompiler> Compilers => _compilers;
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderCompilerRegistry(IEnumerable<IShaderCompiler>? compilers = null)
     {
         if (compilers is null)
@@ -22,8 +33,9 @@ internal sealed class ShaderCompilerRegistry : IShaderCompilerRegistry
             Register(compiler);
     }
 
-    public IReadOnlyList<IShaderCompiler> Compilers => _compilers;
-
+    // ════════════════════════════════════════════════════════════════════════════════
+    // REGISTRATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Register(IShaderCompiler compiler)
     {
         ArgumentNullException.ThrowIfNull(compiler);
@@ -32,10 +44,12 @@ internal sealed class ShaderCompilerRegistry : IShaderCompilerRegistry
         if (_compilers.Any(existing => string.Equals(
                 existing.Descriptor.Identity.Id.Value,
                 compilerId,
-                StringComparison.OrdinalIgnoreCase)))
+                StringComparison.OrdinalIgnoreCase
+        )))
         {
             throw new InvalidOperationException(
-                $"A shader compiler with identity '{compilerId}' is already registered.");
+                $"A shader compiler with identity '{compilerId}' is already registered."
+            );
         }
 
         _compilers.Add(compiler);

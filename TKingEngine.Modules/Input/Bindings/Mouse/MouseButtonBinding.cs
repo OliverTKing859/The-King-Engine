@@ -70,7 +70,7 @@ namespace TKingEngine.Modules.Input.Bindings.Mouse
                 );
 
             Buttons = buttons;
-            
+
             var tokens = new InputToken[Buttons.Length];
 
             for (int i = 0; i < Buttons.Length; i++)

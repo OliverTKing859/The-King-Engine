@@ -98,7 +98,6 @@ namespace TKingEngine.Modules.Input.State.Mouse
         {
             // ═══ Mouse
             PreviousMouseButtons = CurrentMouseButtons;
-
         }
 
         /// <inheritdoc />

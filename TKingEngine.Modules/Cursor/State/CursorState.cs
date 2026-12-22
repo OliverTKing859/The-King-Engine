@@ -111,6 +111,7 @@ namespace TKingEngine.Modules.Cursor.State
             this._requestPlatformMode   = requestPlatformMode;
             this._requestPlatformPosition = requestPlatformPosition;
         }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
@@ -133,7 +134,7 @@ namespace TKingEngine.Modules.Cursor.State
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // SET CURSOR MODE
+        // CURSOR MODE OPERATIONS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         /// <remarks>

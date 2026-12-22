@@ -10,6 +10,18 @@ internal interface IShaderCompilerResolver
 
 internal sealed class ShaderCompilerResolution
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public IShaderCompiler? Compiler { get; }
+
+    public IReadOnlyList<ShaderDiagnostic> Diagnostics { get; }
+
+    public bool Succeeded => Compiler is not null;
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderCompilerResolution(
         IShaderCompiler? compiler,
         IEnumerable<ShaderDiagnostic> diagnostics)
@@ -17,21 +29,24 @@ internal sealed class ShaderCompilerResolution
         Compiler = compiler;
         Diagnostics = diagnostics.ToArray();
     }
-
-    public IShaderCompiler? Compiler { get; }
-
-    public IReadOnlyList<ShaderDiagnostic> Diagnostics { get; }
-
-    public bool Succeeded => Compiler is not null;
 }
 
 internal sealed class ShaderCompilerResolver : IShaderCompilerResolver
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly IShaderCompilerRegistry _registry;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderCompilerResolver(IShaderCompilerRegistry registry)
         => _registry = registry ?? throw new ArgumentNullException(nameof(registry));
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOLUTION
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderCompilerResolution Resolve(IShaderCompilationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -50,7 +65,8 @@ internal sealed class ShaderCompilerResolver : IShaderCompilerResolver
                         ?? $"Compiler '{compilerId}' is not available.",
                     Code: "CompilerUnavailable",
                     Context: compilerId,
-                    Origin: ShaderDiagnosticOrigin.Capability));
+                    Origin: ShaderDiagnosticOrigin.Capability
+                ));
                 continue;
             }
 
@@ -63,7 +79,8 @@ internal sealed class ShaderCompilerResolver : IShaderCompilerResolver
                 issue.Message,
                 Code: issue.Kind.ToString(),
                 Context: $"{compilerId}:{issue.Capability}",
-                Origin: ShaderDiagnosticOrigin.Capability)));
+                Origin: ShaderDiagnosticOrigin.Capability
+            )));
         }
 
         if (_registry.Compilers.Count == 0)
@@ -72,7 +89,8 @@ internal sealed class ShaderCompilerResolver : IShaderCompilerResolver
                 ShaderDiagnosticSeverity.Error,
                 "No shader compiler is registered.",
                 Code: "NoCompilerRegistered",
-                Origin: ShaderDiagnosticOrigin.Capability));
+                Origin: ShaderDiagnosticOrigin.Capability
+            ));
         }
         else if (!diagnostics.Any(static diagnostic => diagnostic.Severity == ShaderDiagnosticSeverity.Error))
         {
@@ -80,7 +98,8 @@ internal sealed class ShaderCompilerResolver : IShaderCompilerResolver
                 ShaderDiagnosticSeverity.Error,
                 "No registered shader compiler supports the compilation request.",
                 Code: "UnsupportedRequest",
-                Origin: ShaderDiagnosticOrigin.Capability));
+                Origin: ShaderDiagnosticOrigin.Capability
+            ));
         }
 
         return new ShaderCompilerResolution(null, diagnostics);

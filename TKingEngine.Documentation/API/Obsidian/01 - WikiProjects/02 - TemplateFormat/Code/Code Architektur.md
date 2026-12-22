@@ -1,6 +1,6 @@
 ---
 Datum: 20.07.2026
-Aktualisiert: 21.12.2026
+Aktualisiert: 22.12.2026
 Siehe auch:
   - "[[Code Formatierung]]"
 tags:
@@ -139,7 +139,7 @@ Stattdessen soll selbst umfangreicher Code innerhalb einer Klasse einer vorherse
 
 Jeder strukturelle Abschnitt beginnt mit einer eindeutigen Abschnittsüberschrift. Der zugehörige Code beginnt unmittelbar in der folgenden Zeile.
 
-Innerhalb eines Abschnitts werden logisch zusammengehörige Elemente zu **Deklarationsblöcken** zusammengefasst. Zusammengehörige Deklarationen, Parameter oder Zuweisungen werden unmittelbar aufeinanderfolgend geschrieben und **SOLLTEN** vertikal ausgerichtet werden.
+Innerhalb eines Abschnitts werden logisch zusammengehörige Elemente zu **Deklarationsblöcken** zusammengefasst. Zusammengehörige Deklarationen, Parameter oder Zuweisungen werden unmittelbar aufeinanderfolgend geschrieben und **MÜSSEN** vertikal ausgerichtet werden.
 
 Eine einzelne Leerzeile **KANN** verwendet werden, um unterschiedliche logische Blöcke innerhalb desselben Abschnitts voneinander zu trennen. Mehrere aufeinanderfolgende Leerzeilen **SOLLTEN NICHT** verwendet werden.
 
@@ -147,7 +147,7 @@ Eine einzelne Leerzeile **KANN** verwendet werden, um unterschiedliche logische 
 
 > **Eine Leerzeile trennt logische Gruppen, nicht einzelne Codeelemente.**
 
-Dies gilt ebenfalls für den Inhalt von Methoden: eine einzelne Leerzeile trennt logische Arbeitsschritte (z. B. Guard-Clause von Berechnung, Berechnung von `return`), nicht einzelne Anweisungen. Mehrere aufeinanderfolgende Leerzeilen **SOLLTEN NICHT** verwendet werden.
+Dies gilt ebenfalls für den Inhalt von Methoden: eine einzelne Leerzeile **MUSS** logische Arbeitsschritte trennen (z. B. Guard-Clause von Berechnung, Berechnung von `return`, `try`- von `catch`-Block), nicht einzelne Anweisungen. Mehrere aufeinanderfolgende Leerzeilen **DÜRFEN NICHT** verwendet werden. Mehrzeilige Aufrufe mit mehreren logischen Argumentgruppen **MÜSSEN** durch eine Leerzeile getrennt werden (z. B. Nutzdaten, danach der abschließende Bezeichner wie `request.Id`).
 
 Die schließende Klammer einer mehrzeiligen Methodendefinition oder ein mehrzeiligen Aufrufs **MUSS** in einer eigenen Zeile stehen und eine Zeile unter dem letzten Argument platziert werden. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
 
@@ -166,3 +166,18 @@ private readonly        WindowHandle        _handle;
 ```
 
 ---
+
+## 🔒 Harte Regeln — maschinelle Prüfung (Roslyn)
+
+Die strukturellen Kernregeln dieser Architektur werden von der **TKingEngine.Keeper**-Roslyn-Analyse (`CodeArchitectureAnalyzer`) erkannt und in der Engine als **Info-Markierung (grüne Wellenlinie, blockiert den Build nicht)** anerkannt:
+
+| Regel-ID | Prüfung |
+|---|---|
+| TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods |
+| TKE031 | Schließende Klammer mehrzeiliger Listen in eigener Zeile (Definitionen: ausgerichtet mit dem ersten Parameter) |
+| TKE032 | Vertikale Ausrichtung mehrzeiliger Parameterlisten |
+| TKE033 | Vertikale Ausrichtung aufeinanderfolgender Felder |
+| TKE034 | Vertikale Ausrichtung aufeinanderfolgender Constructor-Zuweisungen |
+| TKE035 | Keine mehreren aufeinanderfolgenden Leerzeilen |
+
+Semantische Regeln (Leerzeile zwischen logischen Arbeitsschritten, Argumentgruppen in Aufrufen) bleiben rein dokumentarisch erzwungen.

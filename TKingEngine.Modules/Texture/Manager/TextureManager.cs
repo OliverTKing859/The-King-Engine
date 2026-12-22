@@ -1,21 +1,21 @@
+using System.Collections.Concurrent;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
+
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Texture.Data;
+using TextureData = TKingEngine.Internal.Texture.Data.Texture;
+
+using TKingEngine.Modules.Texture.Contracts;
+
 using TKingEngine.Neutral.Graphics.Binding.Resource;
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Image;
 using TKingEngine.Neutral.Graphics.Sampler;
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Texture.Data;
-
-
-using System.Collections.Concurrent;
-
-using TextureData = TKingEngine.Internal.Texture.Data.Texture;
-
-using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Texture.Manager
 {
@@ -38,12 +38,15 @@ namespace TKingEngine.Modules.Texture.Manager
         private readonly Dictionary<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet> _resourceSets =
             new(ReferenceEqualityComparer.Instance);
 
-        private Func<GraphicsDevice?>? _deviceAccessor;
-        private GraphicsDevice?        _graphicsDevice;
+        private Func<GraphicsDevice?>?   _deviceAccessor;
+        private GraphicsDevice?          _graphicsDevice;
         private IEngineThreadingContext? _threading;
 
         private bool _isDisposed;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool RequiresRenderDisposal => _graphicsDevice is not null || _resources.Count > 0;
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -166,24 +169,6 @@ namespace TKingEngine.Modules.Texture.Manager
             return new TextureRenderData(data, TextureSamplerSettings.FromLegacyFilter(data.Filter));
         }
 
-        private void CreateGpuResource(TextureData texture)
-        {
-            if (_graphicsDevice is null || _resources.ContainsKey(texture))
-                return;
-
-            GraphicsImage image = _graphicsDevice.CreateImage(
-                new GraphicsImageDescriptor(
-                    texture.Width,
-                    texture.Height,
-                    ToGraphicsFormat(texture.Format),
-                    texture.MipLevels),
-                texture.Data.Span
-            );
-
-            GraphicsImageView view  = _graphicsDevice.CreateImageView(image, new GraphicsImageViewDescriptor());
-            _resources.Add(texture, new TextureGpuResource(image, view));
-        }
-
         public TextureData? Get(string name)
         {
             _threading?.RequireRole(ThreadRole.Game);
@@ -218,6 +203,7 @@ namespace TKingEngine.Modules.Texture.Manager
             _threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentNullException.ThrowIfNull(profiles);
+
             TextureSamplerSettings[] snapshot = profiles.ToArray();
             if (snapshot.Any(static profile => profile is null))
                 throw new ArgumentException("Sampler profiles cannot contain null values.", nameof(profiles));
@@ -228,6 +214,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 ticket.Complete();
                 return ticket;
             }
+
             _pendingSamplerPreparations.Enqueue((snapshot, ticket));
             return ticket;
         }
@@ -399,6 +386,24 @@ namespace TKingEngine.Modules.Texture.Manager
             if (requested <= 1f || !device.Capabilities.Features.SamplerAnisotropy)
                 return 0f;
             return Math.Min(requested, device.Capabilities.Limits.MaxSamplerAnisotropy);
+        }
+
+        private void CreateGpuResource(TextureData texture)
+        {
+            if (_graphicsDevice is null || _resources.ContainsKey(texture))
+                return;
+
+            GraphicsImage image = _graphicsDevice.CreateImage(
+                new GraphicsImageDescriptor(
+                    texture.Width,
+                    texture.Height,
+                    ToGraphicsFormat(texture.Format),
+                    texture.MipLevels),
+                texture.Data.Span
+            );
+
+            GraphicsImageView view  = _graphicsDevice.CreateImageView(image, new GraphicsImageViewDescriptor());
+            _resources.Add(texture, new TextureGpuResource(image, view));
         }
     }
 }

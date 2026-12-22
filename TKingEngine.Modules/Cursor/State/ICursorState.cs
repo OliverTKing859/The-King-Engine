@@ -18,7 +18,7 @@ namespace TKingEngine.Modules.Cursor.State
         /// </summary>
         /// <returns>The currently active <see cref="CursorMode"/>.</returns>
         CursorMode GetCursorMode();
-        
+
         /// <summary>
         ///     🗺️ Applies cursor confinement according to the active <see cref="CursorMode"/>.
         /// </summary>

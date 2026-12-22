@@ -2,23 +2,25 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
-using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Modules.Graphics.Contracts;
 
-using TKingEngine.Internal.Assets;
-using TKingEngine.Neutral.Graphics.Binding.Resource;
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Infrastructure.Image.Backend.Services;
-using TKingEngine.Internal.Image;
+
+using TKingEngine.Internal.Assets;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Modules.Texture.Facade;
-using TKingEngine.Modules.Texture.Manager;
-using TKingEngine.Modules.Texture.Loader;
+using TKingEngine.Internal.Image;
+using TKingEngine.Internal.Texture.Data;
 
-
-using TKingEngine.Modules.Texture.Contracts;
 using TKingEngine.Modules.Assets.Contracts;
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Texture.Contracts;
+using TKingEngine.Modules.Texture.Facade;
+using TKingEngine.Modules.Texture.Loader;
+using TKingEngine.Modules.Texture.Manager;
+
+using TKingEngine.Neutral.Graphics.Binding.Resource;
 
 namespace TKingEngine.Modules.Texture
 {
@@ -31,19 +33,20 @@ namespace TKingEngine.Modules.Texture
         IAssetTypeContributor,
         ITextureAssetContract
     {
-        private readonly ILogger _logger;
-        private static readonly LogCategory LogCategory = LogCategory.Root;
-        private static readonly string LogContext = nameof(TextureModule);
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly             ILogger                 _logger;
+        private static readonly      LogCategory             LogCategory = LogCategory.Root;
+        private static readonly      string                  LogContext  = nameof(TextureModule);
+        private IAssetLoader?         _assetLoader;
+        private TextureLoader?        _textureLoader;
+        private IImageBackendServices _imageBackendServices  = null!;
 
-        public TextureModule(ILogger logger)
-        {
-            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        }
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Texture";
-
-    public void RegisterBackendServices(IServiceRegistry services)
-        => services.Register<IImageBackendServices>(new TKingEngine.Infrastructure.Image.Backend.Services.ImageBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Assets", "Graphics"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => Manager is not null && Manager.RequiresRenderDisposal
@@ -53,9 +56,24 @@ namespace TKingEngine.Modules.Texture
         public TextureFacade Facade { get; private set; } = null!;
         public ITexture Texture => Facade;
         public IImageService? ImageService { get; private set; }
-        private IAssetLoader? _assetLoader;
-        private TextureLoader? _textureLoader;
-        private IImageBackendServices _imageBackendServices = null!;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public TextureModule(ILogger logger)
+        {
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SERVICE REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IImageBackendServices>(new TKingEngine.Infrastructure.Image.Backend.Services.ImageBackendServices());
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
             _logger.Info(LogCategory, LogContext, "Build started");
@@ -71,12 +89,15 @@ namespace TKingEngine.Modules.Texture
         public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
+
             IAssetLoader assetLoader = modules.GetContract<IAssetLoader>();
             _assetLoader = assetLoader;
             _textureLoader = CreateTextureLoader(assetLoader);
+
             IGraphicsDeviceProvider graphics = modules.GetContract<IGraphicsDeviceProvider>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
             Manager.AttachDeviceAccessor(graphics.TryGetDevice);
+
             _imageBackendServices = services.Get<IImageBackendServices>();
         }
 
@@ -102,7 +123,7 @@ namespace TKingEngine.Modules.Texture
 
         public void Shutdown()
         {
-            // Texture runtime work is owned by the Render runtime, stopped before this phase.
+            // ═══ Texture runtime work is owned by the Render runtime, stopped before this phase.
         }
 
         public void Disposed()
@@ -116,6 +137,9 @@ namespace TKingEngine.Modules.Texture
             Manager = null!;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RENDER DATA
+        // ════════════════════════════════════════════════════════════════════════════════
         public TextureRenderData CaptureRenderData(ITexture texture)
             => Manager.CaptureRenderData(texture);
 
@@ -123,6 +147,9 @@ namespace TKingEngine.Modules.Texture
             IReadOnlyDictionary<string, TextureRenderData> textures)
             => Manager.CreateResourceSet(textures);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TEXTURE ASSET SERVICES
+        // ════════════════════════════════════════════════════════════════════════════════
         public void RegisterAssetTypes(IAssetTypeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
@@ -149,6 +176,9 @@ namespace TKingEngine.Modules.Texture
         public ITextureSamplerPreparationState PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
             => Manager.PrepareSamplers(profiles);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private TextureLoader CreateTextureLoader(IAssetLoader loader)
             => new(
                 _logger,

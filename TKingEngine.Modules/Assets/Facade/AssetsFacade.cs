@@ -12,12 +12,22 @@ namespace TKingEngine.Modules.Assets.Facade
     /// </summary>
     internal sealed class AssetsFacade : IAssets
     {
-        private readonly IAssetTypeRegistry _registry;
-        private readonly IAssetLoader _loader;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly IAssetTypeRegistry    _registry;
+        private readonly IAssetLoader          _loader;
         private readonly ITextureAssetContract _textures;
         private ITexture? _fallback;
 
-        public AssetsFacade(IAssetTypeRegistry registry, IAssetLoader loader, ITextureAssetContract textures)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public AssetsFacade(
+            IAssetTypeRegistry    registry,
+            IAssetLoader          loader,
+            ITextureAssetContract textures
+            )
         {
             ArgumentNullException.ThrowIfNull(registry);
 
@@ -26,6 +36,9 @@ namespace TKingEngine.Modules.Assets.Facade
             _textures = textures ?? throw new ArgumentNullException(nameof(textures));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
         public T Load<T>(string path) where T : class
             => _registry.Load<T>(path);
 

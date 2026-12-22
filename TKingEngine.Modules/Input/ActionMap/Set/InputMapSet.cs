@@ -70,7 +70,7 @@ namespace TKingEngine.Modules.Input.Map.Set
             for (int i = 0; i < names.Length; i++)
                 ArgumentException.ThrowIfNullOrWhiteSpace(names[i]);
 
-            Name          = name;
+            Name           = name;
             this._mapNames = names;
         }
     }

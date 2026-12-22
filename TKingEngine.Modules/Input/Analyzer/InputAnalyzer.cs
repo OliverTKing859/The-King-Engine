@@ -141,11 +141,8 @@ namespace TKingEngine.Modules.Input.Analyzer
             ArgumentNullException.ThrowIfNull(logger);
 
             _keyboard = new KeyboardAnalyzer(state, logger);
-
             _mouse    = new MouseAnalyzer(state, logger);
-
             _gamepad  = new GamepadAnalyzer(state, logger);
-
             _axis     = new AxisAnalyzer(state, logger);
 
             logger.Debug(
@@ -217,21 +214,15 @@ namespace TKingEngine.Modules.Input.Analyzer
             {
                 InputActionType.Pressed
                     => IsPressed(chord.PrimaryToken),
-
                 InputActionType.Held
                     => IsDown(chord.PrimaryToken),
-
                 InputActionType.Released
                     => IsReleased(chord.PrimaryToken),
-
                 InputActionType.LongPress
                     => IsLongPressed(chord.PrimaryToken),
-
                 InputActionType.DoublePress
                     => IsDoublePressed(chord.PrimaryToken),
-
                 _ => false
-
             };
         }
 

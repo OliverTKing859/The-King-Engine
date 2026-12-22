@@ -51,14 +51,6 @@ public static class ConfigurationProviderResolver
     private static readonly string[] KnownGraphicsGpuApis = [Vulkan, OpenGL];
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
-
-    // ════════════════════════════════════════════════════════════════════════════════
-    // CONSTRUCTOR
-    // ════════════════════════════════════════════════════════════════════════════════
-
-    // ════════════════════════════════════════════════════════════════════════════════
     // RESOLVE
     // ════════════════════════════════════════════════════════════════════════════════
 
@@ -155,8 +147,8 @@ public static class ConfigurationProviderResolver
         CursorSettings        cursor,
         GraphicsSettings      graphics)
     {
-        // Windowing, input, and cursor are provided by the same wrapper library.
-        // Mixing providers from different wrappers is not currently supported.
+        // ═══ Windowing, input, and cursor are provided by the same wrapper library.
+        // ═══ Mixing providers from different wrappers is not currently supported.
         bool silkWindow = string.Equals(window.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
         bool silkInput  = string.Equals(input.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
         bool silkCursor = string.Equals(cursor.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
@@ -170,12 +162,12 @@ public static class ConfigurationProviderResolver
                 + "Use the same provider for all three (e.g. all 'SilkNet').");
         }
 
-        // No cross-provider GPU API restrictions currently apply.
+        // ═══ No cross-provider GPU API restrictions currently apply.
         _ = graphics;
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // HELPERS
+    // HELPER METHODS
     // ════════════════════════════════════════════════════════════════════════════════
 
     private static string? ReadString(IGameConfiguration config, string section, string key)

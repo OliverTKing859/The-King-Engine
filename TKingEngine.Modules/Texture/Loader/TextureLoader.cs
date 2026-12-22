@@ -16,6 +16,9 @@ namespace TKingEngine.Modules.Texture.Loader
     /// </summary>
     internal sealed class TextureLoader
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger _logger;
 
         private readonly IAssetLoader        _assetLoader;
@@ -76,8 +79,10 @@ namespace TKingEngine.Modules.Texture.Loader
         public TextureImageData LoadImage(string assetPath)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
+
             byte[] encodedImage = _assetLoader.LoadBinaryAsset(assetPath);
             DecodedImage image = _imageServiceAccessor().Decode(encodedImage);
+
             return new TextureImageData(
                 ToTextureFormat(image.Format),
                 [new TextureImageMipLevel(image.Width, image.Height, image.PixelData)]);
@@ -87,9 +92,11 @@ namespace TKingEngine.Modules.Texture.Loader
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             ArgumentNullException.ThrowIfNull(image);
+
             int totalBytes = 0;
             foreach (TextureImageMipLevel level in image.MipLevels)
                 totalBytes = checked(totalBytes + level.Rgba8.Length);
+
             byte[] payload = new byte[totalBytes];
             int offset = 0;
             foreach (TextureImageMipLevel level in image.MipLevels)
@@ -105,6 +112,7 @@ namespace TKingEngine.Modules.Texture.Loader
                 image.Format,
                 checked((uint)image.MipLevels.Count),
                 payload);
+
             return new TextureFacade(_textureManager, data);
         }
 
@@ -116,17 +124,19 @@ namespace TKingEngine.Modules.Texture.Loader
             {
                 ImagePixelFormat.Rgba8Unorm => TextureFormat.Rgba8Unorm,
                 _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unsupported decoded image format.")
-        };
+            };
 
         private static uint GetMaximumMipLevels(uint width, uint height)
         {
             uint levels = 1;
             uint largest = Math.Max(width, height);
+
             while (largest > 1)
             {
                 largest >>= 1;
                 levels++;
             }
+
             return levels;
         }
     }

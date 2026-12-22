@@ -17,12 +17,18 @@ namespace TKingEngine.Modules.Time
     /// </summary>
     internal sealed class TimeModule : IModule, ITimeContract
     {
-        private readonly ILogger _logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        private static readonly string LogContext = nameof(TimeModule);
+        private static readonly string      LogContext  = nameof(TimeModule);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Internal time source consumed by the engine loop.</summary>
-        internal TimeState Manager { get; private set; } = null!;
+        internal TimeState  Manager { get; private set; } = null!;
 
         /// <summary>Internal facade adapting engine time to the public API.</summary>
         public TimeFacade Facade { get; private set; } = null!;
@@ -35,6 +41,12 @@ namespace TKingEngine.Modules.Time
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
+        public IEngineTime EngineTime => Manager;
+        public TKingEngine.Internal.Core.Time.Timing.ITimeUpdater TimeUpdater => Manager;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public TimeModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -48,6 +60,9 @@ namespace TKingEngine.Modules.Time
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
             _logger.Info(LogCategory, LogContext, "Build started");
@@ -105,8 +120,5 @@ namespace TKingEngine.Modules.Time
 
             _logger.Info(LogCategory, LogContext, "Dispose completed");
         }
-
-        public IEngineTime EngineTime => Manager;
-        public TKingEngine.Internal.Core.Time.Timing.ITimeUpdater TimeUpdater => Manager;
     }
 }

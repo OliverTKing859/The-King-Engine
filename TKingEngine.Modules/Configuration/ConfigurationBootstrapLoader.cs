@@ -1,9 +1,11 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Configuration.Loader;
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
+
 using TKingEngine.Internal.Configuration;
 
 namespace TKingEngine.Modules.Configuration;
@@ -11,8 +13,14 @@ namespace TKingEngine.Modules.Configuration;
 /// <summary>Loads provider-selection configuration before modules are constructed.</summary>
 public static class ConfigurationBootstrapLoader
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTANTS
+    // ════════════════════════════════════════════════════════════════════════════════
     private const string BootFolderName = "boot";
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // LOAD
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
     /// Loads boot configuration with engine defaults first and game overrides second.
     /// This runs before the Configuration module is instantiated because module providers
@@ -47,6 +55,9 @@ public static class ConfigurationBootstrapLoader
             : new ConfigurationData(ToDictionary(effective.Root));
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static ConfigurationDocument? LoadFrom(
         string configRoot,
         ConfigurationDocument? seed,

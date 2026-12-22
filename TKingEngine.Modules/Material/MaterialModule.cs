@@ -17,22 +17,35 @@ namespace TKingEngine.Modules.Material
     /// </summary>
     internal sealed class MaterialModule : IModule, IMaterialContract
     {
-        private readonly ILogger _logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        private static readonly string LogContext = nameof(MaterialModule);
+        private static readonly string      LogContext  = nameof(MaterialModule);
 
-        public MaterialModule(ILogger logger)
-        {
-            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        }
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Material";
         public IReadOnlyCollection<string> Dependencies { get; } = ["Shader"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
         public IMaterialManager Manager { get; private set; } = null!;
         public MaterialFacade Facade { get; private set; } = null!;
+        public IMaterial Material => Facade;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public MaterialModule(ILogger logger)
+        {
+            this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
             _logger.Info(LogCategory, LogContext, "Build started");
@@ -75,7 +88,5 @@ namespace TKingEngine.Modules.Material
             Facade = null!;
             Manager = null!;
         }
-
-        public IMaterial Material => Facade;
     }
 }

@@ -12,9 +12,15 @@ internal interface IShaderProgramInterfaceValidator
 
 internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceValidator
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly IShaderRegistry _artifacts;
     private readonly IShaderReflectionRegistry _reflections;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderProgramInterfaceValidator(
         IShaderRegistry artifacts,
         IShaderReflectionRegistry reflections)
@@ -23,6 +29,9 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
         _reflections = reflections ?? throw new ArgumentNullException(nameof(reflections));
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // INTERFACE VALIDATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderProgramInterfaceValidationResult Validate(IShaderProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
@@ -75,9 +84,13 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
             program.CompositionFingerprint,
             status,
             program.Artifacts.Values,
-            diagnostics);
+            diagnostics
+        );
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void ValidateGraphics(
         IReadOnlyDictionary<ShaderStage, (ShaderArtifact Artifact, ShaderEntryPointReflection Entry)> stages,
         ICollection<ShaderProgramInterfaceDiagnostic> diagnostics)

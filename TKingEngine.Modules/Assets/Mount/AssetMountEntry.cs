@@ -7,17 +7,17 @@ namespace TKingEngine.Modules.Assets.Mount
     {
         private readonly List<string> _roots = new();
 
-        public AssetMountEntry(string mountId)
-        {
-            ArgumentException.ThrowIfNullOrWhiteSpace(mountId);
-            MountId = mountId;
-        }
-
         public string MountId { get; }
 
         public IReadOnlyList<string> Roots => _roots;
 
         public bool HasRoots => _roots.Count > 0;
+
+        public AssetMountEntry(string mountId)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(mountId);
+            MountId = mountId;
+        }
 
         public void AddRoot(string assetsDirectory)
         {

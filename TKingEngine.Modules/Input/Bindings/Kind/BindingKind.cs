@@ -5,7 +5,7 @@ namespace TKingEngine.Modules.Input.Bindings.Kind
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This enumeration categorizes bindings to establish clean separation of execution paths 
+    ///         This enumeration categorizes bindings to establish clean separation of execution paths
     ///         inside the input processing backend.
     ///     </para>
     ///     <para>

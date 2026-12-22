@@ -16,19 +16,19 @@ internal sealed class UIManager : IUIManager
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly UIConfig               _config       = new();
+    private readonly UIConfig                _config                = new();
     private          IEngineDiagnosticsSink? _diagnostics;
     private          IOverlayBackendFactory? _overlayBackendFactory;
-    private          IOverlayBackend?       _overlayBackend;
-    private          OverlayFrameSnapshot?  _currentFrame;
+    private          IOverlayBackend?        _overlayBackend;
+    private          OverlayFrameSnapshot?   _currentFrame;
     private          IEngineThreadingContext? _threading;
-    private          bool                   _disposed;
+    private          bool                    _disposed;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public bool RequiresRenderDisposal => _overlayBackend is not null;
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // OVERLAY FRAME SOURCE
-    // ════════════════════════════════════════════════════════════════════════════════
     public OverlayFrameSnapshot? CurrentFrame => Volatile.Read(ref _currentFrame);
 
     // ════════════════════════════════════════════════════════════════════════════════

@@ -11,11 +11,20 @@ namespace TKingEngine.Modules.UserInterface.Config;
 /// </remarks>
 internal sealed class UIConfig
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private volatile bool _enabled       = true;
     private volatile bool _showLeftWing  = true;
     private volatile bool _showRightWing = true;
     private          int  _scaleBits     = BitConverter.SingleToInt32Bits(1.5f);
 
+    // ═══ Written from the game thread, read from the render thread.
+    private IReadOnlyList<(string Label, string Value)>? _gamePanelRows;
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public bool Enabled
     {
         get => _enabled;
@@ -44,9 +53,6 @@ internal sealed class UIConfig
         get => _showRightWing;
         set => _showRightWing = value;
     }
-
-    // ═══ Written from the game thread, read from the render thread.
-    private IReadOnlyList<(string Label, string Value)>? _gamePanelRows;
 
     public IReadOnlyList<(string Label, string Value)>? GamePanelRows
     {

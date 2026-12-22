@@ -81,10 +81,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         // REGISTER CONTEXT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void RegisterMapSet(
-            InputMapSetHandle handle,
-            params string[]    mapNames
-            )
+        public void RegisterMapSet(InputMapSetHandle handle, params string[] mapNames)
         {
             ArgumentNullException.ThrowIfNull(mapNames);
 

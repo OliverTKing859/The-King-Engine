@@ -7,10 +7,16 @@ namespace TKingEngine.Modules.Shader.Source;
 /// </summary>
 internal sealed class ShaderDependencyIndex
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly object _sync = new();
     private Dictionary<string, RootSnapshot> _roots = new(StringComparer.OrdinalIgnoreCase);
     private Dictionary<string, HashSet<string>> _reverse = new(StringComparer.OrdinalIgnoreCase);
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DEPENDENCY INDEX
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Update(string rootLogicalPath, IShaderDependencyGraph graph)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootLogicalPath);
@@ -18,7 +24,8 @@ internal sealed class ShaderDependencyIndex
 
         var snapshot = new RootSnapshot(
             rootLogicalPath,
-            graph.Nodes.Select(static node => Normalize(node.LogicalPath)).ToHashSet(StringComparer.OrdinalIgnoreCase));
+            graph.Nodes.Select(static node => Normalize(node.LogicalPath)).ToHashSet(StringComparer.OrdinalIgnoreCase)
+        );
 
         lock (_sync)
         {
@@ -76,17 +83,23 @@ internal sealed class ShaderDependencyIndex
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static Dictionary<string, HashSet<string>> Clone(
-        IReadOnlyDictionary<string, HashSet<string>> source)
+        IReadOnlyDictionary<string, HashSet<string>> source
+        )
         => source.ToDictionary(
             static pair => pair.Key,
             static pair => new HashSet<string>(pair.Value, StringComparer.OrdinalIgnoreCase),
-            StringComparer.OrdinalIgnoreCase);
+            StringComparer.OrdinalIgnoreCase
+        );
 
     private static void RemoveReverse(
         IDictionary<string, HashSet<string>> reverse,
         string dependency,
-        string root)
+        string root
+        )
     {
         if (!reverse.TryGetValue(dependency, out HashSet<string>? roots))
             return;

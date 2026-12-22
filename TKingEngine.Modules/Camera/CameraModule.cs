@@ -17,10 +17,16 @@ namespace TKingEngine.Modules.Camera
     /// </summary>
     internal sealed class CameraModule : IModule, ICameraContract
     {
-        private readonly ILogger _logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        private static readonly string LogContext = nameof(CameraModule);
+        private static readonly string      LogContext  = nameof(CameraModule);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Camera";
         public IReadOnlyCollection<string> Dependencies { get; } = [];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
@@ -34,11 +40,17 @@ namespace TKingEngine.Modules.Camera
 
         public TKingEngine.API.Module.Camera.ICamera Camera => Facade;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public CameraModule(ILogger logger)
         {
             this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
             Registry = new CameraRegistry();
@@ -55,7 +67,6 @@ namespace TKingEngine.Modules.Camera
             ArgumentNullException.ThrowIfNull(services);
 
             Manager.BindThreadingContext(services.Get<global::TKingEngine.Internal.Core.Threading.IEngineThreadingContext>());
-
         }
 
         public void Validate()
@@ -90,6 +101,9 @@ namespace TKingEngine.Modules.Camera
             Registry = null!;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
         ICamera ICameraContract.Camera => Camera;
     }
 }

@@ -3,6 +3,9 @@ namespace TKingEngine.Modules.Configuration.Registry;
 /// <summary>Stores configuration entries and their type-based identity.</summary>
 internal sealed class ConfigRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<Type, ConfigRegistration> _registrations = new();
 
     // ════════════════════════════════════════════════════════════════════════════════

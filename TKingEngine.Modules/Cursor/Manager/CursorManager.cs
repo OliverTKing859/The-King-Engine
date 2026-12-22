@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Cursor.Manager
     internal sealed class CursorManager : ICursorManager
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
+        // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Cursor state used for operational cursor processing.</i></summary>
         private readonly ICursorState         _state;

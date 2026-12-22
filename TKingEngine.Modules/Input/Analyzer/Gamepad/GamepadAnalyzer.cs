@@ -75,9 +75,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
         private double _currentTime;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // STORAGE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌛ <i>Accumulated hold duration for each gamepad button in seconds.</i></summary>
         private readonly double[] _holdTimes;
         /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each gamepad button.</i></summary>
@@ -106,7 +103,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
             ArgumentNullException.ThrowIfNull(state);
             ArgumentNullException.ThrowIfNull(logger);
 
-            this._state  = state;
+            this._state = state;
 
             _holdTimes     = new double[Buttons.Length];
             _lastPressTime = new double[Buttons.Length];
@@ -129,55 +126,13 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
         /// </summary>
         /// <param name="delta">⌛ <i>Elapsed frame time in seconds.</i></param>
         /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
-        public void Update(
-            double delta,
-            double time
-            )
+        public void Update(double delta, double time)
         {
             _deltaTime   = Math.Min(delta, InputConstants.MaxDeltaTime);
             _currentTime = time;
 
             for (int i = 0; i < Buttons.Length; i++)
                 UpdateButton(Buttons[i]);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // INTERNAL UPDATE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Updates the temporal analysis state of a specific gamepad button.
-        /// </summary>
-        /// <param name="button">🎮 <i>Gamepad button whose temporal state is evaluated.</i></param>
-        private void UpdateButton(GamepadButton button)
-        {
-            int index = (int)button;
-
-            _doublePressed[index] = false;
-
-            if (IsDown(button))
-                _holdTimes[index] += _deltaTime;
-            else
-                _holdTimes[index] = 0d;
-
-            if (!IsPressed(button))
-                return;
-
-            if (_everPressed[index])
-            {
-                double timeSinceLast = _currentTime - _lastPressTime[index];
-
-                if (timeSinceLast <= InputConstants.DoublePressTime)
-                {
-                    _doublePressed[index] = true;
-                    _lastPressTime[index] = 0d;
-                    _everPressed[index] = false;
-
-                    return;
-                }
-            }
-
-            _everPressed[index] = true;
-            _lastPressTime[index] = _currentTime;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -270,8 +225,44 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
             && _doublePressed[token.Code];
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER | TIMING API
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔄 Updates the temporal analysis state of a specific gamepad button.
+        /// </summary>
+        /// <param name="button">🎮 <i>Gamepad button whose temporal state is evaluated.</i></param>
+        private void UpdateButton(GamepadButton button)
+        {
+            int index = (int)button;
+
+            _doublePressed[index] = false;
+
+            if (IsDown(button))
+                _holdTimes[index] += _deltaTime;
+            else
+                _holdTimes[index] = 0d;
+
+            if (!IsPressed(button))
+                return;
+
+            if (_everPressed[index])
+            {
+                double timeSinceLast = _currentTime - _lastPressTime[index];
+
+                if (timeSinceLast <= InputConstants.DoublePressTime)
+                {
+                    _doublePressed[index] = true;
+                    _lastPressTime[index] = 0d;
+                    _everPressed[index] = false;
+
+                    return;
+                }
+            }
+
+            _everPressed[index] = true;
+            _lastPressTime[index] = _currentTime;
+        }
+
         /// <summary>⏱️ Gets the accumulated hold duration of a gamepad input token in seconds.</summary>
         /// <param name="token">🎮 <i>Input token whose hold duration is requested.</i></param>
         private double GetHoldTime(InputToken token)

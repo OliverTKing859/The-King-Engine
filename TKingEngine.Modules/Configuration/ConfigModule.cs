@@ -1,18 +1,19 @@
-using TKingEngine.API.Module.Config;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Module.Config;
 
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Module.Context;
 using TKingEngine.Core.Module.Registry;
 using TKingEngine.Core.Services;
+
 using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Configuration.Facade;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;
 using TKingEngine.Modules.Configuration.State;
-
-using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Window.Contracts;
 
 namespace TKingEngine.Modules.Configuration;
@@ -21,28 +22,22 @@ namespace TKingEngine.Modules.Configuration;
 internal sealed class ConfigModule : IModule,
     IConfigurationContract
 {
-    private ConfigState? _state;
-    private ConfigManager? _manager;
-    private ConfigFacade? _facade;
-    private readonly ConfigurationService _configurationService;
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
+    private ConfigState?                       _state;
+    private ConfigManager?                     _manager;
+    private ConfigFacade?                      _facade;
+    private readonly ConfigurationService      _configurationService;
 
     private readonly List<IConfigurationChangeConsumer> _configurationConsumers = new();
 
-    /// <summary>
-    ///     Creates the configuration module over resolved configuration roots.
-    /// </summary>
-    /// <param name="roots">Resolved engine and game configuration folders; resolved automatically when omitted.</param>
-    /// <param name="logger">Optional logger for discovery, load and persistence diagnostics.</param>
-    public ConfigModule(ConfigurationRoots? roots = null, ILogger? logger = null)
-    {
-        _configurationService = new ConfigurationService(
-            roots ?? ConfigurationRootResolver.ResolveDefault(logger),
-            logger);
-    }
-
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public string Name => "Configuration";
-        public IReadOnlyCollection<string> Dependencies { get; } = [];
-        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+    public IReadOnlyCollection<string> Dependencies { get; } = [];
+    public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
         => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
     internal IConfig Configuration
@@ -59,9 +54,24 @@ internal sealed class ConfigModule : IModule,
 
     internal ConfigurationService ConfigurationService => _configurationService;
 
-    internal void ApplyPendingGameChanges()
-        => _configurationService.ApplyPendingGameChanges(Manager);
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
+    /// <summary>
+    ///     Creates the configuration module over resolved configuration roots.
+    /// </summary>
+    /// <param name="roots">Resolved engine and game configuration folders; resolved automatically when omitted.</param>
+    /// <param name="logger">Optional logger for discovery, load and persistence diagnostics.</param>
+    public ConfigModule(ConfigurationRoots? roots = null, ILogger? logger = null)
+    {
+        _configurationService = new ConfigurationService(
+            roots ?? ConfigurationRootResolver.ResolveDefault(logger),
+            logger);
+    }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Build()
     {
         if (_state is not null)
@@ -95,7 +105,7 @@ internal sealed class ConfigModule : IModule,
                 ConfigModuleStatus.Wired);
     }
 
-    // Test convenience overload; the module does not resolve peer modules during Wire.
+    // ═══ Test convenience overload; the module does not resolve peer modules during Wire.
     internal void Wire(IServiceContext services)
         => Wire(new ModuleContext(new ModuleRegistry(), this), services);
 
@@ -132,27 +142,9 @@ internal sealed class ConfigModule : IModule,
         _configurationService.Dispose();
     }
 
-    void IConfigurationContract.PersistSection(
-        string section,
-        IReadOnlyDictionary<string, object?> values)
-        => _configurationService.PersistSection(section, values);
-
-    IConfig IConfigurationContract.Configuration => Configuration;
-    void IConfigurationContract.PersistGameSettings(IGameConfiguration configuration)
-        => _configurationService.PersistGameSettings(configuration);
-
-    void IConfigurationContract.BindRuntime(
-        TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
-        IEngineWorkerPool workerPool,
-        Action wakeGameThread)
-        => BindRuntime(threading, workerPool, wakeGameThread);
-
-    RuntimeSettingsChangeResult IConfigurationContract.PersistGameSettings(IGame game)
-        => PersistGameSettings(game);
-
-    void IConfigurationContract.ApplyPendingGameChanges()
-        => ApplyPendingGameChanges();
-
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RUNTIME BINDING AND PERSISTENCE
+    // ════════════════════════════════════════════════════════════════════════════════
     internal void BindRuntime(
         TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
         IEngineWorkerPool workerPool,
@@ -181,4 +173,30 @@ internal sealed class ConfigModule : IModule,
         }
     }
 
+    internal void ApplyPendingGameChanges()
+        => _configurationService.ApplyPendingGameChanges(Manager);
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONTRACT SURFACE
+    // ════════════════════════════════════════════════════════════════════════════════
+    void IConfigurationContract.PersistSection(
+        string section,
+        IReadOnlyDictionary<string, object?> values)
+        => _configurationService.PersistSection(section, values);
+
+    IConfig IConfigurationContract.Configuration => Configuration;
+    void IConfigurationContract.PersistGameSettings(IGameConfiguration configuration)
+        => _configurationService.PersistGameSettings(configuration);
+
+    void IConfigurationContract.BindRuntime(
+        TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
+        IEngineWorkerPool workerPool,
+        Action wakeGameThread)
+        => BindRuntime(threading, workerPool, wakeGameThread);
+
+    RuntimeSettingsChangeResult IConfigurationContract.PersistGameSettings(IGame game)
+        => PersistGameSettings(game);
+
+    void IConfigurationContract.ApplyPendingGameChanges()
+        => ApplyPendingGameChanges();
 }

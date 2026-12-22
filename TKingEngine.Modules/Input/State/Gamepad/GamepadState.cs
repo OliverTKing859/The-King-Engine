@@ -100,6 +100,6 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         public void OnGamepadButtonUp(GamepadButton button)
             => CurrentGamepadButtons
             &= ~(1UL << (int)button
-        );
+            );
     }
 }

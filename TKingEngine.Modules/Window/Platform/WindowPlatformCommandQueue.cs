@@ -12,6 +12,9 @@ namespace TKingEngine.Modules.Window.Platform;
 /// <summary>Bounded, window-owned command boundary for platform-affine requests.</summary>
 internal sealed class WindowPlatformCommandQueue
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static readonly LogCategory LogCategory = LogCategory.Window;
 
     private readonly ILogger _logger;
@@ -25,6 +28,9 @@ internal sealed class WindowPlatformCommandQueue
     private Action<Vec2F<double>>? _applyCursorPosition;
     private Action<WindowId>? _closeWindow;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public WindowPlatformCommandQueue(
         ILogger logger,
         IEngineThreadingContext threading,
@@ -45,6 +51,9 @@ internal sealed class WindowPlatformCommandQueue
         });
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PLATFORM COMMAND HANDLERS
+    // ════════════════════════════════════════════════════════════════════════════════
     public void BindWindowModeHandler(Action<WindowMode> applyWindowMode)
         => this._applyWindowMode = applyWindowMode
             ?? throw new ArgumentNullException(nameof(applyWindowMode));
@@ -54,8 +63,9 @@ internal sealed class WindowPlatformCommandQueue
             ?? throw new ArgumentNullException(nameof(applyWindowTitle));
 
     public void BindCursorHandlers(
-        Action<CursorMode> applyCursorMode,
-        Action<Vec2F<double>> applyCursorPosition)
+        Action<CursorMode>    applyCursorMode,
+        Action<Vec2F<double>> applyCursorPosition
+        )
     {
         this._applyCursorMode = applyCursorMode
             ?? throw new ArgumentNullException(nameof(applyCursorMode));
@@ -72,6 +82,9 @@ internal sealed class WindowPlatformCommandQueue
         _applyCursorPosition = null;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // COMMAND REQUESTS
+    // ════════════════════════════════════════════════════════════════════════════════
     public WindowPlatformRequestStatus RequestWindowMode(WindowMode mode)
     {
         if (!CanAccept)
@@ -165,6 +178,9 @@ internal sealed class WindowPlatformCommandQueue
         return TryPost(WindowPlatformCommand.ForClose(windowId));
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // COMMAND PROCESSING
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>Consumes all accepted commands on the owning platform callback context.</summary>
     public void ProcessPending()
     {
@@ -194,6 +210,9 @@ internal sealed class WindowPlatformCommandQueue
         _commands.Writer.TryComplete();
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private bool TryPost(WindowPlatformCommand command)
     {
         if (!CanAccept)

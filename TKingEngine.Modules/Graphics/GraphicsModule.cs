@@ -4,33 +4,30 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
 
-using TKingEngine.Modules.Graphics.Contracts;
-using TKingEngine.Modules.Configuration.Contracts;
-using TKingEngine.Modules.Window.Contracts;
-
-using TKingEngine.Internal.Shader.Binary;
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.Graphics.Backend.Services;
-
-using TKingEngine.Neutral.Graphics.Presentation;
-using TKingEngine.Neutral.Graphics.Primitives;
-using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Infrastructure.Graphics.Presentation.Targets;
 
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
+using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Device;
-using TKingEngine.Internal.Window;
 
+using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Graphics.Binding;
+using TKingEngine.Modules.Graphics.Config;
+using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Modules.Graphics.Facade;
 using TKingEngine.Modules.Graphics.Manager;
-using TKingEngine.Modules.Graphics.Config;
+using TKingEngine.Modules.Window.Contracts;
 
-using TKingEngine.Infrastructure.Graphics.Presentation.Targets;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
 
 namespace TKingEngine.Modules.Graphics
 {
@@ -57,14 +54,15 @@ namespace TKingEngine.Modules.Graphics
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
         private static readonly string      LogContext  = nameof(GraphicsModule);
-        private readonly GraphicsSettings _settings;
-        private GraphicsConfig _config;
-        private readonly GraphicsBackendBinding _binding = new();
+
+        private readonly        GraphicsSettings       _settings;
+        private                 GraphicsConfig         _config;
+        private readonly        GraphicsBackendBinding _binding = new();
 
         private IGraphicsBackendServices _backendServices = null!;
-        private IShaderBinarySource _shaderSource = null!;
-        private IWindowContext _windowContext = null!;
-        private IWindowDevice _window = null!;
+        private IShaderBinarySource      _shaderSource    = null!;
+        private IWindowContext           _windowContext   = null!;
+        private IWindowDevice            _window          = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -120,7 +118,7 @@ namespace TKingEngine.Modules.Graphics
             => services.Register<IGraphicsBackendServices>(new TKingEngine.Infrastructure.Graphics.Backend.Services.GraphicsBackendServices());
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD
+        // LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
@@ -134,9 +132,6 @@ namespace TKingEngine.Modules.Graphics
             Facade  = new GraphicsFacade();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONFIG
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Configure()
         {
             _logger.Debug(
@@ -146,9 +141,6 @@ namespace TKingEngine.Modules.Graphics
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRE
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
@@ -182,9 +174,6 @@ namespace TKingEngine.Modules.Graphics
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // VALIDATE
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Validate()
         {
             _logger.Info(
@@ -204,9 +193,6 @@ namespace TKingEngine.Modules.Graphics
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ACTIVATE
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Activate()
         {
             _logger.Info(
@@ -241,9 +227,6 @@ namespace TKingEngine.Modules.Graphics
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // RUNTIME
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
@@ -257,24 +240,6 @@ namespace TKingEngine.Modules.Graphics
             registry.RegisterRenderInitializable(Manager);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        public void Resize(uint width, uint height)
-            => Manager.Resize(new GraphicsExtent2D(width, height));
-
-        public void Resize(GraphicsExtent2D extent)
-            => Manager.Resize(extent);
-
-        public GraphicsDevice? TryGetDevice()
-            => Manager.TryGetDevice();
-
-        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
-            => Manager.RequestPipelineInvalidation(vertexShaderLogicalPath);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Shutdown()
         {
             // ═══ Graphics runtime work is owned by the Render runtime, stopped before this phase.
@@ -303,6 +268,21 @@ namespace TKingEngine.Modules.Graphics
                 "Dispose completed"
             );
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void Resize(uint width, uint height)
+            => Manager.Resize(new GraphicsExtent2D(width, height));
+
+        public void Resize(GraphicsExtent2D extent)
+            => Manager.Resize(extent);
+
+        public GraphicsDevice? TryGetDevice()
+            => Manager.TryGetDevice();
+
+        public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
+            => Manager.RequestPipelineInvalidation(vertexShaderLogicalPath);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS

@@ -1,47 +1,49 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
-using TKingEngine.API.Module.Texture;
-using TKingEngine.API.Module.Shader;
-using PublicShaderProgram = TKingEngine.API.Module.Shader.IShaderProgram;
-using PublicShaderProgramView = TKingEngine.Internal.Shader.Domain.IShaderRuntimeArtifactView;
-using PublicShaderVariantView = TKingEngine.Internal.Shader.Domain.IShaderRuntimeArtifactView;
-
-using TKingEngine.Internal.Core.Frame;
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Mesh.Data;
-using TKingEngine.Internal.Texture.Data;
-using TKingEngine.Modules.Graphics.Contracts;
-
-using TKingEngine.Modules.Renderer.Overlay;
-
-using TKingEngine.Mathematics.Albredo;
-using System.Diagnostics;
-using TKingEngine.Modules.Renderer.Queue;
-using TKingEngine.Modules.Renderer.Submission;
-using TKingEngine.Modules.Renderer.Pass.Context;
-using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.Overlay;
-using TKingEngine.Neutral.Graphics.Pipeline;
-using TKingEngine.Neutral.Graphics.Primitives;
-using TKingEngine.Neutral.Graphics.Buffer;
-using TKingEngine.Neutral.Graphics.Resources;
-using TKingEngine.Neutral.Graphics.Binding.Resource;
-using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
-using System.Runtime.InteropServices;
+using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Texture;
+using PublicShaderProgram = TKingEngine.API.Module.Shader.IShaderProgram;
+
+using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Overlay;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Mesh.Data;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Texture.Data;
+using PublicShaderProgramView = TKingEngine.Internal.Shader.Domain.IShaderRuntimeArtifactView;
+using PublicShaderVariantView = TKingEngine.Internal.Shader.Domain.IShaderRuntimeArtifactView;
+using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
+using InternalShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
+
+using TKingEngine.Mathematics.Albredo;
+
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Renderer.Overlay;
+using TKingEngine.Modules.Renderer.Pass.Context;
+using TKingEngine.Modules.Renderer.Queue;
+using TKingEngine.Modules.Renderer.Submission;
+
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Buffer;
+using TKingEngine.Neutral.Graphics.Commands.Draw;
 using TKingEngine.Neutral.Graphics.Commands.Encoder;
 using TKingEngine.Neutral.Graphics.Commands.Encoder.Render;
-using TKingEngine.Neutral.Graphics.Commands.Draw;
+using TKingEngine.Neutral.Graphics.Pipeline;
+using TKingEngine.Neutral.Graphics.Primitives;
+using TKingEngine.Neutral.Graphics.Resources;
 using TKingEngine.Neutral.Graphics.Shader;
 using TKingEngine.Neutral.Graphics.Shader.Binding;
 using TKingEngine.Neutral.Graphics.Shader.Pipeline;
-using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Domain;
-using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
-using InternalShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
@@ -51,22 +53,22 @@ namespace TKingEngine.Modules.Renderer.Manager
     /// <remarks>
     ///     Projects engine frame snapshots into the graphics frame contract.
     /// </remarks>
-        internal sealed class RendererManager : IRendererManager
-        {
+    internal sealed class RendererManager : IRendererManager
+    {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly ILogger _logger;
 
-        // Reused every render frame — the overlay always uses the same pipeline.
+        // ═══ Reused every render frame — the overlay always uses the same pipeline.
         private static readonly GraphicsBlendedPipelineDescription OverlayPipeline =
             new("engine://shaders/imgui/imgui.vert");
 
-        // Shader path → pipeline description cache; avoids allocating a new description per Enqueue.
+        // ═══ Shader path → pipeline description cache; avoids allocating a new description per Enqueue.
         private readonly Dictionary<string, GraphicsPipelineDescription> _pipelineCache =
             new(StringComparer.Ordinal);
 
-        // Reuse immutable texture snapshots while a material's texture state is unchanged.
+        // ═══ Reuse immutable texture snapshots while a material's texture state is unchanged.
         private readonly Dictionary<IMaterial, MaterialTextureSnapshot> _materialTextureSnapshots =
             new(ReferenceEqualityComparer.Instance);
 
@@ -90,7 +92,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<bool>? _indexDebugSource;
         private Func<bool>? _textureStateSource;
 
-        // F10 index markers share one procedural quad pipeline.
+        // ═══ F10 index markers share one procedural quad pipeline.
         private static readonly GraphicsShaderPipelineDescription MarkerPipeline =
             new("engine://shaders/ddebug/markers.vert");
 
@@ -110,27 +112,30 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         private const uint MarkerQuadVertexCount = 6;
 
-        // Marker instance buffers are built once per mesh and reused for every frame.
+        // ═══ Marker instance buffers are built once per mesh and reused for every frame.
         private readonly Dictionary<MeshData, MarkerInstanceBuffers> _markerInstanceBuffers = new();
-        // F8-off scene pipeline: same mesh transforms, no descriptor or texture sampling.
+        // ═══ F8-off scene pipeline: same mesh transforms, no descriptor or texture sampling.
         private static readonly GraphicsShaderPipelineDescription UntexturedPipeline =
             new("engine://shaders/untextured/untextured.vert");
 
-        private bool _isDisposed;
-        private int _isShuttingDown;
-        private int _renderObserved;
-        private long _createdFrameCount;
-        private long _retiredFrameCount;
+        private bool  _isDisposed;
+        private int   _isShuttingDown;
+        private int   _renderObserved;
+        private long  _createdFrameCount;
+        private long  _retiredFrameCount;
         private ulong _renderFrameId;
 
+        // ═══ Render-thread-only frame tracking — no synchronization needed.
+        private ulong _lastRenderedUpdateSequence;
+        private bool  _hasRenderedFrame;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool RequiresRenderDisposal
             => Volatile.Read(ref _renderObserved) != 0
                 || _overlayGpuResources is not null
                 || _markerInstanceBuffers.Count > 0;
-
-        // Render-thread-only frame tracking — no synchronization needed.
-        private ulong _lastRenderedUpdateSequence;
-        private bool  _hasRenderedFrame;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -198,8 +203,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             IReadOnlyDictionary<string, TextureRenderData> textureSnapshots =
                 CaptureTextureSnapshots(material);
 
-            // The path is retained only as a compatibility lookup key. The contract
-            // itself is identified by the resolved artifact identities.
+            // ═══ The path is retained only as a compatibility lookup key. The contract
+            // ═══ itself is identified by the resolved artifact identities.
             PublicShaderProgram? programSelection = material.Variant?.Program ?? material.Program;
             bool hasGraphicsStages = programSelection?.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource) == true
                 && programSelection.Stages.ContainsKey(ShaderStageKind.Fragment);
@@ -221,37 +226,10 @@ namespace TKingEngine.Modules.Renderer.Manager
                 _pipelineCache[cacheKey] = pipeline;
             }
 
-            // Dictionary<,> implements IReadOnlyDictionary<,> — no ReadOnlyDictionary wrapper needed.
+            // ═══ Dictionary<,> implements IReadOnlyDictionary<,> — no ReadOnlyDictionary wrapper needed.
             RenderSubmission submission = new(meshData, pipeline, textureSnapshots, model);
 
             _pendingSubmissions.Add(submission);
-        }
-
-        private IReadOnlyDictionary<string, TextureRenderData> CaptureTextureSnapshots(IMaterial material)
-        {
-            IReadOnlyDictionary<string, ITexture> textures = material.Textures;
-            IReadOnlyDictionary<string, TextureSamplerSettings> sampling = material.TextureSampling;
-
-            if (_materialTextureSnapshots.TryGetValue(material, out MaterialTextureSnapshot? cached)
-                && cached.Matches(textures, sampling))
-                return cached.RenderTextures;
-
-            Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
-                ?? throw new InvalidOperationException("A texture snapshot factory is not attached.");
-
-            var renderTextures = new Dictionary<string, TextureRenderData>(
-                textures.Count, StringComparer.Ordinal);
-            foreach ((string slot, ITexture texture) in textures)
-            {
-                TextureRenderData captured = captureTexture(texture);
-                if (sampling.TryGetValue(slot, out TextureSamplerSettings? slotSettings))
-                    captured = captured with { Settings = slotSettings };
-                renderTextures.Add(slot, captured);
-            }
-
-            var snapshot = new MaterialTextureSnapshot(textures, renderTextures);
-            _materialTextureSnapshots[material] = snapshot;
-            return renderTextures;
         }
 
         public void PrepareFrame(FrameContext frameContext)
@@ -264,7 +242,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             {
                 _pendingSubmissions.Clear();
                 _logger.Debug(LogCategory.Render, nameof(RendererManager),
-                    "Render Frame: Stopping; pending Game submissions were released.");
+                    "Render Frame: Stopping; pending Game submissions were released."
+                );
                 return;
             }
 
@@ -278,11 +257,12 @@ namespace TKingEngine.Modules.Renderer.Manager
             }
             _pendingSubmissions.Clear();
 
-            // Pass as array directly — T[] implements IReadOnlyList<T> and RenderFrame
-            // stores it without copying; no ReadOnlyCollection wrapper needed.
+            // ═══ Pass as array directly — T[] implements IReadOnlyList<T> and RenderFrame
+            // ═══ stores it without copying; no ReadOnlyCollection wrapper needed.
             RenderFrame frame = new(
                 FrameContextSnapshot.Capture(frameContext),
-                frameSubmissions);
+                frameSubmissions
+            );
             Volatile.Write(ref _latestFrame, frame);
             Interlocked.Increment(ref _createdFrameCount);
         }
@@ -338,100 +318,6 @@ namespace TKingEngine.Modules.Renderer.Manager
             _textureStateSource = source;
         }
 
-        private GraphicsPipelineDescription CreateContractPipeline(string shaderPath, bool hasTextures)
-        {
-            Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
-                ?? throw new InvalidOperationException("A shader artifact resolver is not attached.");
-            CompiledShaderArtifact vertex = resolver(shaderPath, ShaderStage.Vertex);
-            string fragmentPath = shaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
-                ? $"{shaderPath[..^5]}.frag"
-                : shaderPath;
-            CompiledShaderArtifact fragment = resolver(fragmentPath, ShaderStage.Fragment);
-
-            GraphicsResourceBindingDescription[] bindings = hasTextures
-                ? new[]
-                {
-                    new GraphicsResourceBindingDescription(
-                        new GraphicsResourceBindingKey(0, 0),
-                        GraphicsResourceKind.CombinedImageSampler,
-                        new[] { ShaderStage.Fragment })
-                }
-                : Array.Empty<GraphicsResourceBindingDescription>();
-            var resources = new GraphicsResourceLayoutDescription(
-                bindings,
-                new[]
-                {
-                    new GraphicsPushConstantRequirement(
-                        0,
-                        208,
-                        new HashSet<ShaderStage> { ShaderStage.Vertex })
-                },
-                logicalSet: 0);
-            var layout = new PipelineLayoutDescription(new[] { resources });
-            string composition = $"sha256:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-                System.Text.Encoding.UTF8.GetBytes($"{vertex.Id.Value}\0{fragment.Id.Value}"))).ToLowerInvariant()}";
-            return new GraphicsPipelineContractDescription(
-                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId($"runtime:{composition}"), composition),
-                layout,
-                new[]
-                {
-                    new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertex.EntryPoint),
-                    new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragment.EntryPoint)
-                });
-        }
-
-        private GraphicsPipelineDescription CreateContractPipeline(PublicShaderProgram program, IShaderProgramVariant? variant, bool hasTextures)
-        {
-            Func<string, InternalShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
-                ?? throw new InvalidOperationException("A shader artifact resolver is not attached.");
-            if (!program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource)
-                || !program.Stages.TryGetValue(ShaderStageKind.Fragment, out ShaderStageSource? fragmentSource))
-                throw new InvalidOperationException($"Graphics program '{program.Id}' requires vertex and fragment stages.");
-
-            CompiledShaderArtifact vertex = ResolveArtifact(program, variant, ShaderStageKind.Vertex, vertexSource.Path, InternalShaderStage.Vertex, resolver);
-            CompiledShaderArtifact fragment = ResolveArtifact(program, variant, ShaderStageKind.Fragment, fragmentSource.Path, InternalShaderStage.Fragment, resolver);
-            GraphicsResourceBindingDescription[] bindings = hasTextures
-                ? new[] { new GraphicsResourceBindingDescription(
-                    new GraphicsResourceBindingKey(0, 0), GraphicsResourceKind.CombinedImageSampler,
-                    new[] { InternalShaderStage.Fragment }) }
-                : Array.Empty<GraphicsResourceBindingDescription>();
-            var resources = new GraphicsResourceLayoutDescription(
-                bindings,
-                new[] { new GraphicsPushConstantRequirement(0, 208, new HashSet<InternalShaderStage> { InternalShaderStage.Vertex }) },
-                logicalSet: 0);
-            var layout = new PipelineLayoutDescription(new[] { resources });
-            string composition = $"program:{program.Id.Value}|variant:{program.Kind}|vertex:{vertex.Id}|fragment:{fragment.Id}";
-            return new GraphicsPipelineContractDescription(
-                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId(program.Id.Value), composition),
-                layout,
-                new[]
-                {
-                    new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertexSource.EntryPoint),
-                    new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragmentSource.EntryPoint)
-                });
-        }
-
-        private CompiledShaderArtifact ResolveArtifact(
-            PublicShaderProgram program,
-            IShaderProgramVariant? variant,
-            ShaderStageKind stage,
-            string path,
-            InternalShaderStage internalStage,
-            Func<string, InternalShaderStage, CompiledShaderArtifact> pathResolver)
-        {
-            string? artifactId = variant is PublicShaderVariantView runtimeVariant
-                && runtimeVariant.RuntimeArtifactIds.TryGetValue(stage, out string? variantArtifact)
-                ? variantArtifact
-                : program is PublicShaderProgramView runtimeProgram
-                    && runtimeProgram.RuntimeArtifactIds.TryGetValue(stage, out string? programArtifact)
-                        ? programArtifact
-                        : null;
-            if (artifactId is not null)
-                return _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(artifactId))
-                    ?? throw new InvalidOperationException("A shader artifact identity resolver is not attached.");
-            return pathResolver(path, internalStage);
-        }
-
         public void AttachMeshDataCapture(Func<IMesh, MeshData> capture)
         {
             ArgumentNullException.ThrowIfNull(capture);
@@ -484,7 +370,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (preparedFrame is null)
             {
                 _logger.Debug(LogCategory.Render, nameof(RendererManager),
-                    "Render Frame: No complete frame is currently available; render dispatch skipped.");
+                    "Render Frame: No complete frame is currently available; render dispatch skipped."
+                );
                 return;
             }
 
@@ -502,8 +389,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             double actualFrameAgeMs = Stopwatch.GetElapsedTime(preparedTimestamp, readTimestamp).TotalMilliseconds;
             double handoffLatencyMs = isRepeat ? double.NaN : actualFrameAgeMs;
 
-            // Build a render-owned envelope for this opportunity. The Game-owned
-            // latest snapshot is never mutated by the Render thread.
+            // ═══ Build a render-owned envelope for this opportunity. The Game-owned
+            // ═══ latest snapshot is never mutated by the Render thread.
             RenderFrame frame = new(preparedFrame.Context, preparedFrame.Submissions)
             {
                 RenderFrameId = ++_renderFrameId
@@ -519,7 +406,8 @@ namespace TKingEngine.Modules.Renderer.Manager
             {
                 if (submission.UpdateSequence != frame.UpdateSequence)
                     throw new InvalidOperationException(
-                        $"Render submission identity mismatch. Expected {frame.UpdateSequence}, received {submission.UpdateSequence}.");
+                        $"Render submission identity mismatch. Expected {frame.UpdateSequence}, received {submission.UpdateSequence}."
+                    );
 
                 GraphicsBufferBinding geometry = _meshBindingFactory(submission.Mesh);
                 GraphicsResourceSet? resources = null;
@@ -537,7 +425,8 @@ namespace TKingEngine.Modules.Renderer.Manager
                     submission.Mesh.IndexCount,
                     resources,
                     submission.Pipeline,
-                    submission.Model);
+                    submission.Model
+                );
 
                 frameMeshes.Add(submission.Mesh);
             }
@@ -565,16 +454,17 @@ namespace TKingEngine.Modules.Renderer.Manager
                     texturesEnabled ? renderObject.Pipeline : UntexturedPipeline,
                     renderObject.Model,
                     renderContext.View,
-                    renderContext.Projection));
+                    renderContext.Projection
+                ));
             }
 
-            // Draw overlays after the filled meshes so F9 edges stay visible over the scene.
+            // ═══ Draw overlays after the filled meshes so F9 edges stay visible over the scene.
             for (int renderObjectIndex = 0; renderObjectIndex < _queue.Objects.Count; renderObjectIndex++)
             {
                 RenderObject renderObject = _queue.Objects[renderObjectIndex];
                 MeshData renderMesh = frameMeshes[renderObjectIndex];
 
-                // F9: draw the actual edges of each triangle, not vertex markers.
+                // ═══ F9: draw the actual edges of each triangle, not vertex markers.
                 if (verticesEnabled)
                 {
                     DrawTriangleEdges(
@@ -585,7 +475,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                         renderContext);
                 }
 
-                // F10: one marker per index entry, resolved through the index buffer.
+                // ═══ F10: one marker per index entry, resolved through the index buffer.
                 if (indicesEnabled)
                 {
                     DrawMarkerInstances(
@@ -600,9 +490,9 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             AppendOverlayCommands(frame, graphics, render);
 
-            // Explicitly end the render section so the encoder transitions from Recording
-            // to Ready before Finish() is called below. The using declaration on render
-            // ensures cleanup on exception paths.
+            // ═══ Explicitly end the render section so the encoder transitions from Recording
+            // ═══ to Ready before Finish() is called below. The using declaration on render
+            // ═══ ensures cleanup on exception paths.
             render.Dispose();
 
             frame.SetState(RenderFrameState.Submitted);
@@ -632,198 +522,6 @@ namespace TKingEngine.Modules.Renderer.Manager
                 handoffLatencyMs,
                 totalVertexCount,
                 totalIndexCount);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DEBUG GEOMETRY
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Records instanced debug marker quads for each index entry.
-        /// </summary>
-        private void DrawMarkerInstances(
-            RenderPassContext   pass,
-            IGraphicsManager    graphics,
-            RenderObject        renderObject,
-            MeshData            mesh,
-            FrameContext        renderContext,
-            uint                markerCount)
-        {
-            if (markerCount == 0)
-                return;
-
-            GraphicsBuffer? instances = GetMarkerInstanceBuffer(graphics, mesh);
-            if (instances is null)
-                return;
-
-            pass.Render.Draw(new GraphicsDrawCommand(
-                MarkerQuadVertexCount,
-                0,
-                new GraphicsBufferBinding(instances, null, MarkerInstanceLayout),
-                null,
-                MarkerPipeline,
-                renderObject.Model,
-                renderContext.View,
-                renderContext.Projection,
-                GraphicsPolygonMode.Fill,
-                GraphicsPrimitiveTopology.TriangleList,
-                markerCount));
-        }
-
-        private void DrawTriangleEdges(
-            RenderPassContext pass,
-            IGraphicsManager graphics,
-            RenderObject renderObject,
-            MeshData mesh,
-            FrameContext renderContext)
-        {
-            GraphicsBuffer? edgeBuffer = GetTriangleEdgeBuffer(graphics, mesh, out uint edgeVertexCount);
-            if (edgeBuffer is null || edgeVertexCount == 0)
-                return;
-
-            pass.Render.Draw(new GraphicsDrawCommand(
-                edgeVertexCount,
-                0,
-                new GraphicsBufferBinding(edgeBuffer, null, PositionLayout),
-                null,
-                TriangleEdgePipeline,
-                renderObject.Model,
-                renderContext.View,
-                renderContext.Projection,
-                GraphicsPolygonMode.Fill,
-                GraphicsPrimitiveTopology.LineList));
-        }
-
-        private GraphicsBuffer? GetTriangleEdgeBuffer(
-            IGraphicsManager graphics,
-            MeshData mesh,
-            out uint edgeVertexCount)
-        {
-            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
-            {
-                buffers = new MarkerInstanceBuffers();
-                _markerInstanceBuffers.Add(mesh, buffers);
-            }
-
-            if (!buffers.TriangleEdgesCreated)
-            {
-                buffers.TriangleEdgesCreated = true;
-                float[] positions = MeshDebugGeometry.BuildTriangleEdgePositions(mesh);
-                if (positions.Length > 0)
-                {
-                    var device = graphics.TryGetDevice()
-                        ?? throw new InvalidOperationException("Triangle-edge rendering requires an initialized graphics device.");
-
-                    buffers.TriangleEdges = device.CreateBuffer(
-                        new GraphicsBufferDescriptor(
-                            checked((ulong)(positions.Length * sizeof(float))),
-                            GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
-                            GraphicsBufferCpuAccess.None,
-                            GraphicsBufferUpdateMode.Static,
-                            GraphicsBufferMemoryPreference.DeviceLocalPreferred),
-                        MemoryMarshal.AsBytes(positions.AsSpan()));
-                    buffers.TriangleEdgeVertexCount = checked((uint)(positions.Length / 3));
-                }
-            }
-
-            edgeVertexCount = buffers.TriangleEdgeVertexCount;
-            return buffers.TriangleEdges;
-        }
-
-        private GraphicsBuffer? GetMarkerInstanceBuffer(
-            IGraphicsManager graphics,
-            MeshData         mesh)
-        {
-            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
-            {
-                buffers = new MarkerInstanceBuffers();
-                _markerInstanceBuffers.Add(mesh, buffers);
-            }
-
-            buffers.IndexMarkers ??= CreateMarkerInstanceBuffer(graphics, mesh);
-            return buffers.IndexMarkers;
-        }
-
-        private static GraphicsBuffer? CreateMarkerInstanceBuffer(
-            IGraphicsManager graphics,
-            MeshData         mesh)
-        {
-            float[] positions = MeshDebugGeometry.BuildIndexMarkerPositions(mesh);
-
-            if (positions.Length == 0)
-                return null;
-
-            var device = graphics.TryGetDevice()
-                ?? throw new InvalidOperationException("Debug markers require an initialized graphics device.");
-
-            return device.CreateBuffer(
-                new GraphicsBufferDescriptor(
-                    checked((ulong)(positions.Length * sizeof(float))),
-                    GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
-                    GraphicsBufferCpuAccess.None,
-                    GraphicsBufferUpdateMode.Static,
-                    GraphicsBufferMemoryPreference.DeviceLocalPreferred),
-                MemoryMarshal.AsBytes(positions.AsSpan()));
-        }
-
-        private sealed class MarkerInstanceBuffers
-        {
-            public GraphicsBuffer? IndexMarkers;
-            public GraphicsBuffer? TriangleEdges;
-            public uint TriangleEdgeVertexCount;
-            public bool TriangleEdgesCreated;
-        }
-
-        private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
-        {
-            OverlayFrameSnapshot? snapshot = _overlaySource?.CurrentFrame;
-            if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Length == 0)
-                return;
-
-            var device = graphics.TryGetDevice()
-                ?? throw new InvalidOperationException("The overlay renderer requires an initialized graphics device.");
-
-            _overlayGpuResources ??= new OverlayGpuResources(_logger);
-
-            GraphicsResourceSet fontResources = _overlayGpuResources.EnsureFontResources(device, snapshot);
-            GraphicsBufferBinding binding     = _overlayGpuResources.CreateFrameGeometry(device, snapshot, frame.RenderFrameId);
-
-            GraphicsBlendedPipelineDescription pipeline = OverlayPipeline;
-
-            foreach (OverlayDrawCommand command in snapshot.Commands)
-            {
-                int x      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Left));
-                int y      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Top));
-                int right  = Math.Min((int)snapshot.Width,  (int)MathF.Ceiling(command.ClipRect.Right));
-                int bottom = Math.Min((int)snapshot.Height, (int)MathF.Ceiling(command.ClipRect.Bottom));
-                if (right <= x || bottom <= y)
-                    continue;
-
-                GraphicsResourceSet? commandResources =
-                    _overlayGpuResources.ResolveCommandResources(command.Texture, fontResources);
-                if (commandResources is null)
-                    continue;
-
-                render.DrawScissored(new GraphicsScissoredDrawCommand(
-                    binding,
-                    commandResources,
-                    pipeline,
-                    new GraphicsDrawRange(
-                        checked((uint)command.ElementCount),
-                        checked((uint)command.IndexOffset),
-                        command.VertexOffset,
-                        new GraphicsScissor(x, y, checked((uint)(right - x)), checked((uint)(bottom - y))),
-                        GraphicsIndexFormat.UInt16)));
-            }
-        }
-
-        private void RetireFrame(ulong frameId)
-        {
-            if (_inFlightFrames.Remove(frameId, out RenderFrame? frame))
-            {
-                Interlocked.Increment(ref _retiredFrameCount);
-                frame.SetState(RenderFrameState.Retired);
-            }
-            _overlayGpuResources?.RetireFrame(frameId);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -871,6 +569,335 @@ namespace TKingEngine.Modules.Renderer.Manager
                 $"Renderer manager disposed | CreatedFrameCount={Volatile.Read(ref _createdFrameCount)} | " +
                 $"RetiredFrameCount={Volatile.Read(ref _retiredFrameCount)} | PendingFrameCount={_inFlightFrames.Count}"
             );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private IReadOnlyDictionary<string, TextureRenderData> CaptureTextureSnapshots(IMaterial material)
+        {
+            IReadOnlyDictionary<string, ITexture> textures = material.Textures;
+            IReadOnlyDictionary<string, TextureSamplerSettings> sampling = material.TextureSampling;
+
+            if (_materialTextureSnapshots.TryGetValue(material, out MaterialTextureSnapshot? cached)
+                && cached.Matches(textures, sampling))
+                return cached.RenderTextures;
+
+            Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
+                ?? throw new InvalidOperationException("A texture snapshot factory is not attached.");
+
+            var renderTextures = new Dictionary<string, TextureRenderData>(
+                textures.Count,
+                StringComparer.Ordinal
+            );
+            foreach ((string slot, ITexture texture) in textures)
+            {
+                TextureRenderData captured = captureTexture(texture);
+                if (sampling.TryGetValue(slot, out TextureSamplerSettings? slotSettings))
+                    captured = captured with { Settings = slotSettings };
+                renderTextures.Add(slot, captured);
+            }
+
+            var snapshot = new MaterialTextureSnapshot(textures, renderTextures);
+            _materialTextureSnapshots[material] = snapshot;
+            return renderTextures;
+        }
+
+        private GraphicsPipelineDescription CreateContractPipeline(string shaderPath, bool hasTextures)
+        {
+            Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
+                ?? throw new InvalidOperationException("A shader artifact resolver is not attached.");
+            CompiledShaderArtifact vertex = resolver(shaderPath, ShaderStage.Vertex);
+            string fragmentPath = shaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
+                ? $"{shaderPath[..^5]}.frag"
+                : shaderPath;
+            CompiledShaderArtifact fragment = resolver(fragmentPath, ShaderStage.Fragment);
+
+            GraphicsResourceBindingDescription[] bindings = hasTextures
+                ? new[]
+                {
+                    new GraphicsResourceBindingDescription(
+                        new GraphicsResourceBindingKey(0, 0),
+                        GraphicsResourceKind.CombinedImageSampler,
+                        new[] { ShaderStage.Fragment }
+                    )
+                }
+                : Array.Empty<GraphicsResourceBindingDescription>();
+            var resources = new GraphicsResourceLayoutDescription(
+                bindings,
+                new[]
+                {
+                    new GraphicsPushConstantRequirement(
+                        0,
+                        208,
+                        new HashSet<ShaderStage> { ShaderStage.Vertex }
+                    )
+                },
+                logicalSet: 0
+            );
+            var layout = new PipelineLayoutDescription(new[] { resources });
+            string composition = $"sha256:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes($"{vertex.Id.Value}\0{fragment.Id.Value}"))).ToLowerInvariant()}";
+            return new GraphicsPipelineContractDescription(
+                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId($"runtime:{composition}"), composition),
+                layout,
+                new[]
+                {
+                    new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertex.EntryPoint),
+                    new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragment.EntryPoint)
+                }
+            );
+        }
+
+        private GraphicsPipelineDescription CreateContractPipeline(PublicShaderProgram program, IShaderProgramVariant? variant, bool hasTextures)
+        {
+            Func<string, InternalShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
+                ?? throw new InvalidOperationException("A shader artifact resolver is not attached.");
+            if (!program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource)
+                || !program.Stages.TryGetValue(ShaderStageKind.Fragment, out ShaderStageSource? fragmentSource))
+                throw new InvalidOperationException($"Graphics program '{program.Id}' requires vertex and fragment stages.");
+
+            CompiledShaderArtifact vertex = ResolveArtifact(program, variant, ShaderStageKind.Vertex, vertexSource.Path, InternalShaderStage.Vertex, resolver);
+            CompiledShaderArtifact fragment = ResolveArtifact(program, variant, ShaderStageKind.Fragment, fragmentSource.Path, InternalShaderStage.Fragment, resolver);
+            GraphicsResourceBindingDescription[] bindings = hasTextures
+                ? new[] { new GraphicsResourceBindingDescription(
+                    new GraphicsResourceBindingKey(0, 0), GraphicsResourceKind.CombinedImageSampler,
+                    new[] { InternalShaderStage.Fragment }) }
+                : Array.Empty<GraphicsResourceBindingDescription>();
+            var resources = new GraphicsResourceLayoutDescription(
+                bindings,
+                new[] { new GraphicsPushConstantRequirement(0, 208, new HashSet<InternalShaderStage> { InternalShaderStage.Vertex }) },
+                logicalSet: 0
+            );
+            var layout = new PipelineLayoutDescription(new[] { resources });
+            string composition = $"program:{program.Id.Value}|variant:{program.Kind}|vertex:{vertex.Id}|fragment:{fragment.Id}";
+            return new GraphicsPipelineContractDescription(
+                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId(program.Id.Value), composition),
+                layout,
+                new[]
+                {
+                    new GraphicsShaderModuleDescription(vertex.Id, vertex.Format, vertex.Stage, vertexSource.EntryPoint),
+                    new GraphicsShaderModuleDescription(fragment.Id, fragment.Format, fragment.Stage, fragmentSource.EntryPoint)
+                }
+            );
+        }
+
+        private CompiledShaderArtifact ResolveArtifact(
+            PublicShaderProgram program,
+            IShaderProgramVariant? variant,
+            ShaderStageKind stage,
+            string path,
+            InternalShaderStage internalStage,
+            Func<string, InternalShaderStage, CompiledShaderArtifact> pathResolver)
+        {
+            string? artifactId = variant is PublicShaderVariantView runtimeVariant
+                && runtimeVariant.RuntimeArtifactIds.TryGetValue(stage, out string? variantArtifact)
+                ? variantArtifact
+                : program is PublicShaderProgramView runtimeProgram
+                    && runtimeProgram.RuntimeArtifactIds.TryGetValue(stage, out string? programArtifact)
+                        ? programArtifact
+                        : null;
+            if (artifactId is not null)
+                return _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(artifactId))
+                    ?? throw new InvalidOperationException("A shader artifact identity resolver is not attached.");
+            return pathResolver(path, internalStage);
+        }
+
+        /// <summary>
+        ///     Records instanced debug marker quads for each index entry.
+        /// </summary>
+        private void DrawMarkerInstances(
+            RenderPassContext              pass,
+            IGraphicsManager               graphics,
+            RenderObject                   renderObject,
+            MeshData                       mesh,
+            FrameContext                   renderContext,
+            uint                           markerCount)
+        {
+            if (markerCount == 0)
+                return;
+
+            GraphicsBuffer? instances = GetMarkerInstanceBuffer(graphics, mesh);
+            if (instances is null)
+                return;
+
+            pass.Render.Draw(new GraphicsDrawCommand(
+                MarkerQuadVertexCount,
+                0,
+                new GraphicsBufferBinding(instances, null, MarkerInstanceLayout),
+                null,
+                MarkerPipeline,
+                renderObject.Model,
+                renderContext.View,
+                renderContext.Projection,
+                GraphicsPolygonMode.Fill,
+                GraphicsPrimitiveTopology.TriangleList,
+                markerCount
+            ));
+        }
+
+        private void DrawTriangleEdges(
+            RenderPassContext pass,
+            IGraphicsManager graphics,
+            RenderObject renderObject,
+            MeshData mesh,
+            FrameContext renderContext)
+        {
+            GraphicsBuffer? edgeBuffer = GetTriangleEdgeBuffer(graphics, mesh, out uint edgeVertexCount);
+            if (edgeBuffer is null || edgeVertexCount == 0)
+                return;
+
+            pass.Render.Draw(new GraphicsDrawCommand(
+                edgeVertexCount,
+                0,
+                new GraphicsBufferBinding(edgeBuffer, null, PositionLayout),
+                null,
+                TriangleEdgePipeline,
+                renderObject.Model,
+                renderContext.View,
+                renderContext.Projection,
+                GraphicsPolygonMode.Fill,
+                GraphicsPrimitiveTopology.LineList
+            ));
+        }
+
+        private GraphicsBuffer? GetTriangleEdgeBuffer(
+            IGraphicsManager graphics,
+            MeshData mesh,
+            out uint edgeVertexCount)
+        {
+            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
+            {
+                buffers = new MarkerInstanceBuffers();
+                _markerInstanceBuffers.Add(mesh, buffers);
+            }
+
+            if (!buffers.TriangleEdgesCreated)
+            {
+                buffers.TriangleEdgesCreated = true;
+                float[] positions = MeshDebugGeometry.BuildTriangleEdgePositions(mesh);
+                if (positions.Length > 0)
+                {
+                    var device = graphics.TryGetDevice()
+                        ?? throw new InvalidOperationException("Triangle-edge rendering requires an initialized graphics device.");
+
+                    buffers.TriangleEdges = device.CreateBuffer(
+                        new GraphicsBufferDescriptor(
+                            checked((ulong)(positions.Length * sizeof(float))),
+                            GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
+                            GraphicsBufferCpuAccess.None,
+                            GraphicsBufferUpdateMode.Static,
+                            GraphicsBufferMemoryPreference.DeviceLocalPreferred
+                        ),
+                        MemoryMarshal.AsBytes(positions.AsSpan())
+                    );
+                    buffers.TriangleEdgeVertexCount = checked((uint)(positions.Length / 3));
+                }
+            }
+
+            edgeVertexCount = buffers.TriangleEdgeVertexCount;
+            return buffers.TriangleEdges;
+        }
+
+        private GraphicsBuffer? GetMarkerInstanceBuffer(
+            IGraphicsManager graphics,
+            MeshData         mesh)
+        {
+            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
+            {
+                buffers = new MarkerInstanceBuffers();
+                _markerInstanceBuffers.Add(mesh, buffers);
+            }
+
+            buffers.IndexMarkers ??= CreateMarkerInstanceBuffer(graphics, mesh);
+            return buffers.IndexMarkers;
+        }
+
+        private static GraphicsBuffer? CreateMarkerInstanceBuffer(
+            IGraphicsManager graphics,
+            MeshData         mesh)
+        {
+            float[] positions = MeshDebugGeometry.BuildIndexMarkerPositions(mesh);
+
+            if (positions.Length == 0)
+                return null;
+
+            var device = graphics.TryGetDevice()
+                ?? throw new InvalidOperationException("Debug markers require an initialized graphics device.");
+
+            return device.CreateBuffer(
+                new GraphicsBufferDescriptor(
+                    checked((ulong)(positions.Length * sizeof(float))),
+                    GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
+                    GraphicsBufferCpuAccess.None,
+                    GraphicsBufferUpdateMode.Static,
+                    GraphicsBufferMemoryPreference.DeviceLocalPreferred
+                ),
+                MemoryMarshal.AsBytes(positions.AsSpan())
+            );
+        }
+
+        private void AppendOverlayCommands(RenderFrame frame, IGraphicsManager graphics, GraphicsRenderEncoder render)
+        {
+            OverlayFrameSnapshot? snapshot = _overlaySource?.CurrentFrame;
+            if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Length == 0)
+                return;
+
+            var device = graphics.TryGetDevice()
+                ?? throw new InvalidOperationException("The overlay renderer requires an initialized graphics device.");
+
+            _overlayGpuResources ??= new OverlayGpuResources(_logger);
+
+            GraphicsResourceSet fontResources = _overlayGpuResources.EnsureFontResources(device, snapshot);
+            GraphicsBufferBinding binding     = _overlayGpuResources.CreateFrameGeometry(device, snapshot, frame.RenderFrameId);
+
+            GraphicsBlendedPipelineDescription pipeline = OverlayPipeline;
+
+            foreach (OverlayDrawCommand command in snapshot.Commands)
+            {
+                int x      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Left));
+                int y      = Math.Max(0, (int)MathF.Floor(command.ClipRect.Top));
+                int right  = Math.Min((int)snapshot.Width,  (int)MathF.Ceiling(command.ClipRect.Right));
+                int bottom = Math.Min((int)snapshot.Height, (int)MathF.Ceiling(command.ClipRect.Bottom));
+                if (right <= x || bottom <= y)
+                    continue;
+
+                GraphicsResourceSet? commandResources =
+                    _overlayGpuResources.ResolveCommandResources(command.Texture, fontResources);
+                if (commandResources is null)
+                    continue;
+
+                render.DrawScissored(new GraphicsScissoredDrawCommand(
+                    binding,
+                    commandResources,
+                    pipeline,
+                    new GraphicsDrawRange(
+                        checked((uint)command.ElementCount),
+                        checked((uint)command.IndexOffset),
+                        command.VertexOffset,
+                        new GraphicsScissor(x, y, checked((uint)(right - x)), checked((uint)(bottom - y))),
+                        GraphicsIndexFormat.UInt16
+                    )
+                ));
+            }
+        }
+
+        private void RetireFrame(ulong frameId)
+        {
+            if (_inFlightFrames.Remove(frameId, out RenderFrame? frame))
+            {
+                Interlocked.Increment(ref _retiredFrameCount);
+                frame.SetState(RenderFrameState.Retired);
+            }
+            _overlayGpuResources?.RetireFrame(frameId);
+        }
+
+        private sealed class MarkerInstanceBuffers
+        {
+            public GraphicsBuffer? IndexMarkers;
+            public GraphicsBuffer? TriangleEdges;
+            public uint TriangleEdgeVertexCount;
+            public bool TriangleEdgesCreated;
         }
 
         private sealed class MaterialTextureSnapshot

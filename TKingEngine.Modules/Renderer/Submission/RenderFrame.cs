@@ -1,23 +1,15 @@
-using TKingEngine.Internal.Core.Frame;
 using System.Diagnostics;
+
+using TKingEngine.Internal.Core.Frame;
 
 namespace TKingEngine.Modules.Renderer.Submission;
 
 /// <summary>Immutable, frame-owned render work transferred from Game to Render.</summary>
 internal sealed class RenderFrame
 {
-    public RenderFrame(
-        FrameContextSnapshot context,
-        IReadOnlyList<RenderSubmission> submissions)
-    {
-        ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(submissions);
-
-        Context          = context;
-        Submissions      = submissions;
-        CreatedTimestamp = Stopwatch.GetTimestamp();
-    }
-
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public ulong UpdateSequence => Context.UpdateSequence;
     public ulong RenderFrameId { get; internal set; }
 
@@ -37,6 +29,24 @@ internal sealed class RenderFrame
 
     internal long? SubmittedTimestamp { get; private set; }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
+    public RenderFrame(
+        FrameContextSnapshot context,
+        IReadOnlyList<RenderSubmission> submissions)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(submissions);
+
+        Context          = context;
+        Submissions      = submissions;
+        CreatedTimestamp = Stopwatch.GetTimestamp();
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // STATE TRACKING
+    // ════════════════════════════════════════════════════════════════════════════════
     internal void MarkQueued() => QueuedTimestamp = Stopwatch.GetTimestamp();
 
     internal void MarkAcquired() => AcquiredTimestamp = Stopwatch.GetTimestamp();

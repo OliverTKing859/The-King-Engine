@@ -11,9 +11,12 @@ namespace TKingEngine.Modules.Camera.Manager
     /// </summary>
     internal sealed class CameraManager : IGameFramePreparable, IDisposable
     {
-        private readonly CameraRegistry _registry;
-        private IEngineThreadingContext? _threading;
-        private bool _isDisposed;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly CameraRegistry       _registry;
+        private IEngineThreadingContext?      _threading;
+        private bool                          _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -27,18 +30,21 @@ namespace TKingEngine.Modules.Camera.Manager
             }
         }
 
-        internal void BindThreadingContext(IEngineThreadingContext threading)
-        {
-            ArgumentNullException.ThrowIfNull(threading);
-            this._threading = threading;
-        }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public CameraManager(CameraRegistry registry)
         {
             this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // THREADING CONTEXT BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
+        internal void BindThreadingContext(IEngineThreadingContext threading)
+        {
+            ArgumentNullException.ThrowIfNull(threading);
+            this._threading = threading;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

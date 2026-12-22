@@ -1,13 +1,12 @@
-using TKingEngine.Neutral.Graphics.Device;
-using TKingEngine.Neutral.Graphics.Presentation;
-using TKingEngine.Neutral.Graphics.Primitives;
-
+using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Composition;
 
 using TKingEngine.Neutral.Graphics.Commands.Encoder;
 using TKingEngine.Neutral.Graphics.Commands.Submission;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
 
 namespace TKingEngine.Modules.Graphics.Contracts
 {
@@ -32,7 +31,6 @@ namespace TKingEngine.Modules.Graphics.Contracts
         GraphicsCommandEncoder CreateCommandEncoder();
 
         void Submit(GraphicsSubmission submission);
-
 
         void ReleaseResourceBindings();
 

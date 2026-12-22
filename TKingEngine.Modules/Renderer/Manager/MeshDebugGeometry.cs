@@ -1,6 +1,8 @@
 using System.Runtime.InteropServices;
+
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
+
 using TKingEngine.Internal.Mesh.Data;
 
 namespace TKingEngine.Modules.Renderer.Manager;
@@ -8,6 +10,9 @@ namespace TKingEngine.Modules.Renderer.Manager;
 /// <summary>Builds CPU-side positions for the renderer's mesh debug visualizations.</summary>
 internal static class MeshDebugGeometry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DEBUG GEOMETRY
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
     /// Resolves each index entry to its vertex position, preserving order and duplicates.
     /// </summary>
@@ -69,6 +74,9 @@ internal static class MeshDebugGeometry
         return positions;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void WriteEdge(
         ReadOnlySpan<byte> vertexData,
         int stride,

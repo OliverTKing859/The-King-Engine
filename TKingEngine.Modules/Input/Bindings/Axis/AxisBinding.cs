@@ -73,7 +73,7 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
                     "Deadzone must be between 0.0 and 1.0."
                 );
 
-            Axis = axis;
+            Axis     = axis;
             Deadzone = deadzone;
 
             Chord = new InputChord(triggerType);

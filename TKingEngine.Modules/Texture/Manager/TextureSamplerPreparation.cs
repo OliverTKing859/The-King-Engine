@@ -1,5 +1,3 @@
-
-
 using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Texture.Manager;

@@ -6,24 +6,24 @@ namespace TKingEngine.Modules.Configuration.Manager
     /// <summary>Provides operations over registered, format-neutral configurations.</summary>
     internal sealed class ConfigManager
     {
-    // ════════════════════════════════════════════════════════════════════════════════
-    // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly ConfigRegistry _registry;
-        private readonly ConfigState _state;
+        private readonly ConfigState    _state;
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // CONSTRUCTOR
-    // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public ConfigManager(ConfigRegistry registry, ConfigState state)
         {
             this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this._state = state ?? throw new ArgumentNullException(nameof(state));
+            this._state    = state ?? throw new ArgumentNullException(nameof(state));
         }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // CONFIGURATION OPERATIONS
-    // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONFIGURATION OPERATIONS
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Register<TConfig>(TConfig configuration)
             where TConfig : class
         {
@@ -65,9 +65,9 @@ namespace TKingEngine.Modules.Configuration.Manager
             return removed;
         }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // HELPER METHODS
-    // ════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private void SynchronizeState()
             => _state.SetRegisteredConfigurationCount(_registry.RegisteredTypes.Count);
     }

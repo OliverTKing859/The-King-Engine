@@ -2,8 +2,10 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Sink;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.Device;
@@ -42,9 +44,9 @@ internal sealed class PlatformInputEventSink(
     {
         threading.RequireRole(ThreadRole.Platform);
 
-        // Input is an edge-triggered platform stream. A saturated Game boundary
-        // must not abort the native platform callback; the next poll supplies
-        // current device state again. Shutdown is handled by the owning runtime.
+        // ═══ Input is an edge-triggered platform stream. A saturated Game boundary
+        // ═══ must not abort the native platform callback; the next poll supplies
+        // ═══ current device state again. Shutdown is handled by the owning runtime.
         postEvent(inputEvent);
     }
 }

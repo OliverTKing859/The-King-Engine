@@ -11,6 +11,10 @@ namespace TKingEngine.Modules.Cursor;
 public static class CursorModuleEntry
 {
     /// <summary>Creates the module-owned functional unit for one engine composition.</summary>
-    public static TKingEngine.Core.Module.IModule Create(TKingEngine.API.Infrastructure.Logger.ILogger logger, TKingEngine.Internal.Cursor.Settings.CursorSettings cursorSettings, TKingEngine.Internal.Configuration.ConfigurationData? engineConfiguration = null)
+    public static TKingEngine.Core.Module.IModule Create(
+        TKingEngine.API.Infrastructure.Logger.ILogger logger,
+        TKingEngine.Internal.Cursor.Settings.CursorSettings cursorSettings,
+        TKingEngine.Internal.Configuration.ConfigurationData? engineConfiguration = null
+        )
         => new CursorModule(logger, cursorSettings, engineConfiguration);
 }

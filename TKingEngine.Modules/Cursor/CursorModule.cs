@@ -7,11 +7,10 @@ using TKingEngine.API.Module.Window;
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
-using TKingEngine.Internal.Configuration;
-
 using TKingEngine.Infrastructure.Cursor.Backend;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 
+using TKingEngine.Internal.Configuration;
 using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Cursor.Settings;
 using TKingEngine.Internal.Window;
@@ -130,8 +129,6 @@ namespace TKingEngine.Modules.Cursor
         /// <inheritdoc />
         public string Name    => "Cursor";
 
-    public void RegisterBackendServices(IServiceRegistry services)
-        => services.Register<ICursorBackendServices>(new TKingEngine.Infrastructure.Cursor.Backend.Services.CursorBackendServices());
         public IReadOnlyCollection<string> Dependencies { get; } = ["Window", "Input"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
@@ -172,8 +169,8 @@ namespace TKingEngine.Modules.Cursor
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(cursorSettings);
 
-            this._logger         = logger;
-            this._cursorSettings = cursorSettings;
+            this._logger              = logger;
+            this._cursorSettings      = cursorSettings;
             this._engineConfiguration = engineConfiguration;
 
             logger.Debug(
@@ -184,10 +181,13 @@ namespace TKingEngine.Modules.Cursor
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // SERVICE REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<ICursorBackendServices>(new TKingEngine.Infrastructure.Cursor.Backend.Services.CursorBackendServices());
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -310,32 +310,32 @@ namespace TKingEngine.Modules.Cursor
             if (_input is null)
                 throw new InvalidOperationException(
                     "Cursor input dependency is not initialized."
-            );
+                );
 
             if (_cursorBackendServices is null)
                 throw new InvalidOperationException(
                     "Cursor backend services are not initialized."
-            );
+                );
 
             if (DeviceManager is null)
                 throw new InvalidOperationException(
                     "Cursor device manager is not initialized."
-            );
+                );
 
             if (State is null)
                 throw new InvalidOperationException(
                     "Cursor state is not initialized."
-            );
+                );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Cursor manager is not initialized."
-            );
+                );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Cursor facade is not initialized."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -358,10 +358,10 @@ namespace TKingEngine.Modules.Cursor
             // ═══ Build the resolver now that both prerequisites are ready.
             var resolver =
                 _cursorBackendServices.CreateResolver(
-                _windowContext,
-                _input,
-                _logger
-            );
+                    _windowContext,
+                    _input,
+                    _logger
+                );
 
             // ═══ Backend is resolved via abstraction layer (no direct cursor API dependency)
             _cursorBackend = resolver.Resolve(_cursorSettings);
@@ -445,6 +445,9 @@ namespace TKingEngine.Modules.Cursor
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
         ICursor ICursorContract.Cursor => Cursor;
     }
 }

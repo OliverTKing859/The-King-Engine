@@ -4,9 +4,15 @@ namespace TKingEngine.Modules.Shader.Variant;
 
 internal sealed class ShaderProgramVariantRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderProgramVariantId, ShaderProgramVariant> _variants = new();
     private readonly object _lock = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // VARIANT REGISTRY
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Publish(ShaderProgramVariant variant)
     {
         ArgumentNullException.ThrowIfNull(variant);
@@ -29,6 +35,9 @@ internal sealed class ShaderProgramVariantRegistry
             return _variants.TryGetValue(id, out variant!);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Clear()
     {
         lock (_lock)

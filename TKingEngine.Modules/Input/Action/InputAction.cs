@@ -144,6 +144,7 @@ namespace TKingEngine.Modules.Input.Action
                 )
             );
         }
+
         /// <inheritdoc />
         public void AddGamepad(params GamepadButton[] buttons)
         {
@@ -189,7 +190,7 @@ namespace TKingEngine.Modules.Input.Action
             _lastAxisValue = 0;
 
             IsDoublePressed = false;
-            IsLongPressed = false;
+            IsLongPressed   = false;
 
             _buttonBindings.Clear();
             _axisBindings.Clear();
@@ -229,7 +230,7 @@ namespace TKingEngine.Modules.Input.Action
             value = Math.Clamp(
                 value,
                 -1d,
-                 1d
+                1d
             );
 
             _lastAxisValue = value;
@@ -245,7 +246,7 @@ namespace TKingEngine.Modules.Input.Action
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // BUTTONS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Evaluates the registered digital button bindings.</summary>
         /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
@@ -276,9 +277,6 @@ namespace TKingEngine.Modules.Input.Action
             return false;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // AXIS BUTTONS
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🕹️ Evaluates digital bindings of a continuous axis action through their held state.</summary>
         /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
         /// <returns><c>true</c> when any digital binding is currently held.</returns>

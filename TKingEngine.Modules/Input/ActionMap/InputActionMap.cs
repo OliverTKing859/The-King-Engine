@@ -53,6 +53,7 @@ namespace TKingEngine.Modules.Input.Map
         private readonly List<IInputAction> _actions = new(16);
         /// <summary>🔍 <i>Name-based lookup of registered input actions.</i></summary>
         private readonly Dictionary<string, IInputAction> _actionLookup = new(16);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
@@ -97,7 +98,7 @@ namespace TKingEngine.Modules.Input.Map
             Priority      = priority;
             CreationIndex = creationIndex;
 
-            this._logger   = logger;
+            this._logger = logger;
 
             logger.Debug(
                 LogCategory,
@@ -233,7 +234,7 @@ namespace TKingEngine.Modules.Input.Map
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPERS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧹 Clears all registered actions and resets their associated state.

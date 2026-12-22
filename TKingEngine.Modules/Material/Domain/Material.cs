@@ -1,6 +1,5 @@
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
-
 using MaterialParameter = TKingEngine.API.Module.Material.MaterialParameter;
 
 namespace TKingEngine.Modules.Material.Domain
@@ -10,8 +9,8 @@ namespace TKingEngine.Modules.Material.Domain
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly Dictionary<string, MaterialParameter> _parameters = new(StringComparer.Ordinal);
-        private readonly Dictionary<string, ITexture>         _textures   = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, MaterialParameter>      _parameters      = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ITexture>               _textures        = new(StringComparer.Ordinal);
         private readonly Dictionary<string, TextureSamplerSettings> _textureSampling = new(StringComparer.Ordinal);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -21,9 +20,9 @@ namespace TKingEngine.Modules.Material.Domain
         public IShader  Shader     { get; }
         public IShaderProgram? Program { get; }
         public IShaderProgramVariant? Variant { get; }
-        public IReadOnlyDictionary<string, MaterialParameter> Parameters => _parameters;
-        public IReadOnlyDictionary<string, ITexture>          Textures   => _textures;
-        public IReadOnlyDictionary<string, TextureSamplerSettings> TextureSampling => _textureSampling;
+        public IReadOnlyDictionary<string, MaterialParameter>      Parameters       => _parameters;
+        public IReadOnlyDictionary<string, ITexture>               Textures         => _textures;
+        public IReadOnlyDictionary<string, TextureSamplerSettings> TextureSampling  => _textureSampling;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -37,23 +36,33 @@ namespace TKingEngine.Modules.Material.Domain
             Shader = shader ?? throw new ArgumentNullException(nameof(shader));
         }
 
-        public Material(string name, IShaderProgram program, IShader shaderOwner)
+        public Material(
+            string         name,
+            IShaderProgram program,
+            IShader        shaderOwner
+            )
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
-            Name = name;
+
+            Name    = name;
             Program = program ?? throw new ArgumentNullException(nameof(program));
-            Shader = shaderOwner ?? throw new ArgumentNullException(nameof(shaderOwner));
+            Shader  = shaderOwner ?? throw new ArgumentNullException(nameof(shaderOwner));
         }
 
-        public Material(string name, IShaderProgramVariant variant, IShader shaderOwner)
+        public Material(
+            string                 name,
+            IShaderProgramVariant  variant,
+            IShader                shaderOwner
+            )
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
-            Name = name;
+
+            Name    = name;
             Variant = variant ?? throw new ArgumentNullException(nameof(variant));
             Program = variant.Program;
-            Shader = shaderOwner ?? throw new ArgumentNullException(nameof(shaderOwner));
+            Shader  = shaderOwner ?? throw new ArgumentNullException(nameof(shaderOwner));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

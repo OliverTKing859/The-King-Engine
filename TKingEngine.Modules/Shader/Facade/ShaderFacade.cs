@@ -1,20 +1,24 @@
 using TKingEngine.API.Module.Shader;
 
-using TKingEngine.Modules.Shader.Asset;
-using TKingEngine.Modules.Shader.Loader;
-using TKingEngine.Modules.Shader.Program;
-using TKingEngine.Modules.Shader.Registry;
-using TKingEngine.Modules.Shader.Variant;
-using TKingEngine.Modules.Shader.HotReload;
-using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Binary;
 using InternalStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
+
+using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Loader;
+using TKingEngine.Modules.Shader.Program;
+using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Modules.Shader.Registry;
+using TKingEngine.Modules.Shader.Variant;
 
 namespace TKingEngine.Modules.Shader.Facade
 {
     internal sealed class ShaderFacade : IShader
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly ShaderData? _data;
         private readonly IShaderLoader? _loader;
         private readonly IShaderRegistry? _artifacts;
@@ -28,6 +32,15 @@ namespace TKingEngine.Modules.Shader.Facade
         private readonly Dictionary<ShaderProgramId, ShaderProgramView> _programViews = new();
         private readonly Dictionary<ShaderProgramVariantId, ShaderProgramVariantView> _variantViews = new();
         private readonly Dictionary<string, ShaderDiagnostics> _diagnostics = new(StringComparer.Ordinal);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public string Path
+            => RequireData().Path;
+
+        public string EntryPoint
+            => RequireData().EntryPoint;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -62,12 +75,6 @@ namespace TKingEngine.Modules.Shader.Facade
         // ════════════════════════════════════════════════════════════════════════════════
         // SHADER ACCESS
         // ════════════════════════════════════════════════════════════════════════════════
-        public string Path
-            => RequireData().Path;
-
-        public string EntryPoint
-            => RequireData().EntryPoint;
-
         public ShaderRegistrationResult<IShaderProgram> RegisterGraphicsProgram(GraphicsShaderProgramDefinition definition)
         {
             ArgumentNullException.ThrowIfNull(definition);
@@ -97,7 +104,8 @@ namespace TKingEngine.Modules.Shader.Facade
                 }
                 var internalDefinition = new TKingEngine.Internal.Shader.Domain.GraphicsShaderProgramDefinition(
                     new Internal.Shader.Domain.ShaderProgramId(definition.Id.Value), references,
-                    definition.Label);
+                    definition.Label
+                );
                 TKingEngine.Internal.Shader.Domain.ShaderProgramCompositionResult result = _programComposer!.Compose(internalDefinition);
                 if (!result.Succeeded || result.Program is null)
                 {
@@ -121,8 +129,12 @@ namespace TKingEngine.Modules.Shader.Facade
             ArgumentNullException.ThrowIfNull(definition);
             return ShaderRegistrationResult<IShaderProgram>.Failure(new[]
             {
-                    new ShaderDiagnostic(ShaderDiagnosticSeverity.Error, "ComputeRuntimeUnavailable",
-                    "Compute shader compilation and dispatch are not supported by the active runtime.", ShaderStageKind.Compute)
+                new ShaderDiagnostic(
+                    ShaderDiagnosticSeverity.Error,
+                    "ComputeRuntimeUnavailable",
+                    "Compute shader compilation and dispatch are not supported by the active runtime.",
+                    ShaderStageKind.Compute
+                )
             });
         }
 
@@ -157,7 +169,8 @@ namespace TKingEngine.Modules.Shader.Facade
                 var assignments = new List<TKingEngine.Internal.Shader.Domain.ShaderProgramVariantAssignment>();
                 var artifactIds = new Dictionary<ShaderStageKind, string>();
                 var config = new TKingEngine.Internal.Shader.Domain.ShaderVariantConfiguration(
-                    definition.Configuration.Values.Select(pair => new TKingEngine.Internal.Shader.Domain.ShaderDefine(pair.Key, pair.Value)));
+                    definition.Configuration.Values.Select(pair => new TKingEngine.Internal.Shader.Domain.ShaderDefine(pair.Key, pair.Value))
+                );
                 foreach ((ShaderStageKind publicStage, ShaderStageSource source) in program.Stages)
                 {
                     InternalStage stage = ToInternalStage(publicStage);
@@ -167,13 +180,16 @@ namespace TKingEngine.Modules.Shader.Facade
                     _reflection!.Reflect(artifact);
                     artifactIds[publicStage] = artifact.Id.Value;
                     TKingEngine.Internal.Shader.Domain.ShaderVariant variant = new(stageVariantId,
-                        TKingEngine.Internal.Shader.Domain.ShaderVariantTarget.ForSourceAsset(new TKingEngine.Internal.Shader.Domain.ShaderSourceAssetId(source.Path)), config);
+                        TKingEngine.Internal.Shader.Domain.ShaderVariantTarget.ForSourceAsset(new TKingEngine.Internal.Shader.Domain.ShaderSourceAssetId(source.Path)),
+                        config
+                    );
                     _variants!.Publish(variant);
                     assignments.Add(new TKingEngine.Internal.Shader.Domain.ShaderProgramVariantAssignment(stage, stageVariantId, artifact.Id));
                 }
                 var internalDefinition = new TKingEngine.Internal.Shader.Domain.ShaderProgramVariantDefinition(
                     new TKingEngine.Internal.Shader.Domain.ShaderProgramVariantId(definition.VariantId.Value),
-                    new TKingEngine.Internal.Shader.Domain.ShaderProgramId(definition.ProgramId.Value), assignments, definition.Label);
+                    new TKingEngine.Internal.Shader.Domain.ShaderProgramId(definition.ProgramId.Value), assignments, definition.Label
+                );
                 TKingEngine.Modules.Shader.Variant.ShaderProgramVariantCompositionResult result = _variantComposer.Compose(internalDefinition);
                 if (!result.Succeeded || result.Variant is null)
                 {
@@ -228,11 +244,15 @@ namespace TKingEngine.Modules.Shader.Facade
                     continue;
                 var artifacts = active.Assignments.ToDictionary(
                     assignment => (ShaderStageKind)(int)assignment.Stage,
-                    assignment => assignment.Artifact.Value);
+                    assignment => assignment.Artifact.Value
+                );
                 view.UpdateRuntime(active.CompositionFingerprint, artifacts);
             }
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private ShaderProgramView CreateProgramView(ShaderProgramId id, string? label, ShaderProgramKind kind, IReadOnlyDictionary<InternalStage, ShaderStageSource> sources, string? fingerprint = null, IReadOnlyDictionary<InternalStage, TKingEngine.Internal.Shader.Domain.ShaderArtifactId>? artifactIds = null)
         {
             var publicStages = sources.ToDictionary(pair => ToPublicStage(pair.Key), pair => pair.Value);
@@ -271,7 +291,8 @@ namespace TKingEngine.Modules.Shader.Facade
                 (TKingEngine.Internal.Shader.Domain.ShaderOptimizationLevel)(int)configuration.Optimization,
                 configuration.GenerateDebugInfo,
                 configuration.WarningsAsErrors,
-                configuration.Defines);
+                configuration.Defines
+            );
 
         private static ShaderStageKind ToPublicStage(InternalStage stage) => (ShaderStageKind)(int)stage;
         private static IReadOnlyList<ShaderDiagnostic> Unsupported(string code)
@@ -286,9 +307,6 @@ namespace TKingEngine.Modules.Shader.Facade
         private static IReadOnlyList<ShaderDiagnostic> ToDiagnostics(IEnumerable<TKingEngine.Modules.Shader.Variant.ShaderProgramVariantDiagnostic> diagnostics)
             => diagnostics.Select(diagnostic => new ShaderDiagnostic(ShaderDiagnosticSeverity.Error, diagnostic.Code, diagnostic.Message)).ToArray();
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER METHODS
-        // ════════════════════════════════════════════════════════════════════════════════
         private ShaderData RequireData()
             => _data ?? throw new InvalidOperationException("This shader facade is not bound to a shader resource.");
     }

@@ -2,20 +2,18 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Mesh;
 
-using TKingEngine.Internal.Mesh.Data;
-
-using TKingEngine.Modules.Graphics.Contracts;
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Mesh.Data;
 
-using TKingEngine.Neutral.Graphics.Binding.Buffer;
-
+using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.Modules.Mesh.Facade;
 using TKingEngine.Modules.Mesh.Manager;
 using TKingEngine.Modules.Mesh.Contracts;
+
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
 
 namespace TKingEngine.Modules.Mesh
 {
@@ -24,10 +22,16 @@ namespace TKingEngine.Modules.Mesh
     /// </summary>
     internal sealed class MeshModule : IModule, IMeshContract, IMeshRenderDataProvider
     {
-        private readonly ILogger _logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        private static readonly string LogContext = nameof(MeshModule);
+        private static readonly string      LogContext  = nameof(MeshModule);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Mesh";
         public IReadOnlyCollection<string> Dependencies { get; } = ["Graphics"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
@@ -41,12 +45,18 @@ namespace TKingEngine.Modules.Mesh
 
         public IMesh Mesh => Facade;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public MeshModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
             this._logger = logger;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
             _logger.Info(LogCategory, LogContext, "Build started");
@@ -109,6 +119,9 @@ namespace TKingEngine.Modules.Mesh
             _logger.Info(LogCategory, LogContext, "Dispose completed");
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RENDER DATA
+        // ════════════════════════════════════════════════════════════════════════════════
         public MeshData CaptureRenderData(IMesh mesh)
             => Manager.CaptureRenderData(mesh);
 

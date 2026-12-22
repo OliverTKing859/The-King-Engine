@@ -18,3 +18,9 @@ https://github.com/dotnet/roslyn
 ## TKE014 - 🎮 Game Boundary
 ## TKE015 - 🛠️ Backend Leak
 ## TKE018 - 🧹 Foreign Resource Cleanup
+## TKE030 - 🧱 Class Member Hierarchy
+## TKE031 - ⏎ Closing Parenthesis Line
+## TKE032 - 📐 Parameter Alignment
+## TKE033 - 📏 Field Alignment
+## TKE034 - ➡️ Constructor Assignment Alignment
+## TKE035 - ␣ Consecutive Blank Lines

@@ -6,7 +6,6 @@ using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
 using TKingEngine.Internal.Input.Sink.Keyboard;
 
-
 namespace TKingEngine.Modules.Input.State.Keyboard
 {
     /// <summary>
@@ -47,9 +46,6 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         /// <summary>⚙️ <i>Number of bits contained in each keyboard state segment.</i></summary>
         private const int BitSegmentSize = 64;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Currently pressed keyboard keys bitmask (indices 0 to 63).</summary>
         internal ulong CurrentKeysLow;
         /// <summary>📦 Currently pressed keyboard keys bitmask (indices 64 to 127).</summary>
@@ -164,7 +160,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER BIT
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     👋 Calculates the bitmask and target 64-bit segment for a keyboard key index.

@@ -1,20 +1,15 @@
-using TKingEngine.API.Module.Texture.Format;
-
-using TKingEngine.Neutral.Graphics.Device;
-
 using TKingEngine.API.Module.Texture;
+using TKingEngine.API.Module.Texture.Format;
 
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-
-using TKingEngine.Neutral.Graphics.Binding.Resource;
-
 using TKingEngine.Internal.Texture.Data;
-
-
 using TextureData = TKingEngine.Internal.Texture.Data.Texture;
 
 using TKingEngine.Modules.Texture.Contracts;
+
+using TKingEngine.Neutral.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Modules.Texture.Manager
 {

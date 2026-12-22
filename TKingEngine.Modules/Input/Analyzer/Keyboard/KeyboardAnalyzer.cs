@@ -75,9 +75,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
         private double _currentTime;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // STORAGE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌛ <i>Accumulated hold duration for each keyboard key in seconds.</i></summary>
         private readonly double[] _holdTimes;
         /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each keyboard key.</i></summary>
@@ -99,8 +96,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <param name="state">📦 <i>Input state providing current and previous keyboard states.</i></param>
         /// <param name="logger">🖨️ <i>Engine logger used to report analyzer initialization.</i></param>
         public KeyboardAnalyzer(
-        IInputState state,
-        ILogger    logger
+            IInputState state,
+            ILogger     logger
             )
         {
             ArgumentNullException.ThrowIfNull(state);
@@ -129,10 +126,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// </summary>
         /// <param name="delta">⌛ <i>Frame delta time in seconds.</i></param>
         /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
-        internal void Update(
-            double delta,
-            double time
-            )
+        internal void Update(double delta, double time)
         {
             // ═══ Clamp delta to protect timing logic against lag spikes
             _deltaTime   = Math.Min(delta, InputConstants.MaxDeltaTime);
@@ -141,45 +135,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             // ═══ Keyboard
             for (int i = 0; i < Keys.Length; i++)
                 UpdateKey(Keys[i]);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // INTERNAL UPDATE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🔄 Updates the temporal analysis state of a specific keyboard key.
-        /// </summary>
-        /// <param name="key">⌨️ <i>Keyboard key whose temporal state is evaluated.</i></param>
-        private void UpdateKey(KeyCode key)
-        {
-            int index = (int)key;
-
-            _doublePressed[index] = false;
-
-            if (IsDown(key))
-                _holdTimes[index] += _deltaTime;
-            else
-                _holdTimes[index] = 0d;
-
-            if (!IsPressed(key))
-                return;
-
-            if (_everPressed[index])
-            {
-                double timeSinceLast = _currentTime - _lastPressTime[index];
-
-                if (timeSinceLast <= InputConstants.DoublePressTime)
-                {
-                    _doublePressed[index] = true;
-                    _lastPressTime[index] = 0d;
-                    _everPressed[index] = false;
-
-                    return;
-                }
-            }
-
-            _everPressed[index] = true;
-            _lastPressTime[index] = _currentTime;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -248,8 +203,44 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             && _doublePressed[token.Code];
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER | TIMING API
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🔄 Updates the temporal analysis state of a specific keyboard key.
+        /// </summary>
+        /// <param name="key">⌨️ <i>Keyboard key whose temporal state is evaluated.</i></param>
+        private void UpdateKey(KeyCode key)
+        {
+            int index = (int)key;
+
+            _doublePressed[index] = false;
+
+            if (IsDown(key))
+                _holdTimes[index] += _deltaTime;
+            else
+                _holdTimes[index] = 0d;
+
+            if (!IsPressed(key))
+                return;
+
+            if (_everPressed[index])
+            {
+                double timeSinceLast = _currentTime - _lastPressTime[index];
+
+                if (timeSinceLast <= InputConstants.DoublePressTime)
+                {
+                    _doublePressed[index] = true;
+                    _lastPressTime[index] = 0d;
+                    _everPressed[index] = false;
+
+                    return;
+                }
+            }
+
+            _everPressed[index] = true;
+            _lastPressTime[index] = _currentTime;
+        }
+
         /// <summary>⏱️ Gets the accumulated hold duration of a keyboard input token in seconds.</summary>
         /// <param name="token">⌨️ <i>Input token whose hold duration is requested.</i></param>
         private double GetHoldTime(InputToken token)

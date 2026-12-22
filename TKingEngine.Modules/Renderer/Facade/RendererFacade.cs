@@ -13,6 +13,9 @@ namespace TKingEngine.Modules.Renderer.Facade
     /// </summary>
     internal sealed class RendererFacade : IRenderer
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly IRendererManager _manager;
 
         // ════════════════════════════════════════════════════════════════════════════════

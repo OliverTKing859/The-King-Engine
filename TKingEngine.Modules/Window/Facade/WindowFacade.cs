@@ -9,6 +9,9 @@ namespace TKingEngine.Modules.Window.Facade
     /// <summary>Game-facing read-only adapter over the engine Window runtime.</summary>
     internal sealed class WindowFacade : IWindow
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly Func<WindowSnapshot> _snapshot;
 
         // ════════════════════════════════════════════════════════════════════════════════

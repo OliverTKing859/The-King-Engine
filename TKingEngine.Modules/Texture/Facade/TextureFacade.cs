@@ -1,14 +1,17 @@
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
 
-using TKingEngine.Modules.Texture.Manager;
-
 using TextureData = TKingEngine.Internal.Texture.Data.Texture;
+
+using TKingEngine.Modules.Texture.Manager;
 
 namespace TKingEngine.Modules.Texture.Facade
 {
     internal sealed class TextureFacade : ITexture
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly ITextureManager _manager;
         private readonly TextureData?    _data;
 

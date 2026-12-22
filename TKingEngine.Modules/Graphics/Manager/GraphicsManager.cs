@@ -1,15 +1,18 @@
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Modules.Graphics.Contracts;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Modules.Graphics.Binding;
+
+using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
+
 using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Modules.Graphics.Binding;
+using TKingEngine.Modules.Graphics.Contracts;
+
+using TKingEngine.Neutral.Graphics.Commands.Encoder;
+using TKingEngine.Neutral.Graphics.Commands.Submission;
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
-
-using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
-using TKingEngine.Neutral.Graphics.Commands.Encoder;
-using TKingEngine.Neutral.Graphics.Commands.Submission;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
@@ -23,12 +26,12 @@ namespace TKingEngine.Modules.Graphics.Manager
     ///     coordinate a future <c>GraphicsDevice</c>, <c>GraphicsSurface</c>, and <c>GraphicsPresenter</c>
     ///     without becoming the GPU system itself.
     /// </remarks>
-        internal sealed class GraphicsManager : IGraphicsManager
-        {
+    internal sealed class GraphicsManager : IGraphicsManager
+    {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger _logger;
+        private readonly ILogger                _logger;
         private readonly GraphicsBackendBinding _binding;
 
         private GraphicsBackend?   _backend;
@@ -37,10 +40,16 @@ namespace TKingEngine.Modules.Graphics.Manager
 
         private GraphicsExtent2D _currentExtent;
 
-        private bool _isDisposed;
-        private bool _renderInitializationStarted;
+        private bool                     _isDisposed;
+        private bool                     _renderInitializationStarted;
         private IEngineThreadingContext? _threading;
-        private Action<ulong>? _frameCompleted;
+        private Action<ulong>?           _frameCompleted;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public bool RequiresRenderDisposal
+            => _renderInitializationStarted || _graphicsDevice is not null || _graphicsPresenter is not null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -87,9 +96,6 @@ namespace TKingEngine.Modules.Graphics.Manager
             _graphicsDevice    = _backend.TryGetDevice();
             _graphicsPresenter = _backend.TryGetPresenter();
         }
-
-        public bool RequiresRenderDisposal
-            => _renderInitializationStarted || _graphicsDevice is not null || _graphicsPresenter is not null;
 
         public void BindFrameCompletionHandler(Action<ulong> handler)
         {
@@ -153,7 +159,8 @@ namespace TKingEngine.Modules.Graphics.Manager
             _logger.Info(LogCategory.Module, nameof(GraphicsManager),
                 $"DIAGNOSTIC GRAPHICS RESIZE | Timestamp={System.Diagnostics.Stopwatch.GetTimestamp()} | " +
                 $"Width={extent.Width} | Height={extent.Height} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
-                $"ThreadId={Environment.CurrentManagedThreadId}");
+                $"ThreadId={Environment.CurrentManagedThreadId}"
+            );
 
             _graphicsPresenter?.Resize(extent);
         }
@@ -162,7 +169,7 @@ namespace TKingEngine.Modules.Graphics.Manager
         public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(vertexShaderLogicalPath);
-            // No thread-role check: this may be called from a background compilation thread.
+            // ═══ No thread-role check: this may be called from a background compilation thread.
             _backend?.RequestPipelineInvalidation(vertexShaderLogicalPath);
         }
 

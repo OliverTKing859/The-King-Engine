@@ -1,6 +1,8 @@
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Mesh.Element;
+
 using TKingEngine.Internal.Mesh.Data;
+
 using TKingEngine.Modules.Mesh.Manager;
 
 namespace TKingEngine.Modules.Mesh.Facade
@@ -10,6 +12,9 @@ namespace TKingEngine.Modules.Mesh.Facade
     /// </summary>
     internal sealed class MeshFacade : IMesh
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly IMeshManager _manager;
         private readonly MeshData?    _data;
 

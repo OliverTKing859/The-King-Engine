@@ -1,9 +1,10 @@
 using global::TKingEngine.Infrastructure.Graphics.Backend;
-using global::TKingEngine.Neutral.Graphics.Primitives;
 
 using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Binary;
+using TKingEngine.Internal.Shader.Stage;
+
+using global::TKingEngine.Neutral.Graphics.Primitives;
 
 namespace TKingEngine.Modules.Graphics.Binding
 {
@@ -16,10 +17,16 @@ namespace TKingEngine.Modules.Graphics.Binding
     /// </remarks>
     internal sealed class GraphicsBackendBinding
     {
-        private IGraphicsBackend? _backend;
-        private GraphicsExtent2D _initialExtent;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private IGraphicsBackend?    _backend;
+        private GraphicsExtent2D     _initialExtent;
         private IShaderBinarySource? _shaderSource;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void AttachBackend(IGraphicsBackend backend, GraphicsExtent2D initialExtent)
         {
             ArgumentNullException.ThrowIfNull(backend);

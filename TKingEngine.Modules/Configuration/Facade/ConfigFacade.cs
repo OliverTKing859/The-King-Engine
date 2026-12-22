@@ -7,6 +7,9 @@ namespace TKingEngine.Modules.Configuration.Facade;
 /// <summary>Controlled public-facing view over the configuration manager.</summary>
 internal sealed class ConfigFacade : IConfig
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly ConfigManager _manager;
 
     // ════════════════════════════════════════════════════════════════════════════════

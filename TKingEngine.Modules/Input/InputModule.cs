@@ -6,29 +6,28 @@ using TKingEngine.API.Module.Window;
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
+using TKingEngine.Infrastructure.Input.Backend;
+using TKingEngine.Infrastructure.Input.Backend.Services;
+
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-
-using TKingEngine.Infrastructure.Input.Backend.Services;
-using TKingEngine.Infrastructure.Input.Backend;
-
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
+using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.InputContext;
-using TKingEngine.Internal.Input.Sink;
 
+using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Config;
+using TKingEngine.Modules.Input.Contracts;
 using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
-using TKingEngine.Modules.Input.Config;
-using TKingEngine.Modules.Input.Contracts;
 using TKingEngine.Modules.Window.Contracts;
-using TKingEngine.Modules.Configuration.Contracts;
 
 namespace TKingEngine.Modules.Input
 {
@@ -181,7 +180,7 @@ namespace TKingEngine.Modules.Input
         /// <remarks>
         ///     Processes input state information supplied by <see cref="State"/>.
         /// </remarks>
-        public IInputAnalyzer      Analyzer       { get; private set; } = null!;
+        public IInputAnalyzer       Analyzer      { get; private set; } = null!;
         /// <summary>
         ///     🔀 <i>Input context manager responsible for active input contexts,
         ///     state isolation, and dynamic context switching.</i>
@@ -189,12 +188,12 @@ namespace TKingEngine.Modules.Input
         /// <remarks>
         ///     Operates on the registered input mappings provided by <see cref="Registry"/>.
         /// </remarks>
-        public IInputMapSetManager MapManager { get; private set; } = null!;
+        public IInputMapSetManager  MapManager    { get; private set; } = null!;
         /// <summary>
         ///     🎮 <i>Internal device manager responsible for input device lifecycle
         ///     and backend device integration.</i>
         /// </summary>
-        public IInputDeviceManager DeviceManager  { get; private set; } = null!;
+        public IInputDeviceManager  DeviceManager { get; private set; } = null!;
         /// <summary>
         ///     🧠 <i>Main input lifecycle manager driving per-frame device polling
         ///     and input update processing.</i>
@@ -202,17 +201,17 @@ namespace TKingEngine.Modules.Input
         /// <remarks>
         ///     The manager is registered with the runtime system during <see cref="Runtime"/>.
         /// </remarks>
-        public IInputManager       Manager        { get; private set; } = null!;
+        public IInputManager        Manager       { get; private set; } = null!;
         /// <summary>
         ///     💾 <i>Raw input state container tracking current-frame input data
         ///     across the attached input devices.</i>
         /// </summary>
-        public IInputState         State          { get; private set; } = null!;
+        public IInputState          State         { get; private set; } = null!;
         /// <summary>
         ///     📚 <i>Input registry maintaining abstract input bindings and
         ///     user-defined action mappings.</i>
         /// </summary>
-        public IInputRegistry      Registry       { get; private set; } = null!;
+        public IInputRegistry       Registry      { get; private set; } = null!;
         /// <summary>
         ///     🎮 <i>Internal input facade providing unified access to the
         ///     configured input state and mappings.</i>
@@ -221,8 +220,8 @@ namespace TKingEngine.Modules.Input
         ///     The facade is constructed from <see cref="Registry"/>,
         ///     <see cref="MapManager"/>, and <see cref="State"/>.
         /// </remarks>
-        public InputFacade         Facade         { get; private set; } = null!;
-        
+        public InputFacade         Facade        { get; private set; } = null!;
+
         /// <summary>
         ///     🛡️ <i>Public input API surface exposed to other engine modules.</i>
         /// </summary>
@@ -269,7 +268,7 @@ namespace TKingEngine.Modules.Input
         // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         public void RegisterBackendServices(IServiceRegistry services)
-        => services.Register<IInputBackendServices>(new TKingEngine.Infrastructure.Input.Backend.Services.InputBackendServices());
+            => services.Register<IInputBackendServices>(new TKingEngine.Infrastructure.Input.Backend.Services.InputBackendServices());
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
@@ -415,42 +414,42 @@ namespace TKingEngine.Modules.Input
             if (DeviceManager is null)
                 throw new InvalidOperationException(
                     "Input device manager is not initialized."
-            );
+                );
 
             if (State is null)
                 throw new InvalidOperationException(
                     "Input state is not initialized."
-            );
+                );
 
             if (Analyzer is null)
                 throw new InvalidOperationException(
                     "Input analyzer is not initialized."
-            );
+                );
 
             if (Registry is null)
                 throw new InvalidOperationException(
                     "Input registry is not initialized."
-            );
+                );
 
             if (MapManager is null)
                 throw new InvalidOperationException(
                     "Input context manager is not initialized."
-            );
+                );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Input facade is not initialized."
-            );
+                );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Input manager is not initialized."
-            );
+                );
 
             if (Input is null)
                 throw new InvalidOperationException(
                     "Input dependency is not initialized."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

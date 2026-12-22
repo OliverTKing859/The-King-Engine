@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Folder Include="Entity\" />
+    <Folder Include="Particle\" />
+    <Folder Include="Noise\" />
+    <Folder Include="World\" />
     <Folder Include="Shader\Stages\" />
     <Folder Include="Texture\Atlas\" />
   </ItemGroup>
@@ -18,9 +22,7 @@
     <ProjectReference Include="..\TKingEngine.Neutral\TKingEngine.Neutral.csproj" />
     <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
-    <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
-                      OutputItemType="Analyzer"
-                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>

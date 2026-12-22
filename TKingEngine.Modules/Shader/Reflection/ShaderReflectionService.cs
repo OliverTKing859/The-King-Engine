@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Reflection;
 
@@ -14,9 +15,15 @@ internal interface IShaderReflectionService
 
 internal sealed class ShaderReflectionService : IShaderReflectionService
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly IReadOnlyList<IShaderReflector> _reflectors;
     private readonly IShaderReflectionRegistry _registry;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderReflectionService(
         IEnumerable<IShaderReflector> reflectors,
         IShaderReflectionRegistry registry)
@@ -26,6 +33,9 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
         _registry = registry ?? throw new ArgumentNullException(nameof(registry));
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // REFLECTION
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderReflectionResult Reflect(
         IShaderArtifact artifact,
         CancellationToken cancellationToken = default)
@@ -45,11 +55,16 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
                 new ShaderReflectorIdentity("none", "none", "0"),
                 ShaderReflectionStatus.Unsupported,
                 Array.Empty<ShaderEntryPointReflection>(),
-                new[] { new ShaderReflectionDiagnostic(
-                    ShaderReflectionDiagnosticSeverity.Error,
-                    "NoReflector",
-                    $"No reflector supports artifact format '{artifact.Format.Value}'.",
-                    Artifact: artifact.Id) });
+                new[]
+                {
+                    new ShaderReflectionDiagnostic(
+                        ShaderReflectionDiagnosticSeverity.Error,
+                        "NoReflector",
+                        $"No reflector supports artifact format '{artifact.Format.Value}'.",
+                        Artifact: artifact.Id
+                    )
+                }
+            );
             _registry.Publish(unsupported);
             return unsupported;
         }
@@ -62,27 +77,38 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
             reflector.Descriptor.Identity,
             raw.Status,
             raw.EntryPoints,
-            raw.Diagnostics);
+            raw.Diagnostics
+        );
         _registry.Publish(result);
         return result;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static ShaderReflectionResultId CreateIdentity(
         IShaderArtifact artifact,
         ShaderReflectorIdentity reflector)
     {
         string input = $"{artifact.Id.Value}\0{reflector.Id}\0{reflector.Technology}\0{reflector.Version}\01.0";
         return new ShaderReflectionResultId(
-            $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).ToLowerInvariant()}");
+            $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).ToLowerInvariant()}"
+        );
     }
 }
 
 internal sealed class ShaderReflectionRegistry : IShaderReflectionRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderReflectionResultId, ShaderReflectionResult> _results = new();
     private readonly Dictionary<ShaderArtifactId, ShaderReflectionResultId> _byArtifact = new();
     private readonly object _lock = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // REFLECTION REGISTRY
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Publish(ShaderReflectionResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -115,6 +141,9 @@ internal sealed class ShaderReflectionRegistry : IShaderReflectionRegistry
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Clear()
     {
         lock (_lock)

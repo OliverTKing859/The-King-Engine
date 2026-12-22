@@ -11,6 +11,12 @@ namespace TKingEngine.Modules.Camera
     internal sealed class Camera
     {
         // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private const float MaxPitchRadians = 89f * MathF.PI / 180f;
+        private const float RollReturnRate  = 5f;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private Vec3F<float>     _position;
@@ -18,9 +24,6 @@ namespace TKingEngine.Modules.Camera
         private CameraProjection _projection = CameraProjection.Default;
 
         private bool _allowRoll;
-
-        private const float MaxPitchRadians = 89f * MathF.PI / 180f;
-        private const float RollReturnRate  = 5f;
 
         private float _yawRadians;
         private float _pitchRadians;
@@ -176,13 +179,11 @@ namespace TKingEngine.Modules.Camera
             )
         {
             this._yawRadians   = yawRadians;
-
             this._pitchRadians = Math.Clamp(
                 pitchRadians,
                 -MaxPitchRadians,
                 MaxPitchRadians
-             );
-
+                );
             this._rollRadians = _allowRoll ? rollRadians : 0f;
 
             UpdateRotation();

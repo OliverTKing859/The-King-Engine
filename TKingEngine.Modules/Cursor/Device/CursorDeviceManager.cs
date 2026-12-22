@@ -50,12 +50,15 @@ namespace TKingEngine.Modules.Cursor.Device
         ICursorDeviceControl,
         IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for device manager resolution diagnostics.</i></summary>
         private readonly ILogger _logger;
         /// <summary>📑 <i>Logging category assigned to cursor device manager resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
         /// <summary>🧭 <i>Logging context identifying the cursor device manager.</i></summary>
-        private static readonly string LogContext = "Device";
+        private static readonly string      LogContext  = "Device";
 
         /// <summary>🛠️ <i>Currently attached cursor device.</i></summary>
         private ICursorDevice? _device;
@@ -71,14 +74,12 @@ namespace TKingEngine.Modules.Cursor.Device
         /// </summary>
         /// <param name="logger">🖨️ <i>Logging instance used for cursor device lifecycle diagnostics.</i></param>
         /// <param name="device">🛠️ <i>Initial cursor device associated with the manager.</i></param>
-        public CursorDeviceManager(ILogger logger
-            )
+        public CursorDeviceManager(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
 
             this._logger = logger;
         }
-
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE ATTACHMENT
@@ -128,41 +129,12 @@ namespace TKingEngine.Modules.Cursor.Device
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // DEVICE ACCESS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🛡️ Gets the currently attached cursor device for
-        ///     device-dependent operations.
-        /// </summary>
-        /// <returns>
-        ///     🛠️ <i>The currently attached cursor device.</i>
-        /// </returns>
-        /// <exception cref="ObjectDisposedException">
-        ///     💥 <i>Thrown when the manager has already been disposed.</i>
-        /// </exception>
-        /// <exception cref="InvalidOperationException">
-        ///     💥 <i>Thrown when no cursor device is attached.</i>
-        /// </exception>
-        private ICursorDevice GetAttachedDevice()
-        {
-            ObjectDisposedException.ThrowIf(_disposed, this);
-
-            return _device
-                ?? throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} No cursor device is attached."
-                );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CURSOR MODE
+        // CURSOR DEVICE OPERATIONS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void SetMode(CursorMode cursorMode)
             => GetAttachedDevice().SetMode(cursorMode);
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // POSITION
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void ConstrainPosition(Vec2F<double> position)
             => GetAttachedDevice().ConstrainPosition(position);
@@ -196,6 +168,32 @@ namespace TKingEngine.Modules.Cursor.Device
                 LogContext,
                 "CursorDevice disposed"
             );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🛡️ Gets the currently attached cursor device for
+        ///     device-dependent operations.
+        /// </summary>
+        /// <returns>
+        ///     🛠️ <i>The currently attached cursor device.</i>
+        /// </returns>
+        /// <exception cref="ObjectDisposedException">
+        ///     💥 <i>Thrown when the manager has already been disposed.</i>
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 <i>Thrown when no cursor device is attached.</i>
+        /// </exception>
+        private ICursorDevice GetAttachedDevice()
+        {
+            ObjectDisposedException.ThrowIf(_disposed, this);
+
+            return _device
+                ?? throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} No cursor device is attached."
+                );
         }
     }
 }

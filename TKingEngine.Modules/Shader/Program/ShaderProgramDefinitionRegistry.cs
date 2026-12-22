@@ -5,10 +5,16 @@ namespace TKingEngine.Modules.Shader.Program;
 /// <summary>Stores immutable copies of program definitions for later re-composition.</summary>
 internal sealed class ShaderProgramDefinitionRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly object _sync = new();
     private readonly Dictionary<ShaderProgramId, IShaderProgramDefinition> _definitions = new();
     private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramId>> _byArtifact = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // DEFINITION REGISTRY
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Register(IShaderProgramDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -51,6 +57,9 @@ internal sealed class ShaderProgramDefinitionRegistry
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private void RemoveIndexes(ShaderProgramId id)
     {
         foreach (HashSet<ShaderProgramId> ids in _byArtifact.Values)

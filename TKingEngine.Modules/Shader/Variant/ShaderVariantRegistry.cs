@@ -12,10 +12,16 @@ internal interface IShaderVariantRegistry
 
 internal sealed class ShaderVariantRegistry : IShaderVariantRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderVariantId, ShaderVariant> _variants = new();
     private readonly Dictionary<string, HashSet<ShaderVariantId>> _byConfiguration = new(StringComparer.Ordinal);
     private readonly object _lock = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // VARIANT REGISTRY
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Publish(ShaderVariant variant)
     {
         ArgumentNullException.ThrowIfNull(variant);
@@ -29,7 +35,8 @@ internal sealed class ShaderVariantRegistry : IShaderVariantRegistry
                 if (!string.Equals(existing.ConfigurationFingerprint, variant.ConfigurationFingerprint, StringComparison.Ordinal)
                     || existing.Target != variant.Target)
                     throw new InvalidOperationException(
-                        $"Variant identity '{variant.Id}' is already registered with another configuration.");
+                        $"Variant identity '{variant.Id}' is already registered with another configuration."
+                    );
                 return;
             }
 
@@ -58,6 +65,9 @@ internal sealed class ShaderVariantRegistry : IShaderVariantRegistry
                 : Array.Empty<ShaderVariantId>();
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Clear()
     {
         lock (_lock)

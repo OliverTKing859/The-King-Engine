@@ -78,6 +78,7 @@ namespace TKingEngine.Modules.Input.Manager
         private readonly IInputRegistry      _registry;
         /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
         private readonly IInputState         _state;
+
         private IEngineThreadingContext? _threading;
         private Func<PlatformInputEvent, bool>? _postPlatformInputEvent;
 
@@ -148,6 +149,9 @@ namespace TKingEngine.Modules.Input.Manager
             _device.Initialize(sink);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RUNTIME BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void BindThreadingContext(IEngineThreadingContext threading)
         {
             ArgumentNullException.ThrowIfNull(threading);
@@ -168,6 +172,9 @@ namespace TKingEngine.Modules.Input.Manager
             _postPlatformInputEvent = postEvent;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PLATFORM EVENT PROCESSING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void PollPlatformDevices()
         {
             _threading?.RequireRole(ThreadRole.Platform);
@@ -213,7 +220,7 @@ namespace TKingEngine.Modules.Input.Manager
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PRE TICKABLE → BeginFrame
+        // PRE TICKABLE → BEGIN FRAME
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Processes the complete input update stage before the main simulation tick.
@@ -300,7 +307,7 @@ namespace TKingEngine.Modules.Input.Manager
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                "InputManager disposed" 
+                "InputManager disposed"
             );
         }
     }

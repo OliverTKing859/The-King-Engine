@@ -1,6 +1,6 @@
 ---
 Datum: 20.07.2026
-Aktualisiert: 21.12.2026
+Aktualisiert: 22.12.2026
 Siehe auch:
   - "[[Code Architektur]]"
 tags:
@@ -141,7 +141,7 @@ Private Felder werden grundsätzlich vor den öffentlichen Eigenschaften (`Prope
 
 Dadurch wird klar zwischen der internen Implementierung einer Klasse und ihrer öffentlichen Schnittstelle unterschieden.
 
-Innerhalb eines logischen Blocks **SOLLTEN** zusammengehörige Deklarationen vertikal ausgerichtet werden, sodass Typen, Bezeichner und Zuweisungen übersichtliche visuelle Spalten bilden.
+Innerhalb eines logischen Blocks **MÜSSEN** zusammengehörige Deklarationen vertikal ausgerichtet werden, sodass Typen, Bezeichner und Zuweisungen übersichtliche visuelle Spalten bilden. Ein logischer Block endet mit einer Leerzeile oder mit dem Wechsel des Member-Typs.
 
 ### 📜 Regeln
 
@@ -149,7 +149,7 @@ Innerhalb eines logischen Blocks **SOLLTEN** zusammengehörige Deklarationen ver
     
 - Properties **MÜSSEN** unmittelbar nach den Feldern folgen.
     
-- Zusammengehörige Felder **SOLLTEN** vertikal ausgerichtet werden.
+- Zusammengehörige Felder **MÜSSEN** vertikal ausgerichtet werden; ihre Bezeichner bilden eine gemeinsame Spalte.
     
 - XML-Dokumentationen (`<summary>`) **SOLLTEN** verwendet werden, wenn die Bedeutung eines Feldes oder einer Property nicht unmittelbar ersichtlich ist.
     
@@ -200,7 +200,7 @@ Da Events weder zum internen Zustand einer Klasse noch zu ihrer eigentlichen Fun
     
 - Events **MÜSSEN** nach den Properties und vor dem Constructor stehen.
     
-- Mehrere Events **SOLLTEN** vertikal ausgerichtet werden.
+- Mehrere Events **MÜSSEN** vertikal ausgerichtet werden.
     
 - Events **SOLLTEN** möglichst eindeutig benannt werden, sodass ihre Aufgabe unmittelbar verständlich ist.
     
@@ -241,9 +241,11 @@ Der Constructor ist dafür verantwortlich, benötigte Abhängigkeiten entgegenzu
     
 - Constructor-Parameter **SOLLTEN** untereinander geschrieben werden, wenn dadurch die Lesbarkeit verbessert wird.
     
+- Wird die Constructor-Parameterliste untereinander geschrieben, **MÜSSEN** die Parameternamen vertikal ausgerichtet werden.
+    
 - Wenn es weniger als zwei Zuweisungen gibt, **SOLL** nicht vertikal ausgerichtet werden.
     
-- Zusammengehörige Zuweisungen **SOLLTEN** vertikal ausgerichtet werden.
+- Zusammengehörige Zuweisungen **MÜSSEN** vertikal ausgerichtet werden; das `=` bildet eine gemeinsame Spalte.
     
 - Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
     
@@ -304,11 +306,17 @@ Dabei beschreibt die Abschnittsüberschrift nicht allgemein die Kategorie `METHO
     
 - Lange Parameterlisten **MÜSSEN** über mehrere Zeilen formatiert werden.
     
+- Wird die Parameterliste untereinander geschrieben, **MÜSSEN** die Parameternamen vertikal ausgerichtet werden.
+    
 - Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen (ausgerichtet mit dem ersten Parameter).
     
 - Läuft ein Aufruf oder eine Anweisung über mehrere Zeilen, **MUSS** die schließende Klammer ebenfalls in einer eigenen Zeile stehen: eine Zeile unter dem letzten Argument, ausgerichtet mit der ersten Zeile der Anweisung. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
     
-- Innerhalb eines Methodenrumpfes trennt eine einzelne Leerzeile logische Arbeitsschritte (z. B. Guard-Clause, Berechnung, `return`). Mehrere aufeinanderfolgende Leerzeilen **SOLLTEN NICHT** verwendet werden.
+- Innerhalb eines Methodenrumpfes **MUSS** eine einzelne Leerzeile logische Arbeitsschritte trennen (z. B. Guard-Clause, Berechnung, `return`, `try`- und `catch`-Blöcke).
+    
+- Mehrzeilige Aufrufe mit mehreren logischen Argumentgruppen **MÜSSEN** durch eine Leerzeile getrennt werden (z. B. Nutzdaten, danach der abschließende Bezeichner wie `request.Id`).
+    
+- Mehrere aufeinanderfolgende Leerzeilen **DÜRFEN NICHT** verwendet werden.
     
 
 ### 🧩 Referenz
@@ -394,3 +402,18 @@ Da Helper-Methoden keine direkte Schnittstelle der Klasse darstellen, befinden s
 Dadurch stehen die wichtigen Funktionen einer Klasse immer im sichtbaren Hauptbereich.
 
 ---
+
+## 🔒 Harte Regeln — maschinelle Prüfung (Roslyn)
+
+Die folgenden Regeln sind keine bloßen Empfehlungstexte. Sie werden von der **TKingEngine.Keeper**-Analyse-Sammlung (`CodeArchitectureAnalyzer`) erkannt und im Editor als **Info-Markierung (grüne Wellenlinie)** angezeigt. Der Build wird dadurch **nicht** blockiert; die Verstöße werden aber als harte Regel in der Engine anerkannt.
+
+| Regel-ID | Harte Regel |
+|---|---|
+| TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods |
+| TKE031 | Die schließende Klammer einer mehrzeiligen Parameter- oder Argumentliste steht in einer eigenen Zeile; in Methodendefinitionen ausgerichtet mit dem ersten Parameter |
+| TKE032 | Mehrzeilige Parameterlisten: Parameternamen sind vertikal ausgerichtet |
+| TKE033 | Aufeinanderfolgende Felder desselben Deklarationsblocks sind vertikal ausgerichtet |
+| TKE034 | Aufeinanderfolgende Constructor-Zuweisungen sind vertikal ausgerichtet (`=` in einer gemeinsamen Spalte) |
+| TKE035 | Mehrere aufeinanderfolgende Leerzeilen sind nicht erlaubt |
+
+Regeln, die eine semantische Einschätzung erfordern (Leerzeile zwischen logischen Arbeitsschritten, Argumenttrennung in Aufrufen), werden weiterhin nur durch diese Dokumentation erzwungen.

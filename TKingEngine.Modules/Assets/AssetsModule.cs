@@ -72,6 +72,7 @@ namespace TKingEngine.Modules.Assets
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
         private static readonly string      LogContext  = nameof(AssetsModule);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
@@ -123,9 +124,6 @@ namespace TKingEngine.Modules.Assets
             this._logger = logger;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
@@ -330,6 +328,9 @@ namespace TKingEngine.Modules.Assets
             );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
         IAssets IAssetsContract.Assets => Assets;
 
         IAssetLoader IAssetsContract.Loader => Loader;

@@ -8,28 +8,42 @@ namespace TKingEngine.Modules.Input.Config;
 /// <summary>Owns Input configuration interpretation without owning Input runtime state.</summary>
 internal sealed class InputConfigurationService
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Func<IConfig> _configurationProvider;
-    private readonly InputConfig _defaults;
+    private readonly InputConfig   _defaults;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public InputConfigState State { get; } = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public InputConfigurationService(
         Func<IConfig> configurationProvider,
-        InputConfig defaults)
+        InputConfig   defaults
+        )
     {
         this._configurationProvider = configurationProvider
             ?? throw new ArgumentNullException(nameof(configurationProvider));
         this._defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONFIGURATION PREPARATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public InputConfig Prepare()
     {
         bool keyboard = _defaults.EnableKeyboard;
-        bool mouse = _defaults.EnableMouse;
-        bool gamepad = _defaults.EnableGamepad;
+        bool mouse    = _defaults.EnableMouse;
+        bool gamepad  = _defaults.EnableGamepad;
 
         if (_configurationProvider().TryGet<IGameConfiguration>(
-                out IGameConfiguration? configuration)
+                out IGameConfiguration? configuration
+                )
             && configuration is not null)
         {
             if (configuration.TryGet("Input", "EnableKeyboard", out bool configuredKeyboard))

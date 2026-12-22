@@ -3,7 +3,6 @@ using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
 
 using TKingEngine.Modules.Material.Manager;
-
 using MaterialData = TKingEngine.Modules.Material.Domain.Material;
 
 namespace TKingEngine.Modules.Material.Facade

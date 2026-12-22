@@ -3,9 +3,15 @@ namespace TKingEngine.Modules.Shader.HotReload;
 /// <summary>Monotonically increasing reload state owned by the Shader Module.</summary>
 internal sealed class ShaderReloadGenerationStore : IDisposable
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly object _sync = new();
     private readonly Dictionary<string, SubjectState> _subjects = new(StringComparer.OrdinalIgnoreCase);
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GENERATION TRACKING
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderReloadLease Begin(string subject)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
@@ -32,6 +38,9 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
                 && state.Value == generation;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Dispose()
     {
         lock (_sync)
@@ -55,9 +64,23 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
 
 internal sealed class ShaderReloadLease : IDisposable
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly ShaderReloadGenerationStore _owner;
     private int _disposed;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public string Subject { get; }
+    public long Generation { get; }
+    public CancellationToken CancellationToken { get; }
+    public bool IsCurrent => _owner.IsCurrent(Subject, Generation);
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     internal ShaderReloadLease(
         string subject,
         long generation,
@@ -70,17 +93,15 @@ internal sealed class ShaderReloadLease : IDisposable
         _owner = owner;
     }
 
-    public string Subject { get; }
-    public long Generation { get; }
-    public CancellationToken CancellationToken { get; }
-    public bool IsCurrent => _owner.IsCurrent(Subject, Generation);
-
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) == 0)
         {
-            // Cancellation ownership remains with the generation store. The lease
-            // only represents one request and must not cancel a newer request.
+            // ═══ Cancellation ownership remains with the generation store. The lease
+            // ═══ only represents one request and must not cancel a newer request.
         }
     }
 }

@@ -1,11 +1,13 @@
 using TKingEngine.API.Module.Shader;
+
 using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Internal.Shader.Binary;
-using TKingEngine.Modules.Shader.Manager;
-using TKingEngine.Modules.Shader.Facade;
+using TKingEngine.Internal.Shader.Domain;
 using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
+
+using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.Facade;
+using TKingEngine.Modules.Shader.Manager;
 
 namespace TKingEngine.Modules.Shader.Registry
 {
@@ -16,6 +18,9 @@ namespace TKingEngine.Modules.Shader.Registry
         IShaderRegistry,
         IShaderBinarySource
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<string, ShaderData>            _shaderAssets   = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, CompiledShaderArtifact> _shaderBinaries = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<ShaderStage, CompiledShaderArtifact> _stageBinaries = new();
@@ -25,14 +30,20 @@ namespace TKingEngine.Modules.Shader.Registry
         private readonly Dictionary<ShaderSourceUnitId, HashSet<ShaderArtifactId>> _artifactsByUnit = new();
         private readonly Dictionary<ShaderStage, HashSet<ShaderArtifactId>> _artifactsByStage = new();
         private readonly IShaderManager _manager;
-        // Protects all three dictionaries for concurrent access during hot reload.
+        // ═══ Protects all three dictionaries for concurrent access during hot reload.
         private readonly object _registryLock = new();
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public ShaderRegistry(IShaderManager manager)
         {
             this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool TryGetAsset(string assetPath, out IShader shader)
         {
             lock (_registryLock)
@@ -91,9 +102,13 @@ namespace TKingEngine.Modules.Shader.Registry
                 artifact.EntryPoint,
                 artifact.Format,
                 artifact.Data,
-                artifact.Metadata));
+                artifact.Metadata
+            ));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ARTIFACT QUERIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool TryGet(ShaderArtifactId id, out ShaderArtifact artifact)
         {
             lock (_registryLock)
@@ -187,7 +202,8 @@ namespace TKingEngine.Modules.Shader.Registry
                 return _shaderBinaries.TryGetValue(assetPath, out CompiledShaderArtifact? binary) && binary.Stage == stage
                     ? binary
                     : throw new InvalidOperationException(
-                        $"No shader binary for path '{assetPath}' and stage '{stage}' has been loaded.");
+                        $"No shader binary for path '{assetPath}' and stage '{stage}' has been loaded."
+                    );
             }
         }
 
@@ -197,6 +213,9 @@ namespace TKingEngine.Modules.Shader.Registry
                 return _compiledArtifacts.TryGetValue(id, out artifact!);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Clear()
         {
             lock (_registryLock)
@@ -212,6 +231,9 @@ namespace TKingEngine.Modules.Shader.Registry
             }
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private static void AddIndex<TKey>(
             IDictionary<TKey, HashSet<ShaderArtifactId>> index,
             TKey key,

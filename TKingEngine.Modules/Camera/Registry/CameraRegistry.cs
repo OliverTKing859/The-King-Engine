@@ -5,6 +5,9 @@ namespace TKingEngine.Modules.Camera.Registry
     /// </summary>
     internal sealed class CameraRegistry : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<string, Camera> _cameras = new(StringComparer.Ordinal);
         private bool _isDisposed;
 

@@ -14,7 +14,10 @@ namespace TKingEngine.Modules.Window.Registry
     /// </remarks>
     internal sealed class WindowRegistry : IWindowRegistry
     {
-        private readonly Func<WindowId, IWindowResource>      _factory;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly Func<WindowId, IWindowResource>       _factory;
         private readonly Dictionary<WindowId, WindowInstance> _windows = new();
 
         private long _nextId;

@@ -50,7 +50,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
         /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
         /// <summary>🧭 <i>Logging context identifier for axis analysis.</i></summary>
-        private static readonly string LogContext = nameof(AxisAnalyzer);
+        private static readonly string      LogContext  = nameof(AxisAnalyzer);
 
         /// <summary>📦 <i>Shared processed input state reference.</i></summary>
         private readonly IInputState _state;
@@ -212,7 +212,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPERS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📈 Applies an exponential response curve to an analog axis value.

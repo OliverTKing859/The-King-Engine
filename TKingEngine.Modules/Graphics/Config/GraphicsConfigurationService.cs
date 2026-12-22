@@ -1,6 +1,8 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Config;
+
 using TKingEngine.Internal.Graphics.Config;
+
 using TKingEngine.Modules.Graphics.Config.State;
 
 namespace TKingEngine.Modules.Graphics.Config
@@ -29,11 +31,11 @@ internal sealed class GraphicsConfigurationService
     {
         this._configurationProvider = configurationProvider
             ?? throw new ArgumentNullException(nameof(configurationProvider));
-        this._defaults = defaults ?? throw new ArgumentNullException(nameof(defaults));
+        this._defaults              = defaults ?? throw new ArgumentNullException(nameof(defaults));
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // METHODS
+    // PREPARE
     // ════════════════════════════════════════════════════════════════════════════════
     public GraphicsConfig Prepare()
     {

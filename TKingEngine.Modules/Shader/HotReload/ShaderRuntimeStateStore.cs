@@ -7,6 +7,9 @@ namespace TKingEngine.Modules.Shader.HotReload;
 /// </summary>
 internal sealed class ShaderRuntimeStateStore : IDisposable
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly object _sync = new();
     private readonly Dictionary<string, ActiveArtifactState> _activeArtifacts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CandidateArtifactState> _candidates = new(StringComparer.OrdinalIgnoreCase);
@@ -19,6 +22,9 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
     private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantId>> _variantsByArtifact = new();
     private bool _disposed;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ARTIFACT STATE
+    // ════════════════════════════════════════════════════════════════════════════════
     public bool TryBeginCandidate(
         string subject,
         ShaderArtifactId artifact,
@@ -123,6 +129,9 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROGRAM STATE
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>Registers runtime object dependencies without changing the immutable registries.</summary>
     public void RegisterProgramDependencies(ShaderProgramId program, IEnumerable<ShaderArtifactId> artifacts)
     {
@@ -200,6 +209,9 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
                 _programCandidates.Remove(id);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // VARIANT STATE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void RegisterVariantDependencies(ShaderProgramVariantId variant, ShaderProgramId program, IEnumerable<ShaderArtifactId> artifacts)
     {
         ArgumentNullException.ThrowIfNull(artifacts);
@@ -276,6 +288,9 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
                 _variantCandidates.Remove(id);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Dispose()
     {
         lock (_sync)

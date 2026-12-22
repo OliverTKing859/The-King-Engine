@@ -1,20 +1,27 @@
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Modules.Shader.Registry;
-using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Stage;
+
 using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Modules.Shader.Registry;
 
 namespace TKingEngine.Modules.Shader.Program;
 
 internal sealed class ShaderProgramComposer
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly IShaderRegistry _artifacts;
     private readonly IShaderProgramRegistry _programs;
     private readonly IShaderProgramInterfaceValidator? _interfaceValidator;
     private readonly ShaderRuntimeStateStore? _runtimeState;
     private readonly ShaderProgramDefinitionRegistry? _definitions;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderProgramComposer(
         IShaderRegistry artifacts,
         IShaderProgramRegistry programs,
@@ -29,6 +36,9 @@ internal sealed class ShaderProgramComposer
         _definitions = definitions;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // COMPOSITION
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderProgramCompositionResult Compose(IShaderProgramDefinition definition)
         => ComposeInternal(definition, 0, publish: true);
 
@@ -54,7 +64,8 @@ internal sealed class ShaderProgramComposer
 
         var artifactMap = resolved.ToDictionary(
             pair => pair.Key,
-            pair => pair.Value.Id);
+            pair => pair.Value.Id
+        );
         string fingerprint = ShaderProgramIdentityCalculator.Calculate(definition.Kind, artifactMap);
         IShaderProgram program = definition.Kind == ShaderProgramKind.Graphics
             ? new GraphicsShaderProgram(definition.Id, definition.Label, fingerprint, artifactMap)
@@ -73,7 +84,8 @@ internal sealed class ShaderProgramComposer
                         diagnostic.Code,
                         diagnostic.Message,
                         diagnostic.Stage,
-                        diagnostic.Artifact)));
+                        diagnostic.Artifact
+                    )));
             }
         }
 
@@ -89,7 +101,8 @@ internal sealed class ShaderProgramComposer
                 new ShaderProgramDiagnostic(
                     ShaderProgramDiagnosticSeverity.Error,
                     "ProgramPublicationConflict",
-                    exception.Message)
+                    exception.Message
+                )
             });
         }
 
@@ -98,8 +111,11 @@ internal sealed class ShaderProgramComposer
             if (!_runtimeState.TryBeginProgramCandidate(program.Id, program, generation))
                 return ShaderProgramCompositionResult.Failure(new[]
                 {
-                    new ShaderProgramDiagnostic(ShaderProgramDiagnosticSeverity.Error,
-                        "ProgramCandidateSuperseded", "The program candidate was superseded by a newer generation.")
+                    new ShaderProgramDiagnostic(
+                        ShaderProgramDiagnosticSeverity.Error,
+                        "ProgramCandidateSuperseded",
+                        "The program candidate was superseded by a newer generation."
+                    )
                 });
             if (publish)
             {
@@ -107,8 +123,11 @@ internal sealed class ShaderProgramComposer
                 if (!_runtimeState.TryActivateProgramCandidate(program.Id, generation))
                     return ShaderProgramCompositionResult.Failure(new[]
                     {
-                        new ShaderProgramDiagnostic(ShaderProgramDiagnosticSeverity.Error,
-                            "ProgramActivationFailed", "The validated program candidate could not be activated.")
+                        new ShaderProgramDiagnostic(
+                            ShaderProgramDiagnosticSeverity.Error,
+                            "ProgramActivationFailed",
+                            "The validated program candidate could not be activated."
+                        )
                     });
             }
         }
@@ -119,6 +138,9 @@ internal sealed class ShaderProgramComposer
         return ShaderProgramCompositionResult.Success(program);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private void ValidateReferences(
         IShaderProgramDefinition definition,
         ICollection<ShaderProgramDiagnostic> diagnostics,

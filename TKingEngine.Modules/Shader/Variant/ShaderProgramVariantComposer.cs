@@ -1,17 +1,22 @@
 using System.Security.Cryptography;
 using System.Text;
+
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Reflection;
-using TKingEngine.Modules.Shader.Program;
-using TKingEngine.Modules.Shader.Registry;
-using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Internal.Shader.Stage;
+
 using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Program;
+using TKingEngine.Modules.Shader.Reflection;
+using TKingEngine.Modules.Shader.Registry;
 
 namespace TKingEngine.Modules.Shader.Variant;
 
 internal sealed class ShaderProgramVariantComposer
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly IShaderProgramRegistry _programs;
     private readonly IShaderVariantRegistry _variants;
     private readonly IShaderRegistry _artifacts;
@@ -20,6 +25,9 @@ internal sealed class ShaderProgramVariantComposer
     private readonly ShaderRuntimeStateStore? _runtimeState;
     private readonly ShaderProgramVariantDefinitionRegistry? _definitions;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderProgramVariantComposer(
         IShaderProgramRegistry programs,
         IShaderVariantRegistry variants,
@@ -38,6 +46,9 @@ internal sealed class ShaderProgramVariantComposer
         _definitions = definitions;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // COMPOSITION
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderProgramVariantCompositionResult Compose(ShaderProgramVariantDefinition definition)
         => ComposeInternal(definition, 0, publish: true);
 
@@ -95,7 +106,8 @@ internal sealed class ShaderProgramVariantComposer
         {
             var artifactMap = definition.Assignments.ToDictionary(
                 assignment => assignment.Stage,
-                assignment => assignment.Artifact);
+                assignment => assignment.Artifact
+            );
             string validationFingerprint = string.Join(";", artifactMap.OrderBy(pair => pair.Key)
                 .Select(pair => $"{pair.Key}:{pair.Value}"));
             IShaderProgram validationProgram = program.Kind == ShaderProgramKind.Graphics
@@ -104,7 +116,8 @@ internal sealed class ShaderProgramVariantComposer
             ShaderProgramInterfaceValidationResult interfaceResult = _interfaceValidator.Validate(validationProgram);
             if (!interfaceResult.IsValid)
                 return ShaderProgramVariantCompositionResult.Failure(interfaceResult.Diagnostics.Select(static diagnostic =>
-                    new ShaderProgramVariantDiagnostic(diagnostic.Code, diagnostic.Message)));
+                    new ShaderProgramVariantDiagnostic(diagnostic.Code, diagnostic.Message)
+                ));
         }
 
         string fingerprint = CalculateFingerprint(definition.Program, definition.Assignments);
@@ -113,7 +126,8 @@ internal sealed class ShaderProgramVariantComposer
             definition.Program,
             fingerprint,
             definition.Assignments,
-            definition.Label);
+            definition.Label
+        );
         try
         {
             if (publish)
@@ -138,7 +152,8 @@ internal sealed class ShaderProgramVariantComposer
             if (publish)
             {
                 _runtimeState.RegisterVariantDependencies(result.Id, result.Program,
-                    result.Assignments.Select(static assignment => assignment.Artifact));
+                    result.Assignments.Select(static assignment => assignment.Artifact)
+                );
                 if (!_runtimeState.TryActivateVariantCandidate(result.Id, generation))
                     return ShaderProgramVariantCompositionResult.Failure(new[]
                     {
@@ -154,9 +169,13 @@ internal sealed class ShaderProgramVariantComposer
         return ShaderProgramVariantCompositionResult.Success(result);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static string CalculateFingerprint(
         ShaderProgramId program,
-        IEnumerable<ShaderProgramVariantAssignment> assignments)
+        IEnumerable<ShaderProgramVariantAssignment> assignments
+        )
     {
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
@@ -178,24 +197,35 @@ internal sealed record ShaderProgramVariantDiagnostic(string Code, string Messag
 
 internal sealed class ShaderProgramVariantCompositionResult
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
+    public bool Succeeded { get; }
+    public ShaderProgramVariant? Variant { get; }
+    public IReadOnlyList<ShaderProgramVariantDiagnostic> Diagnostics { get; }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     private ShaderProgramVariantCompositionResult(
         bool succeeded,
         ShaderProgramVariant? variant,
-        IEnumerable<ShaderProgramVariantDiagnostic> diagnostics)
+        IEnumerable<ShaderProgramVariantDiagnostic> diagnostics
+        )
     {
         Succeeded = succeeded;
         Variant = variant;
         Diagnostics = diagnostics.ToArray();
     }
 
-    public bool Succeeded { get; }
-    public ShaderProgramVariant? Variant { get; }
-    public IReadOnlyList<ShaderProgramVariantDiagnostic> Diagnostics { get; }
-
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESULT FACTORIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public static ShaderProgramVariantCompositionResult Success(ShaderProgramVariant variant)
         => new(true, variant, Array.Empty<ShaderProgramVariantDiagnostic>());
 
     public static ShaderProgramVariantCompositionResult Failure(
-        IEnumerable<ShaderProgramVariantDiagnostic> diagnostics)
+        IEnumerable<ShaderProgramVariantDiagnostic> diagnostics
+        )
         => new(false, null, diagnostics);
 }

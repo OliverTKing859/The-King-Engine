@@ -7,15 +7,25 @@ namespace TKingEngine.Modules.Shader.Artifacts;
 
 internal sealed class ShaderArtifactManager
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly IShaderRegistry _registry;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderArtifactManager(IShaderRegistry registry)
         => _registry = registry ?? throw new ArgumentNullException(nameof(registry));
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ARTIFACT PUBLISHING
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderArtifact Publish(
         IShaderCompilationRequest request,
         ShaderCompilationResult result,
-        IShaderSourceProcessingResult processing)
+        IShaderSourceProcessingResult processing
+        )
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(result);
@@ -37,7 +47,8 @@ internal sealed class ShaderArtifactManager
                 node.Asset,
                 node.LogicalPath,
                 ContentFingerprint: null,
-                node.Status))
+                node.Status
+            ))
             .ToArray();
 
         var metadata = new ShaderArtifactMetadata(
@@ -50,7 +61,8 @@ internal sealed class ShaderArtifactManager
             request.Options,
             request.Variant,
             dependencies,
-            variantConfigurationFingerprint: request.VariantConfiguration?.Fingerprint);
+            variantConfigurationFingerprint: request.VariantConfiguration?.Fingerprint
+        );
 
         var artifact = new ShaderArtifact(
             new ShaderArtifactId(identity),
@@ -59,7 +71,8 @@ internal sealed class ShaderArtifactManager
             result.Artifact.EntryPoint,
             result.Artifact.Format,
             result.Artifact.Data,
-            metadata);
+            metadata
+        );
 
         _registry.Publish(artifact);
         return artifact;

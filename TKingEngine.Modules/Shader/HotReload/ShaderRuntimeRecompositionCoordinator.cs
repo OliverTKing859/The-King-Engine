@@ -1,14 +1,18 @@
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
+
 using TKingEngine.Modules.Shader.Program;
-using TKingEngine.Modules.Shader.Variant;
 using TKingEngine.Modules.Shader.Stage;
+using TKingEngine.Modules.Shader.Variant;
 
 namespace TKingEngine.Modules.Shader.HotReload;
 
 /// <summary>Coordinates validation and publication of a complete shader runtime generation.</summary>
 internal sealed class ShaderRuntimeRecompositionCoordinator
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly ShaderProgramComposer _programs;
     private readonly ShaderProgramVariantComposer _variants;
     private readonly ShaderProgramDefinitionRegistry _programDefinitions;
@@ -16,6 +20,9 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
     private readonly ShaderRuntimeStateStore _runtime;
     private readonly ShaderStageResolver _stages = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderRuntimeRecompositionCoordinator(
         ShaderProgramComposer programs,
         ShaderProgramVariantComposer variants,
@@ -30,6 +37,9 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
         _runtime = runtime;
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RECOMPOSITION
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderRecompositionResult Recompose(
         string shaderKey,
         ShaderArtifactId previousArtifact,
@@ -87,10 +97,14 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
             _variantDefinitions.Register(definition);
             if (_runtime.TryGetActiveVariant(id, out ShaderProgramVariant variant, out _))
                 _runtime.RegisterVariantDependencies(id, variant.Program,
-                    variant.Assignments.Select(static assignment => assignment.Artifact));
+                    variant.Assignments.Select(static assignment => assignment.Artifact)
+                );
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private void RejectPrograms(IEnumerable<ShaderProgramId> ids, long generation)
     {
         foreach (ShaderProgramId id in ids)

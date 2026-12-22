@@ -11,6 +11,10 @@ namespace TKingEngine.Modules.Window;
 public static class WindowModuleEntry
 {
     /// <summary>Creates the module-owned functional unit for one engine composition.</summary>
-    public static TKingEngine.Core.Module.IModule Create(TKingEngine.API.Infrastructure.Logger.ILogger logger, TKingEngine.Internal.Window.Backend.Settings.WindowBackendSettings backendSettings, TKingEngine.Internal.Window.Config.WindowConfig windowConfig)
+    public static TKingEngine.Core.Module.IModule Create(
+        TKingEngine.API.Infrastructure.Logger.ILogger logger,
+        TKingEngine.Internal.Window.Backend.Settings.WindowBackendSettings backendSettings,
+        TKingEngine.Internal.Window.Config.WindowConfig windowConfig
+        )
         => new WindowModule(logger, backendSettings, windowConfig);
 }

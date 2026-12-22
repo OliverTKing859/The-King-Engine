@@ -4,25 +4,23 @@ using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 
-using TKingEngine.Modules.Graphics.Contracts;
-using TKingEngine.Modules.Mesh.Contracts;
-using TKingEngine.Modules.Texture.Contracts;
-
-using TKingEngine.Internal.Shader.Binary;
-
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
-using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Binary;
 
-using TKingEngine.Modules.Renderer.Facade;
-using TKingEngine.Modules.Renderer.Manager;
+using TKingEngine.Modules.Assets.Contracts;
+using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Mesh.Contracts;
 using TKingEngine.Modules.Renderer.Config;
 using TKingEngine.Modules.Renderer.Contracts;
-using TKingEngine.Modules.Assets.Contracts;
+using TKingEngine.Modules.Renderer.Facade;
+using TKingEngine.Modules.Renderer.Manager;
+using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Renderer
 {
@@ -65,6 +63,8 @@ namespace TKingEngine.Modules.Renderer
 
         public IRenderer Renderer => Facade;
 
+        public double RenderRateHz => Settings.Hz;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -77,9 +77,6 @@ namespace TKingEngine.Modules.Renderer
         // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
         // ════════════════════════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
             _logger.Info(
@@ -89,12 +86,9 @@ namespace TKingEngine.Modules.Renderer
             );
 
             Manager = new RendererManager(_logger);
-            Facade = new RendererFacade(Manager);
+            Facade  = new RendererFacade(Manager);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONFIG
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Configure()
         {
             if (Settings.Hz < 0 || double.IsNaN(Settings.Hz) || double.IsInfinity(Settings.Hz))
@@ -107,9 +101,6 @@ namespace TKingEngine.Modules.Renderer
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WIRE
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Wire(IModuleContext modules, IServiceContext services)
         {
             _logger.Info(
@@ -123,12 +114,14 @@ namespace TKingEngine.Modules.Renderer
             Manager.AttachThreadingContext(services.Get<IEngineThreadingContext>());
             Manager.Attach(modules.Get<TKingEngine.Modules.Graphics.GraphicsModule>().Manager);
             Manager.AttachMeshDataCapture(
-                modules.GetContract<IMeshRenderDataProvider>().CaptureRenderData);
+                modules.GetContract<IMeshRenderDataProvider>().CaptureRenderData
+            );
             Manager.AttachMeshBindingFactory(
                 modules.GetContract<IMeshRenderDataProvider>().CreateBinding
             );
             Manager.AttachTextureDataCapture(
-                modules.GetContract<ITextureRenderDataProvider>().CaptureRenderData);
+                modules.GetContract<ITextureRenderDataProvider>().CaptureRenderData
+            );
             Manager.AttachMaterialResourceSetFactory(
                 modules.GetContract<ITextureRenderDataProvider>().CreateResourceSet
             );
@@ -139,11 +132,14 @@ namespace TKingEngine.Modules.Renderer
                     ? artifact : null);
             IGraphicsDebugState graphics = modules.GetContract<IGraphicsDebugState>();
             Manager.AttachVertexDebugSource(
-                () => graphics.VerticesEnabled);
+                () => graphics.VerticesEnabled
+            );
             Manager.AttachIndexDebugSource(
-                () => graphics.IndicesEnabled);
+                () => graphics.IndicesEnabled
+            );
             Manager.AttachTextureStateSource(
-                () => graphics.TexturesEnabled);
+                () => graphics.TexturesEnabled
+            );
 
             _engineAssets = modules.GetContract<IAssetsContract>().Assets;
             Manager.AttachDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
@@ -156,9 +152,6 @@ namespace TKingEngine.Modules.Renderer
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // VALIDATE
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Validate()
         {
             _logger.Info(
@@ -178,9 +171,6 @@ namespace TKingEngine.Modules.Renderer
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ACTIVATE
-        // ════════════════════════════════════════════════════════════════════════════════
         public void Activate()
         {
             _logger.Debug(
@@ -192,6 +182,51 @@ namespace TKingEngine.Modules.Renderer
             LoadEngineOverlayShaders();
         }
 
+        public void Runtime(IRuntimeRegistry registry)
+        {
+            ArgumentNullException.ThrowIfNull(registry);
+
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Runtime started"
+            );
+
+            registry.RegisterRender(Manager);
+            registry.RegisterFramePreparer(Manager);
+        }
+
+        public void Shutdown()
+            => Manager?.Shutdown();
+
+        public void Disposed()
+        {
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose started"
+            );
+
+            Manager?.Dispose();
+            Manager = null!;
+            Facade  = null!;
+            _engineAssets = null;
+
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        IRenderer IRendererContract.Renderer => Renderer;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
         private void LoadEngineOverlayShaders()
         {
             if (_engineAssets is null)
@@ -219,54 +254,9 @@ namespace TKingEngine.Modules.Renderer
                 throw new InvalidOperationException(
                     "Engine overlay shaders could not be found in the engine asset mount. " +
                     "Ensure 'engine-assets/base/shaders/imgui/' is present in the output directory.",
-                    ex);
+                    ex
+                    );
             }
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // RUNTIME
-        // ════════════════════════════════════════════════════════════════════════════════
-        public void Runtime(IRuntimeRegistry registry)
-        {
-            ArgumentNullException.ThrowIfNull(registry);
-
-            _logger.Info(
-                LogCategory,
-                LogContext,
-                "Runtime started"
-            );
-
-            registry.RegisterRender(Manager);
-            registry.RegisterFramePreparer(Manager);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        public void Shutdown()
-            => Manager?.Shutdown();
-
-        public void Disposed()
-        {
-            _logger.Info(
-                LogCategory,
-                LogContext,
-                "Dispose started"
-            );
-
-            Manager?.Dispose();
-            Manager = null!;
-            Facade  = null!;
-            _engineAssets = null;
-
-            _logger.Info(
-                LogCategory,
-                LogContext,
-                "Dispose completed"
-            );
-        }
-
-        IRenderer IRendererContract.Renderer => Renderer;
-        public double RenderRateHz => Settings.Hz;
     }
 }

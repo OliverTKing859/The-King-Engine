@@ -5,11 +5,17 @@ namespace TKingEngine.Modules.Shader.Variant;
 /// <summary>Stores immutable copies of variant definitions for hot-reload recomposition.</summary>
 internal sealed class ShaderProgramVariantDefinitionRegistry
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly object _sync = new();
     private readonly Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition> _definitions = new();
     private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantId>> _byArtifact = new();
     private readonly Dictionary<ShaderProgramId, HashSet<ShaderProgramVariantId>> _byProgram = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // VARIANT DEFINITION REGISTRY
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Register(ShaderProgramVariantDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -54,6 +60,9 @@ internal sealed class ShaderProgramVariantDefinitionRegistry
         }
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private void RemoveIndexes(ShaderProgramVariantId id)
     {
         foreach (HashSet<ShaderProgramVariantId> ids in _byArtifact.Values) ids.Remove(id);

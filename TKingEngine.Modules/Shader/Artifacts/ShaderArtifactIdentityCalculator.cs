@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 
@@ -7,10 +8,14 @@ namespace TKingEngine.Modules.Shader.Artifacts;
 
 internal static class ShaderArtifactIdentityCalculator
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IDENTITY CALCULATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public static string Calculate(
         IShaderCompilationRequest request,
         ShaderCompilerIdentity compiler,
-        string outputFormat)
+        string outputFormat
+        )
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(compiler);
@@ -54,6 +59,9 @@ internal static class ShaderArtifactIdentityCalculator
     public static string Fingerprint(string content)
         => $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content))).ToLowerInvariant()}";
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void Write(BinaryWriter writer, string? value)
     {
         writer.Write(value is not null);

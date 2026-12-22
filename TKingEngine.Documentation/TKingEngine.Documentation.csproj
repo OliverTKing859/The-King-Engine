@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <Folder Include="API\Obsidian\01 - WikiProjects\01 - CyA\Ideas\" />
+    <Folder Include="API\Obsidian\03 - LokalAI\Strata\Input\" />
   </ItemGroup>
 	
 </Project>

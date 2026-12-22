@@ -1,9 +1,3 @@
-using TKingEngine.Mathematics.Albredo.Vector2;
-
-using TKingEngine.Modules.Input.State;
-using TKingEngine.Modules.Input.Registry;
-using TKingEngine.Modules.Input.Action;
-
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Input.Action.Handle;
 using TKingEngine.API.Module.Input.Action.Type;
@@ -13,9 +7,15 @@ using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Internal.Core.Threading;
 
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Modules.Input.Action;
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
+using TKingEngine.Modules.Input.Registry;
+using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Facade
 {
@@ -89,15 +89,19 @@ namespace TKingEngine.Modules.Input.Facade
         private readonly IInputRegistry          _registry;
 
         /// <summary>🧭 <i>Manager responsible for input context registration and activation.</i></summary>
-        private readonly IInputMapSetManager _contextManager;
+        private readonly IInputMapSetManager     _contextManager;
         /// <summary>📦 <i>Shared input state containing real-time mouse and scroll information.</i></summary>
         private readonly IInputState             _state;
-        private System.Action? _nativeMouseDeltaReset;
+        private System.Action?          _nativeMouseDeltaReset;
         private IEngineThreadingContext? _threading;
-        public WindowId WindowId { get; private set; }
 
         /// <summary>📦 <i>Local cache storing resolved action instances by their input handles.</i></summary>
         private readonly Dictionary<InputActionHandle, IInputAction> _handleCache = new();
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public WindowId WindowId { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -124,6 +128,9 @@ namespace TKingEngine.Modules.Input.Facade
             this._state          = state;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RUNTIME BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Associate(WindowId windowId)
         {
             WindowId = windowId;
@@ -217,27 +224,22 @@ namespace TKingEngine.Modules.Input.Facade
         public bool IsActionPressed(InputActionHandle handle)
             => ResolveAction(handle).JustPressed;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionHeld(InputActionHandle handle)
             => ResolveAction(handle).IsHeld;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionReleased(InputActionHandle handle)
             => ResolveAction(handle).JustReleased;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionDoublePressed(InputActionHandle handle)
             => ResolveAction(handle).IsDoublePressed;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsActionLongPressed(InputActionHandle handle)
             => ResolveAction(handle).IsLongPressed;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public double GetActionValue(InputActionHandle handle)
             => ResolveAction(handle).Value;
@@ -259,7 +261,6 @@ namespace TKingEngine.Modules.Input.Facade
             }
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Reflects the accumulated mouse movement during the current frame step.
@@ -273,7 +274,6 @@ namespace TKingEngine.Modules.Input.Facade
             }
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void MouseDeltaControl()
         {
@@ -312,7 +312,7 @@ namespace TKingEngine.Modules.Input.Facade
             => _handleCache.Clear();
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER | CACHE RESOLVER
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Resolves an input action from its handle using the local cache
@@ -366,7 +366,7 @@ namespace TKingEngine.Modules.Input.Facade
             private readonly string _mapName;
             /// <summary>📄 <i>Name of the target input action.</i></summary>
             private readonly string _actionName;
-            
+
             // ════════════════════════════════════════════════════════════════════════════════
             // CONSTRUCTOR
             // ════════════════════════════════════════════════════════════════════════════════
@@ -380,7 +380,8 @@ namespace TKingEngine.Modules.Input.Facade
             public BindingBuilder(
                 InputFacade facade,
                 string      mapName,
-                string      actionName)
+                string      actionName
+                )
             {
                 ArgumentNullException.ThrowIfNull(facade);
                 ArgumentException.ThrowIfNullOrWhiteSpace(mapName);
@@ -392,7 +393,7 @@ namespace TKingEngine.Modules.Input.Facade
             }
 
             // ════════════════════════════════════════════════════════════════════════════════
-            // KEYBOARD
+            // SOURCE REGISTRATION
             // ════════════════════════════════════════════════════════════════════════════════
             /// <inheritdoc />
             /// <param name="keys">⌨️ <i>Keyboard keys to associate with the action.</i></param>
@@ -409,9 +410,6 @@ namespace TKingEngine.Modules.Input.Facade
                 return this;
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // MOUSE
-            // ════════════════════════════════════════════════════════════════════════════════
             /// <inheritdoc />
             /// <param name="buttons">🖱️ <i>Mouse buttons to associate with the action.</i></param>
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
@@ -427,9 +425,6 @@ namespace TKingEngine.Modules.Input.Facade
                 return this;
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // GAMEPAD
-            // ════════════════════════════════════════════════════════════════════════════════
             /// <inheritdoc />
             /// <param name="buttons">🎮 <i>Gamepad buttons to associate with the action.</i></param>
             /// <returns>🧰 <i>This binding builder for continued binding configuration.</i></returns>
@@ -445,9 +440,6 @@ namespace TKingEngine.Modules.Input.Facade
                 return this;
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // AXIS
-            // ════════════════════════════════════════════════════════════════════════════════
             /// <inheritdoc />
             public IInputBindingBuilder AddAxis(GamepadAxis axis)
             {

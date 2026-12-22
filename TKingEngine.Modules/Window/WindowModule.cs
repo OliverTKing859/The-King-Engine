@@ -1,11 +1,10 @@
 using System.Diagnostics;
 
+using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Core.Game;
-using TKingEngine.API.Module.Window;
 using TKingEngine.API.Module.Cursor.Modes;
-
+using TKingEngine.API.Module.Window;
 
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
@@ -16,23 +15,22 @@ using TKingEngine.Infrastructure.Window.Backend.Services;
 
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Window;
-using TKingEngine.Internal.Window.Context.InputContext;
-using TKingEngine.Internal.Window.Device;
 using TKingEngine.Internal.Window.Backend.Settings;
 using TKingEngine.Internal.Window.Config;
 using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
-
-using TKingEngine.Modules.Window.Facade;
-using TKingEngine.Modules.Window.Registry;
-using TKingEngine.Modules.Window.Manager;
-using TKingEngine.Modules.Window.Instance;
-using TKingEngine.Modules.Window.Config;
-using TKingEngine.Modules.Window.Platform;
+using TKingEngine.Internal.Window.Context.InputContext;
+using TKingEngine.Internal.Window.Device;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Window.Contracts;
 using TKingEngine.Modules.Configuration.Contracts;
+using TKingEngine.Modules.Window.Config;
+using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.Modules.Window.Facade;
+using TKingEngine.Modules.Window.Instance;
+using TKingEngine.Modules.Window.Manager;
+using TKingEngine.Modules.Window.Platform;
+using TKingEngine.Modules.Window.Registry;
 
 namespace TKingEngine.Modules.Window
 {
@@ -126,8 +124,7 @@ namespace TKingEngine.Modules.Window
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
-        private EngineWindowConfig        _windowConfig;
-        private WindowConfigurationService Configuration { get; set; } = null!;
+        private EngineWindowConfig _windowConfig;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
@@ -135,12 +132,15 @@ namespace TKingEngine.Modules.Window
         private IWindowBackendServices _backendServices = null!;
         private IEngineThreadingContext _threading = null!;
         private WindowPlatformCommandQueue _platformCommands = null!;
-        
+
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
+        private WindowConfigurationService Configuration { get; set; } = null!;
+
         /// <inheritdoc />
-        public string         Name => "Window";
+        public string Name => "Window";
+
         public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration"];
         public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
             => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
@@ -205,19 +205,19 @@ namespace TKingEngine.Modules.Window
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // SERVICE REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IWindowBackendServices>(new TKingEngine.Infrastructure.Window.Backend.Services.WindowBackendServices());
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     🏗️ Intentionally skipped because the window subsystem requires no
         ///     early buffer allocations or pre-initialization.
         /// </remarks>
-        public void RegisterBackendServices(IServiceRegistry services)
-            => services.Register<IWindowBackendServices>(new TKingEngine.Infrastructure.Window.Backend.Services.WindowBackendServices());
-
         public void Build()
         {
             _logger.Debug(
@@ -294,12 +294,16 @@ namespace TKingEngine.Modules.Window
                 Registry,
                 (creation, _) => backendServices
                     .CreateResolver(creation, _logger)
-                    .Resolve(_backendSettings));
+                    .Resolve(_backendSettings)
+                );
+
             WindowId = InstanceFactory.Create(
                 new WindowCreationData(
                     _windowConfig.Title,
                     new Vec2I<int>(_windowConfig.Width, _windowConfig.Height),
-                    _windowConfig.Resizable)).Id;
+                    _windowConfig.Resizable
+                    )
+                ).Id;
 
             _platformCommands.BindCloseHandler(id =>
             {
@@ -355,24 +359,24 @@ namespace TKingEngine.Modules.Window
             if (Registry is null || Registry.Windows.Count == 0)
                 throw new InvalidOperationException(
                     "Window manager has no initialized window instances."
-            );
+                );
 
             var window = Registry.Get(WindowId);
 
             if (window.Context is null)
                 throw new InvalidOperationException(
                     "Window context is not initialized."
-            );
+                );
 
             if (window.Facade is null)
                 throw new InvalidOperationException(
                     "Window facade is not initialized."
-            );
+                );
 
             if (window.Window is null)
                 throw new InvalidOperationException(
                     "Window instance is not initialized."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -457,8 +461,9 @@ namespace TKingEngine.Modules.Window
             => _platformCommands.RequestClose(id);
 
         public void BindCursorPlatformHandlers(
-            Action<CursorMode> applyMode,
-            Action<Vec2F<double>> applyPosition)
+            Action<CursorMode>    applyMode,
+            Action<Vec2F<double>> applyPosition
+            )
             => _platformCommands.BindCursorHandlers(applyMode, applyPosition);
 
         public void UnbindCursorPlatformHandlers()

@@ -11,16 +11,25 @@ internal interface IShaderCompilationRequestValidator
 
 internal sealed class ShaderCompilationValidationResult
 {
-    public ShaderCompilationValidationResult(IEnumerable<ShaderDiagnostic> diagnostics)
-        => Diagnostics = diagnostics.ToArray();
-
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public IReadOnlyList<ShaderDiagnostic> Diagnostics { get; }
 
     public bool IsValid => Diagnostics.Count == 0;
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONSTRUCTOR
+    // ════════════════════════════════════════════════════════════════════════════════
+    public ShaderCompilationValidationResult(IEnumerable<ShaderDiagnostic> diagnostics)
+        => Diagnostics = diagnostics.ToArray();
 }
 
 internal sealed class ShaderCompilationRequestValidator : IShaderCompilationRequestValidator
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // VALIDATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public ShaderCompilationValidationResult Validate(IShaderCompilationRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -85,6 +94,9 @@ internal sealed class ShaderCompilationRequestValidator : IShaderCompilationRequ
         return new ShaderCompilationValidationResult(diagnostics);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void Add(
         ICollection<ShaderDiagnostic> diagnostics,
         string code,
@@ -93,5 +105,7 @@ internal sealed class ShaderCompilationRequestValidator : IShaderCompilationRequ
             ShaderDiagnosticSeverity.Error,
             message,
             Code: code,
-            Origin: ShaderDiagnosticOrigin.Validation));
+            Origin: ShaderDiagnosticOrigin.Validation
+        )
+    );
 }

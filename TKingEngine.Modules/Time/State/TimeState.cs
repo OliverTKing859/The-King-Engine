@@ -35,18 +35,6 @@ namespace TKingEngine.Modules.Time.State
         ITimeUpdater
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⏱️ <i>Accumulated elapsed time remaining for fixed-step simulation processing.</i></summary>
-        private double _accumulator;
-        private IEngineThreadingContext? _threading;
-        private double _deltaTime;
-        private double _unscaledDeltaTime;
-        private double _totalTime;
-        private ulong _updateSequence;
-        private ulong _tickCount;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔢 <i>Maximum number of fixed simulation ticks processed during a single frame.</i></summary>
@@ -55,7 +43,19 @@ namespace TKingEngine.Modules.Time.State
         private const double MaxDeltaTime     = 0.25;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — ITIME
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⏱️ <i>Accumulated elapsed time remaining for fixed-step simulation processing.</i></summary>
+        private double                   _accumulator;
+        private IEngineThreadingContext? _threading;
+        private double                   _deltaTime;
+        private double                   _unscaledDeltaTime;
+        private double                   _totalTime;
+        private ulong                    _updateSequence;
+        private ulong                    _tickCount;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public double DeltaTime
@@ -76,24 +76,16 @@ namespace TKingEngine.Modules.Time.State
             private set => _totalTime = value;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — IFIXEDTIME
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public double FixedDeltaTime { get; } = 1.0 / 60.0;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — IFRAMETIME
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public ulong UpdateSequence
         {
             get { _threading?.RequireRole(ThreadRole.Game); return _updateSequence; }
             private set => _updateSequence = value;
         }
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — SIMULATION COUNTERS
-        // ════════════════════════════════════════════════════════════════════════════════
+
         /// <summary>🔢 Total number of fixed simulation ticks processed since the last reset.</summary>
         public ulong TickCount
         {
@@ -124,6 +116,9 @@ namespace TKingEngine.Modules.Time.State
             FixedDeltaTime = fixedDeltaTime;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // THREADING CONTEXT BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
         internal void BindThreadingContext(IEngineThreadingContext threading)
             => this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 

@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Renderer.Queue
             GraphicsResourceSet?        resources,
             GraphicsPipelineDescription pipeline,
             Mat4x4<float>               model
-)
+            )
         {
             ArgumentNullException.ThrowIfNull(geometry);
             ArgumentNullException.ThrowIfNull(pipeline);
