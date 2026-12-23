@@ -15,18 +15,18 @@ public sealed class ShaderVariantTests
     [Fact]
     public void Configuration_IsDeterministicAndDistinguishesMissingAndEmptyValues()
     {
-        var ordered = new ShaderVariantConfiguration(new[]
+        var ordered = new ShaderVariantDefineSet(new[]
         {
             new ShaderDefine("B", "2"),
             new ShaderDefine("A", "1")
         });
-        var reordered = new ShaderVariantConfiguration(new[]
+        var reordered = new ShaderVariantDefineSet(new[]
         {
             new ShaderDefine("A", "1"),
             new ShaderDefine("B", "2")
         });
-        var missingValue = new ShaderVariantConfiguration(new[] { new ShaderDefine("FEATURE") });
-        var emptyValue = new ShaderVariantConfiguration(new[] { new ShaderDefine("FEATURE", string.Empty) });
+        var missingValue = new ShaderVariantDefineSet(new[] { new ShaderDefine("FEATURE") });
+        var emptyValue = new ShaderVariantDefineSet(new[] { new ShaderDefine("FEATURE", string.Empty) });
 
         Assert.Equal(ordered.Fingerprint, reordered.Fingerprint);
         Assert.NotEqual(missingValue.Fingerprint, emptyValue.Fingerprint);
@@ -37,7 +37,7 @@ public sealed class ShaderVariantTests
     [Fact]
     public void Configuration_RejectsDuplicateDefines()
     {
-        Assert.Throws<ArgumentException>(() => new ShaderVariantConfiguration(new[]
+        Assert.Throws<ArgumentException>(() => new ShaderVariantDefineSet(new[]
         {
             new ShaderDefine("MODE", "A"),
             new ShaderDefine("MODE", "B")
@@ -51,13 +51,13 @@ public sealed class ShaderVariantTests
         var target = ShaderVariantTarget.ForSourceAsset(new ShaderSourceAssetId("game://shader.vert"));
         var first = new ShaderVariant(
             new ShaderVariantId("variant:quality"), target,
-            new ShaderVariantConfiguration(new[] { new ShaderDefine("QUALITY", "LOW") }));
+            new ShaderVariantDefineSet(new[] { new ShaderDefine("QUALITY", "LOW") }));
         var same = new ShaderVariant(
             new ShaderVariantId("variant:quality"), target,
-            new ShaderVariantConfiguration(new[] { new ShaderDefine("QUALITY", "LOW") }));
+            new ShaderVariantDefineSet(new[] { new ShaderDefine("QUALITY", "LOW") }));
         var different = new ShaderVariant(
             new ShaderVariantId("variant:quality"), target,
-            new ShaderVariantConfiguration(new[] { new ShaderDefine("QUALITY", "HIGH") }));
+            new ShaderVariantDefineSet(new[] { new ShaderDefine("QUALITY", "HIGH") }));
 
         registry.Publish(first);
         registry.Publish(same);
@@ -68,7 +68,7 @@ public sealed class ShaderVariantTests
     [Fact]
     public void VariantConfiguration_IsMergedIntoEffectiveCompilationOptions()
     {
-        var configuration = new ShaderVariantConfiguration(new[]
+        var configuration = new ShaderVariantDefineSet(new[]
         {
             new ShaderDefine("FEATURE"),
             new ShaderDefine("MODE", "A")
@@ -100,8 +100,8 @@ public sealed class ShaderVariantTests
 
         var programs = new ShaderProgramRegistry();
         var baseComposer = new ShaderProgramComposer(artifacts, programs);
-        var baseProgram = baseComposer.Compose(new GraphicsShaderProgramDefinition(
-            new ShaderProgramId("program:base"), new[]
+        var baseProgram = baseComposer.Compose(new GraphicsShaderProgramArtifactDefinition(
+            new ShaderProgramDomainId("program:base"), new[]
             {
                 new ShaderProgramArtifactReference(ShaderStage.Vertex, vertex.Id),
                 new ShaderProgramArtifactReference(ShaderStage.Fragment, fragment.Id)
@@ -112,17 +112,17 @@ public sealed class ShaderVariantTests
         variants.Publish(new ShaderVariant(
             new ShaderVariantId("variant:vertex"),
             ShaderVariantTarget.ForSourceAsset(new ShaderSourceAssetId("game://vertex.vert")),
-            new ShaderVariantConfiguration(new[] { new ShaderDefine("SKINNED", "1") })));
+            new ShaderVariantDefineSet(new[] { new ShaderDefine("SKINNED", "1") })));
         variants.Publish(new ShaderVariant(
             new ShaderVariantId("variant:fragment"),
             ShaderVariantTarget.ForSourceAsset(new ShaderSourceAssetId("game://fragment.frag")),
-            ShaderVariantConfiguration.Empty));
+            ShaderVariantDefineSet.Empty));
 
         var programVariants = new ShaderProgramVariantRegistry();
         var composer = new ShaderProgramVariantComposer(programs, variants, artifacts, programVariants);
-        ShaderProgramVariantCompositionResult result = composer.Compose(new ShaderProgramVariantDefinition(
-            new ShaderProgramVariantId("program-variant:skinned"),
-            new ShaderProgramId("program:base"),
+        ShaderProgramVariantCompositionResult result = composer.Compose(new ShaderProgramVariantArtifactDefinition(
+            new ShaderProgramVariantDomainId("program-variant:skinned"),
+            new ShaderProgramDomainId("program:base"),
             new[]
             {
                 new ShaderProgramVariantAssignment(ShaderStage.Vertex, new ShaderVariantId("variant:vertex"), vertex.Id),
@@ -130,7 +130,7 @@ public sealed class ShaderVariantTests
             }));
 
         Assert.True(result.Succeeded);
-        Assert.Equal(new ShaderProgramId("program:base"), result.Variant!.Program);
+        Assert.Equal(new ShaderProgramDomainId("program:base"), result.Variant!.Program);
         Assert.NotEqual(string.Empty, result.Variant.CompositionFingerprint);
     }
 

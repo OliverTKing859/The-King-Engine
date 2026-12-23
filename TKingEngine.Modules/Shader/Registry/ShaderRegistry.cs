@@ -3,7 +3,7 @@ using TKingEngine.API.Module.Shader;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Internal.Shader.Domain;
-using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
+using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.Asset;
 using TKingEngine.Modules.Shader.Facade;

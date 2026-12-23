@@ -14,9 +14,9 @@ namespace TKingEngine.Modules.Shader.Variant;
 
 internal sealed class ShaderProgramVariantComposer
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private readonly IShaderProgramRegistry _programs;
     private readonly IShaderVariantRegistry _variants;
     private readonly IShaderRegistry _artifacts;
@@ -25,9 +25,9 @@ internal sealed class ShaderProgramVariantComposer
     private readonly ShaderRuntimeStateStore? _runtimeState;
     private readonly ShaderProgramVariantDefinitionRegistry? _definitions;
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // CONSTRUCTOR
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public ShaderProgramVariantComposer(
         IShaderProgramRegistry programs,
         IShaderVariantRegistry variants,
@@ -46,20 +46,20 @@ internal sealed class ShaderProgramVariantComposer
         _definitions = definitions;
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // COMPOSITION
-    // ════════════════════════════════════════════════════════════════════════════════
-    public ShaderProgramVariantCompositionResult Compose(ShaderProgramVariantDefinition definition)
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    public ShaderProgramVariantCompositionResult Compose(ShaderProgramVariantArtifactDefinition definition)
         => ComposeInternal(definition, 0, publish: true);
 
-    public ShaderProgramVariantCompositionResult ComposeCandidate(ShaderProgramVariantDefinition definition, long generation)
+    public ShaderProgramVariantCompositionResult ComposeCandidate(ShaderProgramVariantArtifactDefinition definition, long generation)
         => ComposeInternal(definition, generation, publish: false);
 
-    private ShaderProgramVariantCompositionResult ComposeInternal(ShaderProgramVariantDefinition definition, long generation, bool publish)
+    private ShaderProgramVariantCompositionResult ComposeInternal(ShaderProgramVariantArtifactDefinition definition, long generation, bool publish)
     {
         ArgumentNullException.ThrowIfNull(definition);
         var diagnostics = new List<ShaderProgramVariantDiagnostic>();
-        IShaderProgram? program = null;
+        IComposedShaderProgram? program = null;
         bool hasProgram = (_runtimeState is not null &&
                            (_runtimeState.TryGetCandidateProgram(definition.Program, generation, out program!)
                             || _runtimeState.TryGetActiveProgram(definition.Program, out program!, out _)))
@@ -110,7 +110,7 @@ internal sealed class ShaderProgramVariantComposer
             );
             string validationFingerprint = string.Join(";", artifactMap.OrderBy(pair => pair.Key)
                 .Select(pair => $"{pair.Key}:{pair.Value}"));
-            IShaderProgram validationProgram = program.Kind == ShaderProgramKind.Graphics
+            IComposedShaderProgram validationProgram = program.Kind == ShaderProgramExecutionKind.Graphics
                 ? new GraphicsShaderProgram(definition.Program, definition.Label, validationFingerprint, artifactMap)
                 : new ComputeShaderProgram(definition.Program, definition.Label, validationFingerprint, artifactMap);
             ShaderProgramInterfaceValidationResult interfaceResult = _interfaceValidator.Validate(validationProgram);
@@ -169,11 +169,11 @@ internal sealed class ShaderProgramVariantComposer
         return ShaderProgramVariantCompositionResult.Success(result);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // HELPER METHODS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private static string CalculateFingerprint(
-        ShaderProgramId program,
+        ShaderProgramDomainId program,
         IEnumerable<ShaderProgramVariantAssignment> assignments
         )
     {
@@ -197,16 +197,16 @@ internal sealed record ShaderProgramVariantDiagnostic(string Code, string Messag
 
 internal sealed class ShaderProgramVariantCompositionResult
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // PROPERTIES
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public bool Succeeded { get; }
     public ShaderProgramVariant? Variant { get; }
     public IReadOnlyList<ShaderProgramVariantDiagnostic> Diagnostics { get; }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // CONSTRUCTOR
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private ShaderProgramVariantCompositionResult(
         bool succeeded,
         ShaderProgramVariant? variant,
@@ -218,9 +218,9 @@ internal sealed class ShaderProgramVariantCompositionResult
         Diagnostics = diagnostics.ToArray();
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // RESULT FACTORIES
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public static ShaderProgramVariantCompositionResult Success(ShaderProgramVariant variant)
         => new(true, variant, Array.Empty<ShaderProgramVariantDiagnostic>());
 

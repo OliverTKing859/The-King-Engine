@@ -3,7 +3,14 @@ using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Internal.Shader.Domain;
 
-public enum ShaderProgramKind
+/// <summary>
+///     Execution classification of an engine-internal shader program.
+/// </summary>
+/// <remarks>
+///     Drives stage composition and validation inside the shader domain; the public
+///     API exposes its own program kind contract separately.
+/// </remarks>
+public enum ShaderProgramExecutionKind
 {
     Graphics,
     Compute
@@ -16,16 +23,24 @@ public enum ShaderProgramState
 }
 
 /// <summary>
-///     Logical shader program identity and execution kind.
+///     Engine-internal contract of a shader program composed from compiled stage artifacts.
 /// </summary>
 /// <remarks>
-///     Stage composition and validation are intentionally deferred to the program phase.
+///     <para>
+///         This is the engine's working model of a program: identity, execution kind,
+///         composition state, fingerprint and the per-stage artifact identities. It is
+///         deliberately distinct from the public API program view, which only exposes
+///         stable, game-facing information.
+///     </para>
+///     <para>
+///         Stage composition and validation are intentionally deferred to the program phase.
+///     </para>
 /// </remarks>
-public interface IShaderProgram
+public interface IComposedShaderProgram
 {
-    ShaderProgramId Id { get; }
+    ShaderProgramDomainId Id { get; }
 
-    ShaderProgramKind Kind { get; }
+    ShaderProgramExecutionKind Kind { get; }
 
     string? Label { get; }
 
@@ -36,16 +51,24 @@ public interface IShaderProgram
     IReadOnlyDictionary<ShaderStage, ShaderArtifactId> Artifacts { get; }
 }
 
-public class ShaderProgram : IShaderProgram
+/// <summary>
+///     Base entity of the engine-internal composed shader program model.
+/// </summary>
+/// <remarks>
+///     The unrestricted constructor produces an <see cref="ShaderProgramState.Uncomposed"/>
+///     program; the protected constructor produces a validated program and is used by the
+///     graphics and compute specializations.
+/// </remarks>
+public class ComposedShaderProgram : IComposedShaderProgram
 {
-    public ShaderProgram(ShaderProgramId id, ShaderProgramKind kind, string? label = null)
+    public ComposedShaderProgram(ShaderProgramDomainId id, ShaderProgramExecutionKind kind, string? label = null)
         : this(id, kind, label, ShaderProgramState.Uncomposed, string.Empty,
             new Dictionary<ShaderStage, ShaderArtifactId>())
     { }
 
-    protected ShaderProgram(
-        ShaderProgramId id,
-        ShaderProgramKind kind,
+    protected ComposedShaderProgram(
+        ShaderProgramDomainId id,
+        ShaderProgramExecutionKind kind,
         string? label,
         ShaderProgramState state,
         string compositionFingerprint,
@@ -66,9 +89,9 @@ public class ShaderProgram : IShaderProgram
             new Dictionary<ShaderStage, ShaderArtifactId>(artifacts));
     }
 
-    public ShaderProgramId Id { get; }
+    public ShaderProgramDomainId Id { get; }
 
-    public ShaderProgramKind Kind { get; }
+    public ShaderProgramExecutionKind Kind { get; }
 
     public string? Label { get; }
 
@@ -79,26 +102,28 @@ public class ShaderProgram : IShaderProgram
     public IReadOnlyDictionary<ShaderStage, ShaderArtifactId> Artifacts { get; }
 }
 
-public sealed class GraphicsShaderProgram : ShaderProgram
+/// <summary>Validated graphics-kind composed shader program.</summary>
+public sealed class GraphicsShaderProgram : ComposedShaderProgram
 {
     public GraphicsShaderProgram(
-        ShaderProgramId id,
+        ShaderProgramDomainId id,
         string? label,
         string compositionFingerprint,
         IReadOnlyDictionary<ShaderStage, ShaderArtifactId> artifacts)
-        : base(id, ShaderProgramKind.Graphics, label, ShaderProgramState.Valid,
+        : base(id, ShaderProgramExecutionKind.Graphics, label, ShaderProgramState.Valid,
             compositionFingerprint, artifacts)
     { }
 }
 
-public sealed class ComputeShaderProgram : ShaderProgram
+/// <summary>Validated compute-kind composed shader program.</summary>
+public sealed class ComputeShaderProgram : ComposedShaderProgram
 {
     public ComputeShaderProgram(
-        ShaderProgramId id,
+        ShaderProgramDomainId id,
         string? label,
         string compositionFingerprint,
         IReadOnlyDictionary<ShaderStage, ShaderArtifactId> artifacts)
-        : base(id, ShaderProgramKind.Compute, label, ShaderProgramState.Valid,
+        : base(id, ShaderProgramExecutionKind.Compute, label, ShaderProgramState.Valid,
             compositionFingerprint, artifacts)
     { }
 }

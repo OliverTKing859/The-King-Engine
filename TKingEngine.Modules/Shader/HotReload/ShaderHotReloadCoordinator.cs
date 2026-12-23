@@ -26,9 +26,9 @@ namespace TKingEngine.Modules.Shader.HotReload
     /// </remarks>
     internal sealed class ShaderHotReloadCoordinator : IDisposable
     {
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         private static readonly HashSet<string> ShaderExtensions =
             new(StringComparer.OrdinalIgnoreCase) { ".vert", ".frag", ".comp", ".geom", ".tesc", ".tese" };
 
@@ -55,9 +55,9 @@ namespace TKingEngine.Modules.Shader.HotReload
         private readonly List<(ResourceWatcher Watcher, ResourceChangeStabilizer Stabilizer, string Root)> _watchers = new();
         private bool _disposed;
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         public ShaderHotReloadCoordinator(
             ILogger logger,
             IAssetLoader assetLoader,
@@ -98,9 +98,9 @@ namespace TKingEngine.Modules.Shader.HotReload
             _generations = generations ?? new ShaderReloadGenerationStore();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // WATCH AND ATTACHMENT
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         public void Watch(string assetsRoot)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetsRoot);
@@ -166,9 +166,9 @@ namespace TKingEngine.Modules.Shader.HotReload
             _publishRecomposition = publishRecomposition;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // RESOURCE LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         public void StopAll()
         {
             foreach (var (watcher, _, _) in _watchers)
@@ -198,9 +198,9 @@ namespace TKingEngine.Modules.Shader.HotReload
             _workerJobs.Clear();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // HELPER METHODS
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         private void OnStabilized(string assetsRoot, StableResourceChange change)
         {
             if (_shutdownToken.IsCancellationRequested)
@@ -208,9 +208,9 @@ namespace TKingEngine.Modules.Shader.HotReload
 
             string physicalPath = Path.GetFullPath(Path.Combine(assetsRoot, change.Path));
             _assetLoader.TryGetLogicalPath(physicalPath, out string? rawLogicalKey);
-            // ═══ Deleted and renamed files are commonly removed from the reverse path
-            // ═══ cache before the watcher event is stabilized. Keep the logical event
-            // ═══ identity in that case; a missing file must not silently erase LKG state.
+            // â•â•â• Deleted and renamed files are commonly removed from the reverse path
+            // â•â•â• cache before the watcher event is stabilized. Keep the logical event
+            // â•â•â• identity in that case; a missing file must not silently erase LKG state.
             rawLogicalKey ??= change.Path.Replace(Path.DirectorySeparatorChar, '/');
 
             string shaderKey = NormalizeToSourceKey(rawLogicalKey);
@@ -230,9 +230,9 @@ namespace TKingEngine.Modules.Shader.HotReload
                          ?? new[] { shaderKey })
                 affectedSet.Add(affectedRoot);
 
-            // ═══ A rename has two identities: dependants still point at the old
-            // ═══ include/root while the new identity is what the compiler resolves.
-            // ═══ Reprocess both sides, but never remove the old runtime object here.
+            // â•â•â• A rename has two identities: dependants still point at the old
+            // â•â•â• include/root while the new identity is what the compiler resolves.
+            // â•â•â• Reprocess both sides, but never remove the old runtime object here.
             if (change.ChangeType == ResourceChangeType.Renamed && !string.IsNullOrWhiteSpace(change.PreviousPath))
             {
                 string previousPhysicalPath = Path.GetFullPath(Path.Combine(assetsRoot, change.PreviousPath));
@@ -250,7 +250,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             foreach (string root in affectedSet)
             {
                 _logger.Info(LogCategory, LogContext,
-                    $"Shader change detected: '{shaderKey}', affected root '{root}' — scheduling generation.");
+                    $"Shader change detected: '{shaderKey}', affected root '{root}' â€” scheduling generation.");
                 ShaderReloadLease lease = _generations.Begin(root);
                 if (!_postGameAction!(() => SubmitReload(root, lease)))
                     lease.Dispose();
@@ -316,9 +316,9 @@ namespace TKingEngine.Modules.Shader.HotReload
                 _runtimeState.RejectCandidate(shaderKey, lease.Generation);
                 return false;
             }
-            // ═══ Downstream candidates are prepared while the old artifact remains
-            // ═══ active. Only after the whole dependency chain validates is the
-            // ═══ artifact state published.
+            // â•â•â• Downstream candidates are prepared while the old artifact remains
+            // â•â•â• active. Only after the whole dependency chain validates is the
+            // â•â•â• artifact state published.
             ShaderRecompositionResult recomposition = _recompose?.Invoke(shaderKey, previous, artifact, lease.Generation)
                 ?? ShaderRecompositionResult.Empty;
             if (!recomposition.Succeeded
@@ -332,9 +332,9 @@ namespace TKingEngine.Modules.Shader.HotReload
                 ))
             {
                 _runtimeState.RejectCandidate(shaderKey, lease.Generation);
-                foreach (ShaderProgramId id in recomposition.Programs.Keys)
+                foreach (ShaderProgramDomainId id in recomposition.Programs.Keys)
                     _runtimeState.RejectProgramCandidate(id, lease.Generation);
-                foreach (ShaderProgramVariantId id in recomposition.Variants.Keys)
+                foreach (ShaderProgramVariantDomainId id in recomposition.Variants.Keys)
                     _runtimeState.RejectVariantCandidate(id, lease.Generation);
                 return false;
             }
@@ -369,17 +369,17 @@ namespace TKingEngine.Modules.Shader.HotReload
 
     internal sealed record ShaderRecompositionResult(
         bool Succeeded,
-        IReadOnlyDictionary<ShaderProgramId, IShaderProgramDefinition> Programs,
-        IReadOnlyDictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition> Variants)
+        IReadOnlyDictionary<ShaderProgramDomainId, IShaderProgramDefinition> Programs,
+        IReadOnlyDictionary<ShaderProgramVariantDomainId, ShaderProgramVariantArtifactDefinition> Variants)
     {
         public static ShaderRecompositionResult Empty { get; } =
             new(true,
-                new Dictionary<ShaderProgramId, IShaderProgramDefinition>(),
-                new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>());
+                new Dictionary<ShaderProgramDomainId, IShaderProgramDefinition>(),
+                new Dictionary<ShaderProgramVariantDomainId, ShaderProgramVariantArtifactDefinition>());
 
         public static ShaderRecompositionResult Failure { get; } =
             new(false,
-                new Dictionary<ShaderProgramId, IShaderProgramDefinition>(),
-                new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>());
+                new Dictionary<ShaderProgramDomainId, IShaderProgramDefinition>(),
+                new Dictionary<ShaderProgramVariantDomainId, ShaderProgramVariantArtifactDefinition>());
     }
 }

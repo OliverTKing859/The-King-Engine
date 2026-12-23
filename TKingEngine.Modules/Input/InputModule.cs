@@ -128,11 +128,11 @@ namespace TKingEngine.Modules.Input
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for input subsystem lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     _logger;
+        private readonly ILogger _logger;
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
         /// <summary>🧭 <i>Logging context identifying this input module.</i></summary>
-        private static readonly string      LogContext  = nameof(InputModule);
+        private static readonly string LogContext  = nameof(InputModule);
 
         /// <summary>
         ///     🎮 <i>Input backend settings identifying the concrete backend implementation
@@ -144,7 +144,7 @@ namespace TKingEngine.Modules.Input
         ///     📦 <i>Input device configuration controlling which device types are activated
         ///     during <see cref="Activate"/>.</i>
         /// </summary>
-        private InputConfig _inputConfig;
+        private InputConfig                _inputConfig;
         private InputConfigurationService? _configuration;
 
         /// <summary>
@@ -233,7 +233,9 @@ namespace TKingEngine.Modules.Input
         public IInput Input => Facade;
 
         private InputConfigurationService Configuration
-            => _configuration ?? throw new InvalidOperationException("Input configuration has not been configured.");
+            => _configuration ?? throw new InvalidOperationException(
+                "Input configuration has not been configured."
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -268,7 +270,9 @@ namespace TKingEngine.Modules.Input
         // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         public void RegisterBackendServices(IServiceRegistry services)
-            => services.Register<IInputBackendServices>(new TKingEngine.Infrastructure.Input.Backend.Services.InputBackendServices());
+            => services.Register<IInputBackendServices>(
+                new InputBackendServices()
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
@@ -361,7 +365,10 @@ namespace TKingEngine.Modules.Input
         ///     </para>
         /// </remarks>
         /// <param name="services">🧷 <i>Shared service container used to resolve the input backend service factory.</i></param>
-        public void Wire(IModuleContext modules, IServiceContext services)
+        public void Wire(
+            IModuleContext  modules,
+            IServiceContext services
+            )
         {
             _logger.Info(
                 LogCategory,
@@ -372,7 +379,8 @@ namespace TKingEngine.Modules.Input
             IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
             _configuration = new InputConfigurationService(
                 () => configuration.Configuration,
-                _inputConfig);
+                _inputConfig
+            );
             _inputConfig = Configuration.Prepare();
 
             IWindowInputContract windowServices = modules.GetContract<IWindowInputContract>();
@@ -381,10 +389,9 @@ namespace TKingEngine.Modules.Input
             IEngineThreadingContext threading = services.Get<IEngineThreadingContext>();
             Manager.BindThreadingContext(threading);
             Facade.BindThreadingContext(threading);
-
             Facade.Associate(windowServices.WindowId);
 
-            _backendServices  = services.Get<IInputBackendServices>();
+            _backendServices = services.Get<IInputBackendServices>();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -474,8 +481,12 @@ namespace TKingEngine.Modules.Input
             );
 
             IWindowInputContext inputContext = (_windowServices
-                ?? throw new InvalidOperationException("Window input services are not wired."))
+                ?? throw new InvalidOperationException(
+                    "Window input services are not wired."
+                    )
+                )
                 .GetInputContext();
+
             var resolver = _backendServices.CreateResolver(
                 inputContext,
                 _inputConfig,
@@ -489,7 +500,9 @@ namespace TKingEngine.Modules.Input
             _inputBackend.Initialize();
 
             DeviceManager.AttachDevices(_inputBackend.GetDevices());
-            Facade.BindNativeMouseDeltaReset(() => _inputBackend.GetMouseResetDelta()?.MouseResetDelta());
+            Facade.BindNativeMouseDeltaReset(
+                () => _inputBackend.GetMouseResetDelta()?.MouseResetDelta()
+            );
 
             _logger.Info(
                 LogCategory,
@@ -525,8 +538,13 @@ namespace TKingEngine.Modules.Input
             registry.RegisterInitializable(Manager);
             registry.RegisterPreUpdate(Manager);
             registry.RegisterPreUpdate(new WindowModeDeltaControl(
-                _windowServices?.Window ?? throw new InvalidOperationException("Window services are not wired."),
-                Input));
+                _windowServices?.Window ?? throw new InvalidOperationException(
+                    "Window services are not wired."
+                    ),
+
+                Input
+                )
+            );
             registry.RegisterPostUpdate(Manager);
         }
 

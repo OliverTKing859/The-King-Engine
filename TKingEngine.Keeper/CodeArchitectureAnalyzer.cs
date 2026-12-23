@@ -9,8 +9,8 @@ namespace TKingEngine.Keeper;
 
 /// <summary>
 ///     Enforces the documented TKingEngine class architecture and formatting hard rules
-///     ("Code Architektur" and "Code Formatierung"). All diagnostics use <see cref="DiagnosticSeverity.Info"/>
-///     so they surface as green squiggles in the editor without ever blocking the build.
+///     ("Code Architektur" and "Code Formatierung"). All diagnostics use <see cref="DiagnosticSeverity.Warning"/>
+///     so they surface in the Error List and editor without ever blocking the build.
 /// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
@@ -24,6 +24,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     public const string FieldAlignmentRuleId      = "TKE033";
     public const string AssignmentAlignmentRuleId = "TKE034";
     public const string BlankLineRuleId           = "TKE035";
+    public const string GuardClauseSeparationRuleId   = "TKE036";
+    public const string GroupingSeparationRuleId      = "TKE037";
+    public const string ArgumentListIntegrityRuleId   = "TKE038";
+    public const string ExceptionFormattingRuleId     = "TKE039";
+    public const string ReturnSpacingRuleId             = "TKE040";
+    public const string MultilineThresholdRuleId        = "TKE041";
+    public const string CommaSpacingRuleId              = "TKE042";
+    public const string SentenceSpacingRuleId           = "TKE043";
+    public const string IndentationRuleId               = "TKE044";
 
     private const string Category = "Architecture.CodeStructure";
 
@@ -32,16 +41,16 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         "Class members must follow the documented hierarchy",
         "Member '{0}' violates the documented class hierarchy: '{1}' declared after '{2}'",
         Category,
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true
     );
 
     private static readonly DiagnosticDescriptor ClosingParenthesis = new(
         ClosingParenthesisRuleId,
-        "Closing parenthesis of a multi-line list must stand on its own line",
-        "Closing parenthesis must be placed on a separate line (aligned with the first parameter in definitions)",
+        "Closing parenthesis of a multi-line list must stand on its own line, aligned with the first parameter or indented four spaces to its left",
+        "Closing parenthesis must be on its own line, aligned with the first parameter/argument or indented four spaces to its left",
         Category,
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true
     );
 
@@ -50,7 +59,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         "Parameters of a multi-line parameter list must be vertically aligned",
         "Parameter '{0}' is not vertically aligned with the first parameter",
         Category,
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true
     );
 
@@ -59,7 +68,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         "Fields of one declaration block must be vertically aligned",
         "Field '{0}' is not vertically aligned with the fields of its declaration block",
         Category,
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true
     );
 
@@ -68,7 +77,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         "Consecutive constructor assignments must be vertically aligned",
         "Assignment to '{0}' is not vertically aligned with the surrounding assignments",
         Category,
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true
     );
 
@@ -77,7 +86,88 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         "Multiple consecutive blank lines must not be used",
         "Remove the consecutive blank lines; a single blank line separates logical steps",
         Category,
-        DiagnosticSeverity.Info,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor GuardClauseSeparation = new(
+        GuardClauseSeparationRuleId,
+        "Guard clause must be separated from the following statement",
+        "Missing blank line between guard clause and the following statement",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor GroupingSeparation = new(
+        GroupingSeparationRuleId,
+        "Grouped blocks must be separated by a blank line",
+        "Missing blank line between '{0}' and '{1}'",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor ArgumentListIntegrity = new(
+        ArgumentListIntegrityRuleId,
+        "An argument list is a closed syntactic unit and must not contain blank lines between its arguments",
+        "Remove the blank line between '{0}' and the following argument; argument lists must not be split into groups",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor ExceptionFormatting = new(
+        ExceptionFormattingRuleId,
+        "Exceptions with a string argument must be formatted across multiple lines",
+        "Exception with a string message must be written across multiple lines",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor ReturnSpacing = new(
+        ReturnSpacingRuleId,
+        "A blank line must precede a return statement",
+        "Missing blank line before the return statement",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor MultilineThreshold = new(
+        MultilineThresholdRuleId,
+        "Invocations with three or more arguments and declarations with three or more parameters must be formatted across multiple lines",
+        "'{0}' has {1} arguments/parameters on a single line; from three items on the list must be split across multiple lines",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor CommaSpacing = new(
+        CommaSpacingRuleId,
+        "Exactly one space must follow a comma, and no space may precede it",
+        "Comma spacing violation: use exactly one space after the comma and none before it",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor SentenceSpacing = new(
+        SentenceSpacingRuleId,
+        "A space must follow a sentence period inside comments",
+        "Missing space after the sentence period in this comment",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor Indentation = new(
+        IndentationRuleId,
+        "Statement indentation must match the syntactic nesting depth",
+        "Statement '{0}' is indented at column {1} but the syntax nesting expects column {2}",
+        Category,
+        DiagnosticSeverity.Warning,
         isEnabledByDefault: true
     );
 
@@ -88,7 +178,16 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             ParameterAlignment,
             FieldAlignment,
             AssignmentAlignment,
-            ConsecutiveBlankLines
+            ConsecutiveBlankLines,
+            GuardClauseSeparation,
+            GroupingSeparation,
+            ArgumentListIntegrity,
+            ExceptionFormatting,
+            ReturnSpacing,
+            MultilineThreshold,
+            CommaSpacing,
+            SentenceSpacing,
+            Indentation
         );
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -109,6 +208,19 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(AnalyzeFieldBlock, SyntaxKind.FieldDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeConstructorAssignments, SyntaxKind.ConstructorDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeConsecutiveBlankLines, SyntaxKind.Block);
+        context.RegisterSyntaxNodeAction(AnalyzeGuardClauseSeparation, SyntaxKind.IfStatement);
+        context.RegisterSyntaxNodeAction(AnalyzeGroupingSeparation, SyntaxKind.IfStatement, SyntaxKind.TryStatement);
+        context.RegisterSyntaxNodeAction(AnalyzeArgumentListIntegrity, SyntaxKind.ArgumentList);
+        context.RegisterSyntaxNodeAction(AnalyzeExceptionFormatting, SyntaxKind.ObjectCreationExpression);
+        context.RegisterSyntaxNodeAction(AnalyzeReturnSpacing, SyntaxKind.ReturnStatement);
+        context.RegisterSyntaxNodeAction(
+            AnalyzeMultilineThreshold,
+            SyntaxKind.InvocationExpression,
+            SyntaxKind.ObjectCreationExpression,
+            SyntaxKind.ParameterList);
+        context.RegisterSyntaxTreeAction(AnalyzeCommaSpacing);
+        context.RegisterSyntaxTreeAction(AnalyzeSentenceSpacing);
+        context.RegisterSyntaxNodeAction(AnalyzeStatementIndentation, SyntaxKind.Block);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -187,7 +299,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
             case MethodDeclarationSyntax method:
                 name = method.Identifier.Text;
-                return 4;
+
+                // ═══ TKE convention: public/protected/internal methods belong to METHODS,
+                // ═══ private methods (including private static) belong to HELPER METHODS.
+                // ═══ The classification is syntax-based and never based on method names.
+                return IsPrivateMethod(method) ? 5 : 4;
 
             case ConversionOperatorDeclarationSyntax conversion:
                 name = conversion.Type.ToString();
@@ -204,13 +320,31 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    private static bool IsPrivateMethod(MethodDeclarationSyntax method)
+    {
+        foreach (SyntaxToken modifier in method.Modifiers)
+        {
+            if (modifier.IsKind(SyntaxKind.PublicKeyword)
+                || modifier.IsKind(SyntaxKind.ProtectedKeyword)
+                || modifier.IsKind(SyntaxKind.InternalKeyword)
+                || modifier.Text == "protected internal")
+            {
+                return false;
+            }
+        }
+
+        // No accessibility modifier means private for class members.
+        return true;
+    }
+
     private static string CategoryName(int category) => category switch
     {
         0 => "fields",
         1 => "properties",
         2 => "events",
         3 => "the constructor",
-        _ => "methods"
+        4 => "methods",
+        _ => "the helper methods"
     };
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -242,7 +376,8 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
         foreach (ParameterSyntax parameter in list.Parameters)
         {
-            int column = GetColumn(text, parameter.GetFirstToken().SpanStart);
+            // Alignment targets the parameter name, so the types are padded to a shared column.
+            int column = GetColumn(text, parameter.Identifier.SpanStart);
 
             if (expectedColumn is null)
             {
@@ -268,7 +403,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         if (!IsMultiLine(tree, list.OpenParenToken, list.CloseParenToken))
             return;
 
-        AnalyzeClosingParenthesis(context, tree, list.CloseParenToken, firstItemPosition: null);
+        int? firstArgumentPosition = list.Arguments.Count > 0
+            ? list.Arguments[0].GetFirstToken().SpanStart
+            : null;
+
+        AnalyzeClosingParenthesis(context, tree, list.CloseParenToken, firstArgumentPosition);
     }
 
     private static void AnalyzeClosingParenthesis(
@@ -286,15 +425,19 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         if (!string.IsNullOrWhiteSpace(beforeParenthesis))
         {
             context.ReportDiagnostic(Diagnostic.Create(ClosingParenthesis, closeParen.GetLocation()));
+            return;
         }
 
-        // Definition alignment: the closing parenthesis stands in the column of the first parameter.
+        // Alignment: the closing parenthesis stands on its own line, either aligned with
+        // the first parameter/argument or indented four spaces (one indent level) to its left.
         if (firstItemPosition is int position)
         {
             int firstColumn = GetColumn(text, position);
+            int alignedColumn = firstColumn;
+            int leftColumn = firstColumn > 4 ? firstColumn - 4 : 0;
             int closeColumn = GetColumn(text, closeStart);
 
-            if (firstColumn != closeColumn)
+            if (closeColumn != alignedColumn && closeColumn != leftColumn)
             {
                 context.ReportDiagnostic(Diagnostic.Create(ClosingParenthesis, closeParen.GetLocation()));
             }
@@ -361,6 +504,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             blockEnd = i + 1;
         }
 
+        // ═══ Each analysis run covers the whole block; only the block's first field
+        // ═══ reports, so every violation is reported exactly once.
+        if (index != blockStart)
+            return;
+
         List<VariableDeclaratorSyntax> declarators = [];
         for (int i = blockStart; i <= blockEnd; i++)
             declarators.AddRange(((FieldDeclarationSyntax)siblings[i]).Declaration.Variables);
@@ -395,27 +543,47 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             return;
 
         string text = constructor.SyntaxTree.ToString();
-        StatementSyntax? previous = null;
-        int? expectedColumn = null;
+
+        // Split the body into blocks of consecutive assignment statements;
+        // a blank line or any other statement ends a block.
+        List<List<AssignmentExpressionSyntax>> blocks = [];
+        List<AssignmentExpressionSyntax> currentBlock = [];
 
         foreach (StatementSyntax statement in body.Statements)
         {
-            if (previous is not null && HasBlankLineBetween(previous, statement))
+            bool isAssignment = statement is ExpressionStatementSyntax expressionStatement
+                && expressionStatement.Expression is AssignmentExpressionSyntax assignment
+                && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression);
+
+            if (currentBlock.Count > 0
+                && (!isAssignment
+                    || HasBlankLineBetween(currentBlock[^1], (AssignmentExpressionSyntax)((ExpressionStatementSyntax)statement).Expression)))
             {
-                expectedColumn = null;
+                blocks.Add(currentBlock);
+                currentBlock = [];
             }
 
-            if (statement is ExpressionStatementSyntax expressionStatement
-                && expressionStatement.Expression is AssignmentExpressionSyntax assignment
-                && assignment.IsKind(SyntaxKind.SimpleAssignmentExpression))
+            if (isAssignment)
+            {
+                currentBlock.Add((AssignmentExpressionSyntax)((ExpressionStatementSyntax)statement).Expression);
+            }
+        }
+
+        if (currentBlock.Count > 0)
+            blocks.Add(currentBlock);
+
+        foreach (List<AssignmentExpressionSyntax> block in blocks)
+        {
+            if (block.Count < 2)
+                continue;
+
+            // Check 1: the assignment operator "=" shares one column.
+            int expectedEqualsColumn = GetColumn(text, block[0].OperatorToken.SpanStart);
+
+            foreach (AssignmentExpressionSyntax assignment in block)
             {
                 int column = GetColumn(text, assignment.OperatorToken.SpanStart);
-
-                if (expectedColumn is null)
-                {
-                    expectedColumn = column;
-                }
-                else if (column != expectedColumn.Value)
+                if (column != expectedEqualsColumn)
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         AssignmentAlignment,
@@ -423,12 +591,37 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                         GetAssignmentTargetName(assignment.Left)));
                 }
             }
-            else
+
+            // Check 2: the first binary operator of the right-hand side (e.g. "??")
+            // shares one column within the same block.
+            List<(AssignmentExpressionSyntax Target, SyntaxToken BinaryOperator, int Column)> operatorEntries = [];
+
+            foreach (AssignmentExpressionSyntax assignment in block)
             {
-                expectedColumn = null;
+                if (assignment.Right is BinaryExpressionSyntax binary)
+                {
+                    operatorEntries.Add((
+                        assignment,
+                        binary.OperatorToken,
+                        GetColumn(text, binary.OperatorToken.SpanStart)));
+                }
             }
 
-            previous = statement;
+            if (operatorEntries.Count >= 2)
+            {
+                int expectedOperatorColumn = operatorEntries[0].Column;
+
+                foreach ((AssignmentExpressionSyntax target, SyntaxToken binaryOperator, int column) in operatorEntries)
+                {
+                    if (column != expectedOperatorColumn)
+                    {
+                        context.ReportDiagnostic(Diagnostic.Create(
+                            AssignmentAlignment,
+                            binaryOperator.GetLocation(),
+                            GetAssignmentTargetName(target.Left)));
+                    }
+                }
+            }
         }
     }
 
@@ -483,12 +676,611 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
+    // GUARD CLAUSE SEPARATION (TKE036)
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static void AnalyzeGuardClauseSeparation(SyntaxNodeAnalysisContext context)
+    {
+        IfStatementSyntax ifStatement = (IfStatementSyntax)context.Node;
+
+        if (!IsGuardClause(ifStatement))
+            return;
+
+        if (context.Node.Parent is not BlockSyntax block)
+            return;
+
+        int index = block.Statements.IndexOf(ifStatement);
+        if (index < 0 || index == block.Statements.Count - 1)
+            return;
+
+        StatementSyntax next = block.Statements[index + 1];
+        if (!HasBlankLineBetween(ifStatement, next))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                GuardClauseSeparation,
+                next.GetFirstToken().GetLocation()));
+        }
+    }
+
+    private static bool IsGuardClause(IfStatementSyntax ifStatement)
+    {
+        StatementSyntax? terminal = ifStatement.Statement switch
+        {
+            BlockSyntax block => block.Statements.Count > 0 ? block.Statements[^1] : null,
+            _ => ifStatement.Statement
+        };
+
+        return terminal switch
+        {
+            ReturnStatementSyntax or ThrowStatementSyntax or BreakStatementSyntax or ContinueStatementSyntax => true,
+            _ => false
+        };
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GROUPING SEPARATION (TKE037)
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static void AnalyzeGroupingSeparation(SyntaxNodeAnalysisContext context)
+    {
+        switch (context.Node)
+        {
+            case IfStatementSyntax ifStatement:
+                AnalyzeIfElseSeparation(context, ifStatement);
+                break;
+
+            case TryStatementSyntax tryStatement:
+                AnalyzeTryCatchSeparation(context, tryStatement);
+                break;
+        }
+    }
+
+    private static void AnalyzeIfElseSeparation(SyntaxNodeAnalysisContext context, IfStatementSyntax ifStatement)
+    {
+        // Only braced if-blocks form a grouping that must be separated from else.
+        if (ifStatement.Else is null || ifStatement.Statement is not BlockSyntax ifBlock)
+            return;
+
+        SyntaxToken elseToken = ifStatement.Else.GetFirstToken();
+        if (!HasBlankLineBetween(ifBlock, elseToken))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                GroupingSeparation,
+                elseToken.GetLocation(),
+                "if block",
+                elseToken.Text));
+        }
+    }
+
+    private static void AnalyzeTryCatchSeparation(SyntaxNodeAnalysisContext context, TryStatementSyntax tryStatement)
+    {
+        SyntaxNode? previous = tryStatement.Block;
+        string previousLabel = "try block";
+
+        foreach (CatchClauseSyntax catchClause in tryStatement.Catches)
+        {
+            SyntaxToken catchToken = catchClause.GetFirstToken();
+            if (!HasBlankLineBetween(previous, catchToken))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    GroupingSeparation,
+                    catchToken.GetLocation(),
+                    previousLabel,
+                    "catch"));
+            }
+
+            previous = catchClause;
+            previousLabel = "catch block";
+        }
+
+        if (tryStatement.Finally is not null)
+        {
+            SyntaxToken finallyToken = tryStatement.Finally.GetFirstToken();
+            if (!HasBlankLineBetween(previous, finallyToken))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    GroupingSeparation,
+                    finallyToken.GetLocation(),
+                    previousLabel,
+                    "finally"));
+            }
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // ARGUMENT LIST INTEGRITY (TKE038)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // An argument list is a closed syntactic unit (spec 2.3). Blank lines between
+    // arguments are violations; the arguments must not be split into pseudo-groups.
+    private static void AnalyzeArgumentListIntegrity(SyntaxNodeAnalysisContext context)
+    {
+        ArgumentListSyntax list = (ArgumentListSyntax)context.Node;
+        SyntaxTree tree = list.SyntaxTree;
+
+        if (!IsMultiLine(tree, list.OpenParenToken, list.CloseParenToken))
+            return;
+
+        SeparatedSyntaxList<ArgumentSyntax> arguments = list.Arguments;
+
+        for (int i = 0; i < arguments.Count - 1; i++)
+        {
+            ArgumentSyntax next = arguments[i + 1];
+
+            if (HasBlankLineBetween(arguments[i], next))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    ArgumentListIntegrity,
+                    next.GetFirstToken().GetLocation(),
+                    GetArgumentLabel(arguments[i])));
+            }
+        }
+    }
+
+    private static string GetArgumentLabel(ArgumentSyntax argument)
+    {
+        string text = argument.ToString();
+        int lineBreak = text.IndexOfAny(['\n', '\r']);
+        if (lineBreak >= 0)
+            text = text.Substring(0, lineBreak);
+
+        return text.Trim();
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // EXCEPTION FORMATTING (TKE039)
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static void AnalyzeExceptionFormatting(SyntaxNodeAnalysisContext context)
+    {
+        ObjectCreationExpressionSyntax creation = (ObjectCreationExpressionSyntax)context.Node;
+
+        // Only exception types take part (their name ends with "Exception").
+        if (!creation.Type.ToString().EndsWith("Exception", StringComparison.Ordinal))
+            return;
+
+        // Only single-line creations violate the convention; multi-line ones are correct.
+        SyntaxTree tree = creation.SyntaxTree;
+        int startLine = tree.GetLineSpan(creation.Span).StartLinePosition.Line;
+        int endLine = tree.GetLineSpan(creation.Span).EndLinePosition.Line;
+        if (startLine != endLine)
+            return;
+
+        // Only when at least one argument is a string literal or an interpolated string.
+        if (creation.ArgumentList is null)
+            return;
+
+        foreach (ArgumentSyntax argument in creation.ArgumentList.Arguments)
+        {
+            if (argument.Expression.IsKind(SyntaxKind.StringLiteralExpression)
+                || argument.Expression.IsKind(SyntaxKind.InterpolatedStringExpression))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(ExceptionFormatting, creation.GetLocation()));
+                return;
+            }
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RETURN SPACING (TKE040)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // A return statement closes the preceding processing and must be visually separated
+    // from it by exactly one blank line (spec 2.5).
+    private static void AnalyzeReturnSpacing(SyntaxNodeAnalysisContext context)
+    {
+        ReturnStatementSyntax returnStatement = (ReturnStatementSyntax)context.Node;
+
+        // Only block-level returns take part; guard clauses inside if-statements do not.
+        if (returnStatement.Parent is not BlockSyntax block)
+            return;
+
+        int index = block.Statements.IndexOf(returnStatement);
+        if (index <= 0)
+            return;
+
+        StatementSyntax previous = block.Statements[index - 1];
+        if (HasBlankLineBetween(previous, returnStatement))
+            return;
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            ReturnSpacing,
+            returnStatement.GetFirstToken().GetLocation()));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // MULTILINE THRESHOLD (TKE041)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // From three arguments (invocations, object creations) and three parameters
+    // (method/constructor declarations) on, the list must be split across multiple
+    // lines (spec 2.6 and 2.7). Two items stay single-line when the expression is short.
+    private static void AnalyzeMultilineThreshold(SyntaxNodeAnalysisContext context)
+    {
+        SyntaxTree tree = context.Node.SyntaxTree;
+
+        switch (context.Node)
+        {
+            case InvocationExpressionSyntax invocation:
+                if (IsWithinAttribute(invocation))
+                    return;
+
+                if (invocation.ArgumentList is null
+                    || invocation.ArgumentList.Arguments.Count < 3
+                    || IsMultiLine(tree, invocation.ArgumentList.OpenParenToken, invocation.ArgumentList.CloseParenToken))
+                {
+                    return;
+                }
+
+                context.ReportDiagnostic(Diagnostic.Create(
+                    MultilineThreshold,
+                    invocation.GetLocation(),
+                    invocation.Expression.ToString(),
+                    invocation.ArgumentList.Arguments.Count));
+
+                return;
+
+            case ObjectCreationExpressionSyntax creation:
+                if (IsWithinAttribute(creation))
+                    return;
+
+                if (creation.ArgumentList is null
+                    || creation.ArgumentList.Arguments.Count < 3
+                    || IsMultiLine(tree, creation.ArgumentList.OpenParenToken, creation.ArgumentList.CloseParenToken))
+                {
+                    return;
+                }
+
+                context.ReportDiagnostic(Diagnostic.Create(
+                    MultilineThreshold,
+                    creation.GetLocation(),
+                    creation.Type.ToString(),
+                    creation.ArgumentList.Arguments.Count));
+
+                return;
+
+            case ParameterListSyntax parameterList:
+                // Lambda and anonymous method parameter lists are not declarations.
+                if (parameterList.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
+                    return;
+
+                if (parameterList.Parent is not (MethodDeclarationSyntax or ConstructorDeclarationSyntax or LocalFunctionStatementSyntax or DelegateDeclarationSyntax))
+                    return;
+
+                if (parameterList.Parameters.Count < 3
+                    || IsMultiLine(tree, parameterList.OpenParenToken, parameterList.CloseParenToken))
+                {
+                    return;
+                }
+
+                context.ReportDiagnostic(Diagnostic.Create(
+                    MultilineThreshold,
+                    parameterList.GetLocation(),
+                    DescribeParameterOwner(parameterList.Parent),
+                    parameterList.Parameters.Count));
+
+                return;
+        }
+    }
+
+    private static bool IsWithinAttribute(SyntaxNode node)
+    {
+        SyntaxNode? current = node.Parent;
+
+        while (current is not null)
+        {
+            if (current is AttributeSyntax or AttributeArgumentListSyntax)
+                return true;
+
+            current = current.Parent;
+        }
+
+        return false;
+    }
+
+    private static string DescribeParameterOwner(SyntaxNode owner) => owner switch
+    {
+        ConstructorDeclarationSyntax => "constructor",
+        MethodDeclarationSyntax method => "method '" + method.Identifier.Text + "'",
+        LocalFunctionStatementSyntax local => "local function '" + local.Identifier.Text + "'",
+        _ => "declaration"
+    };
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // COMMA SPACING (TKE042)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // Exactly one space must follow a comma (or the comma must end the line), and no
+    // space may precede it (spec 4.1 and 4.3). Every comma token of the tree is checked.
+    private static void AnalyzeCommaSpacing(SyntaxTreeAnalysisContext context)
+    {
+        SyntaxToken[] tokens = [.. context.Tree.GetRoot().DescendantTokens()];
+
+        for (int index = 0; index < tokens.Length; index++)
+        {
+            SyntaxToken token = tokens[index];
+
+            if (!token.IsKind(SyntaxKind.CommaToken))
+                continue;
+
+            // ═══ Space before the comma.
+            string before = (index > 0 ? tokens[index - 1].TrailingTrivia.ToString() : string.Empty)
+                + token.LeadingTrivia.ToString();
+
+            if (before.Length > 0 && (before[^1] == ' ' || before[^1] == '\t'))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(CommaSpacing, token.GetLocation()));
+                continue;
+            }
+
+            // ═══ Spacing after the comma: one space, end of line, or a comment.
+            // ═══ A completely empty gap is a violation unless the comma directly
+            // ═══ precedes a closing bracket (trailing comma before ")").
+            string after = token.TrailingTrivia.ToString()
+                + (index + 1 < tokens.Length ? tokens[index + 1].LeadingTrivia.ToString() : string.Empty);
+
+            bool nextIsCloser = index + 1 < tokens.Length
+                && tokens[index + 1].Text is ")" or "]" or "}" or ">";
+
+            if (!IsValidCommaSpacingAfter(after, nextIsCloser))
+            {
+                context.ReportDiagnostic(Diagnostic.Create(CommaSpacing, token.GetLocation()));
+            }
+        }
+    }
+
+    private static bool IsValidCommaSpacingAfter(string after, bool nextIsCloser)
+    {
+        if (after == " ")
+            return true;
+
+        if (after.Length == 0)
+            return nextIsCloser;
+
+        string normalized = after.Replace("\r", string.Empty);
+
+        // The comma ends the line and the next element starts indented on the next line.
+        if (normalized.StartsWith('\n'))
+            return true;
+
+        // A comment directly behind the single separating space is allowed.
+        return normalized.StartsWith(" ")
+            && normalized.Contains('\n')
+            && (normalized.Contains("//") || normalized.Contains("/*"));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // SENTENCE SPACING (TKE043)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // Inside comments, a sentence period must be followed by a space. Member access
+    // chains (request.SourceUnit.Content) and generic markup are excluded by a
+    // conservative heuristic: only single-period word joins with a lower-case prefix,
+    // an upper-case suffix, no parenthesis behind, and outside of markup tags.
+    private static void AnalyzeSentenceSpacing(SyntaxTreeAnalysisContext context)
+    {
+        SyntaxTree tree = context.Tree;
+        string text = tree.ToString();
+
+        foreach (SyntaxToken token in tree.GetRoot().DescendantTokens())
+        {
+            foreach (SyntaxTrivia trivia in token.LeadingTrivia.Concat(token.TrailingTrivia))
+            {
+                if (!trivia.IsKind(SyntaxKind.SingleLineCommentTrivia)
+                    && !trivia.IsKind(SyntaxKind.MultiLineCommentTrivia)
+                    && !trivia.IsKind(SyntaxKind.SingleLineDocumentationCommentTrivia)
+                    && !trivia.IsKind(SyntaxKind.MultiLineDocumentationCommentTrivia))
+                {
+                    continue;
+                }
+
+                string commentText = trivia.ToString();
+                int triviaStart = trivia.SpanStart;
+
+                for (int i = 1; i < commentText.Length - 1; i++)
+                {
+                    if (commentText[i] != '.'
+                        || !char.IsLetter(commentText[i - 1])
+                        || !char.IsLetter(commentText[i + 1]))
+                    {
+                        continue;
+                    }
+
+                    // Skip member chains: the joined word must contain exactly one period.
+                    int wordStart = i;
+                    while (wordStart > 0 && !char.IsWhiteSpace(commentText[wordStart - 1]))
+                        wordStart--;
+
+                    int wordEnd = i;
+                    while (wordEnd < commentText.Length && !char.IsWhiteSpace(commentText[wordEnd]))
+                        wordEnd++;
+
+                    string word = commentText.Substring(wordStart, wordEnd - wordStart);
+                    if (word.Count(c => c == '.') != 1)
+                        continue;
+
+                    // Skip markup regions such as <see cref="..."/>.
+                    int tagOpen = commentText.LastIndexOf('<', i);
+                    int tagClose = commentText.IndexOf('>', i);
+                    if (tagOpen >= 0 && tagClose > i && tagOpen < i)
+                        continue;
+
+                    // Skip call-like joins such as logger.Debug("message"): a parenthesis
+                    // directly behind the upper-case segment means method access, not a
+                    // sentence join.
+                    int parenIndex = commentText.IndexOf('(', i);
+                    if (parenIndex > i
+                        && parenIndex < wordEnd
+                        && !commentText.Substring(i + 1, parenIndex - i - 1).Contains(' '))
+                    {
+                        continue;
+                    }
+
+                    int absolute = triviaStart + i;
+                    context.ReportDiagnostic(Diagnostic.Create(
+                        SentenceSpacing,
+                        Location.Create(tree, TextSpan.FromBounds(absolute, absolute + 1))));
+
+                    break;
+                }
+            }
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // STATEMENT INDENTATION (TKE044)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // The first token of every statement inside a block must stand at the column that
+    // follows from the actual syntax nesting (spec 2.8). Broken or incomplete manual
+    // indentation must be detectable so it can be corrected.
+    private static void AnalyzeStatementIndentation(SyntaxNodeAnalysisContext context)
+    {
+        BlockSyntax block = (BlockSyntax)context.Node;
+        SyntaxTree tree = block.SyntaxTree;
+        string text = tree.ToString();
+
+        foreach (StatementSyntax statement in block.Statements)
+        {
+            SyntaxToken firstToken = statement.GetFirstToken();
+
+            // Statements that do not start a line (labels, single-line blocks) are skipped.
+            int lineStart = GetLineStart(text, firstToken.SpanStart);
+            if (!string.IsNullOrWhiteSpace(text.Substring(lineStart, firstToken.SpanStart - lineStart)))
+                continue;
+
+            // Preprocessor regions are skipped; their indentation is directive-driven.
+            bool hasDirective = false;
+            foreach (SyntaxTrivia trivia in firstToken.LeadingTrivia)
+            {
+                if (trivia.IsDirective || trivia.IsKind(SyntaxKind.DisabledTextTrivia))
+                {
+                    hasDirective = true;
+                    break;
+                }
+            }
+
+            if (hasDirective)
+                continue;
+
+            int? expected = ComputeExpectedIndentation(statement);
+            if (expected is null)
+                continue;
+
+            int actual = GetColumn(text, firstToken.SpanStart);
+
+            if (actual != expected.Value)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    Indentation,
+                    firstToken.GetLocation(),
+                    statement.GetType().Name.Replace("StatementSyntax", string.Empty),
+                    actual,
+                    expected.Value));
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Computes the column a statement's first token must occupy so the indentation
+    ///     matches the syntactic nesting depth. Shared with the code fixer.
+    /// </summary>
+    /// <param name="statement">A statement inside a block.</param>
+    /// <returns>The expected column, or <see langword="null"/> when it cannot be determined.</returns>
+    public static int? ComputeExpectedIndentation(StatementSyntax statement)
+    {
+        if (statement.Parent is not BlockSyntax block)
+            return null;
+
+        string text = block.SyntaxTree.ToString();
+
+        // ═══ Lambda and anonymous method bodies align to their host statement, not to
+        // ═══ the lambda token itself.
+        if (block.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
+        {
+            SyntaxNode? hostStatement = block.Parent.FirstAncestorOrSelf<StatementSyntax>();
+            if (hostStatement is null)
+                return null;
+
+            return GetColumn(text, hostStatement.GetFirstToken().SpanStart)
+                + 4 * (1 + GetControlFlowLevel(statement));
+        }
+
+        int? ownerColumn = GetOwnerBaseColumn(block);
+        if (ownerColumn is null)
+            return null;
+
+        return ownerColumn.Value + 4 * (1 + GetControlFlowLevel(statement));
+    }
+
+    // Resolves the structural owner (type, method, accessor, local function) of a block.
+    private static int? GetOwnerBaseColumn(BlockSyntax block)
+    {
+        SyntaxNode? current = block.Parent;
+
+        while (current is not null)
+        {
+            if (IsIndentationOwner(current))
+                return GetFirstTokenColumn(current);
+
+            current = current.Parent;
+        }
+
+        return null;
+    }
+
+    private static bool IsIndentationOwner(SyntaxNode node) => node switch
+    {
+        ClassDeclarationSyntax or StructDeclarationSyntax
+            or InterfaceDeclarationSyntax or RecordDeclarationSyntax
+            or MethodDeclarationSyntax or ConstructorDeclarationSyntax
+            or LocalFunctionStatementSyntax or OperatorDeclarationSyntax
+            or ConversionOperatorDeclarationSyntax or AccessorDeclarationSyntax => true,
+        _ => false
+    };
+
+    // Control-flow containers that add one indentation level. Catch/finally clauses and
+    // else clauses do not add levels because their blocks align with try/if.
+    private static int GetControlFlowLevel(StatementSyntax statement)
+    {
+        int level = 0;
+        SyntaxNode? current = statement.Parent;
+
+        while (current is not null && !IsIndentationOwner(current))
+        {
+            if (current is IfStatementSyntax
+                or ForStatementSyntax
+                or ForEachStatementSyntax
+                or WhileStatementSyntax
+                or DoStatementSyntax
+                or LockStatementSyntax
+                or UsingStatementSyntax
+                or FixedStatementSyntax
+                or CheckedStatementSyntax
+                or TryStatementSyntax
+                or SwitchStatementSyntax
+                or SwitchSectionSyntax)
+            {
+                level++;
+            }
+
+            current = current.Parent;
+        }
+
+        return level;
+    }
+
+    private static int GetFirstTokenColumn(SyntaxNode node)
+    {
+        string text = node.SyntaxTree.ToString();
+        return GetColumn(text, node.GetFirstToken().SpanStart);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
     // HELPER METHODS
     // ════════════════════════════════════════════════════════════════════════════════
     private static bool HasBlankLineBetween(SyntaxNode previous, SyntaxNode next)
     {
         int previousEndLine = previous.SyntaxTree.GetLineSpan(previous.Span).EndLinePosition.Line;
         int nextStartLine = next.SyntaxTree.GetLineSpan(next.Span).StartLinePosition.Line;
+        return nextStartLine - previousEndLine >= 2;
+    }
+
+    private static bool HasBlankLineBetween(SyntaxNode previous, SyntaxToken nextToken)
+    {
+        int previousEndLine = previous.SyntaxTree.GetLineSpan(previous.Span).EndLinePosition.Line;
+        int nextStartLine = previous.SyntaxTree.GetLineSpan(nextToken.Span).StartLinePosition.Line;
         return nextStartLine - previousEndLine >= 2;
     }
 

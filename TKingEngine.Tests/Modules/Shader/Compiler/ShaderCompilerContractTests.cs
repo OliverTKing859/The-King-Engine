@@ -69,8 +69,8 @@ public sealed class ShaderCompilerContractTests
         ShaderCompilationResult failure = ShaderCompilationResult.Failure(
             new[]
             {
-                new ShaderDiagnostic(
-                    ShaderDiagnosticSeverity.Error,
+                new ShaderCompilationDiagnostic(
+                    ShaderCompilationDiagnosticSeverity.Error,
                     "invalid source",
                     Code: "TEST")
             });
@@ -82,7 +82,7 @@ public sealed class ShaderCompilerContractTests
         Assert.Throws<ArgumentException>(() => ShaderCompilationResult.Failure(
             new[]
             {
-                new ShaderDiagnostic(ShaderDiagnosticSeverity.Warning, "warning only")
+                new ShaderCompilationDiagnostic(ShaderCompilationDiagnosticSeverity.Warning, "warning only")
             }));
     }
 
@@ -108,7 +108,7 @@ public sealed class ShaderCompilerContractTests
 
         Assert.False(result.Succeeded);
         Assert.Null(result.Artifact);
-        Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Severity == ShaderDiagnosticSeverity.Error);
+        Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Severity == ShaderCompilationDiagnosticSeverity.Error);
         Assert.All(result.Diagnostics, diagnostic =>
             Assert.DoesNotContain("Silk.NET.Shaderc", diagnostic.Message));
     }

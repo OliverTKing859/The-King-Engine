@@ -18,7 +18,7 @@ public sealed class ShaderDomainContractTests
         Assert.True(assetId.IsValid);
         Assert.True(unitId.IsValid);
         Assert.Throws<ArgumentException>(() => new ShaderArtifactId(" "));
-        Assert.False(default(ShaderProgramId).IsValid);
+        Assert.False(default(ShaderProgramDomainId).IsValid);
     }
 
     [Fact]
@@ -99,9 +99,9 @@ public sealed class ShaderDomainContractTests
     [Fact]
     public void ProgramVariantAndPipeline_RemainDistinctLogicalConcepts()
     {
-        var program = new ShaderProgram(
-            new ShaderProgramId("program:compute"),
-            ShaderProgramKind.Compute,
+        var program = new ComposedShaderProgram(
+            new ShaderProgramDomainId("program:compute"),
+            ShaderProgramExecutionKind.Compute,
             "compute program");
         var variant = new ShaderVariant(
             new ShaderVariantId("variant:default"),
@@ -111,7 +111,7 @@ public sealed class ShaderDomainContractTests
             new ShaderPipelineId("pipeline:compute"),
             program.Id);
 
-        Assert.Equal(ShaderProgramKind.Compute, program.Kind);
+        Assert.Equal(ShaderProgramExecutionKind.Compute, program.Kind);
         Assert.Equal(program.Id, variant.Target.Program);
         Assert.Equal(program.Id, pipeline.Program);
         Assert.NotSame(program, pipeline);
@@ -124,9 +124,9 @@ public sealed class ShaderDomainContractTests
             default,
             "game://shaders/test.vert"));
 
-        Assert.Throws<ArgumentException>(() => new ShaderProgram(
+        Assert.Throws<ArgumentException>(() => new ComposedShaderProgram(
             default,
-            ShaderProgramKind.Graphics));
+            ShaderProgramExecutionKind.Graphics));
 
         Assert.Throws<ArgumentException>(() => new ShaderPipeline(
             new ShaderPipelineId("pipeline:test"),

@@ -147,7 +147,7 @@ Eine einzelne Leerzeile **KANN** verwendet werden, um unterschiedliche logische 
 
 > **Eine Leerzeile trennt logische Gruppen, nicht einzelne Codeelemente.**
 
-Dies gilt ebenfalls für den Inhalt von Methoden: eine einzelne Leerzeile **MUSS** logische Arbeitsschritte trennen (z. B. Guard-Clause von Berechnung, Berechnung von `return`, `try`- von `catch`-Block), nicht einzelne Anweisungen. Mehrere aufeinanderfolgende Leerzeilen **DÜRFEN NICHT** verwendet werden. Mehrzeilige Aufrufe mit mehreren logischen Argumentgruppen **MÜSSEN** durch eine Leerzeile getrennt werden (z. B. Nutzdaten, danach der abschließende Bezeichner wie `request.Id`).
+Dies gilt ebenfalls für den Inhalt von Methoden: eine einzelne Leerzeile **MUSS** logische Arbeitsschritte trennen (z. B. Guard-Clause von Berechnung, Berechnung von `return`, `try`- von `catch`-Block), nicht einzelne Anweisungen. Nach einer Guard-Clause (`if` mit `return`/`throw`) **MUSS** eine Leerzeile vor der nächsten Anweisung stehen. Zwischen `if`- und `else`-Blöcken sowie zwischen `try`-, `catch`- und `finally`-Blöcken **MUSS** eine Leerzeile stehen. Mehrere aufeinanderfolgende Leerzeilen **DÜRFEN NICHT** verwendet werden. In mehrzeiligen Aufrufen **MUSS** ein Argument, das mit einer schließenden Klammer (`)`, `}`, `]`) endet, durch eine Leerzeile vom nächsten Argument getrennt werden (z. B. Nutzdaten, danach der abschließende Bezeichner wie `request.Id`).
 
 Die schließende Klammer einer mehrzeiligen Methodendefinition oder ein mehrzeiligen Aufrufs **MUSS** in einer eigenen Zeile stehen und eine Zeile unter dem letzten Argument platziert werden. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
 
@@ -169,15 +169,19 @@ private readonly        WindowHandle        _handle;
 
 ## 🔒 Harte Regeln — maschinelle Prüfung (Roslyn)
 
-Die strukturellen Kernregeln dieser Architektur werden von der **TKingEngine.Keeper**-Roslyn-Analyse (`CodeArchitectureAnalyzer`) erkannt und in der Engine als **Info-Markierung (grüne Wellenlinie, blockiert den Build nicht)** anerkannt:
+Die strukturellen Kernregeln dieser Architektur werden von der **TKingEngine.Keeper**-Roslyn-Analyse (`CodeArchitectureAnalyzer`) erkannt und in der Engine als **Warnung (Warning)** im Error List und Editor anerkannt:
 
 | Regel-ID | Prüfung |
 |---|---|
 | TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods |
-| TKE031 | Schließende Klammer mehrzeiliger Listen in eigener Zeile (Definitionen: ausgerichtet mit dem ersten Parameter) |
+| TKE031 | Schließende Klammer mehrzeiliger Listen in eigener Zeile, ausgerichtet mit dem ersten Parameter/Argument oder vier Spaces nach links |
 | TKE032 | Vertikale Ausrichtung mehrzeiliger Parameterlisten |
 | TKE033 | Vertikale Ausrichtung aufeinanderfolgender Felder |
-| TKE034 | Vertikale Ausrichtung aufeinanderfolgender Constructor-Zuweisungen |
+| TKE034 | Vertikale Ausrichtung aufeinanderfolgender Constructor-Zuweisungen (`=` und erster Binäroperator wie `??`) |
 | TKE035 | Keine mehreren aufeinanderfolgenden Leerzeilen |
+| TKE036 | Leerzeile nach Guard-Clause (`if` mit `return`/`throw`) |
+| TKE037 | Leerzeile zwischen `if`/`else`- und `try`-/`catch`-/`finally`-Blöcken |
+| TKE038 | Leerzeile nach Argument mit schließender Klammer (`)`, `}`, `]`) |
+| TKE039 | Exceptions mit String-Argument werden mehrzeilig formatiert |
 
-Semantische Regeln (Leerzeile zwischen logischen Arbeitsschritten, Argumentgruppen in Aufrufen) bleiben rein dokumentarisch erzwungen.
+Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die wichtigsten Sonderfälle sind jedoch bereits maschinell geprüft: TKE036 (Guard-Clause), TKE037 (`if`/`else`- und `try`-/`catch`-Gruppierung) und TKE038 (Argumenttrennung nach schließenden Klammern).

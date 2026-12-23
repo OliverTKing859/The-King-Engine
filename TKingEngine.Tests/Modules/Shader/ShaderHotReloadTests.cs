@@ -13,20 +13,18 @@ using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Shader.Compilation.Registry;
+using TKingEngine.Modules.Shader.Compilation.Resolver;
+using TKingEngine.Modules.Shader.Compilation.Service;
+using TKingEngine.Modules.Shader.Compilation.Validator.Request;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.HotReload;
-using TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Manager;
+using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Source;
+using TKingEngine.Modules.Shader.Stage;
 
 using Xunit;
-
-using ApiComputeDefinition = TKingEngine.API.Module.Shader.ComputeShaderProgramDefinition;
-using ApiGraphicsDefinition = TKingEngine.API.Module.Shader.GraphicsShaderProgramDefinition;
-using ApiProgram = TKingEngine.API.Module.Shader.IShaderProgram;
-using ApiProgramId = TKingEngine.API.Module.Shader.ShaderProgramId;
-using ApiVariant = TKingEngine.API.Module.Shader.IShaderProgramVariant;
-using ApiVariantDefinition = TKingEngine.API.Module.Shader.ShaderProgramVariantDefinition;
-using ApiVariantId = TKingEngine.API.Module.Shader.ShaderProgramVariantId;
 
 namespace TKingEngine.Tests.Modules.Shader;
 
@@ -296,15 +294,15 @@ public sealed class ShaderHotReloadTests : IDisposable
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         int         compilations = 0;
         var compiler  = new CountingCompiler(onCompile: () => compilations++);
-        var registry  = new TKingEngine.Modules.Shader.Registry.ShaderRegistry(
-            new TKingEngine.Modules.Shader.Manager.ShaderManager());
+        var registry  = new ShaderRegistry(
+            new ShaderManager());
         var compilationService = new ShaderCompilationService(
             new ShaderCompilationRequestValidator(),
             new ShaderCompilerResolver(
                 new ShaderCompilerRegistry(new[] { compiler })));
-        var shaderLoader = new TKingEngine.Modules.Shader.Loader.ShaderLoader(
+        var shaderLoader = new ShaderLoader(
             _logger, assetLoader, registry,
-            new TKingEngine.Modules.Shader.Stage.ShaderStageResolver(),
+            new ShaderStageResolver(),
             new ShaderSourceProcessingService(
                 new ShaderSourceResolver(assetLoader),
                 new ShaderSourceProcessorRegistry(
@@ -431,7 +429,7 @@ public sealed class ShaderHotReloadTests : IDisposable
             => _onInvalidation(vertexShaderLogicalPath);
 
         // ═══ Remaining IGraphicsManager members — unused in these tests.
-        public void BindThreadingContext(TKingEngine.Internal.Core.Threading.IEngineThreadingContext t) { }
+        public void BindThreadingContext(IEngineThreadingContext t) { }
         public void BindFrameCompletionHandler(Action<ulong> h) { }
         public TKingEngine.Neutral.Graphics.Device.GraphicsDevice?    TryGetDevice()    => null;
         public TKingEngine.Neutral.Graphics.Presentation.GraphicsPresenter? TryGetPresenter() => null;
@@ -497,11 +495,11 @@ public sealed class ShaderHotReloadTests : IDisposable
         public string Path       { get; }
         public string EntryPoint => "main";
         public NullShader(string path) => Path = path;
-        public ShaderRegistrationResult<ApiProgram> RegisterGraphicsProgram(ApiGraphicsDefinition definition) => throw new NotSupportedException();
-        public ShaderRegistrationResult<ApiProgram> RegisterComputeProgram(ApiComputeDefinition definition) => throw new NotSupportedException();
-        public bool TryGetProgram(ApiProgramId id, out ApiProgram program) { program = null!; return false; }
-        public ShaderRegistrationResult<ApiVariant> RegisterVariant(ApiVariantDefinition definition) => throw new NotSupportedException();
-        public bool TryGetVariant(ApiVariantId id, out ApiVariant variant) { variant = null!; return false; }
+        public ShaderRegistrationResult<IShaderProgram> RegisterGraphicsProgram(GraphicsShaderProgramDefinition definition) => throw new NotSupportedException();
+        public ShaderRegistrationResult<IShaderProgram> RegisterComputeProgram(ComputeShaderProgramDefinition definition) => throw new NotSupportedException();
+        public bool TryGetProgram(ShaderProgramId id, out IShaderProgram program) { program = null!; return false; }
+        public ShaderRegistrationResult<IShaderProgramVariant> RegisterVariant(ShaderProgramVariantDefinition definition) => throw new NotSupportedException();
+        public bool TryGetVariant(ShaderProgramVariantId id, out IShaderProgramVariant variant) { variant = null!; return false; }
         public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource) => ShaderDiagnostics.Empty;
     }
 

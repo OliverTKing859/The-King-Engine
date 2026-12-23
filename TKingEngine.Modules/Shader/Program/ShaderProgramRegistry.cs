@@ -4,23 +4,23 @@ namespace TKingEngine.Modules.Shader.Program;
 
 internal interface IShaderProgramRegistry
 {
-    void Publish(IShaderProgram program);
-    bool TryGet(ShaderProgramId id, out IShaderProgram program);
+    void Publish(IComposedShaderProgram program);
+    bool TryGet(ShaderProgramDomainId id, out IComposedShaderProgram program);
     void Clear();
 }
 
 internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
-    private readonly Dictionary<ShaderProgramId, IShaderProgram> _programs = new();
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    private readonly Dictionary<ShaderProgramDomainId, IComposedShaderProgram> _programs = new();
     private readonly object _lock = new();
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // PROGRAM REGISTRY
-    // ════════════════════════════════════════════════════════════════════════════════
-    public void Publish(IShaderProgram program)
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    public void Publish(IComposedShaderProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
         if (program.State != ShaderProgramState.Valid)
@@ -28,7 +28,7 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
 
         lock (_lock)
         {
-            if (_programs.TryGetValue(program.Id, out IShaderProgram? existing))
+            if (_programs.TryGetValue(program.Id, out IComposedShaderProgram? existing))
             {
                 if (!string.Equals(
                     existing.CompositionFingerprint,
@@ -47,15 +47,15 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
         }
     }
 
-    public bool TryGet(ShaderProgramId id, out IShaderProgram program)
+    public bool TryGet(ShaderProgramDomainId id, out IComposedShaderProgram program)
     {
         lock (_lock)
             return _programs.TryGetValue(id, out program!);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // RESOURCE LIFECYCLE
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public void Clear()
     {
         lock (_lock)

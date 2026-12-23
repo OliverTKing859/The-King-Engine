@@ -10,9 +10,9 @@ namespace TKingEngine.Modules.Shader.HotReload;
 /// <summary>Coordinates validation and publication of a complete shader runtime generation.</summary>
 internal sealed class ShaderRuntimeRecompositionCoordinator
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private readonly ShaderProgramComposer _programs;
     private readonly ShaderProgramVariantComposer _variants;
     private readonly ShaderProgramDefinitionRegistry _programDefinitions;
@@ -20,9 +20,9 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
     private readonly ShaderRuntimeStateStore _runtime;
     private readonly ShaderStageResolver _stages = new();
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // CONSTRUCTOR
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public ShaderRuntimeRecompositionCoordinator(
         ShaderProgramComposer programs,
         ShaderProgramVariantComposer variants,
@@ -37,9 +37,9 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
         _runtime = runtime;
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // RECOMPOSITION
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public ShaderRecompositionResult Recompose(
         string shaderKey,
         ShaderArtifactId previousArtifact,
@@ -47,13 +47,13 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
         long generation)
     {
         ShaderStage stage = _stages.Resolve(shaderKey);
-        var programs = new Dictionary<ShaderProgramId, IShaderProgramDefinition>();
+        var programs = new Dictionary<ShaderProgramDomainId, IShaderProgramDefinition>();
         foreach (IShaderProgramDefinition definition in _programDefinitions.FindByArtifact(previousArtifact))
             programs[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
         foreach (IShaderProgramDefinition definition in _programDefinitions.FindByArtifact(currentArtifact))
             programs[definition.Id] = definition;
 
-        foreach (ShaderProgramId id in programs.Keys)
+        foreach (ShaderProgramDomainId id in programs.Keys)
         {
             ShaderProgramCompositionResult result = _programs.ComposeCandidate(programs[id], generation);
             if (!result.Succeeded || result.Program is null)
@@ -63,14 +63,14 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
             }
         }
 
-        var variants = new Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition>();
-        foreach (ShaderProgramId programId in programs.Keys)
-            foreach (ShaderProgramVariantDefinition definition in _variantDefinitions.FindByProgram(programId))
+        var variants = new Dictionary<ShaderProgramVariantDomainId, ShaderProgramVariantArtifactDefinition>();
+        foreach (ShaderProgramDomainId programId in programs.Keys)
+            foreach (ShaderProgramVariantArtifactDefinition definition in _variantDefinitions.FindByProgram(programId))
                 variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
-        foreach (ShaderProgramVariantDefinition definition in _variantDefinitions.FindByArtifact(previousArtifact))
+        foreach (ShaderProgramVariantArtifactDefinition definition in _variantDefinitions.FindByArtifact(previousArtifact))
             variants[definition.Id] = ReplaceArtifact(definition, stage, currentArtifact);
 
-        foreach (ShaderProgramVariantId id in variants.Keys)
+        foreach (ShaderProgramVariantDomainId id in variants.Keys)
         {
             ShaderProgramVariantCompositionResult result = _variants.ComposeCandidate(variants[id], generation);
             if (!result.Succeeded || result.Variant is null)
@@ -86,13 +86,13 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
 
     public void Publish(ShaderRecompositionResult result)
     {
-        foreach ((ShaderProgramId id, IShaderProgramDefinition definition) in result.Programs)
+        foreach ((ShaderProgramDomainId id, IShaderProgramDefinition definition) in result.Programs)
         {
             _programDefinitions.Register(definition);
-            if (_runtime.TryGetActiveProgram(id, out IShaderProgram program, out _))
+            if (_runtime.TryGetActiveProgram(id, out IComposedShaderProgram program, out _))
                 _runtime.RegisterProgramDependencies(id, program.Artifacts.Values);
         }
-        foreach ((ShaderProgramVariantId id, ShaderProgramVariantDefinition definition) in result.Variants)
+        foreach ((ShaderProgramVariantDomainId id, ShaderProgramVariantArtifactDefinition definition) in result.Variants)
         {
             _variantDefinitions.Register(definition);
             if (_runtime.TryGetActiveVariant(id, out ShaderProgramVariant variant, out _))
@@ -102,18 +102,18 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
         }
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // HELPER METHODS
-    // ════════════════════════════════════════════════════════════════════════════════
-    private void RejectPrograms(IEnumerable<ShaderProgramId> ids, long generation)
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    private void RejectPrograms(IEnumerable<ShaderProgramDomainId> ids, long generation)
     {
-        foreach (ShaderProgramId id in ids)
+        foreach (ShaderProgramDomainId id in ids)
             _runtime.RejectProgramCandidate(id, generation);
     }
 
-    private void RejectVariants(IEnumerable<ShaderProgramVariantId> ids, long generation)
+    private void RejectVariants(IEnumerable<ShaderProgramVariantDomainId> ids, long generation)
     {
-        foreach (ShaderProgramVariantId id in ids)
+        foreach (ShaderProgramVariantDomainId id in ids)
             _runtime.RejectVariantCandidate(id, generation);
     }
 
@@ -121,12 +121,12 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
     {
         IEnumerable<ShaderProgramArtifactReference> references = definition.Artifacts.Select(reference =>
             reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference);
-        return definition.Kind == ShaderProgramKind.Compute
-            ? new ComputeShaderProgramDefinition(definition.Id, references, definition.Label)
-            : new GraphicsShaderProgramDefinition(definition.Id, references, definition.Label);
+        return definition.Kind == ShaderProgramExecutionKind.Compute
+            ? new ComputeShaderProgramArtifactDefinition(definition.Id, references, definition.Label)
+            : new GraphicsShaderProgramArtifactDefinition(definition.Id, references, definition.Label);
     }
 
-    private static ShaderProgramVariantDefinition ReplaceArtifact(ShaderProgramVariantDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+    private static ShaderProgramVariantArtifactDefinition ReplaceArtifact(ShaderProgramVariantArtifactDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
         => new(definition.Id, definition.Program,
             definition.Assignments.Select(assignment => assignment.Stage == stage
                 ? new ShaderProgramVariantAssignment(stage, assignment.Variant, artifact)

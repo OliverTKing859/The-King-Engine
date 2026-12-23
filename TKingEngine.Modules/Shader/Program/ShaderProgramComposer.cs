@@ -10,18 +10,18 @@ namespace TKingEngine.Modules.Shader.Program;
 
 internal sealed class ShaderProgramComposer
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private readonly IShaderRegistry _artifacts;
     private readonly IShaderProgramRegistry _programs;
     private readonly IShaderProgramInterfaceValidator? _interfaceValidator;
     private readonly ShaderRuntimeStateStore? _runtimeState;
     private readonly ShaderProgramDefinitionRegistry? _definitions;
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // CONSTRUCTOR
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public ShaderProgramComposer(
         IShaderRegistry artifacts,
         IShaderProgramRegistry programs,
@@ -36,9 +36,9 @@ internal sealed class ShaderProgramComposer
         _definitions = definitions;
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // COMPOSITION
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public ShaderProgramCompositionResult Compose(IShaderProgramDefinition definition)
         => ComposeInternal(definition, 0, publish: true);
 
@@ -52,9 +52,9 @@ internal sealed class ShaderProgramComposer
         var resolved = new Dictionary<ShaderStage, ShaderArtifact>();
 
         ValidateReferences(definition, diagnostics, resolved);
-        if (definition.Kind == ShaderProgramKind.Graphics)
+        if (definition.Kind == ShaderProgramExecutionKind.Graphics)
             ValidateGraphics(definition, diagnostics, resolved);
-        else if (definition.Kind == ShaderProgramKind.Compute)
+        else if (definition.Kind == ShaderProgramExecutionKind.Compute)
             ValidateCompute(definition, diagnostics, resolved);
         else
             Add(diagnostics, "InvalidProgramKind", "The shader program kind is invalid.");
@@ -67,7 +67,7 @@ internal sealed class ShaderProgramComposer
             pair => pair.Value.Id
         );
         string fingerprint = ShaderProgramIdentityCalculator.Calculate(definition.Kind, artifactMap);
-        IShaderProgram program = definition.Kind == ShaderProgramKind.Graphics
+        IComposedShaderProgram program = definition.Kind == ShaderProgramExecutionKind.Graphics
             ? new GraphicsShaderProgram(definition.Id, definition.Label, fingerprint, artifactMap)
             : new ComputeShaderProgram(definition.Id, definition.Label, fingerprint, artifactMap);
 
@@ -138,9 +138,9 @@ internal sealed class ShaderProgramComposer
         return ShaderProgramCompositionResult.Success(program);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // HELPER METHODS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private void ValidateReferences(
         IShaderProgramDefinition definition,
         ICollection<ShaderProgramDiagnostic> diagnostics,

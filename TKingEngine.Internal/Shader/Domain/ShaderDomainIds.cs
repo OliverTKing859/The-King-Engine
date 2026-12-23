@@ -63,9 +63,16 @@ public readonly record struct ShaderArtifactId
     public override string ToString() => Value ?? string.Empty;
 }
 
-public readonly record struct ShaderProgramId
+/// <summary>
+///     Engine-internal domain identity of a composed shader program.
+/// </summary>
+/// <remarks>
+///     Distinct from the public API program identifier: the engine converts public
+///     identifiers into these domain identities at the module boundary.
+/// </remarks>
+public readonly record struct ShaderProgramDomainId
 {
-    public ShaderProgramId(string value)
+    public ShaderProgramDomainId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException("A program identity must not be empty.", nameof(value));
@@ -93,9 +100,16 @@ public readonly record struct ShaderVariantId
     public override string ToString() => Value ?? string.Empty;
 }
 
-public readonly record struct ShaderProgramVariantId
+/// <summary>
+///     Engine-internal domain identity of a composed shader program variant.
+/// </summary>
+/// <remarks>
+///     Distinct from the public API variant identifier: the engine converts public
+///     identifiers into these domain identities at the module boundary.
+/// </remarks>
+public readonly record struct ShaderProgramVariantDomainId
 {
-    public ShaderProgramVariantId(string value)
+    public ShaderProgramVariantDomainId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException("A program-variant identity must not be empty.", nameof(value));

@@ -1,15 +1,12 @@
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 
-namespace TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Compilation.Resolution;
+using TKingEngine.Modules.Shader.Compilation.Resolver;
+using TKingEngine.Modules.Shader.Compilation.Validator.Request;
+using TKingEngine.Modules.Shader.Compilation.Validator.Result;
 
-internal interface IShaderCompilationService
-{
-    ShaderCompilationResult Compile(
-        IShaderCompilationRequest request,
-        CancellationToken         cancellationToken = default
-    );
-}
+namespace TKingEngine.Modules.Shader.Compilation.Service;
 
 internal sealed class ShaderCompilationService : IShaderCompilationService
 {
@@ -17,14 +14,14 @@ internal sealed class ShaderCompilationService : IShaderCompilationService
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly IShaderCompilationRequestValidator _validator;
-    private readonly IShaderCompilerResolver _resolver;
+    private readonly IShaderCompilerResolver            _resolver;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
     public ShaderCompilationService(
         IShaderCompilationRequestValidator validator,
-        IShaderCompilerResolver resolver
+        IShaderCompilerResolver            resolver
         )
     {
         _validator = validator ?? throw new ArgumentNullException(nameof(validator));
@@ -46,20 +43,18 @@ internal sealed class ShaderCompilationService : IShaderCompilationService
             cancellationToken.ThrowIfCancellationRequested();
 
             ShaderCompilationValidationResult validation = _validator.Validate(request);
-
             if (!validation.IsValid)
                 return ShaderCompilationResult.Invalid(validation.Diagnostics, request.Id);
 
             cancellationToken.ThrowIfCancellationRequested();
 
             ShaderCompilerResolution resolution = _resolver.Resolve(request);
-
             if (!resolution.Succeeded || resolution.Compiler is null)
                 return ShaderCompilationResult.Unsupported(resolution.Diagnostics, request.Id);
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            IShaderCompiler compiler = resolution.Compiler;
+            IShaderCompiler compiler  = resolution.Compiler;
 
             ShaderCompilationResult execution = compiler.Compile(request, cancellationToken);
 
@@ -71,13 +66,13 @@ internal sealed class ShaderCompilationService : IShaderCompilationService
             return ShaderCompilationResult.Cancelled(
                 new[]
                 {
-                    new ShaderDiagnostic(
-                        ShaderDiagnosticSeverity.Info,
+                    new ShaderCompilationDiagnostic(
+                        ShaderCompilationDiagnosticSeverity.Info,
                         "Shader compilation was cancelled.",
                         Code: "CompilationCancelled",
                         Origin: ShaderDiagnosticOrigin.Cancellation
-                    )
-                },
+                        )
+                    },
 
                 request.Id
             );
@@ -88,13 +83,13 @@ internal sealed class ShaderCompilationService : IShaderCompilationService
             return ShaderCompilationResult.Failure(
                 new[]
                 {
-                    new ShaderDiagnostic(
-                        ShaderDiagnosticSeverity.Error,
+                    new ShaderCompilationDiagnostic(
+                        ShaderCompilationDiagnosticSeverity.Error,
                         exception.Message,
                         Code: exception.GetType().Name,
                         Origin: ShaderDiagnosticOrigin.Workflow
-                    )
-                },
+                        )
+                    },
 
                 request.Id
             );

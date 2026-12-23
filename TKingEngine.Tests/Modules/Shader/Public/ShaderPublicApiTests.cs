@@ -1,6 +1,7 @@
 using TKingEngine.API.Module.Shader;
 
-using TKingEngine.Modules.Shader.Facade;
+using TKingEngine.Modules.Shader.Facade.View.Runtime;
+using TKingEngine.Modules.Shader.Facade.View.Variant;
 
 using Xunit;
 

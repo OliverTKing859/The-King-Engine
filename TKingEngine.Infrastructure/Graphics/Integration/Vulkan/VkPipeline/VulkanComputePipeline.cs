@@ -1,5 +1,6 @@
 using Silk.NET.Core.Native;
 using Silk.NET.Vulkan;
+using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Neutral.Graphics.Shader.Pipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader;
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
@@ -25,9 +26,9 @@ internal sealed unsafe class VulkanComputePipeline : IDisposable
         _device = device;
         ArgumentNullException.ThrowIfNull(description);
         ArgumentNullException.ThrowIfNull(shaderModule);
-        if (description.ShaderModule.Stage != TKingEngine.Internal.Shader.Stage.ShaderStage.Compute)
+        if (description.ShaderModule.Stage != ShaderStage.Compute)
             throw new ArgumentException("The compute pipeline description must contain a compute shader.", nameof(description));
-        if (shaderModule.Stage != TKingEngine.Internal.Shader.Stage.ShaderStage.Compute)
+        if (shaderModule.Stage != ShaderStage.Compute)
             throw new ArgumentException("The supplied shader module is not a compute shader.", nameof(shaderModule));
 
         byte* entryPoint = (byte*)SilkMarshal.StringToPtr(shaderModule.EntryPoint);

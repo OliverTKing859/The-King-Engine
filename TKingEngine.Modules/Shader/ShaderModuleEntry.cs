@@ -1,3 +1,7 @@
+using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Core.Module;
+
 namespace TKingEngine.Modules.Shader;
 
 /// <summary>
@@ -5,12 +9,12 @@ namespace TKingEngine.Modules.Shader;
 /// </summary>
 /// <remarks>
 ///     Composition instantiates the module exclusively through this entry and consumes it
-///     via <see cref="TKingEngine.Core.Module.IModule"/> and the module's public contracts. The concrete module
+///     via <see cref="IModule"/> and the module's public contracts. The concrete module
 ///     implementation remains internal; no <c>InternalsVisibleTo</c> is required.
 /// </remarks>
 public static class ShaderModuleEntry
 {
     /// <summary>Creates the module-owned functional unit for one engine composition.</summary>
-    public static TKingEngine.Core.Module.IModule Create(TKingEngine.API.Infrastructure.Logger.ILogger logger)
+    public static IModule Create(ILogger logger)
         => new ShaderModule(logger);
 }

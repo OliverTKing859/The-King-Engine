@@ -56,7 +56,7 @@ public sealed class GraphicsShaderPipelineContractTests
     {
         var layout = new PipelineLayoutDescription(Array.Empty<GraphicsResourceLayoutDescription>());
         var program = new GraphicsProgramReference(
-            new ShaderProgramId("program:graphics"),
+            new ShaderProgramDomainId("program:graphics"),
             "sha256:program");
         var compute = new GraphicsShaderModuleDescription(
             new ShaderArtifactId("artifact:compute"),
@@ -75,7 +75,7 @@ public sealed class GraphicsShaderPipelineContractTests
     {
         var layout = new PipelineLayoutDescription(Array.Empty<GraphicsResourceLayoutDescription>());
         var program = new GraphicsProgramReference(
-            new ShaderProgramId("program:compute"),
+            new ShaderProgramDomainId("program:compute"),
             "sha256:program");
         var compute = new GraphicsShaderModuleDescription(
             new ShaderArtifactId("artifact:compute"),

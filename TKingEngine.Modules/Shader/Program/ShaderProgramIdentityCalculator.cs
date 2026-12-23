@@ -9,7 +9,7 @@ namespace TKingEngine.Modules.Shader.Program;
 internal static class ShaderProgramIdentityCalculator
 {
     public static string Calculate(
-        ShaderProgramKind kind,
+        ShaderProgramExecutionKind kind,
         IEnumerable<KeyValuePair<ShaderStage, ShaderArtifactId>> artifacts)
     {
         using var stream = new MemoryStream();

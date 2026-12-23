@@ -11,11 +11,19 @@ public readonly record struct ShaderProgramVariantAssignment(
     public bool IsValid => Enum.IsDefined(Stage) && Variant.IsValid && Artifact.IsValid;
 }
 
-public sealed class ShaderProgramVariantDefinition
+/// <summary>
+///     Engine-internal definition of a shader program variant over per-stage assignments.
+/// </summary>
+/// <remarks>
+///     Input of the variant composition phase. Unlike the public API variant definition,
+///     which carries program identity and define configuration, this definition carries
+///     the resolved stage-to-variant and stage-to-artifact assignments.
+/// </remarks>
+public sealed class ShaderProgramVariantArtifactDefinition
 {
-    public ShaderProgramVariantDefinition(
-        ShaderProgramVariantId id,
-        ShaderProgramId program,
+    public ShaderProgramVariantArtifactDefinition(
+        ShaderProgramVariantDomainId id,
+        ShaderProgramDomainId program,
         IEnumerable<ShaderProgramVariantAssignment> assignments,
         string? label = null)
     {
@@ -31,8 +39,8 @@ public sealed class ShaderProgramVariantDefinition
         Assignments = new ReadOnlyCollection<ShaderProgramVariantAssignment>(assignments.ToArray());
     }
 
-    public ShaderProgramVariantId Id { get; }
-    public ShaderProgramId Program { get; }
+    public ShaderProgramVariantDomainId Id { get; }
+    public ShaderProgramDomainId Program { get; }
     public string? Label { get; }
     public IReadOnlyList<ShaderProgramVariantAssignment> Assignments { get; }
 }
@@ -40,8 +48,8 @@ public sealed class ShaderProgramVariantDefinition
 public sealed class ShaderProgramVariant
 {
     public ShaderProgramVariant(
-        ShaderProgramVariantId id,
-        ShaderProgramId program,
+        ShaderProgramVariantDomainId id,
+        ShaderProgramDomainId program,
         string compositionFingerprint,
         IEnumerable<ShaderProgramVariantAssignment> assignments,
         string? label = null)
@@ -60,8 +68,8 @@ public sealed class ShaderProgramVariant
         Assignments = new ReadOnlyCollection<ShaderProgramVariantAssignment>(assignments.ToArray());
     }
 
-    public ShaderProgramVariantId Id { get; }
-    public ShaderProgramId Program { get; }
+    public ShaderProgramVariantDomainId Id { get; }
+    public ShaderProgramDomainId Program { get; }
     public string CompositionFingerprint { get; }
     public string? Label { get; }
     public IReadOnlyList<ShaderProgramVariantAssignment> Assignments { get; }

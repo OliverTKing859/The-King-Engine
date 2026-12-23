@@ -7,24 +7,24 @@ namespace TKingEngine.Modules.Shader.HotReload;
 /// </summary>
 internal sealed class ShaderRuntimeStateStore : IDisposable
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private readonly object _sync = new();
     private readonly Dictionary<string, ActiveArtifactState> _activeArtifacts = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CandidateArtifactState> _candidates = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<ShaderProgramId, ActiveProgramState> _activePrograms = new();
-    private readonly Dictionary<ShaderProgramId, CandidateProgramState> _programCandidates = new();
-    private readonly Dictionary<ShaderProgramVariantId, ActiveVariantState> _activeVariants = new();
-    private readonly Dictionary<ShaderProgramVariantId, CandidateVariantState> _variantCandidates = new();
-    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramId>> _programsByArtifact = new();
-    private readonly Dictionary<ShaderProgramId, HashSet<ShaderProgramVariantId>> _variantsByProgram = new();
-    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantId>> _variantsByArtifact = new();
+    private readonly Dictionary<ShaderProgramDomainId, ActiveProgramState> _activePrograms = new();
+    private readonly Dictionary<ShaderProgramDomainId, CandidateProgramState> _programCandidates = new();
+    private readonly Dictionary<ShaderProgramVariantDomainId, ActiveVariantState> _activeVariants = new();
+    private readonly Dictionary<ShaderProgramVariantDomainId, CandidateVariantState> _variantCandidates = new();
+    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramDomainId>> _programsByArtifact = new();
+    private readonly Dictionary<ShaderProgramDomainId, HashSet<ShaderProgramVariantDomainId>> _variantsByProgram = new();
+    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantDomainId>> _variantsByArtifact = new();
     private bool _disposed;
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // ARTIFACT STATE
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public bool TryBeginCandidate(
         string subject,
         ShaderArtifactId artifact,
@@ -65,8 +65,8 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         string subject,
         ShaderArtifactId artifact,
         long generation,
-        IReadOnlyCollection<ShaderProgramId> programs,
-        IReadOnlyCollection<ShaderProgramVariantId> variants)
+        IReadOnlyCollection<ShaderProgramDomainId> programs,
+        IReadOnlyCollection<ShaderProgramVariantDomainId> variants)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
         ArgumentNullException.ThrowIfNull(programs);
@@ -85,13 +85,13 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
 
             _activeArtifacts[subject] = new ActiveArtifactState(artifact, generation);
             _candidates.Remove(subject);
-            foreach (ShaderProgramId id in programs)
+            foreach (ShaderProgramDomainId id in programs)
             {
                 CandidateProgramState candidate = _programCandidates[id];
                 _activePrograms[id] = new ActiveProgramState(candidate.Program, generation);
                 _programCandidates.Remove(id);
             }
-            foreach (ShaderProgramVariantId id in variants)
+            foreach (ShaderProgramVariantDomainId id in variants)
             {
                 CandidateVariantState candidate = _variantCandidates[id];
                 _activeVariants[id] = new ActiveVariantState(candidate.Variant, generation);
@@ -129,34 +129,34 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // PROGRAM STATE
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     /// <summary>Registers runtime object dependencies without changing the immutable registries.</summary>
-    public void RegisterProgramDependencies(ShaderProgramId program, IEnumerable<ShaderArtifactId> artifacts)
+    public void RegisterProgramDependencies(ShaderProgramDomainId program, IEnumerable<ShaderArtifactId> artifacts)
     {
         ArgumentNullException.ThrowIfNull(artifacts);
         lock (_sync)
         {
-            foreach (HashSet<ShaderProgramId> ids in _programsByArtifact.Values)
+            foreach (HashSet<ShaderProgramDomainId> ids in _programsByArtifact.Values)
                 ids.Remove(program);
             foreach (ShaderArtifactId artifact in artifacts.Where(static a => a.IsValid))
             {
-                if (!_programsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramId>? ids))
+                if (!_programsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramDomainId>? ids))
                     _programsByArtifact[artifact] = ids = new();
                 ids.Add(program);
             }
         }
     }
 
-    public IReadOnlyList<ShaderProgramId> FindProgramsByArtifact(ShaderArtifactId artifact)
+    public IReadOnlyList<ShaderProgramDomainId> FindProgramsByArtifact(ShaderArtifactId artifact)
     {
         lock (_sync)
-            return _programsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramId>? ids)
-                ? ids.ToArray() : Array.Empty<ShaderProgramId>();
+            return _programsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramDomainId>? ids)
+                ? ids.ToArray() : Array.Empty<ShaderProgramDomainId>();
     }
 
-    public bool TryBeginProgramCandidate(ShaderProgramId id, IShaderProgram program, long generation)
+    public bool TryBeginProgramCandidate(ShaderProgramDomainId id, IComposedShaderProgram program, long generation)
     {
         ArgumentNullException.ThrowIfNull(program);
         lock (_sync)
@@ -169,7 +169,7 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    public bool TryActivateProgramCandidate(ShaderProgramId id, long generation)
+    public bool TryActivateProgramCandidate(ShaderProgramDomainId id, long generation)
     {
         lock (_sync)
         {
@@ -181,7 +181,7 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    public bool TryGetActiveProgram(ShaderProgramId id, out IShaderProgram program, out long generation)
+    public bool TryGetActiveProgram(ShaderProgramDomainId id, out IComposedShaderProgram program, out long generation)
     {
         lock (_sync)
         {
@@ -191,7 +191,7 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    public bool TryGetCandidateProgram(ShaderProgramId id, long generation, out IShaderProgram program)
+    public bool TryGetCandidateProgram(ShaderProgramDomainId id, long generation, out IComposedShaderProgram program)
     {
         lock (_sync)
         {
@@ -202,52 +202,52 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    public void RejectProgramCandidate(ShaderProgramId id, long generation)
+    public void RejectProgramCandidate(ShaderProgramDomainId id, long generation)
     {
         lock (_sync)
             if (_programCandidates.TryGetValue(id, out CandidateProgramState? candidate) && candidate.Generation == generation)
                 _programCandidates.Remove(id);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // VARIANT STATE
-    // ════════════════════════════════════════════════════════════════════════════════
-    public void RegisterVariantDependencies(ShaderProgramVariantId variant, ShaderProgramId program, IEnumerable<ShaderArtifactId> artifacts)
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    public void RegisterVariantDependencies(ShaderProgramVariantDomainId variant, ShaderProgramDomainId program, IEnumerable<ShaderArtifactId> artifacts)
     {
         ArgumentNullException.ThrowIfNull(artifacts);
         lock (_sync)
         {
-            foreach (HashSet<ShaderProgramVariantId> ids in _variantsByProgram.Values)
+            foreach (HashSet<ShaderProgramVariantDomainId> ids in _variantsByProgram.Values)
                 ids.Remove(variant);
-            foreach (HashSet<ShaderProgramVariantId> ids in _variantsByArtifact.Values)
+            foreach (HashSet<ShaderProgramVariantDomainId> ids in _variantsByArtifact.Values)
                 ids.Remove(variant);
-            if (!_variantsByProgram.TryGetValue(program, out HashSet<ShaderProgramVariantId>? programs))
+            if (!_variantsByProgram.TryGetValue(program, out HashSet<ShaderProgramVariantDomainId>? programs))
                 _variantsByProgram[program] = programs = new();
             programs.Add(variant);
             foreach (ShaderArtifactId artifact in artifacts.Where(static a => a.IsValid))
             {
-                if (!_variantsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantId>? ids))
+                if (!_variantsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantDomainId>? ids))
                     _variantsByArtifact[artifact] = ids = new();
                 ids.Add(variant);
             }
         }
     }
 
-    public IReadOnlyList<ShaderProgramVariantId> FindVariantsByArtifact(ShaderArtifactId artifact)
+    public IReadOnlyList<ShaderProgramVariantDomainId> FindVariantsByArtifact(ShaderArtifactId artifact)
     {
         lock (_sync)
-            return _variantsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantId>? ids)
-                ? ids.ToArray() : Array.Empty<ShaderProgramVariantId>();
+            return _variantsByArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantDomainId>? ids)
+                ? ids.ToArray() : Array.Empty<ShaderProgramVariantDomainId>();
     }
 
-    public IReadOnlyList<ShaderProgramVariantId> FindVariantsByProgram(ShaderProgramId program)
+    public IReadOnlyList<ShaderProgramVariantDomainId> FindVariantsByProgram(ShaderProgramDomainId program)
     {
         lock (_sync)
-            return _variantsByProgram.TryGetValue(program, out HashSet<ShaderProgramVariantId>? ids)
-                ? ids.ToArray() : Array.Empty<ShaderProgramVariantId>();
+            return _variantsByProgram.TryGetValue(program, out HashSet<ShaderProgramVariantDomainId>? ids)
+                ? ids.ToArray() : Array.Empty<ShaderProgramVariantDomainId>();
     }
 
-    public bool TryBeginVariantCandidate(ShaderProgramVariantId id, ShaderProgramVariant variant, long generation)
+    public bool TryBeginVariantCandidate(ShaderProgramVariantDomainId id, ShaderProgramVariant variant, long generation)
     {
         ArgumentNullException.ThrowIfNull(variant);
         lock (_sync)
@@ -259,7 +259,7 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    public bool TryActivateVariantCandidate(ShaderProgramVariantId id, long generation)
+    public bool TryActivateVariantCandidate(ShaderProgramVariantDomainId id, long generation)
     {
         lock (_sync)
         {
@@ -271,7 +271,7 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    public bool TryGetActiveVariant(ShaderProgramVariantId id, out ShaderProgramVariant variant, out long generation)
+    public bool TryGetActiveVariant(ShaderProgramVariantDomainId id, out ShaderProgramVariant variant, out long generation)
     {
         lock (_sync)
         {
@@ -281,16 +281,16 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         }
     }
 
-    public void RejectVariantCandidate(ShaderProgramVariantId id, long generation)
+    public void RejectVariantCandidate(ShaderProgramVariantDomainId id, long generation)
     {
         lock (_sync)
             if (_variantCandidates.TryGetValue(id, out CandidateVariantState? candidate) && candidate.Generation == generation)
                 _variantCandidates.Remove(id);
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // RESOURCE LIFECYCLE
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public void Dispose()
     {
         lock (_sync)
@@ -306,8 +306,8 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
 
     private sealed record ActiveArtifactState(ShaderArtifactId Artifact, long Generation);
     private sealed record CandidateArtifactState(ShaderArtifactId Artifact, long Generation);
-    private sealed record ActiveProgramState(IShaderProgram Program, long Generation);
-    private sealed record CandidateProgramState(IShaderProgram Program, long Generation);
+    private sealed record ActiveProgramState(IComposedShaderProgram Program, long Generation);
+    private sealed record CandidateProgramState(IComposedShaderProgram Program, long Generation);
     private sealed record ActiveVariantState(ShaderProgramVariant Variant, long Generation);
     private sealed record CandidateVariantState(ShaderProgramVariant Variant, long Generation);
 }

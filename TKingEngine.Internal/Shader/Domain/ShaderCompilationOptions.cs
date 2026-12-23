@@ -1,6 +1,13 @@
 namespace TKingEngine.Internal.Shader.Domain;
 
-public enum ShaderOptimizationLevel
+/// <summary>
+///     Optimization level applied by the shader compiler.
+/// </summary>
+/// <remarks>
+///     Engine-internal compilation option; the public API configuration exposes its own
+///     optimization contract separately.
+/// </remarks>
+public enum ShaderCompilationOptimizationLevel
 {
     None,
     Size,
@@ -16,7 +23,7 @@ public enum ShaderOptimizationLevel
 public sealed class ShaderCompilationOptions
 {
     public ShaderCompilationOptions(
-        ShaderOptimizationLevel optimization = ShaderOptimizationLevel.None,
+        ShaderCompilationOptimizationLevel optimization = ShaderCompilationOptimizationLevel.None,
         bool generateDebugInfo = false,
         bool warningsAsErrors = false,
         IReadOnlyDictionary<string, string>? defines = null)
@@ -30,7 +37,7 @@ public sealed class ShaderCompilationOptions
                 StringComparer.Ordinal));
     }
 
-    public ShaderOptimizationLevel Optimization { get; }
+    public ShaderCompilationOptimizationLevel Optimization { get; }
 
     public bool GenerateDebugInfo { get; }
 

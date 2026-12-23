@@ -216,7 +216,7 @@ public sealed class ShaderCompilerCapabilities
             && !capability.Options.Contains(ShaderCompilerOptionKind.Defines))
             AddUnsupportedOption(ShaderCompilerOptionKind.Defines, issues);
 
-        if (request.Options.Optimization != ShaderOptimizationLevel.None
+        if (request.Options.Optimization != ShaderCompilationOptimizationLevel.None
             && !capability.Options.Contains(ShaderCompilerOptionKind.Optimization))
             AddUnsupportedOption(ShaderCompilerOptionKind.Optimization, issues);
 
@@ -261,7 +261,10 @@ public sealed class ShaderCapabilityAssessment
     public bool IsSupported => Issues.Count == 0;
 }
 
-public enum ShaderDiagnosticSeverity
+/// <summary>
+///     Severity of a shader compilation diagnostic.
+/// </summary>
+public enum ShaderCompilationDiagnosticSeverity
 {
     Info,
     Warning,
@@ -270,8 +273,15 @@ public enum ShaderDiagnosticSeverity
 
 public sealed record ShaderSourcePosition(int? Line, int? Column);
 
-public sealed record ShaderDiagnostic(
-    ShaderDiagnosticSeverity Severity,
+/// <summary>
+///     Diagnostic produced by the shader compilation workflow.
+/// </summary>
+/// <remarks>
+///     Engine-internal compilation diagnostics carry source position and origin
+///     information; the public API exposes its own diagnostic contract separately.
+/// </remarks>
+public sealed record ShaderCompilationDiagnostic(
+    ShaderCompilationDiagnosticSeverity Severity,
     string Message,
     string? SourceName = null,
     ShaderSourcePosition? Position = null,
@@ -304,7 +314,7 @@ public sealed class ShaderCompilationResult
         ShaderCompilationRequestId? request,
         ShaderCompilerIdentity? compiler,
         IShaderArtifact? artifact,
-        IReadOnlyList<ShaderDiagnostic> diagnostics)
+        IReadOnlyList<ShaderCompilationDiagnostic> diagnostics)
     {
         if (status == ShaderCompilationStatus.Succeeded && artifact is null)
             throw new ArgumentException("A successful compilation requires an artifact.", nameof(artifact));
@@ -316,7 +326,7 @@ public sealed class ShaderCompilationResult
             or ShaderCompilationStatus.Invalid
             or ShaderCompilationStatus.Unsupported)
         {
-            if (!diagnostics.Any(static diagnostic => diagnostic.Severity == ShaderDiagnosticSeverity.Error))
+            if (!diagnostics.Any(static diagnostic => diagnostic.Severity == ShaderCompilationDiagnosticSeverity.Error))
             throw new ArgumentException("A failed compilation requires an error diagnostic.", nameof(diagnostics));
         }
 
@@ -337,11 +347,11 @@ public sealed class ShaderCompilationResult
 
     public IShaderArtifact? Artifact { get; }
 
-    public IReadOnlyList<ShaderDiagnostic> Diagnostics { get; }
+    public IReadOnlyList<ShaderCompilationDiagnostic> Diagnostics { get; }
 
     public static ShaderCompilationResult Success(
         IShaderArtifact artifact,
-        IEnumerable<ShaderDiagnostic>? diagnostics = null,
+        IEnumerable<ShaderCompilationDiagnostic>? diagnostics = null,
         ShaderCompilationRequestId? request = null,
         ShaderCompilerIdentity? compiler = null)
     {
@@ -351,11 +361,11 @@ public sealed class ShaderCompilationResult
             request,
             compiler,
             artifact,
-            (diagnostics ?? Enumerable.Empty<ShaderDiagnostic>()).ToArray());
+            (diagnostics ?? Enumerable.Empty<ShaderCompilationDiagnostic>()).ToArray());
     }
 
     public static ShaderCompilationResult Failure(
-        IEnumerable<ShaderDiagnostic> diagnostics,
+        IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId? request = null,
         ShaderCompilerIdentity? compiler = null)
     {
@@ -369,22 +379,22 @@ public sealed class ShaderCompilationResult
     }
 
     public static ShaderCompilationResult Invalid(
-        IEnumerable<ShaderDiagnostic> diagnostics,
+        IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId? request = null)
         => CreateWithoutArtifact(ShaderCompilationStatus.Invalid, diagnostics, request, null);
 
     public static ShaderCompilationResult Unsupported(
-        IEnumerable<ShaderDiagnostic> diagnostics,
+        IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId? request = null)
         => CreateWithoutArtifact(ShaderCompilationStatus.Unsupported, diagnostics, request, null);
 
     public static ShaderCompilationResult Cancelled(
-        IEnumerable<ShaderDiagnostic>? diagnostics = null,
+        IEnumerable<ShaderCompilationDiagnostic>? diagnostics = null,
         ShaderCompilationRequestId? request = null,
         ShaderCompilerIdentity? compiler = null)
         => CreateWithoutArtifact(
             ShaderCompilationStatus.Cancelled,
-            diagnostics ?? Enumerable.Empty<ShaderDiagnostic>(),
+            diagnostics ?? Enumerable.Empty<ShaderCompilationDiagnostic>(),
             request,
             compiler);
 
@@ -395,7 +405,7 @@ public sealed class ShaderCompilationResult
 
     private static ShaderCompilationResult CreateWithoutArtifact(
         ShaderCompilationStatus status,
-        IEnumerable<ShaderDiagnostic> diagnostics,
+        IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId? request,
         ShaderCompilerIdentity? compiler)
         => new(status, request, compiler, null, diagnostics.ToArray());

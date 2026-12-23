@@ -1,8 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using IShader = TKingEngine.API.Module.Shader.IShader;
+using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.ShaderCompiler.Services;
@@ -19,7 +20,10 @@ using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Assets.Contracts;
 using TKingEngine.Modules.Graphics.Contracts;
-using TKingEngine.Modules.Shader.Compilation;
+using TKingEngine.Modules.Shader.Compilation.Registry;
+using TKingEngine.Modules.Shader.Compilation.Resolver;
+using TKingEngine.Modules.Shader.Compilation.Service;
+using TKingEngine.Modules.Shader.Compilation.Validator.Request;
 using TKingEngine.Modules.Shader.Contracts;
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.HotReload;
@@ -82,7 +86,7 @@ namespace TKingEngine.Modules.Shader
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related classes and interfaces:</i>
+    ///         ðŸ§± <i>Related classes and interfaces:</i>
         ///         <seealso cref="IShaderBinarySource"/>
         ///         <seealso cref="IShaderContract"/>
     ///     </para>
@@ -92,10 +96,10 @@ namespace TKingEngine.Modules.Shader
         IShaderBinarySource,
         IAssetTypeContributor
     {
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+        /// <summary>ðŸ–¨ï¸ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
         private IShaderCompiler _compiler = null!;
         private IShaderReflector _reflector = null!;
@@ -108,20 +112,20 @@ namespace TKingEngine.Modules.Shader
         private ShaderProgramDefinitionRegistry? _programDefinitions;
         private ShaderProgramVariantDefinitionRegistry? _variantDefinitions;
         private ShaderRuntimeRecompositionCoordinator? _recomposition;
-        /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
+        /// <summary>ðŸ“¦ <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
+        /// <summary>ðŸ§­ <i>Logging context identifying this assets module.</i></summary>
         private static readonly string      LogContext  = nameof(ShaderModule);
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         /// <inheritdoc />
         public string Name => "Shader";
 
         public IReadOnlyCollection<string> Dependencies { get; } = ["Assets"];
-        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
+        public ModuleDisposalAffinity DisposalAffinity
+            => ModuleDisposalAffinity.Platform;
 
         /// <summary>
         /// </summary>
@@ -161,9 +165,9 @@ namespace TKingEngine.Modules.Shader
         /// </remarks>
         public ShaderFacade Shader => Facade;
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         /// <inheritdoc />
         /// <remarks>
         /// </remarks>
@@ -173,18 +177,18 @@ namespace TKingEngine.Modules.Shader
             this._logger = logger;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // SERVICE REGISTRATION
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         public void RegisterBackendServices(IServiceRegistry services)
-            => services.Register<IShaderCompilerServices>(new TKingEngine.Infrastructure.ShaderCompiler.Services.ShaderCompilerServices());
+            => services.Register<IShaderCompilerServices>(new ShaderCompilerServices());
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         /// <inheritdoc />
         /// <remarks>
-        ///     🏗️ Constructs the platform-agnostic shader processing stack.
+        ///     ðŸ—ï¸ Constructs the platform-agnostic shader processing stack.
         ///
         ///     <para>
         ///     </para>
@@ -235,8 +239,8 @@ namespace TKingEngine.Modules.Shader
         ///     <para>
         ///     </para>
         /// </remarks>
-        /// <param name="context">🧩 <i></i></param>
-        /// <param name="services">🧷 <i>Shared service container used to resolve the assets backend service factory.</i></param>
+        /// <param name="context">ðŸ§© <i></i></param>
+        /// <param name="services">ðŸ§· <i>Shared service container used to resolve the assets backend service factory.</i></param>
         public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
@@ -379,7 +383,7 @@ namespace TKingEngine.Modules.Shader
         ///     <para>
         ///     </para>
         /// </remarks>
-        /// <param name="registry">📚 <i>Central runtime registry provided by the engine orchestrator.</i></param>
+        /// <param name="registry">ðŸ“š <i>Central runtime registry provided by the engine orchestrator.</i></param>
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
@@ -441,9 +445,9 @@ namespace TKingEngine.Modules.Shader
             );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         IShader IShaderContract.Shader => Shader;
 
         public void RegisterAssetTypes(IAssetTypeRegistry registry)
@@ -461,19 +465,19 @@ namespace TKingEngine.Modules.Shader
         bool IShaderBinarySource.TryGetArtifact(ShaderArtifactId id, out CompiledShaderArtifact artifact)
             => Registry.TryGetArtifact(id, out artifact);
 
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         // HELPER METHODS
-        // ════════════════════════════════════════════════════════════════════════════════
+        // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
         private static IShaderProgramDefinition ReplaceArtifact(IShaderProgramDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
         {
             var references = definition.Artifacts.Select(reference =>
                 reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference);
-            return definition.Kind == ShaderProgramKind.Compute
-                ? new ComputeShaderProgramDefinition(definition.Id, references, definition.Label)
-                : new GraphicsShaderProgramDefinition(definition.Id, references, definition.Label);
+            return definition.Kind == ShaderProgramExecutionKind.Compute
+                ? new ComputeShaderProgramArtifactDefinition(definition.Id, references, definition.Label)
+                : new GraphicsShaderProgramArtifactDefinition(definition.Id, references, definition.Label);
         }
 
-        private static ShaderProgramVariantDefinition ReplaceArtifact(ShaderProgramVariantDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
+        private static ShaderProgramVariantArtifactDefinition ReplaceArtifact(ShaderProgramVariantArtifactDefinition definition, ShaderStage stage, ShaderArtifactId artifact)
             => new(definition.Id, definition.Program,
                 definition.Assignments.Select(assignment => assignment.Stage == stage
                     ? new ShaderProgramVariantAssignment(stage, assignment.Variant, artifact)

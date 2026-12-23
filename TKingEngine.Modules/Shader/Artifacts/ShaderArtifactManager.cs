@@ -22,8 +22,8 @@ internal sealed class ShaderArtifactManager
     // ARTIFACT PUBLISHING
     // ════════════════════════════════════════════════════════════════════════════════
     public ShaderArtifact Publish(
-        IShaderCompilationRequest request,
-        ShaderCompilationResult result,
+        IShaderCompilationRequest     request,
+        ShaderCompilationResult       result,
         IShaderSourceProcessingResult processing
         )
     {
@@ -32,23 +32,35 @@ internal sealed class ShaderArtifactManager
         ArgumentNullException.ThrowIfNull(processing);
 
         if (!result.Succeeded || result.Artifact is null)
-            throw new InvalidOperationException("Only successful shader compilations can be published.");
+            throw new InvalidOperationException(
+                "Only successful shader compilations can be published."
+                );
         if (result.Compiler is null || !result.Compiler.IsValid)
-            throw new InvalidOperationException("A successful compilation requires compiler identity metadata.");
+            throw new InvalidOperationException(
+                "A successful compilation requires compiler identity metadata."
+                );
         if (result.Artifact.Data.IsEmpty)
-            throw new InvalidOperationException("A shader artifact must contain binary data.");
+            throw new InvalidOperationException(
+                "A shader artifact must contain binary data."
+                );
 
         ShaderCompilerIdentity compiler = result.Compiler;
         string format = result.Artifact.Format.Value;
-        string identity = ShaderArtifactIdentityCalculator.Calculate(request, compiler, format);
+        string identity = ShaderArtifactIdentityCalculator.Calculate(
+            request,
+            compiler,
+            format
+            );
         var dependencies = processing.Dependencies.Nodes
-            .Select(node => new ShaderArtifactDependency(
-                node.Unit,
-                node.Asset,
-                node.LogicalPath,
-                ContentFingerprint: null,
-                node.Status
-            ))
+            .Select(
+                node => new ShaderArtifactDependency(
+                    node.Unit,
+                    node.Asset,
+                    node.LogicalPath,
+                    ContentFingerprint: null,
+                    node.Status
+                    )
+                )
             .ToArray();
 
         var metadata = new ShaderArtifactMetadata(
@@ -75,6 +87,7 @@ internal sealed class ShaderArtifactManager
         );
 
         _registry.Publish(artifact);
+
         return artifact;
     }
 }

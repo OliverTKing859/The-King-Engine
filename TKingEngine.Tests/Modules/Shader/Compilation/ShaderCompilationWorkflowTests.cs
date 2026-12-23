@@ -2,8 +2,10 @@ using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 
-using TKingEngine.Modules.Shader.Compilation;
-
+using TKingEngine.Modules.Shader.Compilation.Registry;
+using TKingEngine.Modules.Shader.Compilation.Resolver;
+using TKingEngine.Modules.Shader.Compilation.Service;
+using TKingEngine.Modules.Shader.Compilation.Validator.Request;
 using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Compilation;

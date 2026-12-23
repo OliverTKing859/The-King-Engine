@@ -47,7 +47,7 @@ public interface IShaderCompilationRequest
 
     ShaderVariantId? Variant { get; }
 
-    ShaderVariantConfiguration? VariantConfiguration { get; }
+    ShaderVariantDefineSet? VariantConfiguration { get; }
 
     ShaderCompilationOptions Options { get; }
 }
@@ -62,7 +62,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         ShaderCompilationTarget target,
         ShaderVariantId? variant = null,
         ShaderCompilationOptions? options = null,
-        ShaderVariantConfiguration? variantConfiguration = null)
+        ShaderVariantDefineSet? variantConfiguration = null)
         : this(
             id,
             source,
@@ -83,7 +83,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         ShaderCompilationTarget target,
         ShaderVariantId? variant = null,
         ShaderCompilationOptions? options = null,
-        ShaderVariantConfiguration? variantConfiguration = null)
+        ShaderVariantDefineSet? variantConfiguration = null)
         : this(
             id,
             sourceUnit.Id,
@@ -105,7 +105,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         ShaderCompilationTarget target,
         ShaderVariantId? variant,
         ShaderCompilationOptions? options,
-        ShaderVariantConfiguration? variantConfiguration)
+        ShaderVariantDefineSet? variantConfiguration)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
         if (!id.IsValid)
@@ -145,7 +145,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
 
     public ShaderVariantId? Variant { get; }
 
-    public ShaderVariantConfiguration? VariantConfiguration { get; }
+    public ShaderVariantDefineSet? VariantConfiguration { get; }
 
     public ShaderCompilationOptions Options { get; }
 }

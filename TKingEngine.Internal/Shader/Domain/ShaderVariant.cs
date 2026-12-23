@@ -13,7 +13,7 @@ public readonly record struct ShaderVariantTarget
     private ShaderVariantTarget(
         ShaderVariantTargetKind kind,
         ShaderSourceAssetId? sourceAsset,
-        ShaderProgramId? program)
+        ShaderProgramDomainId? program)
     {
         Kind = kind;
         SourceAsset = sourceAsset;
@@ -24,7 +24,7 @@ public readonly record struct ShaderVariantTarget
 
     public ShaderSourceAssetId? SourceAsset { get; }
 
-    public ShaderProgramId? Program { get; }
+    public ShaderProgramDomainId? Program { get; }
 
     public bool IsValid
         => Kind switch
@@ -37,7 +37,7 @@ public readonly record struct ShaderVariantTarget
     public static ShaderVariantTarget ForSourceAsset(ShaderSourceAssetId sourceAsset)
         => new(ShaderVariantTargetKind.SourceAsset, sourceAsset, null);
 
-    public static ShaderVariantTarget ForProgram(ShaderProgramId program)
+    public static ShaderVariantTarget ForProgram(ShaderProgramDomainId program)
         => new(ShaderVariantTargetKind.Program, null, program);
 }
 
@@ -55,7 +55,7 @@ public interface IShaderVariant
 
     IReadOnlyDictionary<string, string> Parameters { get; }
 
-    ShaderVariantConfiguration Configuration { get; }
+    ShaderVariantDefineSet Configuration { get; }
 
     string ConfigurationFingerprint { get; }
 
@@ -72,7 +72,7 @@ public sealed class ShaderVariant : IShaderVariant
         : this(
             id,
             target,
-            new ShaderVariantConfiguration((parameters ?? new Dictionary<string, string>())
+            new ShaderVariantDefineSet((parameters ?? new Dictionary<string, string>())
                 .Select(static pair => new ShaderDefine(pair.Key, pair.Value))),
             label,
             parameters)
@@ -81,7 +81,7 @@ public sealed class ShaderVariant : IShaderVariant
     public ShaderVariant(
         ShaderVariantId id,
         ShaderVariantTarget target,
-        ShaderVariantConfiguration configuration,
+        ShaderVariantDefineSet configuration,
         string? label = null)
         : this(id, target, configuration, label,
             configuration.Defines
@@ -92,7 +92,7 @@ public sealed class ShaderVariant : IShaderVariant
     private ShaderVariant(
         ShaderVariantId id,
         ShaderVariantTarget target,
-        ShaderVariantConfiguration configuration,
+        ShaderVariantDefineSet configuration,
         string? label,
         IReadOnlyDictionary<string, string>? parameters)
     {
@@ -117,7 +117,7 @@ public sealed class ShaderVariant : IShaderVariant
 
     public IReadOnlyDictionary<string, string> Parameters { get; }
 
-    public ShaderVariantConfiguration Configuration { get; }
+    public ShaderVariantDefineSet Configuration { get; }
 
     public string ConfigurationFingerprint { get; }
 

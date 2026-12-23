@@ -31,16 +31,15 @@ namespace TKingEngine.Modules.Shader.Asset
         public ShaderData(
             string      path,
             ShaderStage stage,
-            string      entryPoint = "main")
+            string      entryPoint = "main"
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
             ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
 
-            SourceAsset = new ShaderSourceAsset(
-                new ShaderSourceAssetId(path),
-                path);
-            Stage      = stage;
-            EntryPoint = entryPoint;
+            SourceAsset = new ShaderSourceAsset(new ShaderSourceAssetId(path), path);
+            Stage       = stage;
+            EntryPoint  = entryPoint;
         }
     }
 }

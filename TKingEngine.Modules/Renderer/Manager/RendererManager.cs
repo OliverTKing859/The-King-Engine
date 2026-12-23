@@ -9,7 +9,6 @@ using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
-using PublicShaderProgram = TKingEngine.API.Module.Shader.IShaderProgram;
 
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
@@ -18,11 +17,8 @@ using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Mesh.Data;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Texture.Data;
-using PublicShaderProgramView = TKingEngine.Internal.Shader.Domain.IShaderRuntimeArtifactView;
-using PublicShaderVariantView = TKingEngine.Internal.Shader.Domain.IShaderRuntimeArtifactView;
-using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
-using InternalShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
 
 using TKingEngine.Mathematics.Albredo;
 
@@ -205,7 +201,7 @@ namespace TKingEngine.Modules.Renderer.Manager
 
             // ═══ The path is retained only as a compatibility lookup key. The contract
             // ═══ itself is identified by the resolved artifact identities.
-            PublicShaderProgram? programSelection = material.Variant?.Program ?? material.Program;
+            IShaderProgram? programSelection = material.Variant?.Program ?? material.Program;
             bool hasGraphicsStages = programSelection?.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource) == true
                 && programSelection.Stages.ContainsKey(ShaderStageKind.Fragment);
             if (programSelection is not null && !hasGraphicsStages)
@@ -639,7 +635,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             string composition = $"sha256:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                 System.Text.Encoding.UTF8.GetBytes($"{vertex.Id.Value}\0{fragment.Id.Value}"))).ToLowerInvariant()}";
             return new GraphicsPipelineContractDescription(
-                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId($"runtime:{composition}"), composition),
+                new GraphicsProgramReference(new ShaderProgramDomainId($"runtime:{composition}"), composition),
                 layout,
                 new[]
                 {
@@ -649,30 +645,30 @@ namespace TKingEngine.Modules.Renderer.Manager
             );
         }
 
-        private GraphicsPipelineDescription CreateContractPipeline(PublicShaderProgram program, IShaderProgramVariant? variant, bool hasTextures)
+        private GraphicsPipelineDescription CreateContractPipeline(IShaderProgram program, IShaderProgramVariant? variant, bool hasTextures)
         {
-            Func<string, InternalShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
+            Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
                 ?? throw new InvalidOperationException("A shader artifact resolver is not attached.");
             if (!program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource)
                 || !program.Stages.TryGetValue(ShaderStageKind.Fragment, out ShaderStageSource? fragmentSource))
                 throw new InvalidOperationException($"Graphics program '{program.Id}' requires vertex and fragment stages.");
 
-            CompiledShaderArtifact vertex = ResolveArtifact(program, variant, ShaderStageKind.Vertex, vertexSource.Path, InternalShaderStage.Vertex, resolver);
-            CompiledShaderArtifact fragment = ResolveArtifact(program, variant, ShaderStageKind.Fragment, fragmentSource.Path, InternalShaderStage.Fragment, resolver);
+            CompiledShaderArtifact vertex = ResolveArtifact(program, variant, ShaderStageKind.Vertex, vertexSource.Path, ShaderStage.Vertex, resolver);
+            CompiledShaderArtifact fragment = ResolveArtifact(program, variant, ShaderStageKind.Fragment, fragmentSource.Path, ShaderStage.Fragment, resolver);
             GraphicsResourceBindingDescription[] bindings = hasTextures
                 ? new[] { new GraphicsResourceBindingDescription(
                     new GraphicsResourceBindingKey(0, 0), GraphicsResourceKind.CombinedImageSampler,
-                    new[] { InternalShaderStage.Fragment }) }
+                    new[] { ShaderStage.Fragment }) }
                 : Array.Empty<GraphicsResourceBindingDescription>();
             var resources = new GraphicsResourceLayoutDescription(
                 bindings,
-                new[] { new GraphicsPushConstantRequirement(0, 208, new HashSet<InternalShaderStage> { InternalShaderStage.Vertex }) },
+                new[] { new GraphicsPushConstantRequirement(0, 208, new HashSet<ShaderStage> { ShaderStage.Vertex }) },
                 logicalSet: 0
             );
             var layout = new PipelineLayoutDescription(new[] { resources });
             string composition = $"program:{program.Id.Value}|variant:{program.Kind}|vertex:{vertex.Id}|fragment:{fragment.Id}";
             return new GraphicsPipelineContractDescription(
-                new GraphicsProgramReference(new TKingEngine.Internal.Shader.Domain.ShaderProgramId(program.Id.Value), composition),
+                new GraphicsProgramReference(new ShaderProgramDomainId(program.Id.Value), composition),
                 layout,
                 new[]
                 {
@@ -683,17 +679,17 @@ namespace TKingEngine.Modules.Renderer.Manager
         }
 
         private CompiledShaderArtifact ResolveArtifact(
-            PublicShaderProgram program,
+            IShaderProgram program,
             IShaderProgramVariant? variant,
             ShaderStageKind stage,
             string path,
-            InternalShaderStage internalStage,
-            Func<string, InternalShaderStage, CompiledShaderArtifact> pathResolver)
+            ShaderStage internalStage,
+            Func<string, ShaderStage, CompiledShaderArtifact> pathResolver)
         {
-            string? artifactId = variant is PublicShaderVariantView runtimeVariant
+            string? artifactId = variant is IShaderRuntimeArtifactView runtimeVariant
                 && runtimeVariant.RuntimeArtifactIds.TryGetValue(stage, out string? variantArtifact)
                 ? variantArtifact
-                : program is PublicShaderProgramView runtimeProgram
+                : program is IShaderRuntimeArtifactView runtimeProgram
                     && runtimeProgram.RuntimeArtifactIds.TryGetValue(stage, out string? programArtifact)
                         ? programArtifact
                         : null;

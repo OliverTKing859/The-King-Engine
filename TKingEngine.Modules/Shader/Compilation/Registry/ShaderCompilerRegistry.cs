@@ -1,13 +1,6 @@
 using TKingEngine.Internal.Shader.Compiler;
 
-namespace TKingEngine.Modules.Shader.Compilation;
-
-internal interface IShaderCompilerRegistry
-{
-    IReadOnlyList<IShaderCompiler> Compilers { get; }
-
-    void Register(IShaderCompiler compiler);
-}
+namespace TKingEngine.Modules.Shader.Compilation.Registry;
 
 internal sealed class ShaderCompilerRegistry : IShaderCompilerRegistry
 {
@@ -41,15 +34,19 @@ internal sealed class ShaderCompilerRegistry : IShaderCompilerRegistry
         ArgumentNullException.ThrowIfNull(compiler);
 
         string compilerId = compiler.Descriptor.Identity.Id.Value;
-        if (_compilers.Any(existing => string.Equals(
-                existing.Descriptor.Identity.Id.Value,
-                compilerId,
-                StringComparison.OrdinalIgnoreCase
-        )))
+        if (
+            _compilers.Any(
+                existing => string.Equals(
+                    existing.Descriptor.Identity.Id.Value,
+                    compilerId,
+                    StringComparison.OrdinalIgnoreCase
+                    )
+                )
+            )
         {
             throw new InvalidOperationException(
                 $"A shader compiler with identity '{compilerId}' is already registered."
-            );
+                );
         }
 
         _compilers.Add(compiler);

@@ -13,8 +13,8 @@ internal static class ShaderArtifactIdentityCalculator
     // ════════════════════════════════════════════════════════════════════════════════
     public static string Calculate(
         IShaderCompilationRequest request,
-        ShaderCompilerIdentity compiler,
-        string outputFormat
+        ShaderCompilerIdentity    compiler,
+        string                    outputFormat
         )
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -22,16 +22,23 @@ internal static class ShaderArtifactIdentityCalculator
         ArgumentException.ThrowIfNullOrWhiteSpace(outputFormat);
 
         using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+        using (
+            var writer = new BinaryWriter(
+                stream,
+                Encoding.UTF8,
+                leaveOpen: true
+                )
+            )
         {
             Write(writer, request.SourceUnit?.Content ?? string.Empty);
             Write(writer, request.SourceUnit?.Language ?? string.Empty);
             Write(writer, request.SourceUnit?.LanguageVersion);
-            writer.Write((int)request.Stage);
             Write(writer, request.EntryPoint);
             Write(writer, request.Target.Api);
             Write(writer, request.Target.Format);
             Write(writer, request.Target.Profile);
+
+            writer.Write((int)request.Stage);
             writer.Write((int)request.Options.Optimization);
             writer.Write(request.Options.GenerateDebugInfo);
             writer.Write(request.Options.WarningsAsErrors);

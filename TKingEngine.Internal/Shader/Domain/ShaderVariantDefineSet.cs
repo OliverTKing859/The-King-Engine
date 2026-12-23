@@ -23,12 +23,19 @@ public readonly record struct ShaderDefine
     public bool IsValid => !string.IsNullOrWhiteSpace(Name) && !Name.Any(char.IsControl);
 }
 
-/// <summary>Immutable, deterministic configuration of a shader variant.</summary>
-public sealed class ShaderVariantConfiguration
+/// <summary>
+///     Immutable, deterministic set of compiler defines for a shader variant.
+/// </summary>
+/// <remarks>
+///     Engine-internal value object: defines are ordered, validated for duplicates and
+///     captured as a stable fingerprint. This is distinct from the public API variant
+///     configuration record, which only carries the game-supplied define dictionary.
+/// </remarks>
+public sealed class ShaderVariantDefineSet
 {
-    public static ShaderVariantConfiguration Empty { get; } = new(Array.Empty<ShaderDefine>());
+    public static ShaderVariantDefineSet Empty { get; } = new(Array.Empty<ShaderDefine>());
 
-    public ShaderVariantConfiguration(IEnumerable<ShaderDefine> defines)
+    public ShaderVariantDefineSet(IEnumerable<ShaderDefine> defines)
     {
         ArgumentNullException.ThrowIfNull(defines);
         ShaderDefine[] values = defines.ToArray();

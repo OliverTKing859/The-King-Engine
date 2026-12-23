@@ -5,52 +5,52 @@ namespace TKingEngine.Modules.Shader.Variant;
 /// <summary>Stores immutable copies of variant definitions for hot-reload recomposition.</summary>
 internal sealed class ShaderProgramVariantDefinitionRegistry
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private readonly object _sync = new();
-    private readonly Dictionary<ShaderProgramVariantId, ShaderProgramVariantDefinition> _definitions = new();
-    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantId>> _byArtifact = new();
-    private readonly Dictionary<ShaderProgramId, HashSet<ShaderProgramVariantId>> _byProgram = new();
+    private readonly Dictionary<ShaderProgramVariantDomainId, ShaderProgramVariantArtifactDefinition> _definitions = new();
+    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantDomainId>> _byArtifact = new();
+    private readonly Dictionary<ShaderProgramDomainId, HashSet<ShaderProgramVariantDomainId>> _byProgram = new();
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // VARIANT DEFINITION REGISTRY
-    // ════════════════════════════════════════════════════════════════════════════════
-    public void Register(ShaderProgramVariantDefinition definition)
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    public void Register(ShaderProgramVariantArtifactDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        var copy = new ShaderProgramVariantDefinition(definition.Id, definition.Program, definition.Assignments, definition.Label);
+        var copy = new ShaderProgramVariantArtifactDefinition(definition.Id, definition.Program, definition.Assignments, definition.Label);
         lock (_sync)
         {
             RemoveIndexes(copy.Id);
             _definitions[copy.Id] = copy;
-            if (!_byProgram.TryGetValue(copy.Program, out HashSet<ShaderProgramVariantId>? programs))
+            if (!_byProgram.TryGetValue(copy.Program, out HashSet<ShaderProgramVariantDomainId>? programs))
                 _byProgram[copy.Program] = programs = new();
             programs.Add(copy.Id);
             foreach (ShaderArtifactId artifact in copy.Assignments.Select(static value => value.Artifact).Where(static value => value.IsValid))
             {
-                if (!_byArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantId>? ids))
+                if (!_byArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantDomainId>? ids))
                     _byArtifact[artifact] = ids = new();
                 ids.Add(copy.Id);
             }
         }
     }
 
-    public IReadOnlyList<ShaderProgramVariantDefinition> FindByArtifact(ShaderArtifactId artifact)
+    public IReadOnlyList<ShaderProgramVariantArtifactDefinition> FindByArtifact(ShaderArtifactId artifact)
     {
         lock (_sync)
-            return _byArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantId>? ids)
-                ? ids.Select(id => _definitions[id]).ToArray() : Array.Empty<ShaderProgramVariantDefinition>();
+            return _byArtifact.TryGetValue(artifact, out HashSet<ShaderProgramVariantDomainId>? ids)
+                ? ids.Select(id => _definitions[id]).ToArray() : Array.Empty<ShaderProgramVariantArtifactDefinition>();
     }
 
-    public IReadOnlyList<ShaderProgramVariantDefinition> FindByProgram(ShaderProgramId program)
+    public IReadOnlyList<ShaderProgramVariantArtifactDefinition> FindByProgram(ShaderProgramDomainId program)
     {
         lock (_sync)
-            return _byProgram.TryGetValue(program, out HashSet<ShaderProgramVariantId>? ids)
-                ? ids.Select(id => _definitions[id]).ToArray() : Array.Empty<ShaderProgramVariantDefinition>();
+            return _byProgram.TryGetValue(program, out HashSet<ShaderProgramVariantDomainId>? ids)
+                ? ids.Select(id => _definitions[id]).ToArray() : Array.Empty<ShaderProgramVariantArtifactDefinition>();
     }
 
-    public bool Remove(ShaderProgramVariantId id)
+    public bool Remove(ShaderProgramVariantDomainId id)
     {
         lock (_sync)
         {
@@ -60,14 +60,14 @@ internal sealed class ShaderProgramVariantDefinitionRegistry
         }
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // HELPER METHODS
-    // ════════════════════════════════════════════════════════════════════════════════
-    private void RemoveIndexes(ShaderProgramVariantId id)
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    private void RemoveIndexes(ShaderProgramVariantDomainId id)
     {
-        foreach (HashSet<ShaderProgramVariantId> ids in _byArtifact.Values) ids.Remove(id);
-        foreach (HashSet<ShaderProgramVariantId> ids in _byProgram.Values) ids.Remove(id);
+        foreach (HashSet<ShaderProgramVariantDomainId> ids in _byArtifact.Values) ids.Remove(id);
+        foreach (HashSet<ShaderProgramVariantDomainId> ids in _byProgram.Values) ids.Remove(id);
         foreach (ShaderArtifactId key in _byArtifact.Where(static pair => pair.Value.Count == 0).Select(static pair => pair.Key).ToArray()) _byArtifact.Remove(key);
-        foreach (ShaderProgramId key in _byProgram.Where(static pair => pair.Value.Count == 0).Select(static pair => pair.Key).ToArray()) _byProgram.Remove(key);
+        foreach (ShaderProgramDomainId key in _byProgram.Where(static pair => pair.Value.Count == 0).Select(static pair => pair.Key).ToArray()) _byProgram.Remove(key);
     }
 }

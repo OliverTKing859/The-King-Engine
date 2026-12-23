@@ -86,8 +86,8 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             if (!assessment.IsSupported)
             {
                 return ShaderCompilationResult.Unsupported(
-                    assessment.Issues.Select(static issue => new ShaderDiagnostic(
-                        ShaderDiagnosticSeverity.Error,
+                    assessment.Issues.Select(static issue => new ShaderCompilationDiagnostic(
+                        ShaderCompilationDiagnosticSeverity.Error,
                         issue.Message,
                         Code: issue.Kind.ToString(),
                         Context: issue.Capability,
@@ -189,8 +189,8 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             return ShaderCompilationResult.Failure(
                 new[]
                 {
-                    new ShaderDiagnostic(
-                        ShaderDiagnosticSeverity.Error,
+                    new ShaderCompilationDiagnostic(
+                        ShaderCompilationDiagnosticSeverity.Error,
                         exception.Message,
                         Code: exception.GetType().Name,
                         Context: "Shaderc")
@@ -205,8 +205,8 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
         => ShaderCompilationResult.Failure(
             new[]
             {
-                new ShaderDiagnostic(
-                    ShaderDiagnosticSeverity.Error,
+                new ShaderCompilationDiagnostic(
+                    ShaderCompilationDiagnosticSeverity.Error,
                     $"Shader compilation failed for '{request.SourceUnit?.SourceAsset.Value ?? request.Source.Value}'. {message}",
                     SourceName: request.SourceUnit?.SourceAsset.Value,
                     Code: code,

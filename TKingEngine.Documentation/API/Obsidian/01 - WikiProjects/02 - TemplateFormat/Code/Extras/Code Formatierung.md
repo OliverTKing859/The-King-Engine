@@ -245,7 +245,7 @@ Der Constructor ist dafür verantwortlich, benötigte Abhängigkeiten entgegenzu
     
 - Wenn es weniger als zwei Zuweisungen gibt, **SOLL** nicht vertikal ausgerichtet werden.
     
-- Zusammengehörige Zuweisungen **MÜSSEN** vertikal ausgerichtet werden; das `=` bildet eine gemeinsame Spalte.
+- Zusammengehörige Zuweisungen **MÜSSEN** vertikal ausgerichtet werden; das `=` bildet eine gemeinsame Spalte. Auch der erste Binäroperator der rechten Seite (z. B. `??`) bildet innerhalb desselben Blocks eine gemeinsame Spalte.
     
 - Nicht zusammengehörige Initialisierungen **MÜSSEN** durch eine Leerzeile voneinander getrennt werden.
     
@@ -308,15 +308,21 @@ Dabei beschreibt die Abschnittsüberschrift nicht allgemein die Kategorie `METHO
     
 - Wird die Parameterliste untereinander geschrieben, **MÜSSEN** die Parameternamen vertikal ausgerichtet werden.
     
-- Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen (ausgerichtet mit dem ersten Parameter).
+- Die schließende Klammer einer mehrzeiligen Methodendefinition **MUSS** in einer eigenen Zeile stehen: eine Zeile unter dem letzten Parameter, entweder **mit dem ersten Parameter ausgerichtet** oder **vier Spaces nach links** eingerückt.
     
-- Läuft ein Aufruf oder eine Anweisung über mehrere Zeilen, **MUSS** die schließende Klammer ebenfalls in einer eigenen Zeile stehen: eine Zeile unter dem letzten Argument, ausgerichtet mit der ersten Zeile der Anweisung. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
+- Läuft ein Aufruf oder eine Anweisung über mehrere Zeilen, **MUSS** die schließende Klammer ebenfalls in einer eigenen Zeile stehen: eine Zeile unter dem letzten Argument, entweder **mit dem ersten Argument ausgerichtet** oder **vier Spaces nach links** eingerückt. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
     
 - Innerhalb eines Methodenrumpfes **MUSS** eine einzelne Leerzeile logische Arbeitsschritte trennen (z. B. Guard-Clause, Berechnung, `return`, `try`- und `catch`-Blöcke).
     
-- Mehrzeilige Aufrufe mit mehreren logischen Argumentgruppen **MÜSSEN** durch eine Leerzeile getrennt werden (z. B. Nutzdaten, danach der abschließende Bezeichner wie `request.Id`).
+- Nach einer Guard-Clause (`if` mit `return`/`throw`) **MUSS** eine Leerzeile vor der nächsten Anweisung stehen.
+    
+- Zwischen `if`- und `else`-Blöcken sowie zwischen `try`-, `catch`- und `finally`-Blöcken **MUSS** eine Leerzeile stehen.
+    
+- Mehrzeilige Aufrufe: Ein Argument, das mit einer schließenden Klammer (`)`, `}`, `]`) endet, **MUSS** durch eine Leerzeile vom nächsten Argument getrennt werden (z. B. Nutzdaten, danach der abschließende Bezeichner wie `request.Id`).
     
 - Mehrere aufeinanderfolgende Leerzeilen **DÜRFEN NICHT** verwendet werden.
+    
+- Expression-Body-Methoden mit `=>` werden nur innerhalb einer zusammenhängenden Methodengruppe vertikal ausgerichtet. Eine globale Ausrichtung über voneinander unabhängige Methoden ist **NICHT** zulässig. Diese Regel ist rein dokumentarisch erzwungen, da sie eine negative Bedingung (Unterlassen falscher Ausrichtung) ist und nicht reliably als Einzel-Diagnose prüfbar.
     
 
 ### 🧩 Referenz
@@ -339,7 +345,7 @@ class ABC
         MNO,
         DFG,
         HIJ
-        )
+    )
     {
         HelperMethodeExampleABC();
     }
@@ -405,15 +411,21 @@ Dadurch stehen die wichtigen Funktionen einer Klasse immer im sichtbaren Hauptbe
 
 ## 🔒 Harte Regeln — maschinelle Prüfung (Roslyn)
 
-Die folgenden Regeln sind keine bloßen Empfehlungstexte. Sie werden von der **TKingEngine.Keeper**-Analyse-Sammlung (`CodeArchitectureAnalyzer`) erkannt und im Editor als **Info-Markierung (grüne Wellenlinie)** angezeigt. Der Build wird dadurch **nicht** blockiert; die Verstöße werden aber als harte Regel in der Engine anerkannt.
+Die folgenden Regeln sind keine bloßen Empfehlungstexte. Sie werden von der **TKingEngine.Keeper**-Analyse-Sammlung (`CodeArchitectureAnalyzer`) erkannt und als **Warnung (Warning)** im Error List und im Editor angezeigt. Die Verstöße werden damit als harte Regel in der Engine anerkannt.
 
 | Regel-ID | Harte Regel |
 |---|---|
 | TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods |
-| TKE031 | Die schließende Klammer einer mehrzeiligen Parameter- oder Argumentliste steht in einer eigenen Zeile; in Methodendefinitionen ausgerichtet mit dem ersten Parameter |
+| TKE031 | Die schließende Klammer einer mehrzeiligen Parameter- oder Argumentliste steht in einer eigenen Zeile, ausgerichtet mit dem ersten Parameter/Argument oder vier Spaces nach links |
 | TKE032 | Mehrzeilige Parameterlisten: Parameternamen sind vertikal ausgerichtet |
 | TKE033 | Aufeinanderfolgende Felder desselben Deklarationsblocks sind vertikal ausgerichtet |
-| TKE034 | Aufeinanderfolgende Constructor-Zuweisungen sind vertikal ausgerichtet (`=` in einer gemeinsamen Spalte) |
+| TKE034 | Aufeinanderfolgende Constructor-Zuweisungen sind vertikal ausgerichtet (`=` und der erste Binäroperator wie `??` in gemeinsamen Spalten) |
 | TKE035 | Mehrere aufeinanderfolgende Leerzeilen sind nicht erlaubt |
+| TKE036 | Nach einer Guard-Clause (`if` mit `return`/`throw`) folgt eine Leerzeile vor der nächsten Anweisung |
+| TKE037 | Zwischen `if`/`else`-Blöcken sowie `try`-/`catch`-/`finally`-Blöcken steht eine Leerzeile |
+| TKE038 | Ein Argument mit schließender Klammer (`)`, `}`, `]`) wird durch eine Leerzeile vom nächsten Argument getrennt |
+| TKE039 | Exceptions mit String-Argument werden mehrzeilig formatiert |
 
-Regeln, die eine semantische Einschätzung erfordern (Leerzeile zwischen logischen Arbeitsschritten, Argumenttrennung in Aufrufen), werden weiterhin nur durch diese Dokumentation erzwungen.
+Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt (Spec 2.2 „Group Spacing") — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die drei wichtigsten Sonderfälle sind jedoch bereits maschinell geprüft: TKE036 (Guard-Clause-Trennung), TKE037 (`if`/`else`- und `try`/`catch`-/`finally`-Gruppierung) und TKE038 (Argumenttrennung nach schließenden Klammern).
+
+Die vertikale Ausrichtung von **Properties** (Spec 2.1) bleibt bewusst dokumentarisch: zusammengehörige Properties haben oft unterschiedlich lange Typen und verschiedene Formen (Expression-Body vs. Auto-Property), ein gruppenbezogener Spaltenvergleich würde bei gemischten Deklarationsblöcken falsche Marker erzeugen. Felder, Parameter und Zuweisungen werden dagegen maschinell geprüft (TKE032–TKE034).

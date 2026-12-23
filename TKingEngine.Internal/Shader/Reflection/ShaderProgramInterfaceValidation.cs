@@ -23,7 +23,7 @@ public sealed record ShaderProgramInterfaceDiagnostic(
 public sealed class ShaderProgramInterfaceValidationResult
 {
     public ShaderProgramInterfaceValidationResult(
-        ShaderProgramId program,
+        ShaderProgramDomainId program,
         string compositionFingerprint,
         ShaderProgramInterfaceValidationStatus status,
         IEnumerable<ShaderArtifactId> artifacts,
@@ -36,7 +36,7 @@ public sealed class ShaderProgramInterfaceValidationResult
         Diagnostics = diagnostics.ToArray();
     }
 
-    public ShaderProgramId Program { get; }
+    public ShaderProgramDomainId Program { get; }
     public string CompositionFingerprint { get; }
     public ShaderProgramInterfaceValidationStatus Status { get; }
     public IReadOnlyList<ShaderArtifactId> Artifacts { get; }

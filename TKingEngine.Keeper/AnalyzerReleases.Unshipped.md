@@ -24,3 +24,7 @@ https://github.com/dotnet/roslyn
 ## TKE033 - 📏 Field Alignment
 ## TKE034 - ➡️ Constructor Assignment Alignment
 ## TKE035 - ␣ Consecutive Blank Lines
+## TKE036 - 🛡️ Guard Clause Separation
+## TKE037 - 🧩 Grouping Separation
+## TKE038 - 📦 Argument Group Separation
+## TKE039 - ⚠️ Exception Formatting

@@ -55,9 +55,9 @@ public sealed class ShaderArtifactManagementTests
         var input = CreateInput("game://shader.vert", "request:failed");
         var registry = new ShaderRegistry(new ShaderManager());
         var manager = new ShaderArtifactManager(registry);
-        ShaderDiagnostic[] diagnostics =
+        ShaderCompilationDiagnostic[] diagnostics =
         {
-            new(ShaderDiagnosticSeverity.Error, "failed", Origin: ShaderDiagnosticOrigin.Compiler)
+            new(ShaderCompilationDiagnosticSeverity.Error, "failed", Origin: ShaderDiagnosticOrigin.Compiler)
         };
         ShaderCompilationResult failed = ShaderCompilationResult.Failure(diagnostics, input.Request.Id);
 

@@ -17,10 +17,10 @@ public sealed class ShaderDefinitionRecompositionTests
     public void ProgramDefinitionRegistry_ReplacesDefinitionAndMaintainsReverseLookup()
     {
         var registry = new ShaderProgramDefinitionRegistry();
-        var first = new GraphicsShaderProgramDefinition(
-            new ShaderProgramId("program:one"),
+        var first = new GraphicsShaderProgramArtifactDefinition(
+            new ShaderProgramDomainId("program:one"),
             new[] { new ShaderProgramArtifactReference(ShaderStage.Vertex, new ShaderArtifactId("artifact:one")) });
-        var second = new GraphicsShaderProgramDefinition(
+        var second = new GraphicsShaderProgramArtifactDefinition(
             first.Id,
             new[] { new ShaderProgramArtifactReference(ShaderStage.Vertex, new ShaderArtifactId("artifact:two")) });
 
@@ -43,22 +43,22 @@ public sealed class ShaderDefinitionRecompositionTests
         var state = new ShaderRuntimeStateStore();
         var definitions = new ShaderProgramDefinitionRegistry();
         var composer = new ShaderProgramComposer(artifacts, new ShaderProgramRegistry(), runtimeState: state, definitions: definitions);
-        var oldDefinition = new GraphicsShaderProgramDefinition(new ShaderProgramId("program:reload"), new[]
+        var oldDefinition = new GraphicsShaderProgramArtifactDefinition(new ShaderProgramDomainId("program:reload"), new[]
         {
             new ShaderProgramArtifactReference(ShaderStage.Vertex, new ShaderArtifactId("vertex:old")),
             new ShaderProgramArtifactReference(ShaderStage.Fragment, new ShaderArtifactId("fragment:old"))
         });
         Assert.True(composer.Compose(oldDefinition).Succeeded);
 
-        var newDefinition = new GraphicsShaderProgramDefinition(oldDefinition.Id, new[]
+        var newDefinition = new GraphicsShaderProgramArtifactDefinition(oldDefinition.Id, new[]
         {
             new ShaderProgramArtifactReference(ShaderStage.Vertex, new ShaderArtifactId("vertex:new")),
             new ShaderProgramArtifactReference(ShaderStage.Fragment, new ShaderArtifactId("fragment:new"))
         });
         Assert.True(composer.ComposeCandidate(newDefinition, 7).Succeeded);
-        Assert.True(state.TryGetActiveProgram(oldDefinition.Id, out IShaderProgram activeBefore, out _));
+        Assert.True(state.TryGetActiveProgram(oldDefinition.Id, out IComposedShaderProgram activeBefore, out _));
         Assert.True(state.TryActivateProgramCandidate(oldDefinition.Id, 7));
-        Assert.True(state.TryGetActiveProgram(oldDefinition.Id, out IShaderProgram activeAfter, out long generation));
+        Assert.True(state.TryGetActiveProgram(oldDefinition.Id, out IComposedShaderProgram activeAfter, out long generation));
         Assert.Equal(7, generation);
         Assert.NotEqual(activeBefore.CompositionFingerprint, activeAfter.CompositionFingerprint);
     }
@@ -67,9 +67,9 @@ public sealed class ShaderDefinitionRecompositionTests
     public void VariantDefinitionRegistry_ResolvesByProgramAndArtifact()
     {
         var registry = new ShaderProgramVariantDefinitionRegistry();
-        var definition = new ShaderProgramVariantDefinition(
-            new ShaderProgramVariantId("program-variant:one"),
-            new ShaderProgramId("program:one"),
+        var definition = new ShaderProgramVariantArtifactDefinition(
+            new ShaderProgramVariantDomainId("program-variant:one"),
+            new ShaderProgramDomainId("program:one"),
             new[]
             {
                 new ShaderProgramVariantAssignment(
@@ -90,8 +90,8 @@ public sealed class ShaderDefinitionRecompositionTests
     public void RuntimeGenerationCommit_IsAtomicAcrossArtifactProgramAndVariant()
     {
         using var state = new ShaderRuntimeStateStore();
-        var programId = new ShaderProgramId("program:transaction");
-        var variantId = new ShaderProgramVariantId("program:transaction:variant");
+        var programId = new ShaderProgramDomainId("program:transaction");
+        var variantId = new ShaderProgramVariantDomainId("program:transaction:variant");
         var artifact = new ShaderArtifactId("artifact:transaction");
         var program = new GraphicsShaderProgram(programId, "transaction", "fingerprint:new",
             new Dictionary<ShaderStage, ShaderArtifactId> { [ShaderStage.Vertex] = artifact, [ShaderStage.Fragment] = artifact });

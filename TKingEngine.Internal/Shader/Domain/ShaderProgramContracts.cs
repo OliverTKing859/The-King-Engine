@@ -10,18 +10,26 @@ public readonly record struct ShaderProgramArtifactReference(
     public bool IsValid => Enum.IsDefined(Stage) && Artifact.IsValid;
 }
 
+/// <summary>
+///     Engine-internal definition of a shader program over compiled artifact references.
+/// </summary>
+/// <remarks>
+///     Input of the program composition phase. Unlike the public API program definitions,
+///     which carry stage source descriptions, these definitions reference resolved artifacts.
+/// </remarks>
 public interface IShaderProgramDefinition
 {
-    ShaderProgramId Id { get; }
-    ShaderProgramKind Kind { get; }
+    ShaderProgramDomainId Id { get; }
+    ShaderProgramExecutionKind Kind { get; }
     string? Label { get; }
     IReadOnlyList<ShaderProgramArtifactReference> Artifacts { get; }
 }
 
-public sealed class GraphicsShaderProgramDefinition : IShaderProgramDefinition
+/// <summary>Graphics-kind engine-internal program definition over artifact references.</summary>
+public sealed class GraphicsShaderProgramArtifactDefinition : IShaderProgramDefinition
 {
-    public GraphicsShaderProgramDefinition(
-        ShaderProgramId id,
+    public GraphicsShaderProgramArtifactDefinition(
+        ShaderProgramDomainId id,
         IEnumerable<ShaderProgramArtifactReference> artifacts,
         string? label = null)
     {
@@ -30,21 +38,22 @@ public sealed class GraphicsShaderProgramDefinition : IShaderProgramDefinition
         ArgumentNullException.ThrowIfNull(artifacts);
 
         Id = id;
-        Kind = ShaderProgramKind.Graphics;
+        Kind = ShaderProgramExecutionKind.Graphics;
         Label = string.IsNullOrWhiteSpace(label) ? null : label;
         Artifacts = new ReadOnlyCollection<ShaderProgramArtifactReference>(artifacts.ToArray());
     }
 
-    public ShaderProgramId Id { get; }
-    public ShaderProgramKind Kind { get; }
+    public ShaderProgramDomainId Id { get; }
+    public ShaderProgramExecutionKind Kind { get; }
     public string? Label { get; }
     public IReadOnlyList<ShaderProgramArtifactReference> Artifacts { get; }
 }
 
-public sealed class ComputeShaderProgramDefinition : IShaderProgramDefinition
+/// <summary>Compute-kind engine-internal program definition over artifact references.</summary>
+public sealed class ComputeShaderProgramArtifactDefinition : IShaderProgramDefinition
 {
-    public ComputeShaderProgramDefinition(
-        ShaderProgramId id,
+    public ComputeShaderProgramArtifactDefinition(
+        ShaderProgramDomainId id,
         IEnumerable<ShaderProgramArtifactReference> artifacts,
         string? label = null)
     {
@@ -53,13 +62,13 @@ public sealed class ComputeShaderProgramDefinition : IShaderProgramDefinition
         ArgumentNullException.ThrowIfNull(artifacts);
 
         Id = id;
-        Kind = ShaderProgramKind.Compute;
+        Kind = ShaderProgramExecutionKind.Compute;
         Label = string.IsNullOrWhiteSpace(label) ? null : label;
         Artifacts = new ReadOnlyCollection<ShaderProgramArtifactReference>(artifacts.ToArray());
     }
 
-    public ShaderProgramId Id { get; }
-    public ShaderProgramKind Kind { get; }
+    public ShaderProgramDomainId Id { get; }
+    public ShaderProgramExecutionKind Kind { get; }
     public string? Label { get; }
     public IReadOnlyList<ShaderProgramArtifactReference> Artifacts { get; }
 }
@@ -81,7 +90,7 @@ public sealed class ShaderProgramCompositionResult
 {
     private ShaderProgramCompositionResult(
         bool succeeded,
-        IShaderProgram? program,
+        IComposedShaderProgram? program,
         IEnumerable<ShaderProgramDiagnostic> diagnostics)
     {
         Succeeded = succeeded;
@@ -90,10 +99,10 @@ public sealed class ShaderProgramCompositionResult
     }
 
     public bool Succeeded { get; }
-    public IShaderProgram? Program { get; }
+    public IComposedShaderProgram? Program { get; }
     public IReadOnlyList<ShaderProgramDiagnostic> Diagnostics { get; }
 
-    public static ShaderProgramCompositionResult Success(IShaderProgram program)
+    public static ShaderProgramCompositionResult Success(IComposedShaderProgram program)
         => new(true, program, Array.Empty<ShaderProgramDiagnostic>());
 
     public static ShaderProgramCompositionResult Failure(

@@ -1,0 +1,709 @@
+using System.Collections.Immutable;
+
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.Diagnostics;
+using Microsoft.CodeAnalysis.Text;
+
+using TKingEngine.Keeper;
+
+using Xunit;
+
+namespace TKingEngine.Tests.Architecture;
+
+/// <summary>
+///     Tests for the automated formatting fixes (TKE030–TKE044). Every fix is verified
+///     with intentionally misformatted code, and every fixed result must be stable:
+///     Format(Code) == Format(Format(Code)).
+/// </summary>
+public sealed class TkeFormattingFixerTests
+{
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE030 — MEMBER ORDER
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerReordersMembersIntoHierarchy()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Validate();
+                }
+
+                private readonly int _value;
+
+                private void Validate()
+                {
+                }
+
+                public int Value { get; }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.MemberOrderRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ The field stands before the property, helpers stand last.
+        int fieldIndex = fixedSource.IndexOf("_value", StringComparison.Ordinal);
+        int propertyIndex = fixedSource.IndexOf("Value { get; }", StringComparison.Ordinal);
+        int helperIndex = fixedSource.IndexOf("private void Validate", StringComparison.Ordinal);
+
+        Assert.True(fieldIndex < propertyIndex);
+        Assert.True(propertyIndex < helperIndex);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE031 — CLOSING PARENTHESIS
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerMovesAttachedClosingParenthesisToOwnLine()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                private void Calculate(
+                    int first,
+                    int second)
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ClosingParenthesisRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ The closing parenthesis stands at the structural column of the declaration.
+        Assert.Contains("\n    )\n", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE032 — PARAMETER ALIGNMENT
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerAlignsParameters()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                private void Calculate(
+                    int first,
+                    ILogger second
+                    )
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ParameterAlignmentRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ "ILogger" is the longest type; both parameter names share one column.
+        Assert.Contains("ILogger second", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("int     first", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE033 — FIELD ALIGNMENT
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerAlignsFields()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly ILogger logger;
+                private readonly string context;
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.FieldAlignmentRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ Types share one column, identifiers share one column.
+        Assert.Contains("private readonly ILogger logger;", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("private readonly string  context;", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE034 — ASSIGNMENT ALIGNMENT
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerAlignsConstructorAssignments()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public Sample(ILogger logger, string context)
+                {
+                    _logger = logger;
+                    _context = context;
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.AssignmentAlignmentRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("_logger  = logger;", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("_context = context;", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE035 — CONSECUTIVE BLANK LINES
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerCollapsesConsecutiveBlankLines()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    int a = 1;
+
+
+                    int b = 2;
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.BlankLineRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.DoesNotContain("\n\n\n", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE036 / TKE040 — BLANK LINE INSERTION
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerInsertsBlankLineBeforeReturn()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public int DoWork()
+                {
+                    ProcessRequest();
+                    return 1;
+                }
+
+                private void ProcessRequest()
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ReturnSpacingRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("ProcessRequest();\n\n        return 1;", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerInsertsBlankLineAfterGuardClause()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork(bool flag)
+                {
+                    if (flag)
+                        return;
+                    int b = 2;
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.GuardClauseSeparationRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE038 — ARGUMENT LIST INTEGRITY
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerRemovesBlankLineInsideArgumentList()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                private void Calculate(int[] values, int extra)
+                {
+                }
+
+                public void DoWork()
+                {
+                    Calculate(
+                        new int[] { 1 },
+
+                        2
+                    );
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ The arguments now stand directly under each other.
+        Assert.Contains("new int[] { 1 },\n                        2", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE039 — EXCEPTION FORMATTING
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerSplitsSingleLineException()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    throw new System.InvalidOperationException("The operation failed.");
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ExceptionFormattingRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ Argument indented one level below the throw, parenthesis at the throw column.
+        Assert.Contains("throw new System.InvalidOperationException(\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("            \"The operation failed.\"\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("        );\n", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE041 — MULTILINE THRESHOLD
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerSplitsThreeArgumentInvocation()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Debug.Log(1, 2, 3);
+                }
+            }
+
+            internal sealed class Debug
+            {
+                public static void Log(int a, int b, int c)
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.MultilineThresholdRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("Debug.Log(\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("    1,\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("    2,\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("    3\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("        );\n", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerKeepsTwoArgumentInvocationSingleLine()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Register(new Sample());
+                }
+
+                private void Register(Sample value)
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        // ═══ Spec 2.10: a short two-argument call must not be split artificially.
+        Assert.Contains("Register(new Sample());", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerSplitsThreeParameterDeclaration()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void Configure(int first, string second, int third)
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.MultilineThresholdRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("public void Configure(\n", fixedSource, StringComparison.Ordinal);
+
+        // ═══ Parameters stand one per line and are vertically aligned (TKE032).
+        Assert.Contains("    int    first,\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("    string second,\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("    int    third\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("    )\n", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE042 — COMMA SPACING
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerNormalizesCommaSpacing()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Calculate(1,2);
+                    Calculate(3 , 4);
+                    Calculate(5,  6);
+                }
+
+                private void Calculate(int a, int b)
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.CommaSpacingRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("Calculate(1, 2);", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("Calculate(3, 4);", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("Calculate(5, 6);", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE043 — SENTENCE SPACING
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerInsertsSpaceAfterSentencePeriod()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                // The operation failed.Next step follows.
+                public void DoWork()
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.SentenceSpacingRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("The operation failed. Next step follows.", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE044 — STATEMENT INDENTATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerReindentsBrokenStatement()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork(bool flag)
+                {
+            int a = 1;
+
+                    if (flag)
+                        return;
+
+                    int b = 2;
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.IndentationRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("\n        int a = 1;", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // COMBINED REAL-WORLD SHAPES
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerHandlesNestedControlFlowFromSpec()
+    {
+        // ═══ The spec 2.8 example: nested if/else with multi-line Add(...) calls.
+        const string source = """
+            internal sealed class Sample
+            {
+                public void Validate(Request request, List<Diagnostic> diagnostics)
+                {
+                    if (!request.Id.IsValid)
+                        Add(diagnostics, "InvalidRequestIdentity", "The compilation request identity is invalid.");
+
+                    if (request.SourceUnit is null)
+                    {
+                        Add(diagnostics, "MissingProcessedSource", "A processed source unit is required.");
+                    }
+                    else
+                    {
+                        if (!request.SourceUnit.Id.IsValid || request.SourceUnit.Id != request.Source)
+                            Add(diagnostics, "InvalidSourceIdentity", "The request source identity does not match.");
+                    }
+                }
+
+                private void Add(List<Diagnostic> diagnostics, string id, string message)
+                {
+                }
+            }
+
+            internal sealed class Request
+            {
+                public Id Id { get; } = new();
+
+                public Id Source { get; } = new();
+
+                public SourceUnit? SourceUnit { get; }
+            }
+
+            internal sealed class Id
+            {
+                public bool IsValid => true;
+
+                public static bool operator ==(Id left, Id right) => true;
+
+                public static bool operator !=(Id left, Id right) => false;
+            }
+
+            internal sealed class SourceUnit
+            {
+                public Id Id { get; } = new();
+            }
+
+            internal sealed class Diagnostic
+            {
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        // ═══ No formatting rule may remain violated after the fixes stabilize.
+        ImmutableArray<string> remaining = await AnalyzeIdsAsync(fixedSource);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.MultilineThresholdRuleId, remaining);
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ClosingParenthesisRuleId, remaining);
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId, remaining);
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.IndentationRuleId, remaining);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IDEMPOTENCE — Format(Code) == Format(Format(Code))
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixedResultIsStableUnderSecondPass()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public int DoWork(bool flag)
+                {
+                    ProcessRequest();
+                    if (flag)
+                        return 1;
+                    return 2;
+                }
+
+                private void ProcessRequest()
+                {
+                }
+            }
+            """;
+
+        string once = await FixUntilStableAsync(source);
+        string twice = await FixUntilStableAsync(once);
+
+        Assert.Equal(once, twice);
+        Assert.Empty(await AnalyzeIdsAsync(once));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPERS
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    ///     Applies the analyzer and the matching fixes until no diagnostic remains.
+    ///     Mirrors the fix mapping of CodeArchitectureCodeFixer.
+    /// </summary>
+    private static async Task<string> FixUntilStableAsync(string source)
+    {
+        for (int pass = 0; pass < 50; pass++)
+        {
+            CSharpCompilation compilation = CreateCompilation(source);
+            CodeArchitectureAnalyzer analyzer = new();
+
+            ImmutableArray<Diagnostic> diagnostics = await compilation
+                .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
+                .GetAnalyzerDiagnosticsAsync();
+
+            if (diagnostics.Length == 0)
+                break;
+
+            SyntaxTree tree = compilation.SyntaxTrees[0];
+            SyntaxNode root = tree.GetRoot();
+
+            // ═══ Deterministic order: by span, then by rule id.
+            Diagnostic diagnostic = diagnostics
+                .OrderBy(d => d.Location.SourceSpan.Start)
+                .ThenBy(d => d.Id, StringComparer.Ordinal)
+                .First();
+
+            SyntaxNode? newRoot = ApplyFix(root, diagnostic);
+
+            Assert.NotNull(newRoot);
+            Assert.NotSame(root, newRoot);
+
+            source = newRoot.ToFullString();
+        }
+
+        return source;
+    }
+
+    private static SyntaxNode? ApplyFix(SyntaxNode root, Diagnostic diagnostic)
+    {
+        TextSpan span = diagnostic.Location.SourceSpan;
+
+        return diagnostic.Id switch
+        {
+            CodeArchitectureAnalyzer.MemberOrderRuleId =>
+                TkeFormattingFixer.FixMemberOrder(root.FindNode(span)),
+
+            CodeArchitectureAnalyzer.ClosingParenthesisRuleId =>
+                TkeFormattingFixer.FixClosingParenthesis(root, span),
+
+            CodeArchitectureAnalyzer.ParameterAlignmentRuleId =>
+                TkeFormattingFixer.FixParameterAlignment(root, span),
+
+            CodeArchitectureAnalyzer.FieldAlignmentRuleId =>
+                TkeFormattingFixer.FixFieldAlignment(root, span),
+
+            CodeArchitectureAnalyzer.AssignmentAlignmentRuleId =>
+                TkeFormattingFixer.FixAssignmentAlignment(root, span),
+
+            CodeArchitectureAnalyzer.BlankLineRuleId =>
+                TkeFormattingFixer.FixCollapseBlankLines(root, span),
+
+            CodeArchitectureAnalyzer.GuardClauseSeparationRuleId or
+            CodeArchitectureAnalyzer.GroupingSeparationRuleId or
+            CodeArchitectureAnalyzer.ReturnSpacingRuleId =>
+                TkeFormattingFixer.FixBlankLineBefore(root, span),
+
+            CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId =>
+                TkeFormattingFixer.FixArgumentListBlanks(root, span),
+
+            CodeArchitectureAnalyzer.ExceptionFormattingRuleId =>
+                TkeFormattingFixer.FixExceptionMultiLine(root, span),
+
+            CodeArchitectureAnalyzer.MultilineThresholdRuleId =>
+                TkeFormattingFixer.FixMultilineThreshold(root, span),
+
+            CodeArchitectureAnalyzer.CommaSpacingRuleId =>
+                TkeFormattingFixer.FixCommaSpacing(root, span),
+
+            CodeArchitectureAnalyzer.SentenceSpacingRuleId =>
+                TkeFormattingFixer.FixCommentSpacing(root, span),
+
+            CodeArchitectureAnalyzer.IndentationRuleId =>
+                FixIndentation(root, span),
+
+            _ => null
+        };
+    }
+
+    private static SyntaxNode FixIndentation(SyntaxNode root, TextSpan span)
+    {
+        SyntaxNode node = root.FindNode(span);
+        StatementSyntax? statement = node as StatementSyntax ?? node.FirstAncestorOrSelf<StatementSyntax>();
+
+        if (statement is null)
+            return root;
+
+        int? expected = CodeArchitectureAnalyzer.ComputeExpectedIndentation(statement);
+
+        if (expected is null)
+            return root;
+
+        return TkeFormattingFixer.FixIndentation(root, span, expected.Value);
+    }
+
+    private static async Task<ImmutableArray<string>> AnalyzeIdsAsync(string source)
+    {
+        CSharpCompilation compilation = CreateCompilation(source);
+        CodeArchitectureAnalyzer analyzer = new();
+
+        ImmutableArray<Diagnostic> diagnostics = await compilation
+            .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
+            .GetAnalyzerDiagnosticsAsync();
+
+        return [.. diagnostics.Select(d => d.Id).Distinct().OrderBy(id => id, StringComparer.Ordinal)];
+    }
+
+    private static CSharpCompilation CreateCompilation(string source)
+        => CSharpCompilation.Create(
+            "TKingEngine.Tests.FormatFixer",
+            [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))],
+            References(),
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+
+    private static ImmutableArray<MetadataReference> References()
+    {
+        string? trustedAssemblies = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string;
+        IEnumerable<string> platformPaths = trustedAssemblies?.Split(Path.PathSeparator)
+            ?? [typeof(object).Assembly.Location];
+
+        return platformPaths
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(path => MetadataReference.CreateFromFile(path))
+            .ToImmutableArray<MetadataReference>();
+    }
+}

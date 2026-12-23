@@ -7,16 +7,15 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source;
-using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
-using ShaderVariantConfiguration = TKingEngine.Internal.Shader.Domain.ShaderVariantConfiguration;
+using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.Artifacts;
 using TKingEngine.Modules.Shader.Asset;
-using TKingEngine.Modules.Shader.Compilation;
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Modules.Shader.Stage;
+using TKingEngine.Modules.Shader.Compilation.Service;
 
 namespace TKingEngine.Modules.Shader.Loader
 {
@@ -144,7 +143,7 @@ namespace TKingEngine.Modules.Shader.Loader
             string assetPath,
             ShaderStage stage,
             ShaderVariantId variant,
-            ShaderVariantConfiguration configuration)
+            ShaderVariantDefineSet configuration)
             => LoadVariant(
                 assetPath,
                 stage,
@@ -158,7 +157,7 @@ namespace TKingEngine.Modules.Shader.Loader
             ShaderStage stage,
             string entryPoint,
             ShaderVariantId variant,
-            ShaderVariantConfiguration configuration)
+            ShaderVariantDefineSet configuration)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
             ArgumentNullException.ThrowIfNull(configuration);
@@ -278,7 +277,7 @@ namespace TKingEngine.Modules.Shader.Loader
             ShaderStage                 stage,
             string                      entryPoint,
             ShaderVariantId?            variant,
-            ShaderVariantConfiguration? variantConfiguration,
+            ShaderVariantDefineSet?     variantConfiguration,
             ShaderCompilationOptions?   options
             )
         {

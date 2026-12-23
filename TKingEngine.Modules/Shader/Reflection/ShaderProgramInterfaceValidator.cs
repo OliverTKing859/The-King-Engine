@@ -7,20 +7,20 @@ namespace TKingEngine.Modules.Shader.Reflection;
 
 internal interface IShaderProgramInterfaceValidator
 {
-    ShaderProgramInterfaceValidationResult Validate(IShaderProgram program);
+    ShaderProgramInterfaceValidationResult Validate(IComposedShaderProgram program);
 }
 
 internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceValidator
 {
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // FIELDS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private readonly IShaderRegistry _artifacts;
     private readonly IShaderReflectionRegistry _reflections;
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // CONSTRUCTOR
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     public ShaderProgramInterfaceValidator(
         IShaderRegistry artifacts,
         IShaderReflectionRegistry reflections)
@@ -29,10 +29,10 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
         _reflections = reflections ?? throw new ArgumentNullException(nameof(reflections));
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // INTERFACE VALIDATION
-    // ════════════════════════════════════════════════════════════════════════════════
-    public ShaderProgramInterfaceValidationResult Validate(IShaderProgram program)
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    public ShaderProgramInterfaceValidationResult Validate(IComposedShaderProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
         var diagnostics = new List<ShaderProgramInterfaceDiagnostic>();
@@ -71,9 +71,9 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
             reflected[stage] = (artifact, entry);
         }
 
-        if (program.Kind == ShaderProgramKind.Graphics)
+        if (program.Kind == ShaderProgramExecutionKind.Graphics)
             ValidateGraphics(reflected, diagnostics);
-        else if (program.Kind == ShaderProgramKind.Compute)
+        else if (program.Kind == ShaderProgramExecutionKind.Compute)
             ValidateCompute(reflected, diagnostics);
 
         ShaderProgramInterfaceValidationStatus status = diagnostics.Any(static d => d.Severity == ShaderReflectionDiagnosticSeverity.Error)
@@ -88,9 +88,9 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
         );
     }
 
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     // HELPER METHODS
-    // ════════════════════════════════════════════════════════════════════════════════
+    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
     private static void ValidateGraphics(
         IReadOnlyDictionary<ShaderStage, (ShaderArtifact Artifact, ShaderEntryPointReflection Entry)> stages,
         ICollection<ShaderProgramInterfaceDiagnostic> diagnostics)

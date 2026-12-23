@@ -10,7 +10,7 @@ public interface IShaderPipeline
 {
     ShaderPipelineId Id { get; }
 
-    ShaderProgramId Program { get; }
+    ShaderProgramDomainId Program { get; }
 
     string? Label { get; }
 }
@@ -22,14 +22,14 @@ public sealed class ShaderPipeline : IShaderPipeline
     // ════════════════════════════════════════════════════════════════════════════════
     public ShaderPipelineId Id { get; }
 
-    public ShaderProgramId Program { get; }
+    public ShaderProgramDomainId Program { get; }
 
     public string? Label { get; }
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
-    public ShaderPipeline(ShaderPipelineId id, ShaderProgramId program, string? label = null)
+    public ShaderPipeline(ShaderPipelineId id, ShaderProgramDomainId program, string? label = null)
     {
         if (!id.IsValid)
             throw new ArgumentException("The pipeline identity is invalid.", nameof(id));
