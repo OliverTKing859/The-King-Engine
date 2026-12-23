@@ -29,6 +29,16 @@ public static class TkeFormattingFixer
     /// <returns>The rewritten declaration, or the original node when no reordering is possible.</returns>
     public static SyntaxNode FixMemberOrder(SyntaxNode node)
     {
+        // ═══ The diagnostic lands on the offending member; the fix operates on its
+        // ═══ containing type declaration.
+        node = node switch
+        {
+            ClassDeclarationSyntax or StructDeclarationSyntax => node,
+            _ => node.FirstAncestorOrSelf<ClassDeclarationSyntax>()
+                ?? node.FirstAncestorOrSelf<StructDeclarationSyntax>()
+                ?? node
+        };
+
         SyntaxList<MemberDeclarationSyntax> members = node switch
         {
             ClassDeclarationSyntax classDeclaration => classDeclaration.Members,
@@ -153,7 +163,7 @@ public static class TkeFormattingFixer
         if (lastToken.SpanStart != closeParen.SpanStart)
         {
             SyntaxTriviaList preserved = lastToken.TrailingTrivia
-                .Where(trivia => !IsIgnorable(trivia))
+                .Where(trivia => IsLayoutTrivia(trivia))
                 .ToSyntaxTriviaList();
 
             List<SyntaxTrivia> trailing = [.. preserved];
@@ -226,16 +236,23 @@ public static class TkeFormattingFixer
         foreach (ParameterSyntax candidate in list.Parameters)
         {
             SyntaxToken identifier = candidate.Identifier;
-            int prefixEndColumn = GetColumn(text, candidate.Type.GetLastToken().Span.End);
+            SyntaxToken typeLast = candidate.Type.GetLastToken();
+            int prefixEndColumn = GetColumn(text, typeLast.Span.End);
             int gap = targetColumn - prefixEndColumn;
 
             if (gap < 1)
                 continue;
 
+            // ═══ Same-line trivia lives in the previous token's trailing trivia; the
+            // ═══ identifier's own leading trivia must stay empty.
+            if (typeLast.TrailingTrivia.Any(trivia => !IsIgnorable(trivia)))
+                continue;
+
             if (identifier.LeadingTrivia.Any(trivia => !IsIgnorable(trivia)))
                 continue;
 
-            replacements.Add((identifier, identifier.WithLeadingTrivia(Whitespace(gap))));
+            replacements.Add((typeLast, typeLast.WithTrailingTrivia(Whitespace(gap))));
+            replacements.Add((identifier, identifier.WithLeadingTrivia((SyntaxTriviaList)default)));
         }
 
         return ReplaceTokens(root, replacements);
@@ -251,27 +268,32 @@ public static class TkeFormattingFixer
         SyntaxToken identifierToken = root.FindToken(span.Start);
         VariableDeclaratorSyntax declarator = identifierToken.Parent as VariableDeclaratorSyntax;
 
-        if (declarator?.Parent is not FieldDeclarationSyntax field)
+        // ═══ Tree shape: FieldDeclaration → VariableDeclaration → VariableDeclarator.
+        VariableDeclarationSyntax? declaration = declarator?.Parent as VariableDeclarationSyntax;
+
+        if (declaration?.Parent is not FieldDeclarationSyntax field)
             return root;
 
         List<FieldDeclarationSyntax> block = GetFieldBlock(field);
         string text = root.SyntaxTree.ToString();
+        SyntaxTree tree = root.SyntaxTree;
 
         List<(SyntaxToken, SyntaxToken)> replacements = [];
 
         // ═══ Type column: pad the last modifier so all types start in one column.
-        int targetModifierEnd = 0;
+        // ═══ All measurements are columns within the line, never absolute positions.
+        int targetModifierEndColumn = 0;
 
         foreach (FieldDeclarationSyntax candidate in block)
         {
             if (candidate.Modifiers.Count > 0)
-                targetModifierEnd = Math.Max(targetModifierEnd, candidate.Modifiers[^1].Span.End);
+                targetModifierEndColumn = Math.Max(targetModifierEndColumn, GetColumn(text, candidate.Modifiers[^1].Span.End));
         }
 
         // ═══ Per-field modifier padding delta relative to the current spacing.
         Dictionary<FieldDeclarationSyntax, int> modifierDeltas = [];
 
-        if (targetModifierEnd > 0)
+        if (targetModifierEndColumn > 0)
         {
             foreach (FieldDeclarationSyntax candidate in block)
             {
@@ -286,7 +308,8 @@ public static class TkeFormattingFixer
                     continue;
                 }
 
-                int desiredGap = targetModifierEnd - lastModifier.Span.End + 1;
+                int lastModifierEndColumn = GetColumn(text, lastModifier.Span.End);
+                int desiredGap = targetModifierEndColumn + 1 - lastModifierEndColumn;
                 int currentGap = lastModifier.TrailingTrivia.ToString().Length;
 
                 if (desiredGap < 1 || desiredGap == currentGap)
@@ -307,7 +330,7 @@ public static class TkeFormattingFixer
         foreach (FieldDeclarationSyntax candidate in block)
         {
             int fieldPad = modifierDeltas.GetValueOrDefault(candidate);
-            int prefixEndColumn = GetEffectivePrefixEndColumn(text, candidate, fieldPad);
+            int prefixEndColumn = GetEffectivePrefixEndColumn(text, tree, candidate, targetModifierEndColumn, fieldPad);
 
             foreach (VariableDeclaratorSyntax variable in candidate.Declaration.Variables)
             {
@@ -319,15 +342,30 @@ public static class TkeFormattingFixer
         foreach (FieldDeclarationSyntax candidate in block)
         {
             int fieldPad = modifierDeltas.GetValueOrDefault(candidate);
-            int prefixEndColumn = GetEffectivePrefixEndColumn(text, candidate, fieldPad);
+            int prefixEndColumn = GetEffectivePrefixEndColumn(text, tree, candidate, targetModifierEndColumn, fieldPad);
+            SeparatedSyntaxList<VariableDeclaratorSyntax> variables = candidate.Declaration.Variables;
 
-            foreach (VariableDeclaratorSyntax variable in candidate.Declaration.Variables)
+            for (int v = 0; v < variables.Count; v++)
             {
+                VariableDeclaratorSyntax variable = variables[v];
                 SyntaxToken identifier = variable.Identifier;
                 int gap = targetIdentifierColumn - prefixEndColumn;
 
-                if (gap >= 1 && !identifier.LeadingTrivia.Any(trivia => !IsIgnorable(trivia)))
-                    replacements.Add((identifier, identifier.WithLeadingTrivia(Whitespace(gap))));
+                if (gap >= 1)
+                {
+                    // ═══ The spacing lives in the preceding token's trailing trivia
+                    // ═══ (type or separating comma), not in the identifier's leading.
+                    SyntaxToken preceding = v == 0
+                        ? candidate.Declaration.Type.GetLastToken()
+                        : variables.GetSeparator(v - 1);
+
+                    if (!preceding.TrailingTrivia.Any(trivia => !IsIgnorable(trivia))
+                        && !identifier.LeadingTrivia.Any(trivia => !IsIgnorable(trivia)))
+                    {
+                        replacements.Add((preceding, preceding.WithTrailingTrivia(Whitespace(gap))));
+                        replacements.Add((identifier, identifier.WithLeadingTrivia((SyntaxTriviaList)default)));
+                    }
+                }
 
                 prefixEndColumn = GetColumn(text, identifier.Span.End) + fieldPad;
             }
@@ -336,17 +374,23 @@ public static class TkeFormattingFixer
         return ReplaceTokens(root, replacements);
     }
 
-    private static int GetEffectivePrefixEndColumn(string text, FieldDeclarationSyntax field, int fieldPad)
+    private static int GetEffectivePrefixEndColumn(
+        string text,
+        SyntaxTree tree,
+        FieldDeclarationSyntax field,
+        int targetModifierEndColumn,
+        int fieldPad)
     {
         VariableDeclarationSyntax declaration = field.Declaration;
+        FileLinePositionSpan typeSpan = tree.GetLineSpan(declaration.Type.Span);
 
-        if (field.Modifiers.Count > 0 && declaration.Type.GetLastToken().Span.End - declaration.Type.SpanStart == declaration.Type.Span.Length)
+        bool singleLineType = typeSpan.StartLinePosition.Line == typeSpan.EndLinePosition.Line;
+
+        if (field.Modifiers.Count > 0 && singleLineType)
         {
-            // ═══ Type starts after the padded modifier column; width from the original text.
+            // ═══ The type starts one column behind the widest padded modifier.
             int typeWidth = declaration.Type.Span.Length;
-            int modifierEnd = field.Modifiers[^1].Span.End;
-            int desiredTypeStart = modifierEnd + 1;
-            return desiredTypeStart + typeWidth + fieldPad;
+            return targetModifierEndColumn + 1 + typeWidth + fieldPad;
         }
 
         return GetColumn(text, declaration.Type.Span.End) + fieldPad;
@@ -398,17 +442,24 @@ public static class TkeFormattingFixer
         foreach (AssignmentExpressionSyntax candidate in block)
         {
             SyntaxToken equalsToken = candidate.OperatorToken;
-            int prefixEndColumn = GetColumn(text, candidate.Left.GetLastToken().Span.End);
+            SyntaxToken leftLast = candidate.Left.GetLastToken();
+            int prefixEndColumn = GetColumn(text, leftLast.Span.End);
             int gap = targetEqualsColumn - prefixEndColumn;
 
-            if (gap >= 1 && !equalsToken.LeadingTrivia.Any(trivia => !IsIgnorable(trivia)))
-            {
-                SyntaxToken updated = equalsToken
-                    .WithLeadingTrivia(Whitespace(gap))
-                    .WithTrailingTrivia(SyntaxFactory.Space);
+            if (gap < 1)
+                continue;
 
-                replacements.Add((equalsToken, updated));
-            }
+            // ═══ The spacing before "=" lives in the left operand's trailing trivia.
+            if (equalsToken.LeadingTrivia.Any(trivia => !IsIgnorable(trivia)))
+                continue;
+
+            if (leftLast.TrailingTrivia.Any(trivia => !IsIgnorable(trivia)))
+                continue;
+
+            replacements.Add((leftLast, leftLast.WithTrailingTrivia(Whitespace(gap))));
+            replacements.Add((equalsToken, equalsToken
+                .WithLeadingTrivia((SyntaxTriviaList)default)
+                .WithTrailingTrivia(SyntaxFactory.Space)));
         }
 
         // ═══ The first binary operator of the right-hand side shares one column.
@@ -441,11 +492,23 @@ public static class TkeFormattingFixer
                 foreach (BinaryExpressionSyntax binary in binaries)
                 {
                     SyntaxToken binaryOperator = binary.OperatorToken;
-                    int prefixEndColumn = GetColumn(text, binary.Left.Span.End);
+                    SyntaxToken binaryLeftLast = binary.Left.GetLastToken();
+                    int prefixEndColumn = GetColumn(text, binaryLeftLast.Span.End);
                     int gap = targetBinaryColumn - prefixEndColumn;
 
-                    if (gap >= 1 && !binaryOperator.LeadingTrivia.Any(trivia => !IsIgnorable(trivia)))
-                        replacements.Add((binaryOperator, binaryOperator.WithLeadingTrivia(Whitespace(gap))));
+                    if (gap < 1)
+                        continue;
+
+                    // ═══ The spacing before the binary operator lives in the left
+                    // ═══ operand's trailing trivia.
+                    if (binaryOperator.LeadingTrivia.Any(trivia => !IsIgnorable(trivia)))
+                        continue;
+
+                    if (binaryLeftLast.TrailingTrivia.Any(trivia => !IsIgnorable(trivia)))
+                        continue;
+
+                    replacements.Add((binaryLeftLast, binaryLeftLast.WithTrailingTrivia(Whitespace(gap))));
+                    replacements.Add((binaryOperator, binaryOperator.WithLeadingTrivia((SyntaxTriviaList)default)));
                 }
             }
         }
@@ -555,6 +618,17 @@ public static class TkeFormattingFixer
         if (index <= 0)
             return root;
 
+        // ═══ Mirror the analyzer boundary: a blank line directly after an argument
+        // ═══ that ends in a closed block (`)`, `}`, `]`) is intentional and stays.
+        SyntaxToken previousLast = list.Arguments[index - 1].GetLastToken();
+
+        if (previousLast.IsKind(SyntaxKind.CloseParenToken)
+            || previousLast.IsKind(SyntaxKind.CloseBraceToken)
+            || previousLast.IsKind(SyntaxKind.CloseBracketToken))
+        {
+            return root;
+        }
+
         SyntaxToken separator = list.Arguments.GetSeparator(index - 1);
         SyntaxToken argumentFirst = argument.GetFirstToken();
 
@@ -601,7 +675,13 @@ public static class TkeFormattingFixer
     /// </summary>
     public static SyntaxNode FixExceptionMultiLine(SyntaxNode root, TextSpan span)
     {
-        ObjectCreationExpressionSyntax? creation = root.FindNode(span) as ObjectCreationExpressionSyntax;
+        SyntaxNode? found = root.FindNode(span);
+
+        // ═══ An argument wrapper shares the creation's span; unwrap to the expression.
+        if (found is ArgumentSyntax argument)
+            found = argument.Expression;
+
+        ObjectCreationExpressionSyntax? creation = found as ObjectCreationExpressionSyntax;
 
         if (creation?.ArgumentList is null || creation.ArgumentList.Arguments.Count == 0)
             return root;
@@ -619,6 +699,10 @@ public static class TkeFormattingFixer
     public static SyntaxNode FixMultilineThreshold(SyntaxNode root, TextSpan span)
     {
         SyntaxNode node = root.FindNode(span);
+
+        // ═══ An argument wrapper shares the expression's span; unwrap to the expression.
+        if (node is ArgumentSyntax argument)
+            node = argument.Expression;
 
         switch (node)
         {
@@ -667,7 +751,7 @@ public static class TkeFormattingFixer
 
         // ═══ Open parenthesis: the first argument starts on the next line.
         SyntaxTriviaList keptOpen = argumentList.OpenParenToken.TrailingTrivia
-            .Where(trivia => !IsIgnorable(trivia))
+            .Where(trivia => IsLayoutTrivia(trivia))
             .ToSyntaxTriviaList();
 
         List<SyntaxTrivia> openTrivia = [.. keptOpen];
@@ -683,7 +767,7 @@ public static class TkeFormattingFixer
 
             SyntaxToken first = argument.GetFirstToken();
             SyntaxTriviaList keptLeading = first.LeadingTrivia
-                .Where(trivia => !IsIgnorable(trivia))
+                .Where(trivia => IsLayoutTrivia(trivia))
                 .ToSyntaxTriviaList();
 
             List<SyntaxTrivia> leading = [Whitespace(target + 4)];
@@ -692,30 +776,32 @@ public static class TkeFormattingFixer
             if (keptLeading.Count > 0)
                 leading.Add(SyntaxFactory.Space);
 
-            replacements.Add((first, first.WithLeadingTrivia(MakeTriviaList(leading))));
+            SyntaxToken newFirst = first.WithLeadingTrivia(MakeTriviaList(leading));
 
             if (i == arguments.Count - 1)
             {
                 SyntaxToken last = argument.GetLastToken();
 
+                SyntaxTriviaList keptTrailing = last.TrailingTrivia
+                    .Where(trivia => IsLayoutTrivia(trivia))
+                    .ToSyntaxTriviaList();
+
+                List<SyntaxTrivia> trailing = [.. keptTrailing];
+                trailing.Add(SyntaxFactory.EndOfLine(newline));
+
                 if (last.SpanStart != first.SpanStart)
-                {
-                    SyntaxTriviaList keptTrailing = last.TrailingTrivia
-                        .Where(trivia => !IsIgnorable(trivia))
-                        .ToSyntaxTriviaList();
-
-                    List<SyntaxTrivia> trailing = [.. keptTrailing];
-                    trailing.Add(SyntaxFactory.EndOfLine(newline));
-
                     replacements.Add((last, last.WithTrailingTrivia(MakeTriviaList(trailing))));
-                }
+                else
+                    newFirst = newFirst.WithTrailingTrivia(MakeTriviaList(trailing));
             }
+
+            replacements.Add((first, newFirst));
 
             if (i < arguments.Count - 1)
             {
                 SyntaxToken separator = arguments.GetSeparator(i);
                 SyntaxTriviaList keptSeparator = separator.TrailingTrivia
-                    .Where(trivia => !IsIgnorable(trivia))
+                    .Where(trivia => IsLayoutTrivia(trivia))
                     .ToSyntaxTriviaList();
 
                 List<SyntaxTrivia> separatorTrivia = [.. keptSeparator];
@@ -751,7 +837,7 @@ public static class TkeFormattingFixer
 
             SyntaxToken first = parameter.GetFirstToken();
             SyntaxTriviaList keptLeading = first.LeadingTrivia
-                .Where(trivia => !IsIgnorable(trivia))
+                .Where(trivia => IsLayoutTrivia(trivia))
                 .ToSyntaxTriviaList();
 
             List<SyntaxTrivia> leading = [Whitespace(target + 4)];
@@ -760,24 +846,26 @@ public static class TkeFormattingFixer
             if (keptLeading.Count > 0)
                 leading.Add(SyntaxFactory.Space);
 
-            replacements.Add((first, first.WithLeadingTrivia(MakeTriviaList(leading))));
+            SyntaxToken newFirst = first.WithLeadingTrivia(MakeTriviaList(leading));
 
             if (i == parameters.Count - 1)
             {
                 SyntaxToken last = parameter.GetLastToken();
 
+                SyntaxTriviaList keptTrailing = last.TrailingTrivia
+                    .Where(trivia => IsLayoutTrivia(trivia))
+                    .ToSyntaxTriviaList();
+
+                List<SyntaxTrivia> trailing = [.. keptTrailing];
+                trailing.Add(SyntaxFactory.EndOfLine(newline));
+
                 if (last.SpanStart != first.SpanStart)
-                {
-                    SyntaxTriviaList keptTrailing = last.TrailingTrivia
-                        .Where(trivia => !IsIgnorable(trivia))
-                        .ToSyntaxTriviaList();
-
-                    List<SyntaxTrivia> trailing = [.. keptTrailing];
-                    trailing.Add(SyntaxFactory.EndOfLine(newline));
-
                     replacements.Add((last, last.WithTrailingTrivia(MakeTriviaList(trailing))));
-                }
+                else
+                    newFirst = newFirst.WithTrailingTrivia(MakeTriviaList(trailing));
             }
+
+            replacements.Add((first, newFirst));
 
             if (i < parameters.Count - 1)
             {
@@ -797,7 +885,7 @@ public static class TkeFormattingFixer
         if (keepParenthesisTrailing)
         {
             SyntaxTriviaList keptTrailing = closeParen.TrailingTrivia
-                .Where(trivia => !IsIgnorable(trivia))
+                .Where(trivia => IsLayoutTrivia(trivia))
                 .ToSyntaxTriviaList();
 
             List<SyntaxTrivia> trailing = [.. keptTrailing];
@@ -993,21 +1081,123 @@ public static class TkeFormattingFixer
                 lastLineBreak = i;
         }
 
+        // ═══ Phase 9: a statement glued to the preceding token (for example the
+        // ═══ return inside "if (x)return y;") moves onto its own line.
+        string text = root.SyntaxTree.ToString();
+        int lineStart = GetLineStart(text, token.SpanStart);
+        bool sameLine = !string.IsNullOrWhiteSpace(text.Substring(lineStart, token.SpanStart - lineStart));
+
         List<SyntaxTrivia> newTrivia = [];
 
         if (lastLineBreak >= 0)
             newTrivia.AddRange(leading.Take(lastLineBreak + 1));
+        else if (sameLine)
+            newTrivia.Add(SyntaxFactory.EndOfLine(GetNewline(text)));
 
         newTrivia.AddRange(leading.Skip(lastLineBreak + 1).Where(trivia => !IsIgnorable(trivia)));
 
         if (expectedColumn > 0)
             newTrivia.Add(Whitespace(expectedColumn));
 
-        if (newTrivia.Count == leading.Count && SequenceEqual(newTrivia, leading))
+        bool changed = !(newTrivia.Count == leading.Count && SequenceEqual(newTrivia, leading));
+
+        if (!changed)
             return root;
 
-        SyntaxToken updated = token.WithLeadingTrivia(MakeTriviaList(newTrivia));
-        return root.ReplaceToken(token, updated);
+        List<(SyntaxToken, SyntaxToken)> replacements = [];
+
+        // ═══ When the statement moves onto its own line, the preceding token must not
+        // ═══ keep trailing whitespace (for example the space in "if (x) return;").
+        if (sameLine && lastLineBreak < 0)
+        {
+            SyntaxToken[] tokens = [.. root.DescendantTokens()];
+            int tokenIndex = Array.FindIndex(tokens, candidate => candidate.SpanStart == token.SpanStart);
+
+            if (tokenIndex > 0)
+            {
+                SyntaxToken previous = tokens[tokenIndex - 1];
+                SyntaxTriviaList cleaned = StripTrailingWhitespace(previous.TrailingTrivia);
+
+                if (cleaned.Count != previous.TrailingTrivia.Count)
+                    replacements.Add((previous, previous.WithTrailingTrivia(cleaned)));
+            }
+        }
+
+        replacements.Add((token, token.WithLeadingTrivia(MakeTriviaList(newTrivia))));
+
+        return ReplaceTokens(root, replacements);
+    }
+
+    private static SyntaxTriviaList StripTrailingWhitespace(SyntaxTriviaList trivia)
+    {
+        List<SyntaxTrivia> list = [.. trivia];
+
+        while (list.Count > 0 && list[^1].IsKind(SyntaxKind.WhitespaceTrivia))
+            list.RemoveAt(list.Count - 1);
+
+        SyntaxTriviaList result = default;
+
+        foreach (SyntaxTrivia item in list)
+            result = result.Add(item);
+
+        return result;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE045 — BLOCK BRACES
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    ///     Moves a block brace onto its own line at the owning construct's column.
+    /// </summary>
+    public static SyntaxNode FixBlockBraces(SyntaxNode root, TextSpan span)
+    {
+        SyntaxToken brace = root.FindToken(span.Start);
+
+        if (!brace.IsKind(SyntaxKind.OpenBraceToken) && !brace.IsKind(SyntaxKind.CloseBraceToken))
+            return root;
+
+        if (brace.Parent is not BlockSyntax block)
+            return root;
+
+        int? ownerColumn = CodeArchitectureAnalyzer.GetBraceOwnerColumn(block);
+        if (ownerColumn is null)
+            return root;
+
+        string text = root.SyntaxTree.ToString();
+        int lineStart = GetLineStart(text, brace.SpanStart);
+        bool onOwnLine = string.IsNullOrWhiteSpace(text.Substring(lineStart, brace.SpanStart - lineStart));
+        int braceColumn = GetColumn(text, brace.SpanStart);
+
+        if (onOwnLine && braceColumn == ownerColumn.Value)
+            return root;
+
+        SyntaxToken[] tokens = [.. root.DescendantTokens()];
+        int index = Array.FindIndex(tokens, token => token.SpanStart == brace.SpanStart);
+
+        if (index < 0)
+            return root;
+
+        List<(SyntaxToken, SyntaxToken)> replacements = [];
+
+        // ═══ The preceding token's line must end where the brace begins.
+        if (!onOwnLine && index > 0)
+        {
+            SyntaxToken previous = tokens[index - 1];
+            SyntaxTriviaList kept = previous.TrailingTrivia
+                .Where(trivia => IsLayoutTrivia(trivia))
+                .ToSyntaxTriviaList();
+
+            List<SyntaxTrivia> trailing = [.. kept];
+            trailing.Add(SyntaxFactory.EndOfLine(GetNewline(text)));
+
+            replacements.Add((previous, previous.WithTrailingTrivia(MakeTriviaList(trailing))));
+        }
+
+        // ═══ The brace stands at the owning construct's column.
+        replacements.Add((brace, brace.WithLeadingTrivia(Whitespace(ownerColumn.Value))));
+
+        return ReplaceTokens(root, replacements);
     }
 
     private static bool SequenceEqual(List<SyntaxTrivia> left, SyntaxTriviaList right)
@@ -1146,6 +1336,12 @@ public static class TkeFormattingFixer
         => trivia.IsDirective
             || trivia.IsKind(SyntaxKind.DisabledTextTrivia)
             || trivia.IsKind(SyntaxKind.WhitespaceTrivia);
+
+    // ═══ Trivia that stays in place while the fix rebuilds the surrounding line
+    // ═══ structure: comments are kept, line breaks and whitespace are managed by
+    // ═══ the fix itself.
+    private static bool IsLayoutTrivia(SyntaxTrivia trivia)
+        => !IsIgnorable(trivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia);
 
     private static SyntaxTrivia Whitespace(int count)
         => count > 0 ? SyntaxFactory.Whitespace(new string(' ', count)) : default;

@@ -39,7 +39,8 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
         CodeArchitectureAnalyzer.MultilineThresholdRuleId,
         CodeArchitectureAnalyzer.CommaSpacingRuleId,
         CodeArchitectureAnalyzer.SentenceSpacingRuleId,
-        CodeArchitectureAnalyzer.IndentationRuleId
+        CodeArchitectureAnalyzer.IndentationRuleId,
+        CodeArchitectureAnalyzer.BlockBraceRuleId
     ];
 
     /// <summary>Enables batch fixing (fix all in file / fix all in solution).</summary>
@@ -123,6 +124,9 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
 
             CodeArchitectureAnalyzer.IndentationRuleId =>
                 FixIndentationWithExpectedColumn(root, span),
+
+            CodeArchitectureAnalyzer.BlockBraceRuleId =>
+                TkeFormattingFixer.FixBlockBraces(root, span),
 
             _ => root
         };

@@ -247,17 +247,17 @@ public sealed class TkeFormattingFixerTests
         const string source = """
             internal sealed class Sample
             {
-                private void Calculate(int[] values, int extra)
-                {
-                }
-
                 public void DoWork()
                 {
                     Calculate(
-                        new int[] { 1 },
+                        1,
 
                         2
                     );
+                }
+
+                private void Calculate(int first, int second)
+                {
                 }
             }
             """;
@@ -268,7 +268,7 @@ public sealed class TkeFormattingFixerTests
             await AnalyzeIdsAsync(fixedSource));
 
         // ═══ The arguments now stand directly under each other.
-        Assert.Contains("new int[] { 1 },\n                        2", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("1,\n            2", fixedSource, StringComparison.Ordinal);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -568,6 +568,219 @@ public sealed class TkeFormattingFixerTests
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 9 — CONTROL FLOW SPACING FIXES
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerSeparatesGluedIfReturn()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public int DoWork(bool flag)
+                {
+                    if (flag)return 1;
+
+                    return 0;
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.IndentationRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("if (flag)\n            return 1;", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerKeepsElseIfChainIntact()
+    {
+        // ═══ An else-if chain must not be torn apart by the fixes.
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork(int value)
+                {
+                    if (value == 1)
+                    {
+                        Process();
+                    }
+                    else if (value == 2)
+                    {
+                        ProcessOther();
+                    }
+                }
+
+                private void Process()
+                {
+                }
+
+                private void ProcessOther()
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.Contains("else if (value == 2)", fixedSource, StringComparison.Ordinal);
+        Assert.Empty(await AnalyzeIdsAsync(fixedSource));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 10 — BLOCK BRACE FIXES
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerFormatsGluedBlockToAllman()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork(bool flag)
+                {
+                    if (flag) { Process(); }
+                }
+
+                private void Process()
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.BlockBraceRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.IndentationRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains("if (flag)\n        {\n            Process();\n        }", fixedSource, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 11 — ARGUMENT LIST REGRESSIONS
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerKeepsBlankLineAfterClosedBlockArgument()
+    {
+        // ═══ User decision: a blank line directly after an argument that ends in a
+        // ═══ closed block (`)`, `}`, `]`) is intentional and must survive the fixes.
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Report(
+                        new[]
+                        {
+                            "a",
+                            "b"
+                        },
+
+                        2
+                    );
+                }
+
+                private void Report(string[] values, int count)
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ The intentional blank line between the array block and the next
+        // ═══ argument stays in place.
+        Assert.Contains("},\n\n            2", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerHandlesMixedArgumentTypes()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Wrap(
+                        new Inner(1, 2, 3),
+                        named: "value"
+                    );
+                }
+
+                private void Wrap(Inner inner, string named)
+                {
+                }
+            }
+
+            internal sealed class Inner
+            {
+                public Inner(int a, int b, int c)
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.Empty(await AnalyzeIdsAsync(fixedSource));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 12 — UNICODE PRESERVATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerPreservesUnicodeSectionComments()
+    {
+        // ═══ Box-drawing characters and emojis survive every fix pass unchanged.
+        string sectionHeader = "// " + new string('\u2550', 76);
+        string emojiComment = "// \U0001F5A8\uFE0F Logger for diagnostics.";
+
+        const string body = """
+            internal sealed class Sample
+            {
+                int _value;
+
+            public void DoWork()
+                {
+                    int a = 1;
+
+                    Use(a);
+                }
+
+                private void Use(int value)
+                {
+                }
+            }
+            """;
+
+        string source = sectionHeader + "\n" + emojiComment + "\n" + body;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.Contains(sectionHeader, fixedSource, StringComparison.Ordinal);
+        Assert.Contains(emojiComment, fixedSource, StringComparison.Ordinal);
+        Assert.DoesNotContain("\u00E2\u2022", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task UnicodeSurvivesRepeatedFormatting()
+    {
+        string sectionHeader = "// " + new string('\u2550', 76);
+
+        string once = await FixUntilStableAsync(sectionHeader + "\ninternal sealed class Sample\n{\n}\n");
+        string twice = await FixUntilStableAsync(once);
+
+        Assert.Equal(once, twice);
+        Assert.Contains(sectionHeader, once, StringComparison.Ordinal);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
 
@@ -655,6 +868,9 @@ public sealed class TkeFormattingFixerTests
 
             CodeArchitectureAnalyzer.IndentationRuleId =>
                 FixIndentation(root, span),
+
+            CodeArchitectureAnalyzer.BlockBraceRuleId =>
+                TkeFormattingFixer.FixBlockBraces(root, span),
 
             _ => null
         };

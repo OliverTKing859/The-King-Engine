@@ -511,14 +511,14 @@ public sealed class CodeArchitectureAnalyzerTests
         const string source = """
             internal sealed class Sample
             {
-                private void Calculate(int[] values, int extra)
+                private void Calculate(int first, int second)
                 {
                 }
 
                 public void DoWork()
                 {
                     Calculate(
-                        new int[] { 1 },
+                        1,
 
                         2
                     );
@@ -529,6 +529,243 @@ public sealed class CodeArchitectureAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
 
         Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
+    }
+
+    [Fact]
+    public async Task BlankLineAfterClosedBlockArgumentIsAccepted()
+    {
+        // ═══ User decision: a blank line directly after an argument that ends in a
+        // ═══ closed block (`)`, `}`, `]`) separates logical parts of the call and
+        // ═══ is intentional; TKE038 must not fire (real-world case: ShaderCompilationService).
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Cancelled(
+                        new[]
+                        {
+                            new DiagnosticEntry(
+                                Severity.Info,
+                                "Shader compilation was cancelled.",
+                                Code: "CompilationCancelled",
+                                Origin: Origin.Cancellation
+                                )
+                            },
+
+                        RequestId
+                    );
+                }
+
+                private void Cancelled(
+                    DiagnosticEntry[] diagnostics,
+                    string            requestId
+                    )
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
+    }
+
+    [Fact]
+    public async Task ForeachTupleDeconstructionInUsingBlockIsNotFlagged()
+    {
+        // ═══ Real-world case (ShaderArtifactIdentityCalculator): a foreach with tuple
+        // ═══ deconstruction inside a using block. Roslyn models it as
+        // ═══ ForEachVariableStatementSyntax; both it and the using must count as
+        // ═══ indentation levels.
+        const string source = """
+            internal sealed class Sample
+            {
+                public string Calculate(Request request)
+                {
+                    using var stream = new MemoryStream();
+
+                    using (
+                        var writer = new BinaryWriter(
+                            stream,
+                            leaveOpen: true
+                            )
+                        )
+                    {
+                        Write(writer, request.Content);
+
+                        foreach ((string key, string value) in request.Defines)
+                        {
+                            Write(writer, key);
+                            Write(writer, value);
+                        }
+                    }
+
+                    return "x";
+                }
+
+                private void Write(BinaryWriter writer, string value)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlockBraceRuleId);
+    }
+
+    [Fact]
+    public async Task IfInsideForeachInsideElseBlockIsNotFlagged()
+    {
+        // ═══ Real-world case (ShaderCompilationRequestValidator): an if with a glued
+        // ═══ Add body inside a foreach inside an else block. The nested control flow
+        // ═══ (else → foreach-tuple → if) must count exactly three levels.
+        const string source = """
+            internal sealed class Sample
+            {
+                public void Validate(Request request)
+                {
+                    if (request.Options is null)
+                    {
+                        Add("MissingOptions");
+                    }
+
+                    else
+                    {
+                        foreach ((string key, string value) in request.Options.Defines)
+                        {
+                            if (string.IsNullOrWhiteSpace(key))
+                                Add("EmptyDefine");
+
+                            if (value is null)
+                                Add("NullDefine");
+                        }
+                    }
+
+                    return;
+                }
+
+                private void Add(string message)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlockBraceRuleId);
+    }
+
+    [Fact]
+    public async Task ElseIfChainBracesAreNotFlagged()
+    {
+        // ═══ Real-world case (ShaderCompilerResolver): an else-if chain. The braces
+        // ═══ stand at the else column; the chain must not be treated as a misplaced
+        // ═══ brace (TKE045) nor as a misindented statement (TKE044).
+        const string source = """
+            internal sealed class Sample
+            {
+                public void Resolve(Request request)
+                {
+                    if (request.Count == 0)
+                    {
+                        Add("NoCompilerRegistered");
+                    }
+
+                    else if (!request.IsValid)
+                    {
+                        Add("UnsupportedRequest");
+                    }
+                }
+
+                private void Add(string message)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlockBraceRuleId);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+    }
+
+    [Fact]
+    public async Task LambdaBodyStatementsFollowTheLambdaBrace()
+    {
+        // ═══ Real-world case (ShaderModule): a lambda passed as an argument. Its body
+        // ═══ statements nest one level inside the lambda's opening brace, not inside
+        // ═══ the host statement's indentation.
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly object      _runtimeState = new();
+                private readonly Recomposer  _recomposition = new();
+                private readonly Facade      Facade        = new();
+                private readonly HotReload   _hotReload    = new();
+
+                public void DoWork()
+                {
+                    _hotReload.AttachRuntimeState(
+                        _runtimeState,
+                        result =>
+                        {
+                            _recomposition.Publish(result);
+                            Facade.RefreshRuntime(result);
+                        }
+                    );
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+    }
+
+    [Fact]
+    public async Task TryInsideLambdaBodyNestsBelowTheLambdaBrace()
+    {
+        // ═══ Real-world case (ShaderHotReloadCoordinator): a try/catch/finally inside
+        // ═══ a lambda argument body. The try statement sits one level inside the
+        // ═══ lambda brace; its block statements one level deeper.
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Register(
+                        key =>
+                        {
+                            try
+                            {
+                                Process(key);
+                            }
+                            finally
+                            {
+                                key.Dispose();
+                            }
+                        }
+                    );
+                }
+
+                private void Process(string key)
+                {
+                }
+
+                private void Register(Func<string, int> callback)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlockBraceRuleId);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -1094,6 +1331,295 @@ public sealed class CodeArchitectureAnalyzerTests
     // ════════════════════════════════════════════════════════════════════════════════
     // IDEMPOTENCE — the rule engine is deterministic and stable.
     // ════════════════════════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 9 — CONTROL FLOW SPACING (TKE044 extension)
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task GluedIfReturnIsFlagged()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public int DoWork(bool flag)
+                {
+                    if (flag)return 1;
+
+                    return 0;
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+    }
+
+    [Fact]
+    public async Task SeparatedIfReturnIsAccepted()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public int DoWork(bool flag)
+                {
+                    if (flag)
+                        return 1;
+
+                    return 0;
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+    }
+
+    [Fact]
+    public async Task ElseIfChainOnElseLineIsNotFlagged()
+    {
+        // ═══ "} else if (x)" keeps the if on the else line; that is valid style.
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork(int value)
+                {
+                    if (value == 1)
+                    {
+                        Process();
+                    }
+                    else if (value == 2)
+                    {
+                        ProcessOther();
+                    }
+                    else
+                    {
+                        ProcessFallback();
+                    }
+                }
+
+                private void Process()
+                {
+                }
+
+                private void ProcessOther()
+                {
+                }
+
+                private void ProcessFallback()
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+    }
+
+    [Fact]
+    public async Task GluedLoopBodyIsFlagged()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    for (int i = 0; i < 10; i++) ProcessItem(i);
+                }
+
+                private void ProcessItem(int index)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.IndentationRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 10 — BLOCK BRACES (TKE045)
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task AllmanBlockBracesAreAccepted()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork(bool flag)
+                {
+                    if (flag)
+                    {
+                        Process();
+                    }
+                }
+
+                private void Process()
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlockBraceRuleId);
+    }
+
+    [Fact]
+    public async Task GluedBlockBracesAreFlagged()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork(bool flag)
+                {
+                    if (flag) { Process(); }
+                }
+
+                private void Process()
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlockBraceRuleId);
+    }
+
+    [Fact]
+    public async Task MethodBlockBraceOnOwnLineIsAccepted()
+    {
+        // ═══ The opening brace of a method body stands on its own line at the
+        // ═══ declaration column (phase 10.2).
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlockBraceRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 11 — ARGUMENT LIST REGRESSIONS (TKE038)
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task NestedArrayArgumentWithoutBlankLinesIsAccepted()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Report(
+                        new[]
+                        {
+                            "a",
+                            "b"
+                        },
+                        2
+                    );
+                }
+
+                private void Report(string[] values, int count)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
+    }
+
+    [Fact]
+    public async Task CollectionInitializerArgumentWithoutBlankLinesIsAccepted()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Register(
+                        new List<string>
+                        {
+                            "x"
+                        },
+                        named: 3
+                    );
+                }
+
+                private void Register(List<string> values, int named)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
+    }
+
+    [Fact]
+    public async Task BlankLineBeforeClosingArgumentParenthesisIsAccepted()
+    {
+        // ═══ The trailing comma before ")" carries no blank-line requirement; the
+        // ═══ check only covers gaps BETWEEN arguments.
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Calculate(
+                        1,
+                        2
+                    );
+                }
+
+                private void Calculate(int a, int b)
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 12 — UNICODE PRESERVATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task SectionCommentUnicodeIsAcceptedByAllRules()
+    {
+        // ═══ Section comments with box-drawing characters and emojis must not trigger
+        // ═══ any diagnostic; the formatter preserves them verbatim.
+        const string source = """
+            internal sealed class Sample
+            {
+                // ════════════════════════════════════════════════════════════════════
+                // 🖨️ Logger for input subsystem lifecycle diagnostics.
+                // ════════════════════════════════════════════════════════════════════
+                public void DoWork()
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Empty(diagnostics);
+    }
+
     [Fact]
     public async Task RunningTheAnalyzerTwiceYieldsIdenticalDiagnostics()
     {

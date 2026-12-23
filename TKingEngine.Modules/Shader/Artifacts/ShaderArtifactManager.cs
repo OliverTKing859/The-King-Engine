@@ -35,10 +35,12 @@ internal sealed class ShaderArtifactManager
             throw new InvalidOperationException(
                 "Only successful shader compilations can be published."
                 );
+
         if (result.Compiler is null || !result.Compiler.IsValid)
             throw new InvalidOperationException(
                 "A successful compilation requires compiler identity metadata."
                 );
+
         if (result.Artifact.Data.IsEmpty)
             throw new InvalidOperationException(
                 "A shader artifact must contain binary data."

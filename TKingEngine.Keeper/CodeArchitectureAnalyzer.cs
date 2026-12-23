@@ -33,6 +33,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     public const string CommaSpacingRuleId              = "TKE042";
     public const string SentenceSpacingRuleId           = "TKE043";
     public const string IndentationRuleId               = "TKE044";
+    public const string BlockBraceRuleId                = "TKE045";
 
     private const string Category = "Architecture.CodeStructure";
 
@@ -171,6 +172,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
+    private static readonly DiagnosticDescriptor BlockBraces = new(
+        BlockBraceRuleId,
+        "Block braces must stand on their own line at the owning construct's column",
+        "Block brace does not stand on its own line at the owning construct's column",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(
             MemberOrder,
@@ -187,7 +197,8 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             MultilineThreshold,
             CommaSpacing,
             SentenceSpacing,
-            Indentation
+            Indentation,
+            BlockBraces
         );
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -221,6 +232,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(AnalyzeCommaSpacing);
         context.RegisterSyntaxTreeAction(AnalyzeSentenceSpacing);
         context.RegisterSyntaxNodeAction(AnalyzeStatementIndentation, SyntaxKind.Block);
+        context.RegisterSyntaxNodeAction(AnalyzeBlockBraces, SyntaxKind.Block);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -429,7 +441,8 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         }
 
         // Alignment: the closing parenthesis stands on its own line, either aligned with
-        // the first parameter/argument or indented four spaces (one indent level) to its left.
+        // the first parameter/argument, indented four spaces (one indent level) to its
+        // left, or at the structural column of the line that opens the list (spec 2.8).
         if (firstItemPosition is int position)
         {
             int firstColumn = GetColumn(text, position);
@@ -437,11 +450,34 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             int leftColumn = firstColumn > 4 ? firstColumn - 4 : 0;
             int closeColumn = GetColumn(text, closeStart);
 
-            if (closeColumn != alignedColumn && closeColumn != leftColumn)
+            int structuralColumn = FirstNonWhitespaceColumn(text, GetOpenParenPosition(closeParen));
+
+            if (closeColumn != alignedColumn && closeColumn != leftColumn && closeColumn != structuralColumn)
             {
                 context.ReportDiagnostic(Diagnostic.Create(ClosingParenthesis, closeParen.GetLocation()));
             }
         }
+    }
+
+    private static int GetOpenParenPosition(SyntaxToken closeParen)
+    {
+        return closeParen.Parent switch
+        {
+            ArgumentListSyntax argumentList => argumentList.OpenParenToken.SpanStart,
+            ParameterListSyntax parameterList => parameterList.OpenParenToken.SpanStart,
+            _ => closeParen.SpanStart
+        };
+    }
+
+    private static int FirstNonWhitespaceColumn(string text, int position)
+    {
+        int lineStart = GetLineStart(text, position);
+        int index = lineStart;
+
+        while (index < position && char.IsWhiteSpace(text[index]))
+            index++;
+
+        return index - lineStart;
     }
 
     private static bool IsMultiLine(SyntaxTree tree, SyntaxToken openParen, SyntaxToken closeParen)
@@ -789,7 +825,10 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     // ARGUMENT LIST INTEGRITY (TKE038)
     // ════════════════════════════════════════════════════════════════════════════════
     // An argument list is a closed syntactic unit (spec 2.3). Blank lines between
-    // arguments are violations; the arguments must not be split into pseudo-groups.
+    // simple arguments are violations; the arguments must not be split into pseudo-groups.
+    // Exception (user decision): a blank line directly after an argument that ends in a
+    // closed block — `)`, `}` or `]` (nested array, initializer, nested call) — separates
+    // logical parts of the call and is intentional; it is not flagged.
     private static void AnalyzeArgumentListIntegrity(SyntaxNodeAnalysisContext context)
     {
         ArgumentListSyntax list = (ArgumentListSyntax)context.Node;
@@ -802,16 +841,29 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
         for (int i = 0; i < arguments.Count - 1; i++)
         {
+            ArgumentSyntax previous = arguments[i];
             ArgumentSyntax next = arguments[i + 1];
 
-            if (HasBlankLineBetween(arguments[i], next))
-            {
-                context.ReportDiagnostic(Diagnostic.Create(
-                    ArgumentListIntegrity,
-                    next.GetFirstToken().GetLocation(),
-                    GetArgumentLabel(arguments[i])));
-            }
+            if (!HasBlankLineBetween(previous, next))
+                continue;
+
+            if (EndsInClosedBlock(previous))
+                continue;
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                ArgumentListIntegrity,
+                next.GetFirstToken().GetLocation(),
+                GetArgumentLabel(previous)));
         }
+    }
+
+    private static bool EndsInClosedBlock(ArgumentSyntax argument)
+    {
+        SyntaxToken lastToken = argument.GetLastToken();
+
+        return lastToken.IsKind(SyntaxKind.CloseParenToken)
+            || lastToken.IsKind(SyntaxKind.CloseBraceToken)
+            || lastToken.IsKind(SyntaxKind.CloseBracketToken);
     }
 
     private static string GetArgumentLabel(ArgumentSyntax argument)
@@ -1131,13 +1183,17 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         SyntaxTree tree = block.SyntaxTree;
         string text = tree.ToString();
 
-        foreach (StatementSyntax statement in block.Statements)
+        foreach (StatementSyntax statement in CollectCheckedStatements(block))
         {
             SyntaxToken firstToken = statement.GetFirstToken();
 
-            // Statements that do not start a line (labels, single-line blocks) are skipped.
+            // ═══ Phase 9: a control-flow body that is glued to its condition (for
+            // ═══ example "if (x)return y;") must move onto its own line. The first
+            // ═══ statement of a block must not share the opening-brace line.
             int lineStart = GetLineStart(text, firstToken.SpanStart);
-            if (!string.IsNullOrWhiteSpace(text.Substring(lineStart, firstToken.SpanStart - lineStart)))
+            bool startsOwnLine = string.IsNullOrWhiteSpace(text.Substring(lineStart, firstToken.SpanStart - lineStart));
+
+            if (!startsOwnLine && !MustStartOwnLine(statement, block))
                 continue;
 
             // Preprocessor regions are skipped; their indentation is directive-driven.
@@ -1172,6 +1228,126 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         }
     }
 
+    // ═══ Phase 9.1/9.2 and 10.2: statements that must start their own line even when
+    // ═══ they are currently glued to the preceding token.
+    private static bool MustStartOwnLine(StatementSyntax statement, BlockSyntax block)
+    {
+        // ═══ An else-if chain keeps its if on the else line; that is valid style.
+        if (statement.Parent is ElseClauseSyntax && statement is IfStatementSyntax)
+            return false;
+
+        // ═══ Control-flow bodies (if/else/loops/try/switch) sit below their condition.
+        if (statement.Parent is IfStatementSyntax
+            or ElseClauseSyntax
+            or ForStatementSyntax
+            or ForEachStatementSyntax
+            or ForEachVariableStatementSyntax
+            or WhileStatementSyntax
+            or DoStatementSyntax
+            or LockStatementSyntax
+            or UsingStatementSyntax
+            or FixedStatementSyntax
+            or TryStatementSyntax
+            or SwitchSectionSyntax)
+        {
+            return true;
+        }
+
+        // ═══ The first statement of a block must not share the opening-brace line.
+        if (statement.Parent == block
+            && block.Statements.Count > 0
+            && ReferenceEquals(block.Statements[0], statement))
+        {
+            SyntaxTree tree = block.SyntaxTree;
+
+            int braceLine = tree.GetLineSpan(block.OpenBraceToken.Span).StartLinePosition.Line;
+            int statementLine = tree.GetLineSpan(statement.Span).StartLinePosition.Line;
+
+            return braceLine == statementLine;
+        }
+
+        return false;
+    }
+
+    // ═══ Collects the block's direct statements plus all control-flow bodies that sit
+    // ═══ directly inside their container (not inside a block of their own) and all
+    // ═══ switch-section statements. Statements inside nested blocks are checked when
+    // ═══ those blocks are visited.
+    private static IEnumerable<StatementSyntax> CollectCheckedStatements(BlockSyntax block)
+    {
+        foreach (StatementSyntax statement in block.Statements)
+        {
+            yield return statement;
+
+            foreach (StatementSyntax glued in GetGluedBodies(statement))
+                yield return glued;
+
+            if (statement is SwitchStatementSyntax switchStatement)
+            {
+                foreach (SwitchSectionSyntax section in switchStatement.Sections)
+                {
+                    foreach (StatementSyntax sectionStatement in section.Statements)
+                    {
+                        yield return sectionStatement;
+
+                        foreach (StatementSyntax glued in GetGluedBodies(sectionStatement))
+                            yield return glued;
+                    }
+                }
+            }
+        }
+    }
+
+    private static IEnumerable<StatementSyntax> GetGluedBodies(StatementSyntax statement)
+    {
+        if (statement is IfStatementSyntax ifStatement)
+        {
+            foreach (StatementSyntax body in CollectEmbeddedChain(ifStatement.Statement))
+                yield return body;
+
+            if (ifStatement.Else is not null)
+            {
+                foreach (StatementSyntax body in CollectEmbeddedChain(ifStatement.Else.Statement))
+                    yield return body;
+            }
+
+            yield break;
+        }
+
+        // ═══ The chain starts at the embedded child, not at the statement itself —
+        // ═══ the statement is already checked as a direct block statement.
+        foreach (StatementSyntax body in CollectEmbeddedChain(GetEmbeddedStatement(statement)))
+            yield return body;
+    }
+
+    // ═══ Walks the embedded-statement chain until a block or the end is reached.
+    private static IEnumerable<StatementSyntax> CollectEmbeddedChain(StatementSyntax? candidate)
+    {
+        while (candidate is not null)
+        {
+            if (candidate is BlockSyntax)
+                yield break;
+
+            yield return candidate;
+            candidate = GetEmbeddedStatement(candidate);
+        }
+    }
+
+    private static StatementSyntax? GetEmbeddedStatement(SyntaxNode? container) => container switch
+    {
+        IfStatementSyntax ifStatement => ifStatement.Statement,
+        ElseClauseSyntax elseClause => elseClause.Statement,
+        WhileStatementSyntax whileStatement => whileStatement.Statement,
+        DoStatementSyntax doStatement => doStatement.Statement,
+        LockStatementSyntax lockStatement => lockStatement.Statement,
+        UsingStatementSyntax usingStatement => usingStatement.Statement,
+        FixedStatementSyntax fixedStatement => fixedStatement.Statement,
+        ForStatementSyntax forStatement => forStatement.Statement,
+        ForEachStatementSyntax forEachStatement => forEachStatement.Statement,
+        ForEachVariableStatementSyntax forEachVariableStatement => forEachVariableStatement.Statement,
+        _ => null
+    };
+
     /// <summary>
     ///     Computes the column a statement's first token must occupy so the indentation
     ///     matches the syntactic nesting depth. Shared with the code fixer.
@@ -1180,23 +1356,32 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     /// <returns>The expected column, or <see langword="null"/> when it cannot be determined.</returns>
     public static int? ComputeExpectedIndentation(StatementSyntax statement)
     {
-        if (statement.Parent is not BlockSyntax block)
-            return null;
-
-        string text = block.SyntaxTree.ToString();
-
-        // ═══ Lambda and anonymous method bodies align to their host statement, not to
-        // ═══ the lambda token itself.
-        if (block.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
+        // ═══ A statement that is not inside a block is a control-flow body (for
+        // ═══ example the return inside "if (x) return y;"). It sits one indentation
+        // ═══ level below the statement that hosts its container.
+        if (statement.Parent is not BlockSyntax)
         {
-            SyntaxNode? hostStatement = block.Parent.FirstAncestorOrSelf<StatementSyntax>();
-            if (hostStatement is null)
-                return null;
+            SyntaxNode? host = statement.Parent;
 
-            return GetColumn(text, hostStatement.GetFirstToken().SpanStart)
-                + 4 * (1 + GetControlFlowLevel(statement));
+            // ═══ An else body aligns with its if statement; the else clause itself
+            // ═══ does not add a level.
+            if (host is ElseClauseSyntax elseClause)
+                host = elseClause.Parent;
+
+            if (host is StatementSyntax hostStatement)
+            {
+                int? hostColumn = ComputeExpectedIndentation(hostStatement);
+                return hostColumn is int column ? column + 4 : null;
+            }
+
+            return null;
         }
 
+        BlockSyntax block = (BlockSyntax)statement.Parent;
+        string text = block.SyntaxTree.ToString();
+
+        // ═══ Lambda and anonymous method bodies are not owned by the enclosing
+        // ═══ declaration: GetOwnerBaseColumn resolves their brace-relative base.
         int? ownerColumn = GetOwnerBaseColumn(block);
         if (ownerColumn is null)
             return null;
@@ -1205,14 +1390,26 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     }
 
     // Resolves the structural owner (type, method, accessor, local function) of a block.
+    // A lambda body uses its own opening brace as base: statements nest one level
+    // inside it, and anything deeper inside the lambda nests below that base.
     private static int? GetOwnerBaseColumn(BlockSyntax block)
     {
+        string text = block.SyntaxTree.ToString();
+
+        if (block.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
+            return GetColumn(text, block.OpenBraceToken.SpanStart);
+
         SyntaxNode? current = block.Parent;
 
         while (current is not null)
         {
             if (IsIndentationOwner(current))
                 return GetFirstTokenColumn(current);
+
+            // ═══ A lambda body block becomes the structural base for everything
+            // ═══ nested inside it.
+            if (current is BlockSyntax { Parent: LambdaExpressionSyntax or AnonymousMethodExpressionSyntax } lambdaBody)
+                return GetColumn(text, lambdaBody.OpenBraceToken.SpanStart);
 
             current = current.Parent;
         }
@@ -1225,13 +1422,16 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         ClassDeclarationSyntax or StructDeclarationSyntax
             or InterfaceDeclarationSyntax or RecordDeclarationSyntax
             or MethodDeclarationSyntax or ConstructorDeclarationSyntax
+            or DestructorDeclarationSyntax
             or LocalFunctionStatementSyntax or OperatorDeclarationSyntax
             or ConversionOperatorDeclarationSyntax or AccessorDeclarationSyntax => true,
         _ => false
     };
 
     // Control-flow containers that add one indentation level. Catch/finally clauses and
-    // else clauses do not add levels because their blocks align with try/if.
+    // else clauses do not add levels because their blocks align with try/if. An if that
+    // sits inside an else clause (else-if chain) continues the outer if and also does
+    // not add a level.
     private static int GetControlFlowLevel(StatementSyntax statement)
     {
         int level = 0;
@@ -1239,18 +1439,22 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
         while (current is not null && !IsIndentationOwner(current))
         {
-            if (current is IfStatementSyntax
-                or ForStatementSyntax
-                or ForEachStatementSyntax
-                or WhileStatementSyntax
-                or DoStatementSyntax
-                or LockStatementSyntax
-                or UsingStatementSyntax
-                or FixedStatementSyntax
-                or CheckedStatementSyntax
-                or TryStatementSyntax
-                or SwitchStatementSyntax
-                or SwitchSectionSyntax)
+            bool isElseIfContinuation = current is IfStatementSyntax && current.Parent is ElseClauseSyntax;
+
+            if (!isElseIfContinuation
+                && current is IfStatementSyntax
+                    or ForStatementSyntax
+                    or ForEachStatementSyntax
+                    or ForEachVariableStatementSyntax
+                    or WhileStatementSyntax
+                    or DoStatementSyntax
+                    or LockStatementSyntax
+                    or UsingStatementSyntax
+                    or FixedStatementSyntax
+                    or CheckedStatementSyntax
+                    or TryStatementSyntax
+                    or SwitchStatementSyntax
+                    or SwitchSectionSyntax)
             {
                 level++;
             }
@@ -1265,6 +1469,99 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     {
         string text = node.SyntaxTree.ToString();
         return GetColumn(text, node.GetFirstToken().SpanStart);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // BLOCK BRACES (TKE045)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // Phase 10.2: a block's opening and closing braces stand on their own line at the
+    // column of the construct that owns the block. Lambda bodies are excluded because
+    // their brace placement follows the lambda, not a declaration. Braces ({}),
+    // parentheses () and brackets [] are distinguished through the syntax nodes — the
+    // check never counts parenthesis characters (phase 10.1).
+    private static void AnalyzeBlockBraces(SyntaxNodeAnalysisContext context)
+    {
+        BlockSyntax block = (BlockSyntax)context.Node;
+
+        // ═══ Lambda and anonymous method bodies keep their lambda-relative placement.
+        if (block.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
+            return;
+
+        SyntaxNode? owner = GetBraceOwner(block);
+        if (owner is null)
+            return;
+
+        string text = block.SyntaxTree.ToString();
+        SyntaxTree tree = block.SyntaxTree;
+        int ownerColumn = GetFirstTokenColumn(owner);
+
+        AnalyzeBraceLinePlacement(context, tree, text, block.OpenBraceToken, ownerColumn);
+        AnalyzeBraceLinePlacement(context, tree, text, block.CloseBraceToken, ownerColumn);
+    }
+
+    private static void AnalyzeBraceLinePlacement(
+        SyntaxNodeAnalysisContext context,
+        SyntaxTree tree,
+        string text,
+        SyntaxToken brace,
+        int ownerColumn)
+    {
+        int braceLine = tree.GetLineSpan(brace.Span).StartLinePosition.Line;
+        int lineStart = GetLineStart(text, brace.SpanStart);
+        bool onOwnLine = string.IsNullOrWhiteSpace(text.Substring(lineStart, brace.SpanStart - lineStart));
+        int braceColumn = GetColumn(text, brace.SpanStart);
+
+        if (!onOwnLine || braceColumn != ownerColumn)
+        {
+            context.ReportDiagnostic(Diagnostic.Create(BlockBraces, brace.GetLocation()));
+        }
+    }
+
+    // ═══ The construct whose braces must align: the direct owner of the block.
+    // ═══ An if that continues an else chain ("else if") is owned by the else clause,
+    // ═══ because the chain shares one brace column.
+    private static SyntaxNode? GetBraceOwner(BlockSyntax block)
+    {
+        SyntaxNode? owner = block.Parent switch
+        {
+            IfStatementSyntax ifStatement => ifStatement,
+            ElseClauseSyntax elseClause => elseClause,
+            ForStatementSyntax or ForEachStatementSyntax or ForEachVariableStatementSyntax
+                or WhileStatementSyntax or DoStatementSyntax
+                or LockStatementSyntax or UsingStatementSyntax or FixedStatementSyntax
+                or CheckedStatementSyntax or TryStatementSyntax
+                or SwitchStatementSyntax => block.Parent,
+            CatchClauseSyntax catchClause => catchClause,
+            FinallyClauseSyntax finallyClause => finallyClause,
+            MethodDeclarationSyntax or ConstructorDeclarationSyntax or DestructorDeclarationSyntax
+                or LocalFunctionStatementSyntax or OperatorDeclarationSyntax
+                or ConversionOperatorDeclarationSyntax or AccessorDeclarationSyntax
+                or ClassDeclarationSyntax or StructDeclarationSyntax or InterfaceDeclarationSyntax
+                or RecordDeclarationSyntax => block.Parent,
+            _ => null
+        };
+
+        if (owner is IfStatementSyntax { Parent: ElseClauseSyntax } elseIfStatement)
+            return elseIfStatement.Parent;
+
+        return owner;
+    }
+
+    /// <summary>
+    ///     Returns the column at which a block's braces must stand, or <see langword="null"/>
+    ///     when the block's brace placement is not managed (for example lambda bodies).
+    ///     Shared with the code fixer.
+    /// </summary>
+    /// <param name="block">The block to inspect.</param>
+    /// <returns>The owning construct's column, or <see langword="null"/>.</returns>
+    public static int? GetBraceOwnerColumn(BlockSyntax block)
+    {
+        if (block.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
+            return null;
+
+        SyntaxNode? owner = GetBraceOwner(block);
+
+        return owner is null ? null : GetFirstTokenColumn(owner);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

@@ -147,9 +147,13 @@ Eine einzelne Leerzeile **KANN** verwendet werden, um unterschiedliche logische 
 
 > **Eine Leerzeile trennt logische Gruppen, nicht einzelne Codeelemente.**
 
-Dies gilt ebenfalls für den Inhalt von Methoden: eine einzelne Leerzeile **MUSS** logische Arbeitsschritte trennen (z. B. Guard-Clause von Berechnung, Berechnung von `return`, `try`- von `catch`-Block), nicht einzelne Anweisungen. Nach einer Guard-Clause (`if` mit `return`/`throw`) **MUSS** eine Leerzeile vor der nächsten Anweisung stehen. Zwischen `if`- und `else`-Blöcken sowie zwischen `try`-, `catch`- und `finally`-Blöcken **MUSS** eine Leerzeile stehen. Mehrere aufeinanderfolgende Leerzeilen **DÜRFEN NICHT** verwendet werden. In mehrzeiligen Aufrufen **MUSS** ein Argument, das mit einer schließenden Klammer (`)`, `}`, `]`) endet, durch eine Leerzeile vom nächsten Argument getrennt werden (z. B. Nutzdaten, danach der abschließende Bezeichner wie `request.Id`).
+Dies gilt ebenfalls für den Inhalt von Methoden: eine einzelne Leerzeile **MUSS** logische Arbeitsschritte trennen (z. B. Guard-Clause von Berechnung, Berechnung von `return`, `try`- von `catch`-Block), nicht einzelne Anweisungen. Nach einer Guard-Clause (`if` mit `return`/`throw`) **MUSS** eine Leerzeile vor der nächsten Anweisung stehen. Vor einer `return`-Anweisung auf Blockebene **MUSS** eine Leerzeile stehen. Zwischen `if`- und `else`-Blöcken sowie zwischen `try`-, `catch`- und `finally`-Blöcken **MUSS** eine Leerzeile stehen. Mehrere aufeinanderfolgende Leerzeilen **DÜRFEN NICHT** verwendet werden.
 
-Die schließende Klammer einer mehrzeiligen Methodendefinition oder ein mehrzeiligen Aufrufs **MUSS** in einer eigenen Zeile stehen und eine Zeile unter dem letzten Argument platziert werden. Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
+> **Eine Argumentliste ist eine geschlossene syntaktische Einheit.** Zwischen Argumenten **DÜRFEN NICHT** Leerzeilen stehen — auch nicht zwischen verschachtelten Array- oder Collection-Initialisern und benannten Argumenten. **Ausnahme (bewusste Entscheidung):** Eine Leerzeile direkt nach einem Argument, das mit einer schließenden Klammer (`)`, `}`, `]`) endet, trennt logische Teile des Aufrufs (z. B. Nutzdaten-Array, danach der abschließende Bezeichner) und ist Absicht — sie wird nicht beanstandet. Eine frühere Empfehlung, solche Argumente durch eine Leerzeile zu trennen, ist damit ausdrücklich aufgehoben.
+
+In Aufrufen mit **drei oder mehr Argumenten** sowie in Methodendefinitionen mit **drei oder mehr Parametern** **MUSS** die Liste über mehrere Zeilen geschrieben werden; ab zwei Elementen bleibt die Ein-Zeilen-Form erlaubt.
+
+Die schließende Klammer einer mehrzeiligen Methodendefinition oder ein mehrzeiligen Aufrufs **MUSS** in einer eigenen Zeile stehen. Als Positionen sind zulässig: ausgerichtet mit dem ersten Parameter/Argument, vier Spaces nach links davon, oder in der Strukturspalte der Zeile, die die Liste öffnet (Anfang der Zeile, in der die öffnende Klammer steht). Die schließende Klammer darf **NICHT** am Ende der letzten Argumentzeile stehen.
 
 ### 🧩 Referenz
 
@@ -173,15 +177,23 @@ Die strukturellen Kernregeln dieser Architektur werden von der **TKingEngine.Kee
 
 | Regel-ID | Prüfung |
 |---|---|
-| TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods |
-| TKE031 | Schließende Klammer mehrzeiliger Listen in eigener Zeile, ausgerichtet mit dem ersten Parameter/Argument oder vier Spaces nach links |
+| TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods → Helper Methods (private Methoden werden syntaktisch als Helper Methods klassifiziert) |
+| TKE031 | Schließende Klammer mehrzeiliger Listen in eigener Zeile: ausgerichtet mit dem ersten Parameter/Argument, vier Spaces nach links oder in der Strukturspalte der öffnenden Zeile |
 | TKE032 | Vertikale Ausrichtung mehrzeiliger Parameterlisten |
 | TKE033 | Vertikale Ausrichtung aufeinanderfolgender Felder |
 | TKE034 | Vertikale Ausrichtung aufeinanderfolgender Constructor-Zuweisungen (`=` und erster Binäroperator wie `??`) |
 | TKE035 | Keine mehreren aufeinanderfolgenden Leerzeilen |
 | TKE036 | Leerzeile nach Guard-Clause (`if` mit `return`/`throw`) |
 | TKE037 | Leerzeile zwischen `if`/`else`- und `try`-/`catch`-/`finally`-Blöcken |
-| TKE038 | Leerzeile nach Argument mit schließender Klammer (`)`, `}`, `]`) |
+| TKE038 | Argumentlisten sind geschlossene Einheiten: keine Leerzeilen zwischen Argumenten (Ausnahme: Leerzeile nach Argument mit schließender Klammer) |
 | TKE039 | Exceptions mit String-Argument werden mehrzeilig formatiert |
+| TKE040 | Leerzeile vor `return`-Anweisungen auf Blockebene |
+| TKE041 | Aufrufe ab drei Argumenten / Deklarationen ab drei Parametern werden mehrzeilig geschrieben |
+| TKE042 | Genau ein Leerzeichen hinter einem Komma, keines davor |
+| TKE043 | Leerzeichen hinter Satzpunkt in Kommentaren |
+| TKE044 | Einrückung entspricht der syntaktischen Verschachtelungstiefe (Tupel-foreach zählt als eigene Ebene; Lambda-Körper nisten unter der eigenen Lambda-Klammer; `else if`-Ketten zählen nur eine Ebene) |
+| TKE045 | Block-Klammern stehen in eigenen Zeilen in der Spalte des zugeordneten Konstrukts (Allman); `else if`-Ketten teilen eine Klammerspalte (Spalte des `else`) |
 
-Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die wichtigsten Sonderfälle sind jedoch bereits maschinell geprüft: TKE036 (Guard-Clause), TKE037 (`if`/`else`- und `try`-/`catch`-Gruppierung) und TKE038 (Argumenttrennung nach schließenden Klammern).
+Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die wichtigsten Sonderfälle sind jedoch bereits maschinell geprüft: TKE036 (Guard-Clause), TKE037 (`if`/`else`- und `try`-/`catch`-Gruppierung), TKE038 (Argumentlisten-Integrität), TKE040 (Return-Abstand) und TKE041 (Zeilenumbruch-Schwelle).
+
+Alle Regeln TKE030–TKE045 besitzen zusätzlich einen **CodeFixProvider** (`CodeArchitectureCodeFixer`) mit Batch-Fix-Unterstützung (Fix All in Document/File/Solution). Die automatischen Korrekturen sind idempotent (`Format(Format(Quelltext)) == Format(Quelltext)`) und erhalten Kommentare, Abschnittsüberschriften sowie Unicode-Zeichen (`═`, `─`, `│`, Emojis) zeichengenau.

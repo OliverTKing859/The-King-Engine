@@ -415,17 +415,32 @@ Die folgenden Regeln sind keine bloßen Empfehlungstexte. Sie werden von der **T
 
 | Regel-ID | Harte Regel |
 |---|---|
-| TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods |
-| TKE031 | Die schließende Klammer einer mehrzeiligen Parameter- oder Argumentliste steht in einer eigenen Zeile, ausgerichtet mit dem ersten Parameter/Argument oder vier Spaces nach links |
+| TKE030 | Klassenhierarchie: Fields → Properties → Events → Constructor → Methods → Helper Methods (private Methoden sind syntaktisch klassifizierte Helper Methods, niemals nach Name erkannt) |
+| TKE031 | Die schließende Klammer einer mehrzeiligen Parameter- oder Argumentliste steht in einer eigenen Zeile, ausgerichtet mit dem ersten Parameter/Argument, vier Spaces nach links, oder in der Strukturspalte der Zeile, die die Liste öffnet |
 | TKE032 | Mehrzeilige Parameterlisten: Parameternamen sind vertikal ausgerichtet |
 | TKE033 | Aufeinanderfolgende Felder desselben Deklarationsblocks sind vertikal ausgerichtet |
 | TKE034 | Aufeinanderfolgende Constructor-Zuweisungen sind vertikal ausgerichtet (`=` und der erste Binäroperator wie `??` in gemeinsamen Spalten) |
 | TKE035 | Mehrere aufeinanderfolgende Leerzeilen sind nicht erlaubt |
 | TKE036 | Nach einer Guard-Clause (`if` mit `return`/`throw`) folgt eine Leerzeile vor der nächsten Anweisung |
 | TKE037 | Zwischen `if`/`else`-Blöcken sowie `try`-/`catch`-/`finally`-Blöcken steht eine Leerzeile |
-| TKE038 | Ein Argument mit schließender Klammer (`)`, `}`, `]`) wird durch eine Leerzeile vom nächsten Argument getrennt |
+| TKE038 | Argumentlisten sind geschlossene syntaktische Einheiten: keine Leerzeilen zwischen Argumenten — Ausnahme: eine Leerzeile direkt nach einem Argument, das mit `)`, `}` oder `]` endet (verschachteltes Array, Initialisierer, Aufruf), trennt logische Teile des Aufrufs und ist Absicht |
 | TKE039 | Exceptions mit String-Argument werden mehrzeilig formatiert |
+| TKE040 | Vor einer `return`-Anweisung auf Blockebene steht eine Leerzeile |
+| TKE041 | Aufrufe mit drei oder mehr Argumenten und Deklarationen mit drei oder mehr Parametern werden über mehrere Zeilen geschrieben |
+| TKE042 | Hinter einem Komma steht genau ein Leerzeichen, davor keines |
+| TKE043 | Hinter einem Satzpunkt in Kommentaren steht ein Leerzeichen |
+| TKE044 | Die Einrückung einer Anweisung entspricht der syntaktischen Verschachtelungstiefe (verschachtelte Kontrollflüsse werden erkannt; `else if`-Ketten zählen nur eine Ebene; Tupel-foreachs `foreach ((k, v) in ...)` zählen als eigene Ebene; Lambda-Körper nisten eine Ebene unter der eigenen Lambda-Klammer ein) |
+| TKE045 | Block-Klammern stehen in eigenen Zeilen in der Spalte des ihr zugeordneten Konstrukts (Allman-Style); `else if`-Ketten teilen eine Klammerspalte (Spalte des `else`) |
 
-Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt (Spec 2.2 „Group Spacing") — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die drei wichtigsten Sonderfälle sind jedoch bereits maschinell geprüft: TKE036 (Guard-Clause-Trennung), TKE037 (`if`/`else`- und `try`/`catch`-/`finally`-Gruppierung) und TKE038 (Argumenttrennung nach schließenden Klammern).
+Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt (Spec 2.2 „Group Spacing") — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die wichtigsten Sonderfälle sind jedoch maschinell geprüft: TKE036 (Guard-Clause-Trennung), TKE037 (`if`/`else`- und `try`/`catch`-/`finally`-Gruppierung), TKE038 (Argumentlisten-Integrität), TKE040 (Return-Abstand) und TKE041 (Zeilenumbruch-Schwelle ab drei Elementen).
 
 Die vertikale Ausrichtung von **Properties** (Spec 2.1) bleibt bewusst dokumentarisch: zusammengehörige Properties haben oft unterschiedlich lange Typen und verschiedene Formen (Expression-Body vs. Auto-Property), ein gruppenbezogener Spaltenvergleich würde bei gemischten Deklarationsblöcken falsche Marker erzeugen. Felder, Parameter und Zuweisungen werden dagegen maschinell geprüft (TKE032–TKE034).
+
+## 🤖 Automatisierung
+
+Alle Regeln TKE030–TKE045 besitzen einen **CodeFixProvider** (`CodeArchitectureCodeFixer`):
+
+- Im Editor erscheint für jede Warnung ein Quick-Fix; **Fix All in Document/File/Solution** wird über den Batch-Fix-Anbieter unterstützt.
+- Die Fixes sind **idempotent**: `Format(Format(Quelltext)) == Format(Quelltext)`.
+- Kommentare, Abschnittsüberschriften, Emojis und Unicode-Zeichen (z. B. `═`, `─`, `│`) bleiben zeichengenau erhalten.
+- Für headless Massenverarbeitung steht das Arbeitstool `FormatRulesTool` (TKingEngine-Workspace) bereit: es analysiert, fixt bis zur Stabilität und schreibt nur bei Änderungen zurück (inkl. `--check`-Trockenlauf und Oszillationserkennung).

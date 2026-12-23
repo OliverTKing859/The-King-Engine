@@ -26,5 +26,11 @@ https://github.com/dotnet/roslyn
 ## TKE035 - ␣ Consecutive Blank Lines
 ## TKE036 - 🛡️ Guard Clause Separation
 ## TKE037 - 🧩 Grouping Separation
-## TKE038 - 📦 Argument Group Separation
+## TKE038 - 🚫 Argument List Blanks
 ## TKE039 - ⚠️ Exception Formatting
+## TKE040 - ↩️ Return Spacing
+## TKE041 - ✂️ Multiline Threshold
+## TKE042 - ➗ Comma Spacing
+## TKE043 - 💬 Sentence Spacing
+## TKE044 - 📑 Statement Indentation
+## TKE045 - 🔲 Block Braces
