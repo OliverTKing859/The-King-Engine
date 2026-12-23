@@ -2,6 +2,8 @@ using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Mesh;
 using TKingEngine.API.Module.Texture;
 
+using TKingEngine.Mathematics.Albredo;
+
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Overlay;
@@ -11,8 +13,6 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Texture.Data;
-
-using TKingEngine.Mathematics.Albredo;
 
 using TKingEngine.Modules.Graphics.Contracts;
 
@@ -38,7 +38,11 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         void AttachThreadingContext(IEngineThreadingContext threading);
 
-        void Enqueue(IMesh mesh, IMaterial material, Mat4x4<float> model);
+        void Enqueue(
+            IMesh         mesh,
+            IMaterial     material,
+            Mat4x4<float> model
+            );
 
         void AttachMeshDataCapture(Func<IMesh, MeshData> capture);
 

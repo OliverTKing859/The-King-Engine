@@ -1,8 +1,6 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
-
 using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Modules.Graphics.Binding;
@@ -13,6 +11,8 @@ using TKingEngine.Neutral.Graphics.Commands.Submission;
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
+
+using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
@@ -56,7 +56,8 @@ namespace TKingEngine.Modules.Graphics.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsManager(
             ILogger                logger,
-            GraphicsBackendBinding binding)
+            GraphicsBackendBinding binding
+        )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(binding);
@@ -73,7 +74,9 @@ namespace TKingEngine.Modules.Graphics.Manager
             ArgumentNullException.ThrowIfNull(threading);
 
             if (this._threading is not null)
-                throw new InvalidOperationException("Graphics threading context is already bound.");
+                throw new InvalidOperationException(
+                    "Graphics threading context is already bound."
+                );
 
             this._threading = threading;
         }
@@ -101,7 +104,9 @@ namespace TKingEngine.Modules.Graphics.Manager
         {
             ArgumentNullException.ThrowIfNull(handler);
             if (_frameCompleted is not null)
-                throw new InvalidOperationException("A frame completion handler is already bound.");
+                throw new InvalidOperationException(
+                    "A frame completion handler is already bound."
+                );
 
             _frameCompleted = handler;
             _backend?.BindFrameCompletionHandler(handler);
@@ -110,12 +115,14 @@ namespace TKingEngine.Modules.Graphics.Manager
         public GraphicsDevice? TryGetDevice()
         {
             _threading?.RequireRole(ThreadRole.Render);
+
             return _graphicsDevice;
         }
 
         public GraphicsPresenter? TryGetPresenter()
         {
             _threading?.RequireRole(ThreadRole.Render);
+
             return _graphicsPresenter;
         }
 
@@ -126,8 +133,11 @@ namespace TKingEngine.Modules.Graphics.Manager
         {
             _threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
+
             return _graphicsDevice?.CreateCommandEncoder()
-                ?? throw new InvalidOperationException("The graphics device is not initialized.");
+                ?? throw new InvalidOperationException(
+                    "The graphics device is not initialized."
+                );
         }
 
         public void Submit(GraphicsSubmission submission)
@@ -137,7 +147,10 @@ namespace TKingEngine.Modules.Graphics.Manager
 
             ArgumentNullException.ThrowIfNull(submission);
 
-            (_graphicsPresenter ?? throw new InvalidOperationException("The graphics presenter is not initialized.")).Present(submission);
+            (_graphicsPresenter ?? throw new InvalidOperationException(
+                "The graphics presenter is not initialized."
+                )
+            ).Present(submission);
         }
 
         public void ReleaseResourceBindings()

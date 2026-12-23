@@ -780,6 +780,298 @@ public sealed class TkeFormattingFixerTests
         Assert.Contains(sectionHeader, once, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void FixUsingOrderPreservesNamespaceDeclaration()
+    {
+        // ═══ Regression: der Fix darf die Namespace-Deklaration niemals entfernen.
+        const string source = """
+            using TKingEngine.Modules.B;
+            using TKingEngine.API.A;
+
+            namespace TKingEngine.Test
+            {
+                internal sealed class Sample
+                {
+                }
+            }
+            """;
+
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
+        SyntaxNode root = tree.GetRoot();
+
+        UsingDirectiveSyntax firstUsing = root
+            .DescendantNodes()
+            .OfType<UsingDirectiveSyntax>()
+            .First();
+
+        SyntaxNode fixedRoot = TkeFormattingFixer.FixUsingOrder(root, firstUsing.Span);
+        string result = fixedRoot.ToFullString();
+
+        Assert.Contains("namespace TKingEngine.Test", result, StringComparison.Ordinal);
+        Assert.Contains("using TKingEngine.API.A;", result, StringComparison.Ordinal);
+        Assert.Contains("using TKingEngine.Modules.B;", result, StringComparison.Ordinal);
+        Assert.Contains("internal sealed class Sample", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void FixUsingOrderWithAliasUsingPreservesStructure()
+    {
+        // ═══ Regression: ein Alias-using darf die Struktur (Namespace, Member)
+        // ═══ niemals beschädigen (MaterialFacade-Fall: Alias direkt nach der
+        // ═══ letzten Engine-Gruppe, ohne Leerzeile davor).
+        const string source = """
+            using TKingEngine.API.Module.Material;
+            using TKingEngine.API.Module.Shader;
+
+            using TKingEngine.Modules.Material.Manager;
+            using MaterialData = TKingEngine.Modules.Material.Domain.Material;
+
+            namespace TKingEngine.Modules.Material.Facade
+            {
+                internal sealed class Sample
+                {
+                    private readonly MaterialData _data;
+
+                    public Sample(MaterialData data)
+                    {
+                        _data = data;
+                    }
+                }
+            }
+            """;
+
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
+        SyntaxNode root = tree.GetRoot();
+
+        UsingDirectiveSyntax aliasUsing = root
+            .DescendantNodes()
+            .OfType<UsingDirectiveSyntax>()
+            .First(d => d.ChildNodes().Any(c => c is NameEqualsSyntax));
+
+        SyntaxNode fixedRoot = TkeFormattingFixer.FixUsingOrder(root, aliasUsing.Span);
+        string result = fixedRoot.ToFullString();
+
+        Assert.Contains("namespace TKingEngine.Modules.Material.Facade", result, StringComparison.Ordinal);
+        Assert.Contains("internal sealed class Sample", result, StringComparison.Ordinal);
+        Assert.Contains("using MaterialData = TKingEngine.Modules.Material.Domain.Material;", result, StringComparison.Ordinal);
+        Assert.Contains("private readonly MaterialData _data;", result, StringComparison.Ordinal);
+        Assert.Contains("public Sample(MaterialData data)", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerReordersMembersWithoutDroppingStructure()
+    {
+        // ═══ Regression: FixMemberOrder muss den GESAMTEN Baum zurückgeben —
+        // ═══ Usings, Namespace und Member dürfen nie verloren gehen
+        // ═══ (MaterialFacade-Korruption).
+        const string source = """
+            using TKingEngine.API.Module.Material;
+
+            namespace TKingEngine.Modules.Material.Facade
+            {
+                internal sealed class Sample
+                {
+                    private readonly int _value;
+
+                    public Sample(int value)
+                    {
+                        _value = value;
+                    }
+
+                    public int Value => _value;
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        // ═══ Die Struktur bleibt vollständig erhalten.
+        Assert.Contains("using TKingEngine.API.Module.Material;", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("namespace TKingEngine.Modules.Material.Facade", fixedSource, StringComparison.Ordinal);
+
+        // ═══ Die Member folgen jetzt der Hierarchie (Property vor Constructor).
+        int propertyIndex = fixedSource.IndexOf("public int Value", StringComparison.Ordinal);
+        int constructorIndex = fixedSource.IndexOf("public Sample(", StringComparison.Ordinal);
+
+        Assert.True(propertyIndex >= 0);
+        Assert.True(constructorIndex >= 0);
+        Assert.True(propertyIndex < constructorIndex);
+
+        Assert.Empty(await AnalyzeIdsAsync(fixedSource));
+    }
+
+    [Fact]
+    public void FixUsingOrderOnNamespaceLevelUsingsPreservesRoot()
+    {
+        // ═══ Regression: Usings INNERHALB einer Namespace-Deklaration — der Fix
+        // ═══ darf nicht nur den Namespace-Knoten zurückgeben.
+        const string source = """
+            namespace TKingEngine.Test
+            {
+                using TKingEngine.Modules.B;
+                using TKingEngine.API.A;
+
+                internal sealed class Sample
+                {
+                }
+            }
+            """;
+
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
+        SyntaxNode root = tree.GetRoot();
+
+        UsingDirectiveSyntax firstUsing = root
+            .DescendantNodes()
+            .OfType<UsingDirectiveSyntax>()
+            .First();
+
+        SyntaxNode fixedRoot = TkeFormattingFixer.FixUsingOrder(root, firstUsing.Span);
+
+        // ═══ Der Rückgabewert ist der komplette Baum, nicht nur der Namespace.
+        Assert.IsType<CompilationUnitSyntax>(fixedRoot);
+        string result = fixedRoot.ToFullString();
+
+        Assert.Contains("namespace TKingEngine.Test", result, StringComparison.Ordinal);
+        Assert.Contains("internal sealed class Sample", result, StringComparison.Ordinal);
+        Assert.Contains("using TKingEngine.API.A;", result, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerSplitsCreationInsideCollectionExpression()
+    {
+        // ═══ Regression: eine Creation mit 3+ Argumenten innerhalb einer
+        // ═══ Collection-Expression muss gesplittet werden (OverlayGpuResources/
+        // ═══ TextureLoader-STOP-Fälle).
+        const string source = """
+            internal sealed class Sample
+            {
+                private static readonly object Layout = new(
+                    [
+                        new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32, 0, 0),
+                        new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float32, 8, 1)
+                    ],
+                    20
+                );
+
+                private object Decode()
+                {
+                    return new TextureImageData(
+                        ToFormat(),
+                        [new TextureImageMipLevel(1, 2, new byte[0])]
+                    );
+                }
+
+                private object ToFormat() => null!;
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.MultilineThresholdRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ Die 5-Argument-Creation wurde über mehrere Zeilen geschrieben.
+        Assert.Contains("new MeshVertexElement(\n", fixedSource, StringComparison.Ordinal);
+
+        // ═══ Die Struktur blieb erhalten.
+        Assert.Contains("private static readonly object Layout", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ReproAssetLoaderFieldAlignmentCrash()
+    {
+        // ═══ Reproduktion des Absturzes "omittedArraySizeExpressionToken" aus
+        // ═══ AssetLoader.cs: Feldblock mit Array-Typ, Generika und Kommentaren.
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly ILogger _logger;
+                private readonly string[] _assetRoots;
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.FieldAlignmentRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 13 — USING ORDER FIXES (TKE046)
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task FixerReordersUsingBlock()
+    {
+        const string source = """
+            using TKingEngine.Root.Engine;
+            using TKingEngine.API.Core.Engine;
+            using System;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.UsingOrderRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains(
+            "using System;\n\nusing TKingEngine.API.Core.Engine;\n\nusing TKingEngine.Root.Engine;",
+            fixedSource,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerInsertsBlankLineBetweenUsingGroups()
+    {
+        // ═══ The user's reference case: engine layer groups without a separator.
+        const string source = """
+            using TKingEngine.Internal.Shader.Compiler;
+            using TKingEngine.Internal.Shader.Domain;
+            using TKingEngine.Modules.Shader.Compilation.Resolution;
+            using TKingEngine.Modules.Shader.Compilation.Resolver;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.UsingOrderRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains(
+            "using TKingEngine.Internal.Shader.Domain;\n\nusing TKingEngine.Modules.Shader.Compilation.Resolution;",
+            fixedSource,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerSortsUsingsAlphabetically()
+    {
+        const string source = """
+            using TKingEngine.Modules.Bridge;
+            using TKingEngine.Modules.Assets;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.UsingOrderRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        Assert.Contains(
+            "using TKingEngine.Modules.Assets;\nusing TKingEngine.Modules.Bridge;",
+            fixedSource,
+            StringComparison.Ordinal);
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
@@ -829,7 +1121,7 @@ public sealed class TkeFormattingFixerTests
         return diagnostic.Id switch
         {
             CodeArchitectureAnalyzer.MemberOrderRuleId =>
-                TkeFormattingFixer.FixMemberOrder(root.FindNode(span)),
+                TkeFormattingFixer.FixMemberOrder(root, span),
 
             CodeArchitectureAnalyzer.ClosingParenthesisRuleId =>
                 TkeFormattingFixer.FixClosingParenthesis(root, span),
@@ -871,6 +1163,9 @@ public sealed class TkeFormattingFixerTests
 
             CodeArchitectureAnalyzer.BlockBraceRuleId =>
                 TkeFormattingFixer.FixBlockBraces(root, span),
+
+            CodeArchitectureAnalyzer.UsingOrderRuleId =>
+                TkeFormattingFixer.FixUsingOrder(root, span),
 
             _ => null
         };

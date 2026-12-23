@@ -17,7 +17,7 @@ namespace TKingEngine.Modules.Window.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly Func<WindowId, IWindowResource>       _factory;
+        private readonly Func<WindowId, IWindowResource>      _factory;
         private readonly Dictionary<WindowId, WindowInstance> _windows = new();
 
         private long _nextId;
@@ -57,7 +57,9 @@ namespace TKingEngine.Modules.Window.Registry
         public WindowInstance Get(WindowId id)
             => _windows.TryGetValue(id, out var window)
                 ? window
-                : throw new KeyNotFoundException($"Window '{id}' is not registered.");
+                : throw new KeyNotFoundException(
+                    $"Window '{id}' is not registered."
+                );
 
         public bool TryGet(WindowId id, out WindowInstance? window)
             => _windows.TryGetValue(id, out window);

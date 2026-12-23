@@ -49,7 +49,7 @@ namespace TKingEngine.Modules.Cursor.Facade
             ArgumentNullException.ThrowIfNull(state);
 
             this._state = state;
-            WindowId = windowId;
+            WindowId    = windowId;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

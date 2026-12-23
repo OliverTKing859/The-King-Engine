@@ -2,9 +2,9 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 
-using TKingEngine.Internal.Input.Sink.Mouse;
-
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Input.Sink.Mouse;
 
 namespace TKingEngine.Modules.Input.State.Mouse
 {

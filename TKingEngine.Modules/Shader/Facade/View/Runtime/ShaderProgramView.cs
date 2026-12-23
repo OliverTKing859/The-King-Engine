@@ -47,7 +47,7 @@ internal sealed class ShaderProgramView : IShaderProgram, IShaderRuntimeArtifact
         Label                  = label;
         Stages                 = new ReadOnlyDictionary<ShaderStageKind, ShaderStageSource>(new Dictionary<ShaderStageKind, ShaderStageSource>(stages));
         CompositionFingerprint = compositionFingerprint ?? string.Empty;
-        RuntimeArtifactIds     = new ReadOnlyDictionary<ShaderStageKind, string>(new Dictionary<ShaderStageKind,string>(artifactIds ?? new Dictionary<ShaderStageKind, string>()));
+        RuntimeArtifactIds     = new ReadOnlyDictionary<ShaderStageKind, string>(new Dictionary<ShaderStageKind, string>(artifactIds ?? new Dictionary<ShaderStageKind, string>()));
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -57,7 +57,8 @@ internal sealed class ShaderProgramView : IShaderProgram, IShaderRuntimeArtifact
         string                                       fingerprint,
         IReadOnlyDictionary<ShaderStageKind, string> artifactIds,
         ShaderResourceStatus                         status      = ShaderResourceStatus.Active,
-        ShaderDiagnostics?                           diagnostics = null)
+        ShaderDiagnostics?                           diagnostics = null
+        )
     {
         CompositionFingerprint = fingerprint;
 

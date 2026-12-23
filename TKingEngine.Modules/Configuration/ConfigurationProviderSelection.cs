@@ -23,12 +23,13 @@ public sealed record ConfigurationProviderSelection
     /// <summary>Creates the immutable provider selection for the initial module graph.</summary>
     public ConfigurationProviderSelection(
         WindowBackendSettings windowProvider,
-        InputSettings inputProvider,
-        CursorSettings cursorProvider,
-        GraphicsSettings graphicsGpuApi)
+        InputSettings         inputProvider,
+        CursorSettings        cursorProvider,
+        GraphicsSettings      graphicsGpuApi
+    )
     {
         WindowProvider = windowProvider ?? throw new ArgumentNullException(nameof(windowProvider));
-        InputProvider = inputProvider ?? throw new ArgumentNullException(nameof(inputProvider));
+        InputProvider  = inputProvider  ?? throw new ArgumentNullException(nameof(inputProvider));
         CursorProvider = cursorProvider ?? throw new ArgumentNullException(nameof(cursorProvider));
         GraphicsGpuApi = graphicsGpuApi ?? throw new ArgumentNullException(nameof(graphicsGpuApi));
     }

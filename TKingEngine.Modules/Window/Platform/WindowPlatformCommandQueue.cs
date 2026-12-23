@@ -4,8 +4,10 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Window;
-using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Modules.Window.Platform;
 
@@ -17,26 +19,31 @@ internal sealed class WindowPlatformCommandQueue
     // ════════════════════════════════════════════════════════════════════════════════
     private static readonly LogCategory LogCategory = LogCategory.Window;
 
-    private readonly ILogger _logger;
-    private readonly IEngineThreadingContext _threading;
+    private readonly ILogger                        _logger;
+    private readonly IEngineThreadingContext        _threading;
     private readonly Channel<WindowPlatformCommand> _commands;
-    private int _accepting = 1;
+    private          int                            _accepting = 1;
 
-    private Action<WindowMode>? _applyWindowMode;
-    private Action<string>? _applyWindowTitle;
-    private Action<CursorMode>? _applyCursorMode;
+    private Action<WindowMode>?    _applyWindowMode;
+    private Action<string>?        _applyWindowTitle;
+    private Action<CursorMode>?    _applyCursorMode;
     private Action<Vec2F<double>>? _applyCursorPosition;
-    private Action<WindowId>? _closeWindow;
+    private Action<WindowId>?      _closeWindow;
+
+    private bool CanAccept
+        => Volatile.Read(ref _accepting) != 0
+            && !_threading.CancellationToken.IsCancellationRequested;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
     public WindowPlatformCommandQueue(
-        ILogger logger,
+        ILogger                 logger,
         IEngineThreadingContext threading,
-        int capacity = 128)
+        int                     capacity = 128
+    )
     {
-        this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this._logger    = logger    ?? throw new ArgumentNullException(nameof(logger));
         this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 
         if (capacity <= 0)
@@ -48,7 +55,8 @@ internal sealed class WindowPlatformCommandQueue
             SingleReader = true,
             SingleWriter = false,
             AllowSynchronousContinuations = false
-        });
+        }
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -97,6 +105,7 @@ internal sealed class WindowPlatformCommandQueue
                 return WindowPlatformRequestStatus.Rejected;
 
             _applyWindowMode(mode);
+
             return WindowPlatformRequestStatus.Applied;
         }
 
@@ -119,6 +128,7 @@ internal sealed class WindowPlatformCommandQueue
                 return WindowPlatformRequestStatus.Rejected;
 
             _applyWindowTitle(title);
+
             return WindowPlatformRequestStatus.Applied;
         }
 
@@ -139,6 +149,7 @@ internal sealed class WindowPlatformCommandQueue
                 return false;
 
             _applyCursorMode(mode);
+
             return true;
         }
 
@@ -157,6 +168,7 @@ internal sealed class WindowPlatformCommandQueue
                 return false;
 
             _applyCursorPosition(position);
+
             return true;
         }
 
@@ -172,6 +184,7 @@ internal sealed class WindowPlatformCommandQueue
         {
             _threading.RequireRole(ThreadRole.Platform);
             _closeWindow?.Invoke(windowId);
+
             return _closeWindow is not null;
         }
 
@@ -192,13 +205,15 @@ internal sealed class WindowPlatformCommandQueue
             {
                 Apply(command);
             }
+
             catch (Exception exception)
             {
                 _logger.Error(
                     LogCategory,
                     nameof(WindowPlatformCommandQueue),
                     $"Platform command '{command.Kind}' failed.",
-                    exception);
+                    exception
+                );
             }
         }
     }
@@ -221,10 +236,6 @@ internal sealed class WindowPlatformCommandQueue
         return _commands.Writer.TryWrite(command);
     }
 
-    private bool CanAccept
-        => Volatile.Read(ref _accepting) != 0
-            && !_threading.CancellationToken.IsCancellationRequested;
-
     private void Apply(WindowPlatformCommand command)
     {
         switch (command.Kind)
@@ -232,7 +243,8 @@ internal sealed class WindowPlatformCommandQueue
             case WindowPlatformCommandKind.WindowTitle:
                 if (_applyWindowTitle is null)
                     _logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
-                        "Queued window title request has no active window owner.");
+                        "Queued window title request has no active window owner."
+                    );
                 else
                     _applyWindowTitle(command.Title!);
                 break;
@@ -240,7 +252,8 @@ internal sealed class WindowPlatformCommandQueue
             case WindowPlatformCommandKind.WindowMode:
                 if (_applyWindowMode is null)
                     _logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
-                        "Queued window mode request has no active window owner.");
+                        "Queued window mode request has no active window owner."
+                    );
                 else
                     _applyWindowMode(command.WindowMode);
                 break;
@@ -248,7 +261,8 @@ internal sealed class WindowPlatformCommandQueue
             case WindowPlatformCommandKind.CursorMode:
                 if (_applyCursorMode is null)
                     _logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
-                        "Queued cursor mode request has no active cursor owner.");
+                        "Queued cursor mode request has no active cursor owner."
+                    );
                 else
                     _applyCursorMode(command.CursorMode);
                 break;
@@ -256,7 +270,8 @@ internal sealed class WindowPlatformCommandQueue
             case WindowPlatformCommandKind.CursorPosition:
                 if (_applyCursorPosition is null)
                     _logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
-                        "Queued cursor position request has no active cursor owner.");
+                        "Queued cursor position request has no active cursor owner."
+                    );
                 else
                     _applyCursorPosition(command.CursorPosition);
                 break;
@@ -264,13 +279,18 @@ internal sealed class WindowPlatformCommandQueue
             case WindowPlatformCommandKind.CloseWindow:
                 if (_closeWindow is null)
                     _logger.Warn(LogCategory, nameof(WindowPlatformCommandQueue),
-                        "Queued close request has no active window owner.");
+                        "Queued close request has no active window owner."
+                    );
                 else
                     _closeWindow(command.WindowId);
                 break;
 
             default:
-                throw new ArgumentOutOfRangeException(nameof(command), command.Kind, "Unknown platform window command.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(command),
+                    command.Kind,
+                    "Unknown platform window command."
+                );
         }
     }
 
@@ -285,11 +305,12 @@ internal sealed class WindowPlatformCommandQueue
 
     private readonly record struct WindowPlatformCommand(
         WindowPlatformCommandKind Kind,
-        string? Title,
-        WindowMode WindowMode,
-        CursorMode CursorMode,
-        Vec2F<double> CursorPosition,
-        WindowId WindowId)
+        string?                   Title,
+        WindowMode                WindowMode,
+        CursorMode                CursorMode,
+        Vec2F<double>             CursorPosition,
+        WindowId                  WindowId
+        )
     {
         public static WindowPlatformCommand ForWindowMode(WindowMode mode)
             => new(WindowPlatformCommandKind.WindowMode, null, mode, default, default, default);

@@ -21,7 +21,12 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         void RequireGameThread();
 
-        MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData, MeshVertexLayout? vertexLayout = null);
+        MeshData Create(
+            string               name,
+            ReadOnlyMemory<byte> vertexData,
+            ReadOnlyMemory<byte> indexData,
+            MeshVertexLayout?    vertexLayout = null
+        );
 
         MeshData? Get(string name);
 

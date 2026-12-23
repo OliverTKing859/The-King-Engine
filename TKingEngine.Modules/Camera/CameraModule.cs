@@ -5,10 +5,10 @@ using TKingEngine.API.Module.Camera;
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
-using TKingEngine.Modules.Camera.Facade;
-using TKingEngine.Modules.Camera.Registry;
-using TKingEngine.Modules.Camera.Manager;
 using TKingEngine.Modules.Camera.Contracts;
+using TKingEngine.Modules.Camera.Facade;
+using TKingEngine.Modules.Camera.Manager;
+using TKingEngine.Modules.Camera.Registry;
 
 namespace TKingEngine.Modules.Camera
 {
@@ -41,6 +41,11 @@ namespace TKingEngine.Modules.Camera
         public TKingEngine.API.Module.Camera.ICamera Camera => Facade;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        ICamera ICameraContract.Camera => Camera;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public CameraModule(ILogger logger)
@@ -54,13 +59,19 @@ namespace TKingEngine.Modules.Camera
         public void Build()
         {
             Registry = new CameraRegistry();
-            Manager = new CameraManager(Registry);
-            Facade = new CameraFacade(Manager);
-            _logger.Info(LogCategory, LogContext, "Build completed");
+            Manager  = new CameraManager(Registry);
+            Facade   = new CameraFacade(Manager);
+
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Build completed"
+            );
         }
 
         public void Configure()
-        { }
+        {
+        }
 
         public void Wire(IModuleContext modules, IServiceContext services)
         {
@@ -72,15 +83,24 @@ namespace TKingEngine.Modules.Camera
         public void Validate()
         {
             if (Manager is null)
-                throw new InvalidOperationException("Camera manager is not initialized.");
+                throw new InvalidOperationException(
+                    "Camera manager is not initialized."
+                );
+
             if (Registry is null)
-                throw new InvalidOperationException("Camera registry is not initialized.");
+                throw new InvalidOperationException(
+                    "Camera registry is not initialized."
+                );
+
             if (Facade is null)
-                throw new InvalidOperationException("Camera facade is not initialized.");
+                throw new InvalidOperationException(
+                    "Camera facade is not initialized."
+                );
         }
 
         public void Activate()
-        { }
+        {
+        }
 
         public void Runtime(IRuntimeRegistry registry)
         {
@@ -96,14 +116,10 @@ namespace TKingEngine.Modules.Camera
         public void Disposed()
         {
             Manager.Dispose();
-            Manager = null!;
-            Facade = null!;
+
+            Manager  = null!;
+            Facade   = null!;
             Registry = null!;
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        ICamera ICameraContract.Camera => Camera;
     }
 }

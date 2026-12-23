@@ -1,6 +1,7 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Internal.Cursor.Settings;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Input.Backend.Settings;
@@ -40,9 +41,9 @@ public static class ConfigurationProviderResolver
     private const string ProviderKey = "Provider";
     private const string GpuApiKey   = "GpuApi";
 
-    private const string SilkNet  = "SilkNet";
-    private const string Vulkan   = "Vulkan";
-    private const string OpenGL   = "OpenGL";
+    private const string SilkNet   = "SilkNet";
+    private const string Vulkan    = "Vulkan";
+    private const string OpenGL    = "OpenGL";
     private const string DirectX12 = "DirectX12";
 
     private static readonly string[] KnownWindowProviders = [SilkNet];
@@ -71,7 +72,12 @@ public static class ConfigurationProviderResolver
         CursorSettings        cursor   = ResolveCursorProvider(config);
         GraphicsSettings      graphics = ResolveGraphicsGpuApi(config);
 
-        ValidateCompatibility(window, input, cursor, graphics);
+        ValidateCompatibility(
+            window,
+            input,
+            cursor,
+            graphics
+        );
 
         logger?.Info(
             LogCategory.Core,
@@ -79,9 +85,15 @@ public static class ConfigurationProviderResolver
             $"Bootstrap resolved — Window: {window.Provider}, "
             + $"Input: {input.Provider}, "
             + $"Cursor: {cursor.Provider}, "
-            + $"GraphicsGpuApi: {graphics.Provider}.");
+            + $"GraphicsGpuApi: {graphics.Provider}."
+        );
 
-        return new ConfigurationProviderSelection(window, input, cursor, graphics);
+        return new ConfigurationProviderSelection(
+            window,
+            input,
+            cursor,
+            graphics
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -90,40 +102,71 @@ public static class ConfigurationProviderResolver
 
     private static WindowBackendSettings ResolveWindowProvider(IGameConfiguration config)
     {
-        string provider = ReadString(config, "Window", ProviderKey) ?? SilkNet;
+        string provider = ReadString(
+            config,
+            "Window",
+            ProviderKey
+        ) ?? SilkNet;
 
         return provider switch
         {
             SilkNet => new WindowBackendSettings(SilkNet),
-            _ => throw MakeUnsupportedException("Window", ProviderKey, provider, KnownWindowProviders)
+            _ => throw MakeUnsupportedException(
+                "Window",
+                ProviderKey,
+                provider,
+                KnownWindowProviders
+            )
         };
     }
 
     private static InputSettings ResolveInputProvider(IGameConfiguration config)
     {
-        string provider = ReadString(config, "Input", ProviderKey) ?? SilkNet;
+        string provider = ReadString(
+            config,
+            "Input",
+            ProviderKey
+        ) ?? SilkNet;
 
         return provider switch
         {
             SilkNet => new InputSettings(SilkNet),
-            _ => throw MakeUnsupportedException("Input", ProviderKey, provider, KnownInputProviders)
+            _ => throw MakeUnsupportedException(
+                "Input",
+                ProviderKey,
+                provider,
+                KnownInputProviders
+            )
         };
     }
 
     private static CursorSettings ResolveCursorProvider(IGameConfiguration config)
     {
-        string provider = ReadString(config, "Cursor", ProviderKey) ?? SilkNet;
+        string provider = ReadString(
+            config,
+            "Cursor",
+            ProviderKey
+        ) ?? SilkNet;
 
         return provider switch
         {
             SilkNet => new CursorSettings(SilkNet),
-            _ => throw MakeUnsupportedException("Cursor", ProviderKey, provider, KnownCursorProviders)
+            _ => throw MakeUnsupportedException(
+                "Cursor",
+                ProviderKey,
+                provider,
+                KnownCursorProviders
+            )
         };
     }
 
     private static GraphicsSettings ResolveGraphicsGpuApi(IGameConfiguration config)
     {
-        string gpuApi = ReadString(config, "Graphics", GpuApiKey) ?? Vulkan;
+        string gpuApi = ReadString(
+            config,
+            "Graphics",
+            GpuApiKey
+        ) ?? Vulkan;
 
         return gpuApi switch
         {
@@ -132,8 +175,14 @@ public static class ConfigurationProviderResolver
             DirectX12 => throw new InvalidOperationException(
                 $"Bootstrap configuration requested {gpuApi} as the graphics GPU API, "
                 + "but DirectX12 is not yet implemented in this build. "
-                + $"Available GPU APIs: {string.Join(", ", KnownGraphicsGpuApis)}."),
-            _ => throw MakeUnsupportedException("Graphics", GpuApiKey, gpuApi, KnownGraphicsGpuApis)
+                + $"Available GPU APIs: {string.Join(", ", KnownGraphicsGpuApis)}."
+            ),
+            _ => throw MakeUnsupportedException(
+                "Graphics",
+                GpuApiKey,
+                gpuApi,
+                KnownGraphicsGpuApis
+            )
         };
     }
 
@@ -145,13 +194,26 @@ public static class ConfigurationProviderResolver
         WindowBackendSettings window,
         InputSettings         input,
         CursorSettings        cursor,
-        GraphicsSettings      graphics)
+        GraphicsSettings      graphics
+    )
     {
         // ═══ Windowing, input, and cursor are provided by the same wrapper library.
         // ═══ Mixing providers from different wrappers is not currently supported.
-        bool silkWindow = string.Equals(window.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
-        bool silkInput  = string.Equals(input.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
-        bool silkCursor = string.Equals(cursor.Provider, SilkNet, StringComparison.OrdinalIgnoreCase);
+        bool silkWindow = string.Equals(
+            window.Provider,
+            SilkNet,
+            StringComparison.OrdinalIgnoreCase
+        );
+        bool silkInput  = string.Equals(
+            input.Provider,
+            SilkNet,
+            StringComparison.OrdinalIgnoreCase
+        );
+        bool silkCursor = string.Equals(
+            cursor.Provider,
+            SilkNet,
+            StringComparison.OrdinalIgnoreCase
+        );
 
         if (silkWindow != silkInput || silkWindow != silkCursor)
         {
@@ -159,7 +221,8 @@ public static class ConfigurationProviderResolver
                 "Window, Input, and Cursor must use the same provider wrapper. "
                 + $"Got: Window={window.Provider}, Input={input.Provider}, "
                 + $"Cursor={cursor.Provider}. "
-                + "Use the same provider for all three (e.g. all 'SilkNet').");
+                + "Use the same provider for all three (e.g. all 'SilkNet')."
+            );
         }
 
         // ═══ No cross-provider GPU API restrictions currently apply.
@@ -170,9 +233,18 @@ public static class ConfigurationProviderResolver
     // HELPER METHODS
     // ════════════════════════════════════════════════════════════════════════════════
 
-    private static string? ReadString(IGameConfiguration config, string section, string key)
+    private static string? ReadString(
+        IGameConfiguration config,
+        string             section,
+        string             key
+    )
     {
-        config.TryGet(section, key, out string? value);
+        config.TryGet(
+            section,
+            key,
+            out string? value
+        );
+
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
 
@@ -180,8 +252,10 @@ public static class ConfigurationProviderResolver
         string   section,
         string   key,
         string   value,
-        string[] known)
+        string[] known
+    )
         => new(
             $"Bootstrap configuration '[{section}] {key} = \"{value}\"' is not supported. "
-            + $"Available values: {string.Join(", ", known)}.");
+            + $"Available values: {string.Join(", ", known)}."
+        );
 }

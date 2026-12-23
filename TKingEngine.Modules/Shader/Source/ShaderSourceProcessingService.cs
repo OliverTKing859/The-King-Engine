@@ -8,17 +8,18 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly IShaderSourceResolver _resolver;
+    private readonly IShaderSourceResolver          _resolver;
     private readonly IShaderSourceProcessorRegistry _processors;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
     public ShaderSourceProcessingService(
-        IShaderSourceResolver resolver,
-        IShaderSourceProcessorRegistry processors)
+        IShaderSourceResolver          resolver,
+        IShaderSourceProcessorRegistry processors
+    )
     {
-        _resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+        _resolver   = resolver   ?? throw new ArgumentNullException(nameof(resolver));
         _processors = processors ?? throw new ArgumentNullException(nameof(processors));
     }
 
@@ -35,7 +36,12 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
         var diagnostics = new List<ShaderSourceDiagnostic>(resolution.Diagnostics);
         var stack = new List<ShaderSourceUnitId>();
 
-        graph.AddNode(ToNode(resolution.Asset, resolution.Unit, ShaderDependencyResolutionStatus.Resolved));
+        graph.AddNode(ToNode(
+            resolution.Asset,
+            resolution.Unit,
+            ShaderDependencyResolutionStatus.Resolved
+        )
+        );
         string processedContent = ProcessUnit(
             resolution.Asset,
             resolution.Unit,
@@ -65,18 +71,19 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             {
                 ["ProcessorLanguage"] = resolution.Unit.Language,
                 ["RootLogicalPath"] = resolution.Asset.LogicalPath
-            });
+            }
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
     // HELPER METHODS
     // ════════════════════════════════════════════════════════════════════════════════
     private string ProcessUnit(
-        IShaderSourceAsset asset,
-        IShaderSourceUnit unit,
-        ShaderDependencyGraph graph,
+        IShaderSourceAsset                  asset,
+        IShaderSourceUnit                   unit,
+        ShaderDependencyGraph               graph,
         ICollection<ShaderSourceDiagnostic> diagnostics,
-        IList<ShaderSourceUnitId> stack
+        IList<ShaderSourceUnitId>           stack
         )
     {
         if (stack.Contains(unit.Id))
@@ -89,7 +96,9 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                 $"Cyclic shader source dependency detected at '{asset.LogicalPath}'.",
                 unit.Id,
                 Code: "CyclicDependency"
-            ));
+                )
+            );
+
             return string.Empty;
         }
 
@@ -101,6 +110,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             {
                 processor = _processors.Resolve(unit.Language);
             }
+
             catch (Exception exception)
             {
                 diagnostics.Add(new ShaderSourceDiagnostic(
@@ -108,7 +118,9 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                     exception.Message,
                     unit.Id,
                     Code: "ProcessorNotFound"
-                ));
+                    )
+                );
+
                 return string.Empty;
             }
 
@@ -137,7 +149,8 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                         occurrence.Line,
                         occurrence.Column,
                         ShaderDependencyResolutionStatus.Missing
-                    ));
+                        )
+                    );
                     foreach (ShaderSourceDiagnostic diagnostic in dependency.Diagnostics)
                         diagnostics.Add(diagnostic);
                     builder.Remove(GetDirectiveStart(fragment.Content, occurrence), GetDirectiveLength(fragment.Content, occurrence));
@@ -148,7 +161,8 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                     dependency.Asset,
                     dependency.Unit,
                     ShaderDependencyResolutionStatus.Resolved
-                ));
+                    )
+                );
 
                 if (stack.Contains(dependency.Unit.Id))
                 {
@@ -162,7 +176,8 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                         occurrence.Line,
                         occurrence.Column,
                         ShaderDependencyResolutionStatus.CycleDetected
-                    ));
+                        )
+                    );
                     diagnostics.Add(new ShaderSourceDiagnostic(
                         ShaderSourceDiagnosticSeverity.Error,
                         $"Cyclic shader source dependency detected for '{dependency.Asset.LogicalPath}'.",
@@ -170,7 +185,8 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                         occurrence.Line,
                         occurrence.Column,
                         "CyclicDependency"
-                    ));
+                        )
+                    );
                     builder.Remove(GetDirectiveStart(fragment.Content, occurrence), GetDirectiveLength(fragment.Content, occurrence));
                     continue;
                 }
@@ -182,7 +198,8 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                     occurrence.Line,
                     occurrence.Column,
                     ShaderDependencyResolutionStatus.Resolved
-                ));
+                    )
+                );
 
                 string replacement = ProcessUnit(
                     dependency.Asset,
@@ -199,6 +216,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
 
             return builder.ToString();
         }
+
         finally
         {
             stack.RemoveAt(stack.Count - 1);
@@ -206,14 +224,14 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
     }
 
     private static ShaderSourceDependencyNode ToNode(
-        IShaderSourceAsset asset,
-        IShaderSourceUnit unit,
+        IShaderSourceAsset               asset,
+        IShaderSourceUnit                unit,
         ShaderDependencyResolutionStatus status
         )
         => new(unit.Id, asset.Id, asset.LogicalPath, unit.Language, asset.Provenance, status);
 
     private static ShaderSourceProcessingResult CreateFailedResult(
-        ShaderSourceReference root,
+        ShaderSourceReference               root,
         IEnumerable<ShaderSourceDiagnostic> diagnostics
         )
     {
@@ -231,7 +249,12 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             kind: ShaderSourceUnitKind.Raw
         );
         var graph = new ShaderDependencyGraph();
-        graph.AddNode(ToNode(asset, unit, ShaderDependencyResolutionStatus.Missing));
+        graph.AddNode(ToNode(
+            asset,
+            unit,
+            ShaderDependencyResolutionStatus.Missing
+            )
+        );
 
         return new ShaderSourceProcessingResult(
             asset,
@@ -243,14 +266,15 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                 $"Unable to resolve shader source '{root.Value}'.",
                 unit.Id,
                 Code: "RootSourceMissing"
-            ))
+                )
+            )
         );
     }
 
     // ═══ The GLSL processor currently reports the complete directive location as its column.
     // ═══ Keeping these calculations local avoids coupling the neutral contracts to a parser.
     private static int GetDirectiveStart(
-        string content,
+        string                          content,
         ShaderSourceReferenceOccurrence occurrence
         )
     {
@@ -261,6 +285,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             int newline = content.IndexOf('\n', start);
             if (newline < 0)
                 return content.Length;
+
             start = newline + 1;
         }
 
@@ -268,12 +293,13 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
     }
 
     private static int GetDirectiveLength(
-        string content,
+        string                          content,
         ShaderSourceReferenceOccurrence occurrence
         )
     {
         int start = GetDirectiveStart(content, occurrence);
         int end = content.IndexOf('\n', start);
+
         return (end < 0 ? content.Length : end) - start;
     }
 }

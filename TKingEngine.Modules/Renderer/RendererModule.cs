@@ -4,14 +4,14 @@ using TKingEngine.API.Module.Assets;
 using TKingEngine.API.Module.Renderer;
 using TKingEngine.API.Module.Shader;
 
-using TKingEngine.Core.Module;
-using TKingEngine.Core.Services;
-
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Binary;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 
 using TKingEngine.Modules.Assets.Contracts;
 using TKingEngine.Modules.Graphics.Contracts;
@@ -66,6 +66,11 @@ namespace TKingEngine.Modules.Renderer
         public double RenderRateHz => Settings.Hz;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        IRenderer IRendererContract.Renderer => Renderer;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public RendererModule(ILogger logger)
@@ -92,7 +97,9 @@ namespace TKingEngine.Modules.Renderer
         public void Configure()
         {
             if (Settings.Hz < 0 || double.IsNaN(Settings.Hz) || double.IsInfinity(Settings.Hz))
-                throw new InvalidOperationException("Renderer.Hz must be zero or a finite positive value.");
+                throw new InvalidOperationException(
+                    "Renderer.Hz must be zero or a finite positive value."
+                );
 
             _logger.Debug(
                 LogCategory,
@@ -129,7 +136,8 @@ namespace TKingEngine.Modules.Renderer
             Manager.AttachShaderArtifactResolver(shaderSource.Require);
             Manager.AttachShaderArtifactIdResolver(id =>
                 shaderSource.TryGetArtifact(id, out CompiledShaderArtifact artifact)
-                    ? artifact : null);
+                    ? artifact : null
+            );
             IGraphicsDebugState graphics = modules.GetContract<IGraphicsDebugState>();
             Manager.AttachVertexDebugSource(
                 () => graphics.VerticesEnabled
@@ -163,12 +171,12 @@ namespace TKingEngine.Modules.Renderer
             if (Manager is null)
                 throw new InvalidOperationException(
                     "The renderer module was not built."
-            );
+                );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "The renderer facade was not built."
-            );
+                );
         }
 
         public void Activate()
@@ -220,11 +228,6 @@ namespace TKingEngine.Modules.Renderer
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        IRenderer IRendererContract.Renderer => Renderer;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private void LoadEngineOverlayShaders()
@@ -232,7 +235,9 @@ namespace TKingEngine.Modules.Renderer
             if (_engineAssets is null)
             {
                 _logger.Error(LogCategory, LogContext,
-                    "Cannot preload engine overlay shaders: asset system not available.");
+                    "Cannot preload engine overlay shaders: asset system not available."
+                );
+
                 return;
             }
 
@@ -247,8 +252,13 @@ namespace TKingEngine.Modules.Renderer
                 _engineAssets.Load<IShader>("engine://shaders/untextured/untextured.vert");
                 _engineAssets.Load<IShader>("engine://shaders/untextured/untextured.frag");
 
-                _logger.Info(LogCategory, LogContext, "Engine overlay shaders loaded.");
+                _logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "Engine overlay shaders loaded."
+                );
             }
+
             catch (FileNotFoundException ex)
             {
                 throw new InvalidOperationException(

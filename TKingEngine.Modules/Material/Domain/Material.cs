@@ -1,5 +1,6 @@
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+
 using MaterialParameter = TKingEngine.API.Module.Material.MaterialParameter;
 
 namespace TKingEngine.Modules.Material.Domain
@@ -30,7 +31,10 @@ namespace TKingEngine.Modules.Material.Domain
         public Material(string name, IShader shader)
         {
             if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
+                throw new ArgumentException(
+                    "Material name cannot be null or whitespace.",
+                    nameof(name)
+                );
 
             Name   = name;
             Shader = shader ?? throw new ArgumentNullException(nameof(shader));
@@ -43,10 +47,13 @@ namespace TKingEngine.Modules.Material.Domain
             )
         {
             if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
+                throw new ArgumentException(
+                    "Material name cannot be null or whitespace.",
+                    nameof(name)
+                );
 
             Name    = name;
-            Program = program ?? throw new ArgumentNullException(nameof(program));
+            Program = program     ?? throw new ArgumentNullException(nameof(program));
             Shader  = shaderOwner ?? throw new ArgumentNullException(nameof(shaderOwner));
         }
 
@@ -57,10 +64,13 @@ namespace TKingEngine.Modules.Material.Domain
             )
         {
             if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Material name cannot be null or whitespace.", nameof(name));
+                throw new ArgumentException(
+                    "Material name cannot be null or whitespace.",
+                    nameof(name)
+                );
 
             Name    = name;
-            Variant = variant ?? throw new ArgumentNullException(nameof(variant));
+            Variant = variant     ?? throw new ArgumentNullException(nameof(variant));
             Program = variant.Program;
             Shader  = shaderOwner ?? throw new ArgumentNullException(nameof(shaderOwner));
         }
@@ -81,13 +91,25 @@ namespace TKingEngine.Modules.Material.Domain
             _textureSampling.Remove(slot);
         }
 
-        public void SetTexture(string slot, ITexture texture, TextureFilter filter)
+        public void SetTexture(
+            string        slot,
+            ITexture      texture,
+            TextureFilter filter
+        )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
-            SetTexture(slot, texture, TextureSamplerSettings.FromLegacyFilter(filter));
+            SetTexture(
+                slot,
+                texture,
+                TextureSamplerSettings.FromLegacyFilter(filter)
+            );
         }
 
-        public void SetTexture(string slot, ITexture texture, TextureSamplerSettings settings)
+        public void SetTexture(
+            string                 slot,
+            ITexture               texture,
+            TextureSamplerSettings settings
+        )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
             ArgumentNullException.ThrowIfNull(texture);

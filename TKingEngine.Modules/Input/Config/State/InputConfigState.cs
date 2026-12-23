@@ -13,10 +13,14 @@ internal sealed class InputConfigState
     // ════════════════════════════════════════════════════════════════════════════════
     // CONFIGURATION UPDATE
     // ════════════════════════════════════════════════════════════════════════════════
-    public void Set(bool enableKeyboard, bool enableMouse, bool enableGamepad)
+    public void Set(
+        bool enableKeyboard,
+        bool enableMouse,
+        bool enableGamepad
+    )
     {
         EnableKeyboard = enableKeyboard;
-        EnableMouse = enableMouse;
-        EnableGamepad = enableGamepad;
+        EnableMouse    = enableMouse;
+        EnableGamepad  = enableGamepad;
     }
 }

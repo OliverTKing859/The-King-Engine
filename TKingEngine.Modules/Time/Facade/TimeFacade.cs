@@ -15,16 +15,6 @@ namespace TKingEngine.Modules.Time.Facade
         private readonly IEngineTime _engineTime;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        public TimeFacade(IEngineTime engineTime)
-        {
-            ArgumentNullException.ThrowIfNull(engineTime);
-
-            this._engineTime = engineTime;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // PUBLIC TIME ACCESS
         // ════════════════════════════════════════════════════════════════════════════════
         public double DeltaTime      => _engineTime.DeltaTime;
@@ -34,5 +24,15 @@ namespace TKingEngine.Modules.Time.Facade
         public double TotalTime      => _engineTime.TotalTime;
 
         public long   UpdateSequence => checked((long)_engineTime.UpdateSequence);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public TimeFacade(IEngineTime engineTime)
+        {
+            ArgumentNullException.ThrowIfNull(engineTime);
+
+            this._engineTime = engineTime;
+        }
     }
 }

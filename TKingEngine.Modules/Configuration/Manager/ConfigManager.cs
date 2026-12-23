@@ -18,7 +18,7 @@ namespace TKingEngine.Modules.Configuration.Manager
         public ConfigManager(ConfigRegistry registry, ConfigState state)
         {
             this._registry = registry ?? throw new ArgumentNullException(nameof(registry));
-            this._state    = state ?? throw new ArgumentNullException(nameof(state));
+            this._state    = state    ?? throw new ArgumentNullException(nameof(state));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -42,7 +42,8 @@ namespace TKingEngine.Modules.Configuration.Manager
                 return configuration!;
 
             throw new KeyNotFoundException(
-                $"Configuration type '{typeof(TConfig).FullName}' is not registered.");
+                $"Configuration type '{typeof(TConfig).FullName}' is not registered."
+            );
         }
 
         public bool Update<TConfig>(TConfig configuration)

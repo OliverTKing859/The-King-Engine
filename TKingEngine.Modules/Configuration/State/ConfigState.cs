@@ -47,7 +47,8 @@ internal sealed class ConfigState
 
         if (!allowed)
             throw new InvalidOperationException(
-                $"Cannot transition configuration module from '{Status}' to '{next}'.");
+                $"Cannot transition configuration module from '{Status}' to '{next}'."
+            );
 
         Status = next;
     }

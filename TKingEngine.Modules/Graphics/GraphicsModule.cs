@@ -4,18 +4,18 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Graphics;
 
-using TKingEngine.Core.Module;
-using TKingEngine.Core.Services;
-
-using TKingEngine.Infrastructure.Graphics.Backend.Services;
-using TKingEngine.Infrastructure.Graphics.Presentation.Targets;
-
 using TKingEngine.Internal.Graphics.Config;
 using TKingEngine.Internal.Graphics.Settings;
 using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Device;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
+
+using TKingEngine.Infrastructure.Graphics.Backend.Services;
+using TKingEngine.Infrastructure.Graphics.Presentation.Targets;
 
 using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Graphics.Binding;
@@ -82,7 +82,7 @@ namespace TKingEngine.Modules.Graphics
         public IGraphics Graphics => Facade;
 
         public bool VerticesEnabled => Facade.VerticesEnabled;
-        public bool IndicesEnabled => Facade.IndicesEnabled;
+        public bool IndicesEnabled  => Facade.IndicesEnabled;
         public bool TexturesEnabled => Facade.TexturesEnabled;
 
         private GraphicsConfigurationService Configuration { get; set; } = null!;
@@ -115,7 +115,7 @@ namespace TKingEngine.Modules.Graphics
         // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
         public void RegisterBackendServices(IServiceRegistry services)
-            => services.Register<IGraphicsBackendServices>(new TKingEngine.Infrastructure.Graphics.Backend.Services.GraphicsBackendServices());
+            => services.Register<IGraphicsBackendServices>(new GraphicsBackendServices());
 
         // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
@@ -154,7 +154,8 @@ namespace TKingEngine.Modules.Graphics
             IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
             Configuration = new GraphicsConfigurationService(
                 () => configuration.Configuration,
-                _config);
+                _config
+            );
             _config = Configuration.Prepare();
 
             IGraphicsWindowContract window = modules.GetContract<IGraphicsWindowContract>();
@@ -185,12 +186,12 @@ namespace TKingEngine.Modules.Graphics
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Graphics manager is not initialized."
-            );
+                );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Graphics facade is not initialized."
-            );
+                );
         }
 
         public void Activate()
@@ -215,7 +216,11 @@ namespace TKingEngine.Modules.Graphics
             );
 
             // ═══ Resolve backend via infrastructure Resolver → Services → Context pattern
-            var resolver = _backendServices.CreateResolver(surface, _config, _logger);
+            var resolver = _backendServices.CreateResolver(
+                surface,
+                _config,
+                _logger
+            );
             var backend = resolver.Resolve(_settings);
 
             _binding.AttachBackend(backend, surface.InitialExtent);

@@ -3,12 +3,6 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Core.Module;
-using TKingEngine.Core.Services;
-
-using TKingEngine.Infrastructure.Input.Backend;
-using TKingEngine.Infrastructure.Input.Backend.Services;
-
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Backend.Config;
@@ -16,6 +10,12 @@ using TKingEngine.Internal.Input.Backend.Settings;
 using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.InputContext;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
+
+using TKingEngine.Infrastructure.Input.Backend;
+using TKingEngine.Infrastructure.Input.Backend.Services;
 
 using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
@@ -599,15 +599,15 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════════════════════════
         private sealed class WindowModeDeltaControl : IPreTickable
         {
-            private readonly IWindow _window;
+            private readonly IWindow            _window;
             private readonly IMouseDeltaControl _deltaControl;
-            private WindowMode _lastMode;
+            private          WindowMode         _lastMode;
 
             public WindowModeDeltaControl(IWindow window, IInput input)
             {
-                _window = window ?? throw new ArgumentNullException(nameof(window));
+                _window       = window ?? throw new ArgumentNullException(nameof(window));
                 _deltaControl = input;
-                _lastMode = _window.Mode;
+                _lastMode     = _window.Mode;
             }
 
             public void PreTick(double preDeltaTime)

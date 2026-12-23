@@ -1,4 +1,5 @@
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.State;
@@ -7,5 +8,6 @@ namespace TKingEngine.Modules.Window.State;
 internal sealed record WindowSnapshot(
     Vec2I<int> Size,
     WindowMode Mode,
-    bool IsFocused,
-    bool IsMinimized);
+    bool       IsFocused,
+    bool       IsMinimized
+);

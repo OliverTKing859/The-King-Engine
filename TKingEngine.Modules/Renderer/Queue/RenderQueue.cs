@@ -1,8 +1,8 @@
+using TKingEngine.Mathematics.Albredo;
+
 using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.Neutral.Graphics.Binding.Resource;
 using TKingEngine.Neutral.Graphics.Pipeline;
-
-using TKingEngine.Mathematics.Albredo;
 
 namespace TKingEngine.Modules.Renderer.Queue
 {
@@ -33,7 +33,15 @@ namespace TKingEngine.Modules.Renderer.Queue
             ArgumentNullException.ThrowIfNull(geometry);
             ArgumentNullException.ThrowIfNull(pipeline);
 
-            _objects.Add(new RenderObject(geometry, vertexCount, indexCount, resources, pipeline, model));
+            _objects.Add(new RenderObject(
+                geometry,
+                vertexCount,
+                indexCount,
+                resources,
+                pipeline,
+                model
+                )
+            );
         }
 
         public void Clear()
@@ -41,11 +49,11 @@ namespace TKingEngine.Modules.Renderer.Queue
     }
 
     internal readonly record struct RenderObject(
-        GraphicsBufferBinding      Geometry,
-        uint                       VertexCount,
-        uint                       IndexCount,
-        GraphicsResourceSet?       Resources,
+        GraphicsBufferBinding       Geometry,
+        uint                        VertexCount,
+        uint                        IndexCount,
+        GraphicsResourceSet?        Resources,
         GraphicsPipelineDescription Pipeline,
-        Mat4x4<float>              Model
+        Mat4x4<float>               Model
     );
 }

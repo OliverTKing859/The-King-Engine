@@ -193,6 +193,7 @@ Die strukturellen Kernregeln dieser Architektur werden von der **TKingEngine.Kee
 | TKE043 | Leerzeichen hinter Satzpunkt in Kommentaren |
 | TKE044 | Einrückung entspricht der syntaktischen Verschachtelungstiefe (Tupel-foreach zählt als eigene Ebene; Lambda-Körper nisten unter der eigenen Lambda-Klammer; `else if`-Ketten zählen nur eine Ebene) |
 | TKE045 | Block-Klammern stehen in eigenen Zeilen in der Spalte des zugeordneten Konstrukts (Allman); `else if`-Ketten teilen eine Klammerspalte (Spalte des `else`) |
+| TKE046 | Using-Blöcke: Gruppenreihenfolge System → Microsoft → Drittanbieter → Engine-Schichten (API → Root) → Aliasse; innerhalb einer Gruppe alphabetisch; zwischen Gruppen genau eine Leerzeile |
 
 Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die wichtigsten Sonderfälle sind jedoch bereits maschinell geprüft: TKE036 (Guard-Clause), TKE037 (`if`/`else`- und `try`-/`catch`-Gruppierung), TKE038 (Argumentlisten-Integrität), TKE040 (Return-Abstand) und TKE041 (Zeilenumbruch-Schwelle).
 

@@ -32,14 +32,26 @@ namespace TKingEngine.Modules.Renderer.Facade
         // RENDER SUBMISSION
         // ════════════════════════════════════════════════════════════════════════════════
         public void Submit(IMesh mesh, IMaterial material)
-            => Submit(mesh, material, Mat4x4<float>.Identity);
+            => Submit(
+                mesh,
+                material,
+                Mat4x4<float>.Identity
+            );
 
-        public void Submit(IMesh mesh, IMaterial material, Mat4x4<float> model)
+        public void Submit(
+            IMesh         mesh,
+            IMaterial     material,
+            Mat4x4<float> model
+            )
         {
             ArgumentNullException.ThrowIfNull(mesh);
             ArgumentNullException.ThrowIfNull(material);
 
-            _manager.Enqueue(mesh, material, model);
+            _manager.Enqueue(
+                mesh,
+                material,
+                model
+            );
         }
     }
 }

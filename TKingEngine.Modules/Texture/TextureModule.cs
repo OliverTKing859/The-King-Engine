@@ -3,15 +3,15 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
 
-using TKingEngine.Core.Module;
-using TKingEngine.Core.Services;
-
-using TKingEngine.Infrastructure.Image.Backend.Services;
-
 using TKingEngine.Internal.Assets;
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Image;
 using TKingEngine.Internal.Texture.Data;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
+
+using TKingEngine.Infrastructure.Image.Backend.Services;
 
 using TKingEngine.Modules.Assets.Contracts;
 using TKingEngine.Modules.Graphics.Contracts;
@@ -36,12 +36,12 @@ namespace TKingEngine.Modules.Texture
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly             ILogger                 _logger;
-        private static readonly      LogCategory             LogCategory = LogCategory.Root;
-        private static readonly      string                  LogContext  = nameof(TextureModule);
-        private IAssetLoader?         _assetLoader;
-        private TextureLoader?        _textureLoader;
-        private IImageBackendServices _imageBackendServices  = null!;
+        private readonly        ILogger               _logger;
+        private static readonly LogCategory           LogCategory = LogCategory.Root;
+        private static readonly string                LogContext  = nameof(TextureModule);
+        private                 IAssetLoader?         _assetLoader;
+        private                 TextureLoader?        _textureLoader;
+        private                 IImageBackendServices _imageBackendServices  = null!;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -56,6 +56,11 @@ namespace TKingEngine.Modules.Texture
         public TextureFacade Facade { get; private set; } = null!;
         public ITexture Texture => Facade;
         public IImageService? ImageService { get; private set; }
+
+        private IAssetLoader AssetLoader
+            => _assetLoader ?? throw new InvalidOperationException(
+                "The texture module has not completed Wire."
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -76,14 +81,22 @@ namespace TKingEngine.Modules.Texture
         // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
-            _logger.Info(LogCategory, LogContext, "Build started");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Build started"
+            );
             Manager = new TextureManager(_logger);
             Facade = new TextureFacade(Manager);
         }
 
         public void Configure()
         {
-            _logger.Debug(LogCategory, LogContext, "Configuration skipped");
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Configuration skipped"
+            );
         }
 
         public void Wire(IModuleContext modules, IServiceContext services)
@@ -104,15 +117,24 @@ namespace TKingEngine.Modules.Texture
         public void Validate()
         {
             if (Manager is null)
-                throw new InvalidOperationException("The texture manager was not built.");
+                throw new InvalidOperationException(
+                    "The texture manager was not built."
+                );
+
             if (Facade is null)
-                throw new InvalidOperationException("The texture facade was not built.");
+                throw new InvalidOperationException(
+                    "The texture facade was not built."
+                );
         }
 
         public void Activate()
         {
             ImageService = _imageBackendServices.CreateService(_logger);
-            _logger.Debug(LogCategory, LogContext, "Image service activated");
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Image service activated"
+            );
         }
 
         public void Runtime(IRuntimeRegistry registry)
@@ -144,7 +166,8 @@ namespace TKingEngine.Modules.Texture
             => Manager.CaptureRenderData(texture);
 
         public GraphicsResourceSet? CreateResourceSet(
-            IReadOnlyDictionary<string, TextureRenderData> textures)
+            IReadOnlyDictionary<string, TextureRenderData> textures
+        )
             => Manager.CreateResourceSet(textures);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -155,8 +178,10 @@ namespace TKingEngine.Modules.Texture
             ArgumentNullException.ThrowIfNull(registry);
             registry.Register<ITexture>(path =>
                 (_textureLoader ?? throw new InvalidOperationException(
-                    "The texture module has not completed Wire."))
-                .Load(path));
+                    "The texture module has not completed Wire."
+                ))
+                .Load(path)
+            );
         }
 
         public TextureImageData LoadImage(string path, IAssetLoader loader)
@@ -168,7 +193,9 @@ namespace TKingEngine.Modules.Texture
         public ITexture CreateFallbackTexture()
             => new TextureFacade(Manager, Manager.CreateLogical(
                 "tke:generated/debug_block", 2, 2, TextureFormat.Rgba8Unorm, 1,
-                new byte[] { 255, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 255 }));
+                new byte[] { 255, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 255 }
+            )
+            );
 
         public TextureSamplerCapabilities GetSamplerCapabilities()
             => Manager.GetSamplerCapabilities();
@@ -185,9 +212,9 @@ namespace TKingEngine.Modules.Texture
                 loader,
                 Manager,
                 () => ImageService
-                    ?? throw new InvalidOperationException("The image service is not active."));
-
-        private IAssetLoader AssetLoader
-            => _assetLoader ?? throw new InvalidOperationException("The texture module has not completed Wire.");
+                    ?? throw new InvalidOperationException(
+                        "The image service is not active."
+                    )
+            );
     }
 }

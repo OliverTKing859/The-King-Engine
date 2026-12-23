@@ -12,7 +12,8 @@ internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
     // ════════════════════════════════════════════════════════════════════════════════
     private static readonly Regex ReferencePattern = new(
         @"^\s*#\s*(?<kind>include|import)\s*[<""](?<path>[^>""]+)[>""]",
-        RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant);
+        RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant
+    );
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES
@@ -44,13 +45,18 @@ internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
             references.Add(new ShaderSourceReferenceOccurrence(
                 new ShaderSourceReference(
                     path,
-                    string.Equals(kind, "import", StringComparison.OrdinalIgnoreCase)
+                    string.Equals(
+                        kind,
+                        "import",
+                        StringComparison.OrdinalIgnoreCase
+                    )
                         ? ShaderSourceReferenceKind.Import
                         : ShaderSourceReferenceKind.Include
                 ),
                 line,
                 match.Index
-            ));
+                )
+            );
         }
 
         return new ShaderSourceProcessingFragment(sourceUnit.Content, references);

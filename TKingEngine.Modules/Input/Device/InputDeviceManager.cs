@@ -167,6 +167,7 @@ namespace TKingEngine.Modules.Input.Device
                 );
 
                 _initialized = true;
+
                 return;
             }
 
@@ -257,6 +258,7 @@ namespace TKingEngine.Modules.Input.Device
                     "Mouse delta control auto-attached"
                 );
             }
+
             else
             {
                 _logger.Info(
@@ -349,6 +351,7 @@ namespace TKingEngine.Modules.Input.Device
                 {
                     _devices[i].Dispose();
                 }
+
                 catch (Exception ex)
                 {
                     _logger.Error(

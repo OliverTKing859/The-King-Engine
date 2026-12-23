@@ -18,7 +18,7 @@ namespace TKingEngine.Modules.Assets.Facade
         private readonly IAssetTypeRegistry    _registry;
         private readonly IAssetLoader          _loader;
         private readonly ITextureAssetContract _textures;
-        private ITexture? _fallback;
+        private          ITexture?             _fallback;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -32,8 +32,8 @@ namespace TKingEngine.Modules.Assets.Facade
             ArgumentNullException.ThrowIfNull(registry);
 
             this._registry = registry;
-            _loader = loader ?? throw new ArgumentNullException(nameof(loader));
-            _textures = textures ?? throw new ArgumentNullException(nameof(textures));
+            _loader        = loader   ?? throw new ArgumentNullException(nameof(loader));
+            _textures      = textures ?? throw new ArgumentNullException(nameof(textures));
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -65,10 +65,24 @@ namespace TKingEngine.Modules.Assets.Facade
 
         public TextureResolution ResolveTexture(string path)
         {
-            try { return new TextureResolution(Load<ITexture>(path), path, false, null); }
+            try
+            {
+                return new TextureResolution(
+                    Load<ITexture>(path),
+                    path,
+                    false,
+                    null
+                );
+            }
+
             catch (FileNotFoundException e)
             {
-                return new TextureResolution(GetFallbackTexture(), path, true, e.Message);
+                return new TextureResolution(
+                    GetFallbackTexture(),
+                    path,
+                    true,
+                    e.Message
+                );
             }
         }
 
@@ -76,12 +90,12 @@ namespace TKingEngine.Modules.Assets.Facade
         {
             private readonly ITextureSamplerPreparationState _state;
 
-            public TextureSamplerPreparationFacade(ITextureSamplerPreparationState state)
-                => _state = state ?? throw new ArgumentNullException(nameof(state));
-
             public bool IsCompleted => _state.IsCompleted;
             public bool Succeeded => _state.Succeeded;
             public string? Error => _state.Error;
+
+            public TextureSamplerPreparationFacade(ITextureSamplerPreparationState state)
+                => _state = state ?? throw new ArgumentNullException(nameof(state));
         }
     }
 }

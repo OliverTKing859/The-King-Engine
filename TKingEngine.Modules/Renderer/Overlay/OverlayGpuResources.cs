@@ -37,16 +37,16 @@ namespace TKingEngine.Modules.Renderer.Overlay
         // ════════════════════════════════════════════════════════════════════════════════
         private sealed class OverlayBufferPair : IDisposable
         {
-            public GraphicsBuffer Vertex;
-            public GraphicsBuffer Index;
-            public ulong VertexCapacityBytes;
-            public ulong IndexCapacityBytes;
-            private bool _isDisposed;
+            public  GraphicsBuffer Vertex;
+            public  GraphicsBuffer Index;
+            public  ulong          VertexCapacityBytes;
+            public  ulong          IndexCapacityBytes;
+            private bool           _isDisposed;
 
             public OverlayBufferPair(GraphicsBuffer vertex, GraphicsBuffer index)
             {
-                Vertex = vertex;
-                Index  = index;
+                Vertex              = vertex;
+                Index               = index;
                 VertexCapacityBytes = vertex.Descriptor.SizeInBytes;
                 IndexCapacityBytes  = index.Descriptor.SizeInBytes;
             }
@@ -55,6 +55,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
             {
                 if (_isDisposed)
                     return;
+
                 _isDisposed = true;
                 Vertex.Dispose();
                 Index.Dispose();
@@ -87,10 +88,29 @@ namespace TKingEngine.Modules.Renderer.Overlay
 
         private static readonly GraphicsVertexLayout OverlayVertexLayout = new(
             [
-                new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32,  0, 0),
-                new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32,  8, 1),
-                new MeshVertexElement("Color",    1, MeshVertexElementFormat.UInt32,  16, 2)
-            ], 20);
+                new MeshVertexElement(
+                    "Position",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    0,
+                    0
+                ),
+                new MeshVertexElement(
+                    "UV",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    8,
+                    1
+                ),
+                new MeshVertexElement(
+                    "Color",
+                    1,
+                    MeshVertexElementFormat.UInt32,
+                    16,
+                    2
+                )
+            ], 20
+        );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -137,7 +157,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
                 new Dictionary<string, GraphicsTextureResource>(StringComparer.Ordinal)
                 {
                     ["Albedo"] = new(_fontImage, _fontImageView, _fontSampler)
-                });
+                }
+            );
 
             _fontAtlasGeneration = snapshot.FontAtlasGeneration;
 
@@ -160,7 +181,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
         public GraphicsBufferBinding CreateFrameGeometry(
             GraphicsDevice       device,
             OverlayFrameSnapshot snapshot,
-            ulong                frameId)
+            ulong                frameId
+            )
         {
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentNullException.ThrowIfNull(device);
@@ -173,9 +195,13 @@ namespace TKingEngine.Modules.Renderer.Overlay
             ulong requiredIndex  = (ulong)indexBytes.Length;
 
             ulong allocVertex = Math.Max(requiredVertex, InitialVertexCapacityBytes);
-            ulong allocIndex  = Math.Max(requiredIndex,  InitialIndexCapacityBytes);
+            ulong allocIndex  = Math.Max(requiredIndex, InitialIndexCapacityBytes);
 
-            OverlayBufferPair pair = AcquireBufferPair(device, allocVertex, allocIndex);
+            OverlayBufferPair pair = AcquireBufferPair(
+                device,
+                allocVertex,
+                allocIndex
+            );
 
             if (!vertexBytes.IsEmpty)
                 device.WriteBuffer(pair.Vertex, vertexBytes);
@@ -184,7 +210,11 @@ namespace TKingEngine.Modules.Renderer.Overlay
 
             _activeFrameBuffers[frameId] = pair;
 
-            return new GraphicsBufferBinding(pair.Vertex, pair.Index, OverlayVertexLayout);
+            return new GraphicsBufferBinding(
+                pair.Vertex,
+                pair.Index,
+                OverlayVertexLayout
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -192,7 +222,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsResourceSet? ResolveCommandResources(
             OverlayTextureHandle handle,
-            GraphicsResourceSet  fontResources)
+            GraphicsResourceSet  fontResources
+            )
         {
             if (handle == OverlayTextureHandle.FontAtlas)
                 return fontResources;
@@ -200,6 +231,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
             _logger.Debug(LogCategory.Render, nameof(OverlayGpuResources),
                 $"Overlay draw command references unregistered texture handle {handle.Value}; command skipped."
             );
+
             return null;
         }
 
@@ -261,7 +293,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
         private OverlayBufferPair AcquireBufferPair(
             GraphicsDevice device,
             ulong          requiredVertexBytes,
-            ulong          requiredIndexBytes)
+            ulong          requiredIndexBytes
+            )
         {
             if (!_bufferPool.TryDequeue(out OverlayBufferPair? pair))
             {
@@ -283,6 +316,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
                         GraphicsBufferMemoryPreference.HostVisiblePreferred
                     )
                 );
+
                 return new OverlayBufferPair(vertex, index);
             }
 

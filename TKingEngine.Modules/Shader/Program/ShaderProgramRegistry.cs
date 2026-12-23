@@ -15,7 +15,7 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderProgramDomainId, IComposedShaderProgram> _programs = new();
-    private readonly object _lock = new();
+    private readonly object                                                    _lock = new();
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROGRAM REGISTRY
@@ -24,7 +24,9 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
     {
         ArgumentNullException.ThrowIfNull(program);
         if (program.State != ShaderProgramState.Valid)
-            throw new InvalidOperationException("Only valid shader programs can be published.");
+            throw new InvalidOperationException(
+                "Only valid shader programs can be published."
+            );
 
         lock (_lock)
         {
@@ -33,7 +35,8 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
                 if (!string.Equals(
                     existing.CompositionFingerprint,
                     program.CompositionFingerprint,
-                    StringComparison.Ordinal))
+                    StringComparison.Ordinal
+                    ))
                 {
                     throw new InvalidOperationException(
                         $"Program identity '{program.Id}' is already registered with another composition."

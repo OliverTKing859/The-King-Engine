@@ -54,7 +54,8 @@ public sealed class ConfigurationRootResolver
     /// <param name="logger">Optional logger for discovery diagnostics.</param>
     public ConfigurationRootResolver(
         IEnumerable<string>? probePaths = null,
-        ILogger?             logger      = null)
+        ILogger?             logger      = null
+    )
     {
         this._logger     = logger;
         this._probePaths = probePaths is null
@@ -76,21 +77,24 @@ public sealed class ConfigurationRootResolver
         _logger?.Info(
             LogCategory.Core,
             nameof(ConfigurationRootResolver),
-            $"Configuration roots resolved: engine='{engineRoot ?? "<none>"}' | game='{gameRoot ?? "<none>"}' | shared={new ConfigurationRoots(engineRoot, gameRoot).IsSharedRoot}");
+            $"Configuration roots resolved: engine='{engineRoot ?? "<none>"}' | game='{gameRoot ?? "<none>"}' | shared={new ConfigurationRoots(engineRoot, gameRoot).IsSharedRoot}"
+        );
 
         if (engineRoot is null)
             _logger?.Warn(
                 LogCategory.Core,
                 nameof(ConfigurationRootResolver),
                 "No engine configuration was discovered. Engine defaults are unavailable. "
-                + $"Probed: {string.Join(", ", _probePaths)}");
+                + $"Probed: {string.Join(", ", _probePaths)}"
+            );
 
         if (gameRoot is null)
             _logger?.Warn(
                 LogCategory.Core,
                 nameof(ConfigurationRootResolver),
                 "No game-owned configuration was discovered. The game runs on its own defaults. "
-                + $"Probed: {string.Join(", ", _probePaths)}");
+                + $"Probed: {string.Join(", ", _probePaths)}"
+            );
 
         return new ConfigurationRoots(engineRoot, gameRoot);
     }
@@ -141,7 +145,9 @@ public sealed class ConfigurationRootResolver
                         hasEngine,
                         hasGame,
                         IsBelowEngineAssetRoot(directory),
-                        HasProjectMarker(current)));
+                        HasProjectMarker(current)
+                    )
+                    );
                 }
 
                 current = Directory.GetParent(current)?.FullName;
@@ -174,7 +180,8 @@ public sealed class ConfigurationRootResolver
 
     private static string? SelectGameRoot(
         List<Candidate>         candidates,
-        IReadOnlyList<string>   probePaths)
+        IReadOnlyList<string>   probePaths
+    )
     {
         List<Candidate> owned = candidates
             .Where(static candidate => candidate.HasGameContent)
@@ -204,7 +211,8 @@ public sealed class ConfigurationRootResolver
             throw new InvalidOperationException(
                 "The game configuration root is ambiguous. Multiple equally ranked game-owned "
                 + $"configuration folders were found: {string.Join(", ", tied)}. "
-                + $"Probed: {string.Join(", ", probePaths)}.");
+                + $"Probed: {string.Join(", ", probePaths)}."
+            );
 
         return tied[0];
     }
@@ -219,6 +227,7 @@ public sealed class ConfigurationRootResolver
             {
                 yield return subdirectory;
             }
+
             else if (name.Equals(EngineAssetFolder, StringComparison.OrdinalIgnoreCase))
             {
                 // ═══ Engine defaults live below the engine asset root: engine-assets/options/.
@@ -242,6 +251,7 @@ public sealed class ConfigurationRootResolver
         {
             subdirectories = Directory.GetDirectories(directory);
         }
+
         catch (Exception)
         {
             yield break;
@@ -262,7 +272,9 @@ public sealed class ConfigurationRootResolver
             foreach (string file in Directory.EnumerateFiles(
                          configurationDirectory,
                          "*.toml",
-                         SearchOption.AllDirectories))
+                         SearchOption.AllDirectories
+                         )
+                )
             {
                 // ═══ Ownership comes from the folder: everything below the engine asset root is
                 // ═══ engine content. Outside it, files named Engine* are engine-side overrides,
@@ -274,6 +286,7 @@ public sealed class ConfigurationRootResolver
                     hasGame = true;
             }
         }
+
         catch (Exception)
         {
             return (false, false);
@@ -296,6 +309,7 @@ public sealed class ConfigurationRootResolver
         {
             return Directory.GetFiles(directory, "*.csproj").Length > 0;
         }
+
         catch (Exception)
         {
             return false;
@@ -309,5 +323,6 @@ public sealed class ConfigurationRootResolver
         bool   HasEngineContent,
         bool   HasGameContent,
         bool   IsBelowEngineAssetRoot,
-        bool   HasProjectMarker);
+        bool   HasProjectMarker
+    );
 }

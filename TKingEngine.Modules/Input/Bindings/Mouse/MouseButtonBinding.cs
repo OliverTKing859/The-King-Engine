@@ -1,11 +1,11 @@
 using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 
-using TKingEngine.Modules.Input.Device.Type;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
 using TKingEngine.Modules.Input.Composition.Chord;
 using TKingEngine.Modules.Input.Composition.Token;
+using TKingEngine.Modules.Input.Device.Type;
 
 namespace TKingEngine.Modules.Input.Bindings.Mouse
 {

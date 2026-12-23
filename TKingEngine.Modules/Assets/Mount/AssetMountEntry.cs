@@ -23,9 +23,14 @@ namespace TKingEngine.Modules.Assets.Mount
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetsDirectory);
 
-            string normalized = System.IO.Path.GetFullPath(assetsDirectory);
+            string normalized = Path.GetFullPath(assetsDirectory);
 
-            if (!_roots.Any(r => string.Equals(r, normalized, StringComparison.OrdinalIgnoreCase)))
+            if (!_roots.Any(r => string.Equals(
+                r,
+                normalized,
+                StringComparison.OrdinalIgnoreCase
+            )
+            ))
                 _roots.Add(normalized);
         }
     }

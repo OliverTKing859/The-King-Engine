@@ -8,9 +8,9 @@ using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Internal.Core.Threading;
-
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Modules.Input.Action;
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
@@ -91,9 +91,9 @@ namespace TKingEngine.Modules.Input.Facade
         /// <summary>🧭 <i>Manager responsible for input context registration and activation.</i></summary>
         private readonly IInputMapSetManager     _contextManager;
         /// <summary>📦 <i>Shared input state containing real-time mouse and scroll information.</i></summary>
-        private readonly IInputState             _state;
-        private System.Action?          _nativeMouseDeltaReset;
-        private IEngineThreadingContext? _threading;
+        private readonly IInputState              _state;
+        private          System.Action?           _nativeMouseDeltaReset;
+        private          IEngineThreadingContext? _threading;
 
         /// <summary>📦 <i>Local cache storing resolved action instances by their input handles.</i></summary>
         private readonly Dictionary<InputActionHandle, IInputAction> _handleCache = new();
@@ -102,6 +102,61 @@ namespace TKingEngine.Modules.Input.Facade
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         public WindowId WindowId { get; private set; }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MAP REGISTRATION ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public IInputRegisterMap Register => this;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MOUSE STATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Reads directly from the hardware state snapshot without action
+        ///     evaluation overhead.
+        /// </remarks>
+        public Vec2F<double> Position
+        {
+            get
+            {
+                RequireGameThread();
+
+                return _state.Mouse.MousePosition;
+            }
+        }
+
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Reflects the accumulated mouse movement during the current frame step.
+        /// </remarks>
+        public Vec2F<double> MouseDelta
+        {
+            get
+            {
+                RequireGameThread();
+
+                return _state.Mouse.MouseDelta;
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SCROLL STATE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     Retrieves the raw 2D scroll vector accumulated during the active frame.
+        /// </remarks>
+        public Vec2F<double> ScrollDelta
+        {
+            get
+            {
+                RequireGameThread();
+
+                return _state.Mouse.ScrollDelta;
+            }
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -168,7 +223,11 @@ namespace TKingEngine.Modules.Input.Facade
         /// <exception cref="InvalidOperationException">
         ///     💥 <i>Thrown when the specified input map does not exist.</i>
         /// </exception>
-        public IInputBindingBuilder Action(string mapName, string actionName, InputActionType actionType)
+        public IInputBindingBuilder Action(
+            string          mapName,
+            string          actionName,
+            InputActionType actionType
+        )
         {
             RequireGameThread();
             var map = _registry.GetMap(mapName);
@@ -188,12 +247,6 @@ namespace TKingEngine.Modules.Input.Facade
                 actionName
             );
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // MAP REGISTRATION ACCESS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public IInputRegisterMap Register => this;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // REGISTER MAP-SET
@@ -244,58 +297,12 @@ namespace TKingEngine.Modules.Input.Facade
         public double GetActionValue(InputActionHandle handle)
             => ResolveAction(handle).Value;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // MOUSE STATE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        /// <remarks>
-        ///     Reads directly from the hardware state snapshot without action
-        ///     evaluation overhead.
-        /// </remarks>
-        public Vec2F<double> Position
-        {
-            get
-            {
-                RequireGameThread();
-                return _state.Mouse.MousePosition;
-            }
-        }
-
-        /// <inheritdoc />
-        /// <remarks>
-        ///     Reflects the accumulated mouse movement during the current frame step.
-        /// </remarks>
-        public Vec2F<double> MouseDelta
-        {
-            get
-            {
-                RequireGameThread();
-                return _state.Mouse.MouseDelta;
-            }
-        }
-
         /// <inheritdoc />
         public void MouseDeltaControl()
         {
             RequireGameThread();
             _state.Mouse.MouseResetDelta();
             _nativeMouseDeltaReset?.Invoke();
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // SCROLL STATE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        /// <remarks>
-        ///     Retrieves the raw 2D scroll vector accumulated during the active frame.
-        /// </remarks>
-        public Vec2F<double> ScrollDelta
-        {
-            get
-            {
-                RequireGameThread();
-                return _state.Mouse.ScrollDelta;
-            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

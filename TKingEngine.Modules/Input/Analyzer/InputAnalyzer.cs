@@ -5,7 +5,6 @@ using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Input.Device.Type;
 using TKingEngine.Modules.Input.Analyzer.Axis;
 using TKingEngine.Modules.Input.Analyzer.Gamepad;
 using TKingEngine.Modules.Input.Analyzer.Keyboard;
@@ -13,6 +12,7 @@ using TKingEngine.Modules.Input.Analyzer.Mouse;
 using TKingEngine.Modules.Input.Composition.Chord;
 using TKingEngine.Modules.Input.Composition.Token;
 using TKingEngine.Modules.Input.Constant;
+using TKingEngine.Modules.Input.Device.Type;
 using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Analyzer

@@ -79,7 +79,7 @@ namespace TKingEngine.Modules.Input.Manager
         /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
         private readonly IInputState         _state;
 
-        private IEngineThreadingContext? _threading;
+        private IEngineThreadingContext?     _threading;
         private Func<PlatformInputEvent, bool>? _postPlatformInputEvent;
 
         /// <summary>⌛ <i>Accumulated engine time used for time-dependent input analysis.</i></summary>
@@ -157,7 +157,9 @@ namespace TKingEngine.Modules.Input.Manager
             ArgumentNullException.ThrowIfNull(threading);
 
             if (this._threading is not null)
-                throw new InvalidOperationException("Input threading context is already bound.");
+                throw new InvalidOperationException(
+                    "Input threading context is already bound."
+                );
 
             this._threading = threading;
         }
@@ -167,7 +169,9 @@ namespace TKingEngine.Modules.Input.Manager
             ArgumentNullException.ThrowIfNull(postEvent);
 
             if (_postPlatformInputEvent is not null)
-                throw new InvalidOperationException("Platform input dispatcher is already bound.");
+                throw new InvalidOperationException(
+                    "Platform input dispatcher is already bound."
+                );
 
             _postPlatformInputEvent = postEvent;
         }
@@ -215,7 +219,11 @@ namespace TKingEngine.Modules.Input.Manager
                     _state.OnGamepadAxis(inputEvent.GamepadAxis, inputEvent.AxisValue);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(inputEvent), inputEvent.Kind, "Unknown platform input event.");
+                    throw new ArgumentOutOfRangeException(
+                        nameof(inputEvent),
+                        inputEvent.Kind,
+                        "Unknown platform input event."
+                    );
             }
         }
 

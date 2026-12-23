@@ -13,7 +13,7 @@ namespace TKingEngine.Modules.Texture.Manager
         public TextureGpuResource(GraphicsImage image, GraphicsImageView view)
         {
             Image = image;
-            View = view;
+            View  = view;
         }
 
         public GraphicsTextureResource AsGraphicsResource(GraphicsSampler sampler)

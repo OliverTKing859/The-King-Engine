@@ -22,7 +22,9 @@ namespace TKingEngine.Modules.Shader.Stage
                 ".geom" => ShaderStage.Geometry,
                 ".frag" => ShaderStage.Fragment,
                 ".comp" => ShaderStage.Compute,
-                _ => throw new NotSupportedException($"Shader asset path '{assetPath}' uses an unsupported shader stage extension.")
+                _ => throw new NotSupportedException(
+                    $"Shader asset path '{assetPath}' uses an unsupported shader stage extension."
+                )
             };
 
             static string ResolveStageExtension(string path)
@@ -33,6 +35,7 @@ namespace TKingEngine.Modules.Shader.Stage
                     return extension.ToLowerInvariant();
 
                 string pathWithoutSpirvExtension = path[..^extension.Length];
+
                 return Path.GetExtension(pathWithoutSpirvExtension).ToLowerInvariant();
             }
         }

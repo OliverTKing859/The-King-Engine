@@ -28,19 +28,20 @@ internal sealed class ShaderProgramVariantView : IShaderProgramVariant, IShaderR
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
     internal ShaderProgramVariantView(
-        IShaderProgram program,
-        ShaderProgramVariantId id,
-        ShaderVariantConfiguration configuration,
-        string? label,
+        IShaderProgram                                program,
+        ShaderProgramVariantId                        id,
+        ShaderVariantConfiguration                    configuration,
+        string?                                       label,
         IReadOnlyDictionary<ShaderStageKind, string>? artifactIds = null,
-        string? compositionFingerprint = null)
+        string?                                       compositionFingerprint = null
+    )
     {
-        Program = program;
-        Id = id;
-        Configuration = configuration;
-        Label = label;
+        Program                = program;
+        Id                     = id;
+        Configuration          = configuration;
+        Label                  = label;
         CompositionFingerprint = compositionFingerprint ?? string.Empty;
-        RuntimeArtifactIds = new ReadOnlyDictionary<ShaderStageKind, string>(
+        RuntimeArtifactIds     = new ReadOnlyDictionary<ShaderStageKind, string>(
             new Dictionary<ShaderStageKind, string>(artifactIds ?? new Dictionary<ShaderStageKind, string>())
         );
     }
@@ -49,10 +50,11 @@ internal sealed class ShaderProgramVariantView : IShaderProgramVariant, IShaderR
     // RUNTIME STATE UPDATE
     // ════════════════════════════════════════════════════════════════════════════════
     internal void UpdateRuntime(
-        string fingerprint,
+        string                                       fingerprint,
         IReadOnlyDictionary<ShaderStageKind, string> artifactIds,
-        ShaderResourceStatus status = ShaderResourceStatus.Active,
-        ShaderDiagnostics? diagnostics = null)
+        ShaderResourceStatus                         status = ShaderResourceStatus.Active,
+        ShaderDiagnostics?                           diagnostics = null
+    )
     {
         CompositionFingerprint = fingerprint;
         RuntimeArtifactIds = new ReadOnlyDictionary<ShaderStageKind, string>(

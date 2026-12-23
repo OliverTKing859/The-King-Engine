@@ -29,7 +29,8 @@ internal sealed class ConfigRegistry
         Type type = typeof(TConfig);
         if (!_registrations.TryAdd(type, new ConfigRegistration(type, configuration)))
             throw new InvalidOperationException(
-                $"Configuration type '{type.FullName}' is already registered.");
+                $"Configuration type '{type.FullName}' is already registered."
+            );
     }
 
     public bool TryGet<TConfig>(out TConfig? configuration)
@@ -38,10 +39,12 @@ internal sealed class ConfigRegistry
         if (_registrations.TryGetValue(typeof(TConfig), out ConfigRegistration? entry))
         {
             configuration = (TConfig)entry.Value;
+
             return true;
         }
 
         configuration = null;
+
         return false;
     }
 
@@ -55,6 +58,7 @@ internal sealed class ConfigRegistry
             return false;
 
         _registrations[type] = new ConfigRegistration(type, configuration);
+
         return true;
     }
 

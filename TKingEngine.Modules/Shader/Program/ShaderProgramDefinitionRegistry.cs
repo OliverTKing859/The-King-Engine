@@ -8,8 +8,8 @@ internal sealed class ShaderProgramDefinitionRegistry
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly object _sync = new();
-    private readonly Dictionary<ShaderProgramDomainId, IShaderProgramDefinition> _definitions = new();
+    private readonly object                                                       _sync = new();
+    private readonly Dictionary<ShaderProgramDomainId, IShaderProgramDefinition>  _definitions = new();
     private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramDomainId>> _byArtifact = new();
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -34,7 +34,8 @@ internal sealed class ShaderProgramDefinitionRegistry
 
     public bool TryGet(ShaderProgramDomainId id, out IShaderProgramDefinition definition)
     {
-        lock (_sync) return _definitions.TryGetValue(id, out definition!);
+        lock (_sync)
+            return _definitions.TryGetValue(id, out definition!);
     }
 
     public IReadOnlyList<IShaderProgramDefinition> FindByArtifact(ShaderArtifactId artifact)
@@ -43,6 +44,7 @@ internal sealed class ShaderProgramDefinitionRegistry
         {
             if (!_byArtifact.TryGetValue(artifact, out HashSet<ShaderProgramDomainId>? ids))
                 return Array.Empty<IShaderProgramDefinition>();
+
             return ids.Select(id => _definitions[id]).ToArray();
         }
     }
@@ -51,8 +53,11 @@ internal sealed class ShaderProgramDefinitionRegistry
     {
         lock (_sync)
         {
-            if (!_definitions.Remove(id)) return false;
+            if (!_definitions.Remove(id))
+                return false;
+
             RemoveIndexes(id);
+
             return true;
         }
     }
@@ -70,6 +75,14 @@ internal sealed class ShaderProgramDefinitionRegistry
 
     private static IShaderProgramDefinition Clone(IShaderProgramDefinition definition)
         => definition.Kind == ShaderProgramExecutionKind.Compute
-            ? new ComputeShaderProgramArtifactDefinition(definition.Id, definition.Artifacts, definition.Label)
-            : new GraphicsShaderProgramArtifactDefinition(definition.Id, definition.Artifacts, definition.Label);
+            ? new ComputeShaderProgramArtifactDefinition(
+                definition.Id,
+                definition.Artifacts,
+                definition.Label
+            )
+            : new GraphicsShaderProgramArtifactDefinition(
+                definition.Id,
+                definition.Artifacts,
+                definition.Label
+            );
 }

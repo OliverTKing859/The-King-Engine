@@ -8,10 +8,10 @@ internal sealed class ShaderProgramVariantDefinitionRegistry
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly object _sync = new();
+    private readonly object                                                                           _sync = new();
     private readonly Dictionary<ShaderProgramVariantDomainId, ShaderProgramVariantArtifactDefinition> _definitions = new();
-    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantDomainId>> _byArtifact = new();
-    private readonly Dictionary<ShaderProgramDomainId, HashSet<ShaderProgramVariantDomainId>> _byProgram = new();
+    private readonly Dictionary<ShaderArtifactId, HashSet<ShaderProgramVariantDomainId>>              _byArtifact = new();
+    private readonly Dictionary<ShaderProgramDomainId, HashSet<ShaderProgramVariantDomainId>>         _byProgram = new();
 
     // ════════════════════════════════════════════════════════════════════════════════
     // VARIANT DEFINITION REGISTRY
@@ -19,7 +19,12 @@ internal sealed class ShaderProgramVariantDefinitionRegistry
     public void Register(ShaderProgramVariantArtifactDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        var copy = new ShaderProgramVariantArtifactDefinition(definition.Id, definition.Program, definition.Assignments, definition.Label);
+        var copy = new ShaderProgramVariantArtifactDefinition(
+            definition.Id,
+            definition.Program,
+            definition.Assignments,
+            definition.Label
+        );
         lock (_sync)
         {
             RemoveIndexes(copy.Id);
@@ -54,8 +59,11 @@ internal sealed class ShaderProgramVariantDefinitionRegistry
     {
         lock (_sync)
         {
-            if (!_definitions.Remove(id)) return false;
+            if (!_definitions.Remove(id))
+                return false;
+
             RemoveIndexes(id);
+
             return true;
         }
     }
@@ -65,9 +73,13 @@ internal sealed class ShaderProgramVariantDefinitionRegistry
     // ════════════════════════════════════════════════════════════════════════════════
     private void RemoveIndexes(ShaderProgramVariantDomainId id)
     {
-        foreach (HashSet<ShaderProgramVariantDomainId> ids in _byArtifact.Values) ids.Remove(id);
-        foreach (HashSet<ShaderProgramVariantDomainId> ids in _byProgram.Values) ids.Remove(id);
-        foreach (ShaderArtifactId key in _byArtifact.Where(static pair => pair.Value.Count == 0).Select(static pair => pair.Key).ToArray()) _byArtifact.Remove(key);
-        foreach (ShaderProgramDomainId key in _byProgram.Where(static pair => pair.Value.Count == 0).Select(static pair => pair.Key).ToArray()) _byProgram.Remove(key);
+        foreach (HashSet<ShaderProgramVariantDomainId> ids in _byArtifact.Values)
+            ids.Remove(id);
+        foreach (HashSet<ShaderProgramVariantDomainId> ids in _byProgram.Values)
+            ids.Remove(id);
+        foreach (ShaderArtifactId key in _byArtifact.Where(static pair => pair.Value.Count == 0).Select(static pair => pair.Key).ToArray())
+            _byArtifact.Remove(key);
+        foreach (ShaderProgramDomainId key in _byProgram.Where(static pair => pair.Value.Count == 0).Select(static pair => pair.Key).ToArray())
+            _byProgram.Remove(key);
     }
 }

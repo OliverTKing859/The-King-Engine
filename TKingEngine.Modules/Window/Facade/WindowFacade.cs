@@ -15,14 +15,6 @@ namespace TKingEngine.Modules.Window.Facade
         private readonly Func<WindowSnapshot> _snapshot;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        internal WindowFacade(Func<WindowSnapshot> snapshot)
-        {
-            this._snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // WINDOW STATE
         // ════════════════════════════════════════════════════════════════════════════════
         public Vec2I<int> Size        => _snapshot().Size;
@@ -30,5 +22,13 @@ namespace TKingEngine.Modules.Window.Facade
 
         public bool       IsFocused   => _snapshot().IsFocused;
         public bool       IsMinimized => _snapshot().IsMinimized;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        internal WindowFacade(Func<WindowSnapshot> snapshot)
+        {
+            this._snapshot = snapshot ?? throw new ArgumentNullException(nameof(snapshot));
+        }
     }
 }

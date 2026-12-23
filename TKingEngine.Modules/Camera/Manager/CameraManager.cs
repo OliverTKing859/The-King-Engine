@@ -1,8 +1,8 @@
-using TKingEngine.Modules.Camera.Registry;
-
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Modules.Camera.Registry;
 
 namespace TKingEngine.Modules.Camera.Manager
 {
@@ -26,6 +26,7 @@ namespace TKingEngine.Modules.Camera.Manager
             get
             {
                 _threading?.RequireRole(ThreadRole.Game);
+
                 return _registry.ActiveCamera;
             }
         }
@@ -56,7 +57,9 @@ namespace TKingEngine.Modules.Camera.Manager
             ArgumentNullException.ThrowIfNull(frameContext);
 
             Camera camera = ActiveCamera
-                ?? throw new InvalidOperationException("The camera manager has no active camera.");
+                ?? throw new InvalidOperationException(
+                    "The camera manager has no active camera."
+                );
 
             camera.Update(frameContext.DeltaTime);
 

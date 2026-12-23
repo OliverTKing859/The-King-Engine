@@ -3,6 +3,7 @@ using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
 
 using TKingEngine.Modules.Material.Manager;
+
 using MaterialData = TKingEngine.Modules.Material.Domain.Material;
 
 namespace TKingEngine.Modules.Material.Facade
@@ -15,18 +16,6 @@ namespace TKingEngine.Modules.Material.Facade
         private readonly IMaterialManager _manager;
         private readonly MaterialData?    _data;
         private readonly IShader?         _shader;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        public MaterialFacade(IMaterialManager manager, MaterialData? data = null)
-        {
-            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
-            this._data    = data;
-            this._shader  = data is { Program: not null }
-                ? new ProgramShaderAdapter(data.Program, data.Shader)
-                : data?.Shader;
-        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL RESOURCE ACCESS
@@ -45,6 +34,18 @@ namespace TKingEngine.Modules.Material.Facade
         public IReadOnlyDictionary<string, TextureSamplerSettings> TextureSampling
             => RequireData().TextureSampling;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public MaterialFacade(IMaterialManager manager, MaterialData? data = null)
+        {
+            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this._data    = data;
+            this._shader  = data is { Program: not null }
+                ? new ProgramShaderAdapter(data.Program, data.Shader)
+                : data?.Shader;
+        }
+
         public void SetParameter(string name, MaterialParameter value)
             => RequireData().SetParameter(name, value);
 
@@ -62,8 +63,16 @@ namespace TKingEngine.Modules.Material.Facade
                 filter
             );
 
-        public void SetTexture(string slot, ITexture texture, TextureSamplerSettings settings)
-            => RequireData().SetTexture(slot, texture, settings);
+        public void SetTexture(
+            string                 slot,
+            ITexture               texture,
+            TextureSamplerSettings settings
+        )
+            => RequireData().SetTexture(
+                slot,
+                texture,
+                settings
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL LIFECYCLE MANAGEMENT
@@ -115,7 +124,10 @@ namespace TKingEngine.Modules.Material.Facade
         private MaterialData RequireData()
         {
             _manager.RequireGameThread();
-            return _data ?? throw new InvalidOperationException("This material facade is a manager facade and not a material resource.");
+
+            return _data ?? throw new InvalidOperationException(
+                "This material facade is a manager facade and not a material resource."
+            );
         }
     }
 }

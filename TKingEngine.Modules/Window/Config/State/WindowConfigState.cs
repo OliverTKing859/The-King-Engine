@@ -26,9 +26,14 @@ internal sealed class WindowConfigState
         )
     {
         if (string.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Window title cannot be empty.", nameof(title));
+            throw new ArgumentException(
+                "Window title cannot be empty.",
+                nameof(title)
+            );
+
         if (width <= 0)
             throw new ArgumentOutOfRangeException(nameof(width));
+
         if (height <= 0)
             throw new ArgumentOutOfRangeException(nameof(height));
 

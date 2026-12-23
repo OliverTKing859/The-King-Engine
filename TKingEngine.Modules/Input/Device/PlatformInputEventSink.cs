@@ -3,17 +3,18 @@ using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 using TKingEngine.API.Module.Input.Mapping.Mouse;
 
+using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Sink;
-
-using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.Device;
 
 /// <summary>Turns native input callbacks into immutable Platform-to-Game events.</summary>
 internal sealed class PlatformInputEventSink(
-    IEngineThreadingContext threading,
-    Func<PlatformInputEvent, bool> postEvent) : IInputSink
+    IEngineThreadingContext        threading,
+    Func<PlatformInputEvent, bool> postEvent
+) : IInputSink
 {
     public void OnKeyDown(KeyCode key) => Post(new(PlatformInputEventKind.KeyDown, Key: key));
 

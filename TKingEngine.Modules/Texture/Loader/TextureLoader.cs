@@ -3,8 +3,8 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Texture;
 using TKingEngine.API.Module.Texture.Format;
 
-using TKingEngine.Internal.Image;
 using TKingEngine.Internal.Assets;
+using TKingEngine.Internal.Image;
 
 using TKingEngine.Modules.Texture.Facade;
 using TKingEngine.Modules.Texture.Manager;
@@ -85,7 +85,12 @@ namespace TKingEngine.Modules.Texture.Loader
 
             return new TextureImageData(
                 ToTextureFormat(image.Format),
-                [new TextureImageMipLevel(image.Width, image.Height, image.PixelData)]);
+                [new TextureImageMipLevel(
+                    image.Width,
+                    image.Height,
+                    image.PixelData
+                )]
+            );
         }
 
         public ITexture Create(string name, TextureImageData image)
@@ -111,7 +116,8 @@ namespace TKingEngine.Modules.Texture.Loader
                 image.Height,
                 image.Format,
                 checked((uint)image.MipLevels.Count),
-                payload);
+                payload
+            );
 
             return new TextureFacade(_textureManager, data);
         }
@@ -123,7 +129,11 @@ namespace TKingEngine.Modules.Texture.Loader
             => format switch
             {
                 ImagePixelFormat.Rgba8Unorm => TextureFormat.Rgba8Unorm,
-                _ => throw new ArgumentOutOfRangeException(nameof(format), format, "Unsupported decoded image format.")
+                _ => throw new ArgumentOutOfRangeException(
+                    nameof(format),
+                    format,
+                    "Unsupported decoded image format."
+                )
             };
 
         private static uint GetMaximumMipLevels(uint width, uint height)

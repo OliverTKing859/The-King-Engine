@@ -431,6 +431,7 @@ Die folgenden Regeln sind keine bloßen Empfehlungstexte. Sie werden von der **T
 | TKE043 | Hinter einem Satzpunkt in Kommentaren steht ein Leerzeichen |
 | TKE044 | Die Einrückung einer Anweisung entspricht der syntaktischen Verschachtelungstiefe (verschachtelte Kontrollflüsse werden erkannt; `else if`-Ketten zählen nur eine Ebene; Tupel-foreachs `foreach ((k, v) in ...)` zählen als eigene Ebene; Lambda-Körper nisten eine Ebene unter der eigenen Lambda-Klammer ein) |
 | TKE045 | Block-Klammern stehen in eigenen Zeilen in der Spalte des ihr zugeordneten Konstrukts (Allman-Style); `else if`-Ketten teilen eine Klammerspalte (Spalte des `else`) |
+| TKE046 | Using-Blöcke folgen der Gruppenreihenfolge System → Microsoft → Drittanbieter (jeder Anbieter eine Gruppe) → Engine-Schichten API → Root (jedes Projekt eine Gruppe) → Aliasse; innerhalb einer Gruppe alphabetisch; zwischen Gruppen genau eine Leerzeile |
 
 Die allgemeine, semantische Frage — ab welchem Punkt in einer Methode ein neuer logischer Arbeitsschritt beginnt (Spec 2.2 „Group Spacing") — wird weiterhin nur durch diese Dokumentation erzwungen, da sie sich nicht zuverlässig maschinell entscheiden lässt. Die wichtigsten Sonderfälle sind jedoch maschinell geprüft: TKE036 (Guard-Clause-Trennung), TKE037 (`if`/`else`- und `try`/`catch`-/`finally`-Gruppierung), TKE038 (Argumentlisten-Integrität), TKE040 (Return-Abstand) und TKE041 (Zeilenumbruch-Schwelle ab drei Elementen).
 

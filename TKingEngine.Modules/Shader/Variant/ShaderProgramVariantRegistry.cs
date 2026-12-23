@@ -8,7 +8,7 @@ internal sealed class ShaderProgramVariantRegistry
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderProgramVariantDomainId, ShaderProgramVariant> _variants = new();
-    private readonly object _lock = new();
+    private readonly object                                                         _lock = new();
 
     // ════════════════════════════════════════════════════════════════════════════════
     // VARIANT REGISTRY
@@ -20,8 +20,15 @@ internal sealed class ShaderProgramVariantRegistry
         {
             if (_variants.TryGetValue(variant.Id, out ShaderProgramVariant? existing))
             {
-                if (!string.Equals(existing.CompositionFingerprint, variant.CompositionFingerprint, StringComparison.Ordinal))
-                    throw new InvalidOperationException($"Program variant identity '{variant.Id}' is already registered with another composition.");
+                if (!string.Equals(
+                    existing.CompositionFingerprint,
+                    variant.CompositionFingerprint,
+                    StringComparison.Ordinal
+                ))
+                    throw new InvalidOperationException(
+                        $"Program variant identity '{variant.Id}' is already registered with another composition."
+                    );
+
                 return;
             }
 

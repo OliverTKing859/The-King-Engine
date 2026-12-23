@@ -12,7 +12,11 @@ public interface IConfigurationContract
     IConfig Configuration { get; }
     void PersistSection(string section, IReadOnlyDictionary<string, object?> values);
     void PersistGameSettings(IGameConfiguration configuration);
-    void BindRuntime(IEngineThreadingContext threading, IEngineWorkerPool workerPool, Action wakeGameThread);
+    void BindRuntime(
+        IEngineThreadingContext threading,
+        IEngineWorkerPool       workerPool,
+        Action                  wakeGameThread
+    );
     RuntimeSettingsChangeResult PersistGameSettings(IGame game);
     void ApplyPendingGameChanges();
 }

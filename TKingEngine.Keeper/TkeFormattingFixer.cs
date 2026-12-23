@@ -24,22 +24,30 @@ public static class TkeFormattingFixer
     // TKE030 — CLASS MEMBER ORDER
     // ════════════════════════════════════════════════════════════════════════════════
 
-    /// <summary>Reorders the members of a type declaration into the documented hierarchy.</summary>
-    /// <param name="node">A class or struct declaration.</param>
-    /// <returns>The rewritten declaration, or the original node when no reordering is possible.</returns>
-    public static SyntaxNode FixMemberOrder(SyntaxNode node)
+    /// <summary>
+    ///     Reorders the members of the type declaration that contains the diagnostic
+    ///     span. The result is grafted back into the root so callers always receive a
+    ///     full syntax tree (returning the type node alone would drop usings, namespace
+    ///     and everything around the type).
+    /// </summary>
+    /// <param name="root">The syntax tree root.</param>
+    /// <param name="span">The diagnostic span; it lands on the offending member.</param>
+    /// <returns>The rewritten root, or the original root when no reordering is possible.</returns>
+    public static SyntaxNode FixMemberOrder(SyntaxNode root, TextSpan span)
     {
-        // ═══ The diagnostic lands on the offending member; the fix operates on its
-        // ═══ containing type declaration.
-        node = node switch
+        SyntaxNode found = root.FindNode(span);
+
+        SyntaxNode? typeDeclaration = found switch
         {
-            ClassDeclarationSyntax or StructDeclarationSyntax => node,
-            _ => node.FirstAncestorOrSelf<ClassDeclarationSyntax>()
-                ?? node.FirstAncestorOrSelf<StructDeclarationSyntax>()
-                ?? node
+            ClassDeclarationSyntax or StructDeclarationSyntax => found,
+            _ => (SyntaxNode?)found.FirstAncestorOrSelf<ClassDeclarationSyntax>()
+                ?? found.FirstAncestorOrSelf<StructDeclarationSyntax>()
         };
 
-        SyntaxList<MemberDeclarationSyntax> members = node switch
+        if (typeDeclaration is null)
+            return root;
+
+        SyntaxList<MemberDeclarationSyntax> members = typeDeclaration switch
         {
             ClassDeclarationSyntax classDeclaration => classDeclaration.Members,
             StructDeclarationSyntax structDeclaration => structDeclaration.Members,
@@ -47,7 +55,7 @@ public static class TkeFormattingFixer
         };
 
         if (members.Count == 0)
-            return node;
+            return root;
 
         // ═══ Assign categories; uncategorized members (nested types, enums, records)
         // ═══ inherit the category of the preceding categorized member so they keep
@@ -81,14 +89,16 @@ public static class TkeFormattingFixer
         }
 
         if (!changed)
-            return node;
+            return root;
 
-        return node switch
+        SyntaxNode updated = typeDeclaration switch
         {
             ClassDeclarationSyntax classDeclaration => classDeclaration.WithMembers([.. ordered]),
             StructDeclarationSyntax structDeclaration => structDeclaration.WithMembers([.. ordered]),
-            _ => node
+            _ => typeDeclaration
         };
+
+        return root.ReplaceNode(typeDeclaration, updated);
     }
 
     private static int CategorizeMember(MemberDeclarationSyntax member) => member switch
@@ -404,9 +414,17 @@ public static class TkeFormattingFixer
     public static SyntaxNode FixAssignmentAlignment(SyntaxNode root, TextSpan span)
     {
         SyntaxToken operatorToken = root.FindToken(span.Start);
-        AssignmentExpressionSyntax assignment = operatorToken.Parent as AssignmentExpressionSyntax;
 
-        if (assignment is null || operatorToken.Kind() != SyntaxKind.EqualsToken)
+        // ═══ The diagnostic lands either on the "=" token or on the first binary
+        // ═══ operator ("??") of the right-hand side; both lead to the same block fix.
+        AssignmentExpressionSyntax? assignment = operatorToken.Parent switch
+        {
+            AssignmentExpressionSyntax direct => direct,
+            BinaryExpressionSyntax binary when binary.Parent is AssignmentExpressionSyntax owner => owner,
+            _ => null
+        };
+
+        if (assignment is null)
             return root;
 
         ConstructorDeclarationSyntax? constructor = assignment.Ancestors().OfType<ConstructorDeclarationSyntax>().FirstOrDefault();
@@ -463,11 +481,19 @@ public static class TkeFormattingFixer
         }
 
         // ═══ The first binary operator of the right-hand side shares one column.
+        // ═══ An operator that wraps onto a later line leaves the alignment group
+        // ═══ (trailing-space alignment cannot move it).
         List<BinaryExpressionSyntax> binaries = [];
 
         foreach (AssignmentExpressionSyntax candidate in block)
         {
-            if (candidate.Right is BinaryExpressionSyntax binary)
+            if (candidate.Right is not BinaryExpressionSyntax binary)
+                continue;
+
+            int operatorLine = root.SyntaxTree.GetLineSpan(binary.OperatorToken.Span).StartLinePosition.Line;
+            int equalsLine = root.SyntaxTree.GetLineSpan(candidate.OperatorToken.Span).StartLinePosition.Line;
+
+            if (operatorLine == equalsLine)
                 binaries.Add(binary);
         }
 
@@ -677,9 +703,14 @@ public static class TkeFormattingFixer
     {
         SyntaxNode? found = root.FindNode(span);
 
-        // ═══ An argument wrapper shares the creation's span; unwrap to the expression.
-        if (found is ArgumentSyntax argument)
-            found = argument.Expression;
+        // ═══ An argument or collection-element wrapper shares the creation's span;
+        // ═══ unwrap to the expression.
+        found = found switch
+        {
+            ArgumentSyntax argument => argument.Expression,
+            ExpressionElementSyntax element => element.Expression,
+            _ => found
+        };
 
         ObjectCreationExpressionSyntax? creation = found as ObjectCreationExpressionSyntax;
 
@@ -700,9 +731,14 @@ public static class TkeFormattingFixer
     {
         SyntaxNode node = root.FindNode(span);
 
-        // ═══ An argument wrapper shares the expression's span; unwrap to the expression.
-        if (node is ArgumentSyntax argument)
-            node = argument.Expression;
+        // ═══ An argument wrapper or a collection-expression element shares the
+        // ═══ expression's span; unwrap to the expression itself.
+        node = node switch
+        {
+            ArgumentSyntax argument => argument.Expression,
+            ExpressionElementSyntax element => element.Expression,
+            _ => node
+        };
 
         switch (node)
         {
@@ -1200,6 +1236,134 @@ public static class TkeFormattingFixer
         return ReplaceTokens(root, replacements);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE046 — USING ORDER
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    ///     Reorders the using block into the canonical TKE046 form: groups in the
+    ///     order System, Microsoft, third-party, engine layers (API to Root), aliases;
+    ///     alphabetical within groups; exactly one blank line between groups.
+    /// </summary>
+    public static SyntaxNode FixUsingOrder(SyntaxNode root, TextSpan span)
+    {
+        SyntaxToken token = root.FindToken(span.Start);
+
+        UsingDirectiveSyntax? directive = token.Parent as UsingDirectiveSyntax
+            ?? token.Parent?.FirstAncestorOrSelf<UsingDirectiveSyntax>();
+
+        if (directive is null)
+            return root;
+
+        SyntaxNode owner = directive.Ancestors()
+            .First(ancestor => ancestor is CompilationUnitSyntax or NamespaceDeclarationSyntax);
+
+        SyntaxList<UsingDirectiveSyntax> usings = owner switch
+        {
+            CompilationUnitSyntax compilationUnit => compilationUnit.Usings,
+            NamespaceDeclarationSyntax namespaceDeclaration => namespaceDeclaration.Usings,
+            _ => default
+        };
+
+        if (usings.Count < 2)
+            return root;
+
+        string text = root.SyntaxTree.ToString();
+        string newline = GetNewline(text);
+        int indent = GetColumn(text, usings[0].SpanStart);
+
+        List<(UsingDirectiveSyntax Directive, int Order, string Group, string Key)> classified = [];
+
+        foreach (UsingDirectiveSyntax entry in usings)
+        {
+            (int Order, string Group, string Key) classification =
+                CodeArchitectureAnalyzer.ClassifyUsingDirective(entry);
+
+            classified.Add((entry, classification.Order, classification.Group, classification.Key));
+        }
+
+        classified.Sort((left, right) =>
+        {
+            int comparison = left.Order.CompareTo(right.Order);
+
+            if (comparison != 0)
+                return comparison;
+
+            comparison = string.CompareOrdinal(left.Group, right.Group);
+
+            if (comparison != 0)
+                return comparison;
+
+            return string.CompareOrdinal(left.Key, right.Key);
+        });
+
+        List<UsingDirectiveSyntax> ordered = [];
+
+        for (int i = 0; i < classified.Count; i++)
+        {
+            UsingDirectiveSyntax current = classified[i].Directive;
+            SyntaxToken usingKeyword = current.UsingKeyword;
+
+            // ═══ Comments stay attached to their own directive.
+            SyntaxTriviaList comments = usingKeyword.LeadingTrivia
+                .Where(trivia => !IsIgnorable(trivia) && !trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+                .ToSyntaxTriviaList();
+
+            SyntaxTriviaList leading;
+
+            if (i == 0)
+            {
+                // ═══ The first directive opens the block: no leading line break,
+                // ═══ its comments and the shared indentation remain.
+                List<SyntaxTrivia> items = [.. comments];
+                items.Add(SyntaxFactory.Whitespace(new string(' ', indent)));
+                leading = MakeTriviaList(items);
+            }
+            else
+            {
+                bool startsNewGroup = classified[i].Order != classified[i - 1].Order
+                    || classified[i].Group != classified[i - 1].Group;
+
+                List<SyntaxTrivia> items = [.. comments];
+                items.Add(SyntaxFactory.EndOfLine(newline));
+
+                if (startsNewGroup)
+                    items.Add(SyntaxFactory.EndOfLine(newline));
+
+                items.Add(SyntaxFactory.Whitespace(new string(' ', indent)));
+                leading = MakeTriviaList(items);
+            }
+
+            SyntaxToken updatedKeyword = usingKeyword.WithLeadingTrivia(leading);
+            SyntaxToken updatedSemicolon = current.SemicolonToken;
+
+            // ═══ Only the last directive keeps its trailing trivia (the line break
+            // ═══ after the block); the others hand their break to the next leading.
+            if (i < classified.Count - 1)
+                updatedSemicolon = updatedSemicolon.WithTrailingTrivia((SyntaxTriviaList)default);
+
+            ordered.Add(current.WithUsingKeyword(updatedKeyword).WithSemicolonToken(updatedSemicolon));
+        }
+
+        SyntaxList<UsingDirectiveSyntax> newList = SyntaxFactory.List(ordered);
+
+        SyntaxNode updatedOwner = owner switch
+        {
+            CompilationUnitSyntax compilationUnit => compilationUnit.WithUsings(newList),
+            NamespaceDeclarationSyntax namespaceDeclaration => namespaceDeclaration.WithUsings(newList),
+            _ => owner
+        };
+
+        if (ReferenceEquals(updatedOwner, owner))
+            return root;
+
+        // ═══ The owner may be a namespace declaration nested inside the root; graft
+        // ═══ the update back so callers always receive a full syntax tree.
+        return ReferenceEquals(owner, root)
+            ? updatedOwner
+            : root.ReplaceNode(owner, updatedOwner);
+    }
+
     private static bool SequenceEqual(List<SyntaxTrivia> left, SyntaxTriviaList right)
     {
         if (left.Count != right.Count)
@@ -1307,7 +1471,10 @@ public static class TkeFormattingFixer
     }
 
     // ═══ Applies all token replacements of one fix in a single rewriter pass so
-    // ═══ positions never go stale between replacements.
+    // ═══ positions never go stale between replacements. The map is keyed by
+    // ═══ position AND token kind: zero-width placeholder tokens (such as the
+    // ═══ OmittedArraySizeExpressionToken inside "string[]") share their position
+    // ═══ with the real bracket token and must never receive a replacement.
     private static SyntaxNode ReplaceTokens(SyntaxNode root, List<(SyntaxToken Old, SyntaxToken New)> replacements)
     {
         if (replacements.Count == 0)
@@ -1316,17 +1483,17 @@ public static class TkeFormattingFixer
         TokenReplacer replacer = new();
 
         foreach ((SyntaxToken oldToken, SyntaxToken newToken) in replacements)
-            replacer.Map[oldToken.SpanStart] = newToken;
+            replacer.Map[(oldToken.SpanStart, oldToken.Kind())] = newToken;
 
         return replacer.Visit(root);
     }
 
     private sealed class TokenReplacer : CSharpSyntaxRewriter
     {
-        public Dictionary<int, SyntaxToken> Map { get; } = [];
+        public Dictionary<(int Start, SyntaxKind Kind), SyntaxToken> Map { get; } = [];
 
         public override SyntaxToken VisitToken(SyntaxToken token)
-            => Map.TryGetValue(token.SpanStart, out SyntaxToken replacement)
+            => Map.TryGetValue((token.SpanStart, token.Kind()), out SyntaxToken replacement)
                 ? replacement
                 : base.VisitToken(token);
     }

@@ -9,8 +9,8 @@ internal sealed class ShaderDependencyGraph : IShaderDependencyGraph
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderSourceUnitId, ShaderSourceDependencyNode> _nodes = new();
-    private readonly List<ShaderSourceDependencyEdge> _edges = new();
-    private readonly List<IReadOnlyList<ShaderSourceUnitId>> _cycles = new();
+    private readonly List<ShaderSourceDependencyEdge>                           _edges = new();
+    private readonly List<IReadOnlyList<ShaderSourceUnitId>>                    _cycles = new();
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES

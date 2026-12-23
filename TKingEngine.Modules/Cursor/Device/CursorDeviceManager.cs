@@ -2,9 +2,9 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Cursor.Modes;
 
-using TKingEngine.Internal.Cursor.Device;
-
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Cursor.Device;
 
 namespace TKingEngine.Modules.Cursor.Device
 {

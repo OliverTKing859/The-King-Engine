@@ -1,9 +1,9 @@
 using TKingEngine.API.Module.Window;
 
+using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Device;
-
-using TKingEngine.Mathematics.Albredo.Vector2;
 
 using TKingEngine.Modules.Window.Facade;
 using TKingEngine.Modules.Window.Mode.Registry;
@@ -19,12 +19,12 @@ namespace TKingEngine.Modules.Window.Instance
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly IWindowResource _resource;
-        private readonly Action _loadedHandler;
+        private readonly IWindowResource    _resource;
+        private readonly Action             _loadedHandler;
         private readonly Action<Vec2I<int>> _resizedHandler;
-        private readonly Action<bool> _focusChangedHandler;
-        private WindowSnapshot _snapshot;
-        private int _disposeStarted;
+        private readonly Action<bool>       _focusChangedHandler;
+        private          WindowSnapshot     _snapshot;
+        private          int                _disposeStarted;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -43,17 +43,18 @@ namespace TKingEngine.Modules.Window.Instance
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public WindowInstance(
-            IWindowResource resource,
-            WindowId id,
-            Action<WindowRuntimeState>? presentationChanged = null)
+            IWindowResource             resource,
+            WindowId                    id,
+            Action<WindowRuntimeState>? presentationChanged = null
+            )
         {
-            this._resource = resource ?? throw new ArgumentNullException(nameof(resource));
-            Id = id;
-            RuntimeState = new WindowRuntimeState(resource.Device.ClientExtent, WindowMode.Windowed);
-            Baseline = new WindowBaseline(resource.Device.ClientExtent);
-            _snapshot = CaptureSnapshot();
-            _loadedHandler = CaptureInitialWindowedBaseline;
-            _resizedHandler = CaptureWindowedResize;
+            this._resource       = resource ?? throw new ArgumentNullException(nameof(resource));
+            Id                   = id;
+            RuntimeState         = new WindowRuntimeState(resource.Device.ClientExtent, WindowMode.Windowed);
+            Baseline             = new WindowBaseline(resource.Device.ClientExtent);
+            _snapshot            = CaptureSnapshot();
+            _loadedHandler       = CaptureInitialWindowedBaseline;
+            _resizedHandler      = CaptureWindowedResize;
             _focusChangedHandler = _ => PublishSnapshot();
             resource.Device.Loaded += _loadedHandler;
             Transition = new WindowTransition(
@@ -68,10 +69,12 @@ namespace TKingEngine.Modules.Window.Instance
                         resource.Device.Position,
                         resource.Device.ClientExtent,
                         state.Mode,
-                        resource.Device.IsResizable);
+                        resource.Device.IsResizable
+                    );
                     PublishSnapshot();
                     presentationChanged?.Invoke(state);
-                });
+                }
+            );
             resource.Device.Resized += _resizedHandler;
             resource.Device.FocusChanged += _focusChangedHandler;
             Facade = new WindowFacade(() => Snapshot);
@@ -127,14 +130,16 @@ namespace TKingEngine.Modules.Window.Instance
                 _resource.Device.Position,
                 _resource.Device.ClientExtent,
                 RuntimeState.Mode,
-                _resource.Device.IsResizable);
+                _resource.Device.IsResizable
+            );
 
         private WindowSnapshot CaptureSnapshot()
             => new(
                 _resource.Device.ClientExtent,
                 RuntimeState.Mode,
                 _resource.Device.IsFocused,
-                _resource.Device.IsMinimized);
+                _resource.Device.IsMinimized
+            );
 
         private void PublishSnapshot()
             => Volatile.Write(ref _snapshot, CaptureSnapshot());
@@ -143,7 +148,8 @@ namespace TKingEngine.Modules.Window.Instance
             => Baseline.Capture(
                 _resource.Device.Position,
                 _resource.Device.ClientExtent,
-                _resource.Device.IsResizable);
+                _resource.Device.IsResizable
+            );
 
         private sealed class TechnicalTransitionDriver : IWindowTransitionDriver
         {

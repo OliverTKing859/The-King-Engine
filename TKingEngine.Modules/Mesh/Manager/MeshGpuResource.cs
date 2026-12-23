@@ -25,15 +25,20 @@ namespace TKingEngine.Modules.Mesh.Manager
         public GraphicsBufferBinding Binding { get; }
 
         public MeshGpuResource(
-            MeshData mesh,
-            GraphicsBuffer vertexBuffer,
-            GraphicsBuffer? indexBuffer)
+            MeshData        mesh,
+            GraphicsBuffer  vertexBuffer,
+            GraphicsBuffer? indexBuffer
+        )
         {
-            Mesh = mesh ?? throw new ArgumentNullException(nameof(mesh));
+            Mesh         = mesh         ?? throw new ArgumentNullException(nameof(mesh));
             VertexBuffer = vertexBuffer ?? throw new ArgumentNullException(nameof(vertexBuffer));
-            IndexBuffer = indexBuffer;
+            IndexBuffer  = indexBuffer;
 
-            Binding = BuildBinding(mesh, vertexBuffer, indexBuffer);
+            Binding = BuildBinding(
+                mesh,
+                vertexBuffer,
+                indexBuffer
+            );
         }
 
         public void Dispose()
@@ -47,14 +52,17 @@ namespace TKingEngine.Modules.Mesh.Manager
         }
 
         private static GraphicsBufferBinding BuildBinding(
-            MeshData mesh,
-            GraphicsBuffer vertexBuffer,
-            GraphicsBuffer? indexBuffer)
+            MeshData        mesh,
+            GraphicsBuffer  vertexBuffer,
+            GraphicsBuffer? indexBuffer
+        )
             => new(
                 vertexBuffer,
                 indexBuffer,
                 new GraphicsVertexLayout(
                     mesh.LayoutDefinition.Elements,
-                    mesh.LayoutDefinition.Stride));
+                    mesh.LayoutDefinition.Stride
+                )
+            );
     }
 }

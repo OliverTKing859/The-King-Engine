@@ -1644,6 +1644,168 @@ public sealed class CodeArchitectureAnalyzerTests
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
+    // PHASE 13 — USING ORDER (TKE046)
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task CanonicalUsingOrderIsAccepted()
+    {
+        // ═══ The user's reference example: engine layer groups separated by one
+        // ═══ blank line, alphabetical inside the group.
+        const string source = """
+            using TKingEngine.Internal.Shader.Compiler;
+            using TKingEngine.Internal.Shader.Domain;
+
+            using TKingEngine.Modules.Shader.Compilation.Resolution;
+            using TKingEngine.Modules.Shader.Compilation.Resolver;
+            using TKingEngine.Modules.Shader.Compilation.Validator.Request;
+            using TKingEngine.Modules.Shader.Compilation.Validator.Result;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public async Task MissingBlankLineBetweenUsingGroupsIsFlagged()
+    {
+        const string source = """
+            using TKingEngine.Internal.Shader.Compiler;
+            using TKingEngine.Internal.Shader.Domain;
+            using TKingEngine.Modules.Shader.Compilation.Resolution;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.UsingOrderRuleId);
+    }
+
+    [Fact]
+    public async Task OutOfOrderUsingGroupsAreFlagged()
+    {
+        const string source = """
+            using TKingEngine.Modules.Shader.Compilation.Resolver;
+
+            using TKingEngine.API.Core.Engine;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.UsingOrderRuleId);
+    }
+
+    [Fact]
+    public async Task NonAlphabeticalUsingsWithinGroupAreFlagged()
+    {
+        const string source = """
+            using TKingEngine.Modules.Shader.Compilation.Validator.Result;
+            using TKingEngine.Modules.Shader.Compilation.Resolver;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.UsingOrderRuleId);
+    }
+
+    [Fact]
+    public async Task BlankLineInsideUsingGroupIsFlagged()
+    {
+        const string source = """
+            using TKingEngine.Modules.Shader.Compilation.Resolver;
+
+            using TKingEngine.Modules.Shader.Compilation.Validator.Result;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.UsingOrderRuleId);
+    }
+
+    [Fact]
+    public async Task FullGroupOrderIsAccepted()
+    {
+        const string source = """
+            using System;
+            using System.Collections.Generic;
+
+            using Microsoft.Extensions.DependencyInjection;
+
+            using SilkNet.Core;
+
+            using TKingEngine.API.Core.Engine;
+            using TKingEngine.API.Infrastructure.Logger;
+
+            using TKingEngine.Internal.Core.Threading;
+
+            using TKingEngine.Root.Engine;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public async Task AliasUsingsFormTheirOwnGroupAtTheEnd()
+    {
+        const string source = """
+            using TKingEngine.API.Core.Engine;
+
+            using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Empty(diagnostics);
+    }
+
+    [Fact]
+    public async Task AliasUsingAheadOfEngineGroupsIsFlagged()
+    {
+        const string source = """
+            using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
+
+            using TKingEngine.API.Core.Engine;
+
+            internal sealed class Sample
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.UsingOrderRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source)

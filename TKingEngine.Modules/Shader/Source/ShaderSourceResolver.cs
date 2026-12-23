@@ -21,8 +21,9 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
     // RESOLUTION
     // ════════════════════════════════════════════════════════════════════════════════
     public ShaderSourceResolution Resolve(
-        ShaderSourceReference reference,
-        ShaderSourceResolutionContext? context = null)
+        ShaderSourceReference          reference,
+        ShaderSourceResolutionContext? context = null
+    )
     {
         string logicalPath;
 
@@ -30,6 +31,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
         {
             logicalPath = ResolveLogicalPath(reference, context);
         }
+
         catch (Exception exception)
         {
             return ShaderSourceResolution.Failure(new[]
@@ -38,8 +40,9 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
                     ShaderSourceDiagnosticSeverity.Error,
                     exception.Message,
                     Code: "InvalidSourceReference"
-                )
-            });
+                    )
+                }
+            );
         }
 
         try
@@ -64,6 +67,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
 
             return ShaderSourceResolution.Success(asset, unit);
         }
+
         catch (Exception exception)
         {
             return ShaderSourceResolution.Failure(new[]
@@ -72,8 +76,9 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
                     ShaderSourceDiagnosticSeverity.Error,
                     exception.Message,
                     Code: "SourceResolutionFailed"
-                )
-            });
+                    )
+                }
+            );
         }
     }
 
@@ -81,7 +86,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
     // HELPER METHODS
     // ════════════════════════════════════════════════════════════════════════════════
     private static string ResolveLogicalPath(
-        ShaderSourceReference reference,
+        ShaderSourceReference          reference,
         ShaderSourceResolutionContext? context
         )
     {
@@ -97,6 +102,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
         string parent = context.ParentLogicalPath.Replace('\\', '/');
         int separator = parent.LastIndexOf('/');
         string directory = separator < 0 ? string.Empty : parent[..(separator + 1)];
+
         return NormalizeLogicalPath(directory + reference.Value);
     }
 
@@ -117,6 +123,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
     private static string DetermineProvenance(string logicalPath)
     {
         int separator = logicalPath.IndexOf("://", StringComparison.Ordinal);
+
         return separator > 0
             ? logicalPath[..separator]
             : "legacy";

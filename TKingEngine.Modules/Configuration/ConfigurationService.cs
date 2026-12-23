@@ -4,6 +4,9 @@ using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Internal.Configuration;
+using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Core.HotReload;
 
 using TKingEngine.Infrastructure.Configuration.Loader;
@@ -11,12 +14,10 @@ using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Text.Formats.TOML;
 
-using TKingEngine.Internal.Configuration;
-using TKingEngine.Internal.Core.Threading;
-
 using TKingEngine.Modules.Configuration.Manager;
 
 namespace TKingEngine.Modules.Configuration;
+
 
 /// <summary>Owns technical configuration loading, reload and persistence coordination.</summary>
 internal sealed class ConfigurationService : IDisposable
@@ -25,14 +26,14 @@ internal sealed class ConfigurationService : IDisposable
     // CONSTANTS
     // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>Files below the game folder that start with this prefix are engine-side overrides.</summary>
-    private const string EngineOwnershipPrefix = "Engine";
+    private const string EngineOwnershipPrefix           = "Engine";
     /// <summary>Game-side file the engine writes runtime engine settings into.</summary>
     private const string PersistedEngineSettingsFileName = "EngineSettingsOverride.toml";
-    private const string PersistedGameSettingsFileName = "GameSettings.toml";
-    private const string OptionsFolderName = "options";
-    private const string ConfigFolderName  = "Config";
+    private const string PersistedGameSettingsFileName   = "GameSettings.toml";
+    private const string OptionsFolderName               = "options";
+    private const string ConfigFolderName                = "Config";
     /// <summary>Subdirectory that holds bootstrap-only configuration; excluded from runtime loads.</summary>
-    private const string BootFolderName    = "boot";
+    private const string BootFolderName                  = "boot";
 
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -42,9 +43,9 @@ internal sealed class ConfigurationService : IDisposable
     /// <summary>Game-owned folder. Null when the game ships no configuration files.</summary>
     private readonly string?  _gameConfigRoot;
     /// <summary>True when engine and game configuration resolved to the same folder.</summary>
-    private readonly bool     _isSharedRoot;
-    private readonly ILogger? _logger;
-    private readonly List<Action<ConfigManager>> _pendingConfigurations = new();
+    private readonly bool                                  _isSharedRoot;
+    private readonly ILogger?                              _logger;
+    private readonly List<Action<ConfigManager>>           _pendingConfigurations = new();
     private readonly Channel<ConfigurationReloadCandidate> _pendingGameApplications =
         Channel.CreateBounded<ConfigurationReloadCandidate>(new BoundedChannelOptions(16)
         {
@@ -52,7 +53,8 @@ internal sealed class ConfigurationService : IDisposable
             SingleReader = true,
             SingleWriter = false,
             AllowSynchronousContinuations = false
-        });
+        }
+        );
     private readonly Channel<string> _pendingReloadRequests =
         Channel.CreateBounded<string>(new BoundedChannelOptions(16)
         {
@@ -60,14 +62,15 @@ internal sealed class ConfigurationService : IDisposable
             SingleReader = true,
             SingleWriter = false,
             AllowSynchronousContinuations = false
-        });
-    private ConfigurationDocument? _effectiveDocument;
-    private ResourceWatcher? _watcher;
-    private ResourceChangeStabilizer? _stabilizer;
-    private Action? _wakeGameThread;
-    private IEngineThreadingContext? _threading;
-    private IEngineWorkerPool? _workerPool;
-    private int _stopping;
+        }
+        );
+    private          ConfigurationDocument?                _effectiveDocument;
+    private          ResourceWatcher?                      _watcher;
+    private          ResourceChangeStabilizer?             _stabilizer;
+    private          Action?                               _wakeGameThread;
+    private          IEngineThreadingContext?              _threading;
+    private          IEngineWorkerPool?                    _workerPool;
+    private          int                                   _stopping;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES
@@ -102,7 +105,11 @@ internal sealed class ConfigurationService : IDisposable
         this._gameConfigRoot   = NormalizeConfigurationRoot(roots.GameConfigurationRoot);
         this._isSharedRoot     = this._engineConfigRoot is not null
             && this._gameConfigRoot is not null
-            && string.Equals(this._engineConfigRoot, this._gameConfigRoot, StringComparison.OrdinalIgnoreCase);
+            && string.Equals(
+                this._engineConfigRoot,
+                this._gameConfigRoot,
+                StringComparison.OrdinalIgnoreCase
+            );
         this._logger           = logger;
     }
 
@@ -137,7 +144,11 @@ internal sealed class ConfigurationService : IDisposable
 
         if (effective is not null)
         {
-            PublishConfiguration(manager, effective, new ConfigurationData(ToDictionary(effective.Root)));
+            PublishConfiguration(
+                manager,
+                effective,
+                new ConfigurationData(ToDictionary(effective.Root))
+            );
         }
 
         ApplyPendingConfigurations(manager);
@@ -168,20 +179,18 @@ internal sealed class ConfigurationService : IDisposable
 
             try
             {
-                PublishConfiguration(manager, candidate.Document, candidate.Configuration);
+                PublishConfiguration(
+                    manager,
+                    candidate.Document,
+                    candidate.Configuration
+                );
             }
+
             catch
             {
                 // ═══ Keep runtime config application failures local to this candidate.
             }
         }
-    }
-
-    private void ApplyPendingConfigurations(ConfigManager manager)
-    {
-        foreach (Action<ConfigManager> pendingConfiguration in _pendingConfigurations)
-            pendingConfiguration(manager);
-        _pendingConfigurations.Clear();
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -199,12 +208,14 @@ internal sealed class ConfigurationService : IDisposable
         _stabilizer = new ResourceChangeStabilizer(
             _gameConfigRoot,
             change => HandleConfigurationFileChange(change.Path),
-            failed: _ => { });
+            failed: _ => { }
+        );
         _watcher = new ResourceWatcher(
             _gameConfigRoot,
             "*.toml",
             _stabilizer.Observe,
-            _ => { });
+            _ => { }
+        );
         _watcher.Start();
     }
 
@@ -222,8 +233,9 @@ internal sealed class ConfigurationService : IDisposable
     // PERSISTENCE
     // ════════════════════════════════════════════════════════════════════════════════
     public void PersistSection(
-        string section,
-        IReadOnlyDictionary<string, object?> values)
+        string                               section,
+        IReadOnlyDictionary<string, object?> values
+    )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(section);
         ArgumentNullException.ThrowIfNull(values);
@@ -235,7 +247,9 @@ internal sealed class ConfigurationService : IDisposable
             _logger?.Warn(
                 LogCategory.Core,
                 nameof(ConfigurationService),
-                "No game configuration folder was resolved, so settings were not persisted.");
+                "No game configuration folder was resolved, so settings were not persisted."
+            );
+
             return;
         }
 
@@ -246,11 +260,18 @@ internal sealed class ConfigurationService : IDisposable
             : new ConfigurationDocument(
                 destination,
                 new ConfigurationTable(
-                    new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal)));
+                    new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal)
+                )
+            );
 
         var root = new Dictionary<string, ConfigurationValue>(document.Root.Values);
         string actualSection = root.Keys.FirstOrDefault(
-            candidate => string.Equals(candidate, section, StringComparison.OrdinalIgnoreCase))
+            candidate => string.Equals(
+                candidate,
+                section,
+                StringComparison.OrdinalIgnoreCase
+            )
+        )
             ?? section;
         var table = root.TryGetValue(actualSection, out ConfigurationValue? existing)
             && existing is ConfigurationTable existingTable
@@ -260,7 +281,12 @@ internal sealed class ConfigurationService : IDisposable
         foreach ((string key, object? value) in values)
         {
             string actualKey = table.Keys.FirstOrDefault(
-                candidate => string.Equals(candidate, key, StringComparison.OrdinalIgnoreCase))
+                candidate => string.Equals(
+                    candidate,
+                    key,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
                 ?? key;
             table[actualKey] = new ConfigurationScalar(value);
         }
@@ -274,12 +300,14 @@ internal sealed class ConfigurationService : IDisposable
         new ConfigurationDocumentFileWriter().WriteToFile(
             document,
             destination,
-            new TomlConfigurationWriter());
+            new TomlConfigurationWriter()
+        );
 
         _logger?.Info(
             LogCategory.Core,
             nameof(ConfigurationService),
-            $"Persisted section '{section}' to game-local engine settings '{destinationPath}'.");
+            $"Persisted section '{section}' to game-local engine settings '{destinationPath}'."
+        );
     }
 
     /// <summary>Persists the game-owned settings snapshot without writing engine override files.</summary>
@@ -287,7 +315,9 @@ internal sealed class ConfigurationService : IDisposable
     {
         ArgumentNullException.ThrowIfNull(configuration);
         if (_gameConfigRoot is null)
-            throw new InvalidOperationException("No game configuration root is available for game settings persistence.");
+            throw new InvalidOperationException(
+                "No game configuration root is available for game settings persistence."
+            );
 
         string destinationPath = GetGameSettingsPath();
         var destination = new ConfigurationSource(destinationPath);
@@ -295,25 +325,39 @@ internal sealed class ConfigurationService : IDisposable
             ? new ConfigLoader().Load(destination)
             : new ConfigurationDocument(
                 destination,
-                new ConfigurationTable(new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal)));
+                new ConfigurationTable(new Dictionary<string, ConfigurationValue>(StringComparer.Ordinal))
+            );
 
         Dictionary<string, ConfigurationValue> root = new(document.Root.Values, StringComparer.Ordinal);
         foreach ((string sectionName, object? sectionValue) in configuration.Values)
         {
             if (string.IsNullOrWhiteSpace(sectionName))
-                throw new InvalidOperationException("Game settings section names cannot be empty.");
+                throw new InvalidOperationException(
+                    "Game settings section names cannot be empty."
+                );
+
             ConfigurationValue incoming = ToConfigurationValue(sectionValue);
             string actualName = root.Keys.FirstOrDefault(
-                candidate => string.Equals(candidate, sectionName, StringComparison.OrdinalIgnoreCase))
+                candidate => string.Equals(
+                    candidate,
+                    sectionName,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
                 ?? sectionName;
             root.TryGetValue(actualName, out ConfigurationValue? existing);
             root[actualName] = MergeConfigurationValue(existing, incoming);
         }
 
         document = document with { Root = new ConfigurationTable(root) };
-        new ConfigurationDocumentFileWriter().WriteToFile(document, destination, new TomlConfigurationWriter());
+        new ConfigurationDocumentFileWriter().WriteToFile(
+            document,
+            destination,
+            new TomlConfigurationWriter()
+        );
         _logger?.Info(LogCategory.Core, nameof(ConfigurationService),
-            $"Persisted game-owned settings to '{destinationPath}'.");
+            $"Persisted game-owned settings to '{destinationPath}'."
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -325,11 +369,22 @@ internal sealed class ConfigurationService : IDisposable
         _watcher?.Dispose();
         _stabilizer?.Dispose();
         _pendingGameApplications.Writer.TryComplete();
-        while (_pendingGameApplications.Reader.TryRead(out _)) { }
+        while (_pendingGameApplications.Reader.TryRead(out _))
+        {
+        }
         _pendingReloadRequests.Writer.TryComplete();
-        while (_pendingReloadRequests.Reader.TryRead(out _)) { }
+        while (_pendingReloadRequests.Reader.TryRead(out _))
+        {
+        }
         _watcher = null;
         _stabilizer = null;
+    }
+
+    private void ApplyPendingConfigurations(ConfigManager manager)
+    {
+        foreach (Action<ConfigManager> pendingConfiguration in _pendingConfigurations)
+            pendingConfiguration(manager);
+        _pendingConfigurations.Clear();
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -343,7 +398,9 @@ internal sealed class ConfigurationService : IDisposable
                 LogCategory.Core,
                 nameof(ConfigurationService),
                 $"Bootstrap configuration file '{relativeFilePath}' changed. "
-                + "Bootstrap changes take effect only after an application restart.");
+                + "Bootstrap changes take effect only after an application restart."
+            );
+
             return;
         }
 
@@ -366,6 +423,7 @@ internal sealed class ConfigurationService : IDisposable
             if (_pendingReloadRequests.Writer.TryWrite(_gameConfigRoot))
                 _wakeGameThread?.Invoke();
         }
+
         catch
         {
             // ═══ Keep the last valid configuration when a reload cannot be loaded.
@@ -376,11 +434,13 @@ internal sealed class ConfigurationService : IDisposable
     {
         // ═══ A reload rebuilds the whole effective document so engine defaults stay in effect.
         ConfigurationDocument? effective = BuildEffectiveDocument();
+
         return effective is null
             ? null
             : new ConfigurationReloadCandidate(
                 effective,
-                new ConfigurationData(ToDictionary(effective.Root)));
+                new ConfigurationData(ToDictionary(effective.Root))
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -396,16 +456,32 @@ internal sealed class ConfigurationService : IDisposable
         ConfigurationDocument? effective = null;
 
         if (_engineConfigRoot is not null && Directory.Exists(_engineConfigRoot))
-            effective = LoadConfiguration(_engineConfigRoot, effective, TakesAll, static path => "engine default");
+            effective = LoadConfiguration(
+                _engineConfigRoot,
+                effective,
+                TakesAll,
+                static path => "engine default"
+            );
 
         if (_gameConfigRoot is not null && Directory.Exists(_gameConfigRoot))
         {
             if (_isSharedRoot)
             {
                 // ═══ A merged folder keeps engine-side override files ahead of game files.
-                effective = LoadConfiguration(_gameConfigRoot, effective, IsEngineOwnedFile, static path => "engine override");
-                effective = LoadConfiguration(_gameConfigRoot, effective, IsNotEngineOwnedFile, static path => "game");
+                effective = LoadConfiguration(
+                    _gameConfigRoot,
+                    effective,
+                    IsEngineOwnedFile,
+                    static path => "engine override"
+                );
+                effective = LoadConfiguration(
+                    _gameConfigRoot,
+                    effective,
+                    IsNotEngineOwnedFile,
+                    static path => "game"
+                );
             }
+
             else
             {
                 effective = LoadConfiguration(
@@ -414,7 +490,8 @@ internal sealed class ConfigurationService : IDisposable
                     TakesAll,
                     static path => IsEngineOwnedFile(path)
                         ? "game-side engine override"
-                        : "game");
+                        : "game"
+                );
             }
         }
 
@@ -454,6 +531,7 @@ internal sealed class ConfigurationService : IDisposable
         {
             subdirectories = Directory.GetDirectories(directory);
         }
+
         catch (Exception)
         {
             yield break;
@@ -468,8 +546,13 @@ internal sealed class ConfigurationService : IDisposable
     {
         try
         {
-            return Directory.EnumerateFiles(directory, "*.toml", SearchOption.AllDirectories).Any();
+            return Directory.EnumerateFiles(
+                directory,
+                "*.toml",
+                SearchOption.AllDirectories
+            ).Any();
         }
+
         catch (Exception)
         {
             return false;
@@ -484,13 +567,15 @@ internal sealed class ConfigurationService : IDisposable
             return false;
 
         ReadOnlySpan<char> firstSegment = path[..separator];
+
         return firstSegment.Equals(BootFolderName, StringComparison.OrdinalIgnoreCase);
     }
 
     private bool PublishConfiguration(
-        ConfigManager manager,
+        ConfigManager         manager,
         ConfigurationDocument document,
-        IGameConfiguration configuration)
+        IGameConfiguration    configuration
+    )
     {
         if (Applying is not null
             && Applying.GetInvocationList()
@@ -504,6 +589,7 @@ internal sealed class ConfigurationService : IDisposable
             manager.Register<IGameConfiguration>(configuration);
 
         _effectiveDocument = document;
+
         return true;
     }
 
@@ -511,7 +597,8 @@ internal sealed class ConfigurationService : IDisposable
         string                     configurationRoot,
         ConfigurationDocument?     seed,
         Func<string, bool>         include,
-        Func<string, string>       describe)
+        Func<string, string>       describe
+    )
     {
         ConfigurationDocument? effective = seed;
         var loader = new ConfigLoader();
@@ -519,7 +606,8 @@ internal sealed class ConfigurationService : IDisposable
         foreach (string path in Directory.EnumerateFiles(
                      configurationRoot,
                      "*.toml",
-                     SearchOption.AllDirectories)
+                     SearchOption.AllDirectories
+        )
                  .Where(include)
                  .Where(IsNotInBootDirectory)
                  .OrderBy(static path => path, StringComparer.OrdinalIgnoreCase))
@@ -530,7 +618,8 @@ internal sealed class ConfigurationService : IDisposable
             _logger?.Info(
                 LogCategory.Core,
                 nameof(ConfigurationService),
-                $"Loaded {describe(path)} configuration '{path}'.");
+                $"Loaded {describe(path)} configuration '{path}'."
+            );
         }
 
         return effective;
@@ -583,6 +672,7 @@ internal sealed class ConfigurationService : IDisposable
         string title = Path.Combine(root, "Settings");
         string directory = Directory.Exists(lower) ? lower : Directory.Exists(title) ? title : lower;
         Directory.CreateDirectory(directory);
+
         return Path.Combine(directory, PersistedGameSettingsFileName);
     }
 
@@ -593,6 +683,7 @@ internal sealed class ConfigurationService : IDisposable
             Dictionary<string, ConfigurationValue> values = new(StringComparer.Ordinal);
             foreach ((string key, object? child) in readOnlyTable)
                 values.Add(key, ToConfigurationValue(child));
+
             return new ConfigurationTable(values);
         }
 
@@ -601,6 +692,7 @@ internal sealed class ConfigurationService : IDisposable
             Dictionary<string, ConfigurationValue> values = new(StringComparer.Ordinal);
             foreach ((string key, object? child) in table)
                 values.Add(key, ToConfigurationValue(child));
+
             return new ConfigurationTable(values);
         }
 
@@ -619,24 +711,33 @@ internal sealed class ConfigurationService : IDisposable
         foreach ((string key, ConfigurationValue value) in newTable.Values)
         {
             string actualKey = merged.Keys.FirstOrDefault(
-                candidate => string.Equals(candidate, key, StringComparison.OrdinalIgnoreCase))
+                candidate => string.Equals(
+                    candidate,
+                    key,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
                 ?? key;
             merged.TryGetValue(actualKey, out ConfigurationValue? oldValue);
             merged[actualKey] = MergeConfigurationValue(oldValue, value);
         }
+
         return new ConfigurationTable(merged);
     }
 
     private sealed record ConfigurationReloadCandidate(
         ConfigurationDocument Document,
-        IGameConfiguration Configuration);
+        IGameConfiguration    Configuration
+    );
 
     private static IReadOnlyDictionary<string, object?> ToDictionary(
-        ConfigurationTable table)
+        ConfigurationTable table
+    )
         => table.Values.ToDictionary(
             entry => entry.Key,
             entry => ToObject(entry.Value),
-            StringComparer.Ordinal);
+            StringComparer.Ordinal
+        );
 
     private static object? ToObject(ConfigurationValue value)
         => value switch
@@ -645,6 +746,7 @@ internal sealed class ConfigurationService : IDisposable
             ConfigurationTable table => ToDictionary(table),
             ConfigurationArray array => array.Values.Select(ToObject).ToArray(),
             _ => throw new InvalidOperationException(
-                $"Unsupported configuration value '{value.GetType().FullName}'.")
+                $"Unsupported configuration value '{value.GetType().FullName}'."
+            )
         };
 }

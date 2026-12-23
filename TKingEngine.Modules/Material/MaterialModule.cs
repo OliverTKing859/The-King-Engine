@@ -3,11 +3,12 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Material;
 
 using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Services;
 
+using TKingEngine.Modules.Material.Contracts;
 using TKingEngine.Modules.Material.Facade;
 using TKingEngine.Modules.Material.Manager;
-using TKingEngine.Modules.Material.Contracts;
 using TKingEngine.Modules.Shader.Contracts;
 
 namespace TKingEngine.Modules.Material
@@ -29,8 +30,8 @@ namespace TKingEngine.Modules.Material
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => "Material";
         public IReadOnlyCollection<string> Dependencies { get; } = ["Shader"];
-        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
+        public ModuleDisposalAffinity DisposalAffinity
+            => ModuleDisposalAffinity.Platform;
         public IMaterialManager Manager { get; private set; } = null!;
         public MaterialFacade Facade { get; private set; } = null!;
         public IMaterial Material => Facade;
@@ -48,12 +49,20 @@ namespace TKingEngine.Modules.Material
         // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
-            _logger.Info(LogCategory, LogContext, "Build started");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Build started"
+            );
             Manager = new MaterialManager(_logger);
             Facade = new MaterialFacade(Manager);
         }
 
-        public void Configure() => _logger.Debug(LogCategory, LogContext, "Configure skipped");
+        public void Configure() => _logger.Debug(
+            LogCategory,
+            LogContext,
+            "Configure skipped"
+        );
 
         public void Wire(IModuleContext modules, IServiceContext services)
         {
@@ -65,12 +74,21 @@ namespace TKingEngine.Modules.Material
         public void Validate()
         {
             if (Manager is null)
-                throw new InvalidOperationException("The material manager was not built.");
+                throw new InvalidOperationException(
+                    "The material manager was not built."
+                );
+
             if (Facade is null)
-                throw new InvalidOperationException("The material facade was not built.");
+                throw new InvalidOperationException(
+                    "The material facade was not built."
+                );
         }
 
-        public void Activate() => _logger.Debug(LogCategory, LogContext, "Activate skipped");
+        public void Activate() => _logger.Debug(
+            LogCategory,
+            LogContext,
+            "Activate skipped"
+        );
 
         public void Runtime(IRuntimeRegistry registry)
         {

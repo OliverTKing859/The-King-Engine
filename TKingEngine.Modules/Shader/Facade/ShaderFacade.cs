@@ -7,14 +7,14 @@ using TKingEngine.Internal.Shader.Reflection;
 using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.Facade.View.Runtime;
+using TKingEngine.Modules.Shader.Facade.View.Variant;
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Reflection;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Variant;
-using TKingEngine.Modules.Shader.Facade.View.Runtime;
-using TKingEngine.Modules.Shader.Facade.View.Variant;
 
 namespace TKingEngine.Modules.Shader.Facade
 {
@@ -157,7 +157,8 @@ namespace TKingEngine.Modules.Shader.Facade
                 var diagnostics = new[] { new ShaderDiagnostic(
                     ShaderDiagnosticSeverity.Error,
                     exception.GetType().Name,
-                    exception.Message)
+                    exception.Message
+                    )
                 };
 
                 _diagnostics[definition.Id.Value] = new ShaderDiagnostics(diagnostics);
@@ -192,15 +193,21 @@ namespace TKingEngine.Modules.Shader.Facade
                 return true;
             }
 
-            if (_runtimeState is not null && _runtimeState.TryGetActiveProgram(new ShaderProgramDomainId(id.Value), out IComposedShaderProgram active, out _))
+            if (_runtimeState is not null && _runtimeState.TryGetActiveProgram(
+                new ShaderProgramDomainId(id.Value),
+                out IComposedShaderProgram active,
+                out _
+            ))
             {
                 program = CreateProgramView(id, null,
                     active.Kind == ShaderProgramExecutionKind.Compute
                         ? ShaderProgramKind.Compute : ShaderProgramKind.Graphics,
-                    new Dictionary<ShaderStage, ShaderStageSource>());
+                    new Dictionary<ShaderStage, ShaderStageSource>()
+                );
 
                 return true;
             }
+
             program = null!;
 
             return false;
@@ -276,6 +283,7 @@ namespace TKingEngine.Modules.Shader.Facade
 
                     return ShaderRegistrationResult<IShaderProgramVariant>.Failure(diagnostics.Values);
                 }
+
                 var view = new ShaderProgramVariantView(
                     program,
                     definition.VariantId,
@@ -313,6 +321,7 @@ namespace TKingEngine.Modules.Shader.Facade
 
                 return true;
             }
+
             variant = null!;
 
             return false;
@@ -377,7 +386,9 @@ namespace TKingEngine.Modules.Shader.Facade
         {
             var publicStages = sources.ToDictionary(pair => ToPublicStage(pair.Key), pair => pair.Value);
             var publicArtifacts = artifactIds?.ToDictionary(pair => ToPublicStage(pair.Key), pair => pair.Value.Value);
-            if (_programViews.TryGetValue(id, out ShaderProgramView? existing)) return existing;
+            if (_programViews.TryGetValue(id, out ShaderProgramView? existing))
+                return existing;
+
             var view = new ShaderProgramView(
                 id,
                 kind,
@@ -414,7 +425,8 @@ namespace TKingEngine.Modules.Shader.Facade
             };
 
         private static ShaderCompilationOptions? ToInternalOptions(
-            ShaderCompilationConfiguration? configuration)
+            ShaderCompilationConfiguration? configuration
+            )
             => configuration is null ? null : new ShaderCompilationOptions(
                 (ShaderCompilationOptimizationLevel)(int)configuration.Optimization,
                 configuration.GenerateDebugInfo,

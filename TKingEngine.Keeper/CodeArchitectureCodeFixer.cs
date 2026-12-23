@@ -13,7 +13,7 @@ using Microsoft.CodeAnalysis.Text;
 namespace TKingEngine.Keeper;
 
 /// <summary>
-///     Automates the TKingEngine formatting hard rules (TKE030–TKE044). Every diagnostic
+///     Automates the TKingEngine formatting hard rules (TKE030–TKE046). Every diagnostic
 ///     of the <see cref="CodeArchitectureAnalyzer"/> receives a deterministic, syntax-based
 ///     code fix so the conventions can be applied automatically in the IDE
 ///     (single fix, fix-in-file, fix-in-solution) and re-applied without further changes.
@@ -40,7 +40,8 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
         CodeArchitectureAnalyzer.CommaSpacingRuleId,
         CodeArchitectureAnalyzer.SentenceSpacingRuleId,
         CodeArchitectureAnalyzer.IndentationRuleId,
-        CodeArchitectureAnalyzer.BlockBraceRuleId
+        CodeArchitectureAnalyzer.BlockBraceRuleId,
+        CodeArchitectureAnalyzer.UsingOrderRuleId
     ];
 
     /// <summary>Enables batch fixing (fix all in file / fix all in solution).</summary>
@@ -81,7 +82,7 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
         fixedRoot = diagnostic.Id switch
         {
             CodeArchitectureAnalyzer.MemberOrderRuleId =>
-                TkeFormattingFixer.FixMemberOrder(root.FindNode(span)),
+                TkeFormattingFixer.FixMemberOrder(root, span),
 
             CodeArchitectureAnalyzer.ClosingParenthesisRuleId =>
                 TkeFormattingFixer.FixClosingParenthesis(root, span),
@@ -127,6 +128,9 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
 
             CodeArchitectureAnalyzer.BlockBraceRuleId =>
                 TkeFormattingFixer.FixBlockBraces(root, span),
+
+            CodeArchitectureAnalyzer.UsingOrderRuleId =>
+                TkeFormattingFixer.FixUsingOrder(root, span),
 
             _ => root
         };

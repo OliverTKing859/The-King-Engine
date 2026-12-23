@@ -33,8 +33,9 @@ internal sealed class RenderFrame
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
     public RenderFrame(
-        FrameContextSnapshot context,
-        IReadOnlyList<RenderSubmission> submissions)
+        FrameContextSnapshot            context,
+        IReadOnlyList<RenderSubmission> submissions
+    )
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(submissions);

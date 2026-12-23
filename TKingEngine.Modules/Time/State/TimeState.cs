@@ -1,6 +1,6 @@
-using TKingEngine.Internal.Core.Time.Timing;
-using TKingEngine.Internal.Core.Time;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Core.Time;
+using TKingEngine.Internal.Core.Time.Timing;
 
 namespace TKingEngine.Modules.Time.State
 {
@@ -60,19 +60,34 @@ namespace TKingEngine.Modules.Time.State
         /// <inheritdoc />
         public double DeltaTime
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _deltaTime; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _deltaTime;
+            }
             private set => _deltaTime = value;
         }
         /// <inheritdoc />
         public double UnscaledDeltaTime
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _unscaledDeltaTime; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _unscaledDeltaTime;
+            }
             private set => _unscaledDeltaTime = value;
         }
         /// <inheritdoc />
         public double TotalTime
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _totalTime; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _totalTime;
+            }
             private set => _totalTime = value;
         }
 
@@ -82,14 +97,24 @@ namespace TKingEngine.Modules.Time.State
         /// <inheritdoc />
         public ulong UpdateSequence
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _updateSequence; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _updateSequence;
+            }
             private set => _updateSequence = value;
         }
 
         /// <summary>🔢 Total number of fixed simulation ticks processed since the last reset.</summary>
         public ulong TickCount
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _tickCount; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _tickCount;
+            }
             private set => _tickCount = value;
         }
 
@@ -210,6 +235,7 @@ namespace TKingEngine.Modules.Time.State
         public double GetInterpolationAlpha()
         {
             _threading?.RequireRole(ThreadRole.Game);
+
             return _accumulator / FixedDeltaTime;
         }
     }

@@ -11,7 +11,7 @@ namespace TKingEngine.Modules.Shader.Manager
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<string, ShaderData> _shaders = new(StringComparer.OrdinalIgnoreCase);
-        private readonly object _sync = new();
+        private readonly object                         _sync = new();
 
         private bool _isDisposed;
 

@@ -1,7 +1,7 @@
+using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Sink.Mouse;
-
-using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Input.State.Mouse
 {

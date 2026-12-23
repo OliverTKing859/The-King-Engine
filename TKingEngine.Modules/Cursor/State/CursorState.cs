@@ -4,10 +4,10 @@ using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Internal.Cursor.State;
-using TKingEngine.Internal.Cursor.Device;
-
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Cursor.Device;
+using TKingEngine.Internal.Cursor.State;
 
 namespace TKingEngine.Modules.Cursor.State
 {
@@ -65,8 +65,8 @@ namespace TKingEngine.Modules.Cursor.State
         /// <summary>🛠️ <i>Internal cursor device control abstraction.</i></summary>
         private readonly ICursorDeviceControl _deviceControl;
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
-        private readonly IMouseDeltaControl   _deltaControl;
-        private readonly Func<CursorMode, bool>? _requestPlatformMode;
+        private readonly IMouseDeltaControl         _deltaControl;
+        private readonly Func<CursorMode, bool>?    _requestPlatformMode;
         private readonly Func<Vec2F<double>, bool>? _requestPlatformPosition;
 
         /// <summary>🔒 <i>🔒 Attaches the cursor confinement capability provided by the resolved backend.</i></summary>
@@ -103,12 +103,12 @@ namespace TKingEngine.Modules.Cursor.State
             ArgumentNullException.ThrowIfNull(deviceControl);
             ArgumentNullException.ThrowIfNull(deltaControl);
 
-            this._logger                = logger;
-            this._mouseState            = mouseState;
-            this._window                = window;
-            this._deviceControl         = deviceControl;
-            this._deltaControl          = deltaControl;
-            this._requestPlatformMode   = requestPlatformMode;
+            this._logger                  = logger;
+            this._mouseState              = mouseState;
+            this._window                  = window;
+            this._deviceControl           = deviceControl;
+            this._deltaControl            = deltaControl;
+            this._requestPlatformMode     = requestPlatformMode;
             this._requestPlatformPosition = requestPlatformPosition;
         }
 
@@ -152,7 +152,9 @@ namespace TKingEngine.Modules.Cursor.State
                 _logger.Warn(
                     LogCategory,
                     LogContext,
-                    $"Cursor mode request '{cursorMode}' was rejected by the platform boundary.");
+                    $"Cursor mode request '{cursorMode}' was rejected by the platform boundary."
+                );
+
                 return;
             }
 
@@ -207,8 +209,16 @@ namespace TKingEngine.Modules.Cursor.State
             var pos = _mouseState.Position;
             var size = _window.Size;
 
-            var clampedX = Math.Clamp(pos.X, 0, size.X);
-            var clampedY = Math.Clamp(pos.Y, 0, size.Y);
+            var clampedX = Math.Clamp(
+                pos.X,
+                0,
+                size.X
+            );
+            var clampedY = Math.Clamp(
+                pos.Y,
+                0,
+                size.Y
+            );
 
             // ═══ Only teleport when cursor is actually outside window bounds
             if (clampedX != pos.X || clampedY != pos.Y)

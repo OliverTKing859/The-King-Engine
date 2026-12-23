@@ -80,10 +80,14 @@ namespace TKingEngine.Modules.Input.State.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         // ═══ Called by InputManager.
         /// <inheritdoc />
-        public void CommitFrame() { }
+        public void CommitFrame()
+        {
+        }
 
         /// <inheritdoc />
-        public void EndFrame() { }
+        public void EndFrame()
+        {
+        }
 
         /// <inheritdoc />
         public void OnGamepadAxis(

@@ -21,8 +21,8 @@ namespace TKingEngine.Modules.Window.State
         // ════════════════════════════════════════════════════════════════════════════════
         public WindowBaseline(Vec2I<int> size)
         {
-            Position = new Vec2I<int>(0, 0);
-            Size = size;
+            Position  = new Vec2I<int>(0, 0);
+            Size      = size;
             Resizable = true;
         }
 
@@ -31,7 +31,11 @@ namespace TKingEngine.Modules.Window.State
         // ════════════════════════════════════════════════════════════════════════════════
         internal void Capture(Vec2I<int> size) => Size = size;
 
-        internal void Capture(Vec2I<int> position, Vec2I<int> size, bool resizable)
+        internal void Capture(
+            Vec2I<int> position,
+            Vec2I<int> size,
+            bool       resizable
+        )
         {
             Position = position;
             Size = size;

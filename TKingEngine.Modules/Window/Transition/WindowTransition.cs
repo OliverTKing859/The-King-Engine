@@ -41,7 +41,8 @@ namespace TKingEngine.Modules.Window.Transition
             WindowModeRegistry          modeRegistry,
             IWindowTransitionDriver     driver,
             Action?                     captureBaseline = null,
-            Action<WindowRuntimeState>? committed = null)
+            Action<WindowRuntimeState>? committed = null
+        )
         {
             this._runtimeState    = runtimeState ?? throw new ArgumentNullException(nameof(runtimeState));
             this._baseline        = baseline     ?? throw new ArgumentNullException(nameof(baseline));
@@ -58,7 +59,7 @@ namespace TKingEngine.Modules.Window.Transition
         public bool Execute(WindowMode targetMode)
         {
             lock (_gate)
-            return ExecuteCore(targetMode);
+                return ExecuteCore(targetMode);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -72,7 +73,9 @@ namespace TKingEngine.Modules.Window.Transition
                 return false;
 
             if (_isExecuting)
-                throw new InvalidOperationException("A window mode transition is already executing for this window.");
+                throw new InvalidOperationException(
+                    "A window mode transition is already executing for this window."
+                );
 
             _isExecuting = true;
 
@@ -94,21 +97,25 @@ namespace TKingEngine.Modules.Window.Transition
 
                 return true;
             }
+
             catch (Exception transitionFailure)
             {
                 try
                 {
                     _driver.Restore(current, _baseline);
                 }
+
                 catch (Exception restoreFailure)
                 {
                     throw new InvalidOperationException(
                         "The window mode transition failed and its previous state could not be restored.",
-                        new AggregateException(transitionFailure, restoreFailure));
+                        new AggregateException(transitionFailure, restoreFailure)
+                    );
                 }
 
                 throw;
             }
+
             finally
             {
                 _isExecuting = false;

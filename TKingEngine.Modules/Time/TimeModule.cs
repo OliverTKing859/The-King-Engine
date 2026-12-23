@@ -1,14 +1,16 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Internal.Core.Time;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
-using TKingEngine.Internal.Core.Time;
-
+using TKingEngine.Modules.Time.Contracts;
 using TKingEngine.Modules.Time.Facade;
 using TKingEngine.Modules.Time.State;
-using TKingEngine.Modules.Time.Contracts;
+using TKingEngine.Core.Module.Lifecycle;
+using TKingEngine.Internal.Core.Time.Timing;
 
 namespace TKingEngine.Modules.Time
 {
@@ -38,11 +40,11 @@ namespace TKingEngine.Modules.Time
 
         public string Name => "Time";
         public IReadOnlyCollection<string> Dependencies { get; } = [];
-        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
+        public ModuleDisposalAffinity DisposalAffinity
+            => ModuleDisposalAffinity.Platform;
 
         public IEngineTime EngineTime => Manager;
-        public TKingEngine.Internal.Core.Time.Timing.ITimeUpdater TimeUpdater => Manager;
+        public ITimeUpdater TimeUpdater => Manager;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -65,14 +67,22 @@ namespace TKingEngine.Modules.Time
         // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
-            _logger.Info(LogCategory, LogContext, "Build started");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Build started"
+            );
 
             Manager = new TimeState();
             Facade = new TimeFacade(Manager);
         }
 
         public void Configure()
-            => _logger.Debug(LogCategory, LogContext, "Config skipped");
+            => _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
+            );
 
         public void Wire(IModuleContext modules, IServiceContext services)
         {
@@ -83,27 +93,45 @@ namespace TKingEngine.Modules.Time
 
         public void Validate()
         {
-            _logger.Info(LogCategory, LogContext, "Validating time module");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Validating time module"
+            );
 
             if (Manager is null)
-                throw new InvalidOperationException("The time manager was not built.");
+                throw new InvalidOperationException(
+                    "The time manager was not built."
+                );
 
             if (Facade is null)
-                throw new InvalidOperationException("The time facade was not built.");
+                throw new InvalidOperationException(
+                    "The time facade was not built."
+                );
 
             if (Time is null)
-                throw new InvalidOperationException("The public time contract was not initialized.");
+                throw new InvalidOperationException(
+                    "The public time contract was not initialized."
+                );
         }
 
         public void Activate()
-            => _logger.Debug(LogCategory, LogContext, "Activate completed");
+            => _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate completed"
+            );
 
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
 
             // ═══ EngineLoop drives Manager through ITimeUpdater; no second runtime system is registered.
-            _logger.Info(LogCategory, LogContext, "Runtime connected to EngineLoop timing");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Runtime connected to EngineLoop timing"
+            );
         }
 
         public void Shutdown()
@@ -113,12 +141,20 @@ namespace TKingEngine.Modules.Time
 
         public void Disposed()
         {
-            _logger.Info(LogCategory, LogContext, "Dispose started");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose started"
+            );
 
             Facade = null!;
             Manager = null!;
 
-            _logger.Info(LogCategory, LogContext, "Dispose completed");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
+            );
         }
     }
 }

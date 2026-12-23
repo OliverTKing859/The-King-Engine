@@ -1,3 +1,10 @@
+using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Core.Module;
+
+using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Input.Backend.Settings;
+
 namespace TKingEngine.Modules.Input;
 
 /// <summary>
@@ -11,10 +18,14 @@ namespace TKingEngine.Modules.Input;
 public static class InputModuleEntry
 {
     /// <summary>Creates the module-owned functional unit for one engine composition.</summary>
-    public static TKingEngine.Core.Module.IModule Create(
-        TKingEngine.API.Infrastructure.Logger.ILogger logger,
-        TKingEngine.Internal.Input.Backend.Settings.InputSettings inputSettings,
-        TKingEngine.Internal.Input.Backend.Config.InputConfig inputConfig
+    public static IModule Create(
+        ILogger       logger,
+        InputSettings inputSettings,
+        InputConfig   inputConfig
         )
-        => new InputModule(logger, inputSettings, inputConfig);
+        => new InputModule(
+            logger,
+            inputSettings,
+            inputConfig
+        );
 }

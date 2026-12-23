@@ -11,11 +11,11 @@ using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.Artifacts;
 using TKingEngine.Modules.Shader.Asset;
+using TKingEngine.Modules.Shader.Compilation.Service;
 using TKingEngine.Modules.Shader.Facade;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Modules.Shader.Stage;
-using TKingEngine.Modules.Shader.Compilation.Service;
 
 namespace TKingEngine.Modules.Shader.Loader
 {
@@ -27,26 +27,26 @@ namespace TKingEngine.Modules.Shader.Loader
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger             _logger;
-        private readonly IAssetLoader        _assetLoader;
-        private readonly IShaderRegistry     _registry;
-        private readonly ShaderStageResolver _stageResolver;
-        private readonly IShaderCompilationService _compilationService;
+        private readonly ILogger                        _logger;
+        private readonly IAssetLoader                   _assetLoader;
+        private readonly IShaderRegistry                _registry;
+        private readonly ShaderStageResolver            _stageResolver;
+        private readonly IShaderCompilationService      _compilationService;
         private readonly IShaderSourceProcessingService _sourceProcessing;
-        private readonly ShaderArtifactManager _artifactManager;
-        private readonly ShaderDependencyIndex? _dependencyIndex;
+        private readonly ShaderArtifactManager          _artifactManager;
+        private readonly ShaderDependencyIndex?         _dependencyIndex;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public ShaderLoader(
-            ILogger             logger,
-            IAssetLoader        assetLoader,
-            IShaderRegistry     registry,
-            ShaderStageResolver stageResolver,
+            ILogger                        logger,
+            IAssetLoader                   assetLoader,
+            IShaderRegistry                registry,
+            ShaderStageResolver            stageResolver,
             IShaderSourceProcessingService sourceProcessing,
-            IShaderCompilationService compilationService,
-            ShaderDependencyIndex? dependencyIndex = null
+            IShaderCompilationService      compilationService,
+            ShaderDependencyIndex?         dependencyIndex = null
             )
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -80,8 +80,9 @@ namespace TKingEngine.Modules.Shader.Loader
             );
 
         public IShader LoadConfigured(
-            string assetPath,
-            ShaderCompilationOptions? options)
+            string                    assetPath,
+            ShaderCompilationOptions? options
+        )
             => LoadConfigured(
                 assetPath,
                 "main",
@@ -89,8 +90,8 @@ namespace TKingEngine.Modules.Shader.Loader
             );
 
         public IShader LoadConfigured(
-            string assetPath,
-            string entryPoint,
+            string                    assetPath,
+            string                    entryPoint,
             ShaderCompilationOptions? options
             )
         {
@@ -99,7 +100,11 @@ namespace TKingEngine.Modules.Shader.Loader
             string normalizedAssetPath = AssetPathParser.NormalizeRelativePath(assetPath);
 
             if (options is null
-                && string.Equals(entryPoint, "main", StringComparison.Ordinal)
+                && string.Equals(
+                    entryPoint,
+                    "main",
+                    StringComparison.Ordinal
+                )
                 && _registry.TryGetAsset(normalizedAssetPath, out IShader shader))
             {
                 return shader;
@@ -140,24 +145,26 @@ namespace TKingEngine.Modules.Shader.Loader
         }
 
         public IShader LoadVariant(
-            string assetPath,
-            ShaderStage stage,
-            ShaderVariantId variant,
-            ShaderVariantDefineSet configuration)
+            string                 assetPath,
+            ShaderStage            stage,
+            ShaderVariantId        variant,
+            ShaderVariantDefineSet configuration
+        )
             => LoadVariant(
                 assetPath,
                 stage,
                 "main",
                 variant,
                 configuration
-        );
+            );
 
         public IShader LoadVariant(
-            string assetPath,
-            ShaderStage stage,
-            string entryPoint,
-            ShaderVariantId variant,
-            ShaderVariantDefineSet configuration)
+            string                 assetPath,
+            ShaderStage            stage,
+            string                 entryPoint,
+            ShaderVariantId        variant,
+            ShaderVariantDefineSet configuration
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
             ArgumentNullException.ThrowIfNull(configuration);
@@ -288,7 +295,8 @@ namespace TKingEngine.Modules.Shader.Loader
                     _assetLoader.LoadBinaryAsset(normalizedAssetPath),
                     normalizedAssetPath,
                     entryPoint,
-                    "SPIR-V");
+                    "SPIR-V"
+                );
             }
 
             string binaryAssetPath = ResolveBinaryAssetPath(normalizedAssetPath);
@@ -313,16 +321,21 @@ namespace TKingEngine.Modules.Shader.Loader
             }
 
             if (sourceFile is null)
-                throw new FileNotFoundException($"Shader source '{normalizedAssetPath}' was not found.", normalizedAssetPath);
+                throw new FileNotFoundException(
+                    $"Shader source '{normalizedAssetPath}' was not found.",
+                    normalizedAssetPath
+                );
 
             ShaderSourceProcessingResult processing = _sourceProcessing.Process(
-                new ShaderSourceReference(normalizedAssetPath, ShaderSourceReferenceKind.Root));
+                new ShaderSourceReference(normalizedAssetPath, ShaderSourceReferenceKind.Root)
+            );
 
             if (!processing.Succeeded)
             {
                 string diagnostics = string.Join(
                     Environment.NewLine,
-                    processing.Diagnostics.Select(static diagnostic => diagnostic.Message));
+                    processing.Diagnostics.Select(static diagnostic => diagnostic.Message)
+                );
 
                 throw new InvalidOperationException(
                     $"Shader source processing failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}"
@@ -349,14 +362,19 @@ namespace TKingEngine.Modules.Shader.Loader
             {
                 string diagnostics = string.Join(
                     Environment.NewLine,
-                    result.Diagnostics.Select(static diagnostic => diagnostic.Message));
+                    result.Diagnostics.Select(static diagnostic => diagnostic.Message)
+                );
 
                 throw new InvalidOperationException(
                     $"Shader compilation failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}"
                 );
             }
 
-            ShaderArtifact artifact = _artifactManager.Publish(request, result, processing);
+            ShaderArtifact artifact = _artifactManager.Publish(
+                request,
+                result,
+                processing
+            );
 
             // ═══ The current graphics bootstrap still consumes CompiledShaderArtifact.
             // ═══ Keep this adapter local while the graphics migration remains out of scope.

@@ -6,7 +6,7 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly object _sync = new();
+    private readonly object                           _sync = new();
     private readonly Dictionary<string, SubjectState> _subjects = new(StringComparer.OrdinalIgnoreCase);
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -27,7 +27,13 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
             state.Cancellation?.Dispose();
             state.Cancellation = new CancellationTokenSource();
             state.Value++;
-            return new ShaderReloadLease(subject, state.Value, state.Cancellation.Token, this);
+
+            return new ShaderReloadLease(
+                subject,
+                state.Value,
+                state.Cancellation.Token,
+                this
+            );
         }
     }
 
@@ -57,7 +63,7 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
 
     private sealed class SubjectState
     {
-        public long Value;
+        public long                     Value;
         public CancellationTokenSource? Cancellation;
     }
 }
@@ -68,7 +74,7 @@ internal sealed class ShaderReloadLease : IDisposable
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly ShaderReloadGenerationStore _owner;
-    private int _disposed;
+    private          int                         _disposed;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES
@@ -82,15 +88,16 @@ internal sealed class ShaderReloadLease : IDisposable
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
     internal ShaderReloadLease(
-        string subject,
-        long generation,
-        CancellationToken cancellationToken,
-        ShaderReloadGenerationStore owner)
+        string                      subject,
+        long                        generation,
+        CancellationToken           cancellationToken,
+        ShaderReloadGenerationStore owner
+        )
     {
-        Subject = subject;
-        Generation = generation;
+        Subject           = subject;
+        Generation        = generation;
         CancellationToken = cancellationToken;
-        _owner = owner;
+        _owner            = owner;
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

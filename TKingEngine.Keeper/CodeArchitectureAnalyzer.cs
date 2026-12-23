@@ -34,8 +34,24 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     public const string SentenceSpacingRuleId           = "TKE043";
     public const string IndentationRuleId               = "TKE044";
     public const string BlockBraceRuleId                = "TKE045";
+    public const string UsingOrderRuleId                = "TKE046";
 
     private const string Category = "Architecture.CodeStructure";
+
+    // ═══ TKE046 — engine layer order (spec: "TKE.API - TKE.Root", each layer its own
+    // ═══ group). Unknown TKingEngine projects fall behind all known layers (order 95).
+    private static readonly Dictionary<string, int> EngineLayerOrder = new(StringComparer.Ordinal)
+    {
+        ["API"]            = 10,
+        ["Mathematics"]    = 20,
+        ["Internal"]       = 30,
+        ["Composition"]    = 40,
+        ["Graphics"]       = 50,
+        ["Core"]           = 60,
+        ["Infrastructure"] = 70,
+        ["Modules"]        = 80,
+        ["Root"]           = 90,
+    };
 
     private static readonly DiagnosticDescriptor MemberOrder = new(
         MemberOrderRuleId,
@@ -181,6 +197,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
+    private static readonly DiagnosticDescriptor UsingOrder = new(
+        UsingOrderRuleId,
+        "Using directives must follow the group order (System, Microsoft, third-party, engine layers API to Root), be alphabetical within their group, and groups must be separated by exactly one blank line",
+        "Using directive '{0}' violates the using order rule: {1}",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(
             MemberOrder,
@@ -198,7 +223,8 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             CommaSpacing,
             SentenceSpacing,
             Indentation,
-            BlockBraces
+            BlockBraces,
+            UsingOrder
         );
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -233,6 +259,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxTreeAction(AnalyzeSentenceSpacing);
         context.RegisterSyntaxNodeAction(AnalyzeStatementIndentation, SyntaxKind.Block);
         context.RegisterSyntaxNodeAction(AnalyzeBlockBraces, SyntaxKind.Block);
+        context.RegisterSyntaxNodeAction(AnalyzeUsingOrder, SyntaxKind.CompilationUnit, SyntaxKind.NamespaceDeclaration);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -629,18 +656,25 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             }
 
             // Check 2: the first binary operator of the right-hand side (e.g. "??")
-            // shares one column within the same block.
+            // shares one column within the same block. An operator that wraps onto a
+            // later line cannot share a column and leaves the alignment group.
             List<(AssignmentExpressionSyntax Target, SyntaxToken BinaryOperator, int Column)> operatorEntries = [];
 
             foreach (AssignmentExpressionSyntax assignment in block)
             {
-                if (assignment.Right is BinaryExpressionSyntax binary)
-                {
-                    operatorEntries.Add((
-                        assignment,
-                        binary.OperatorToken,
-                        GetColumn(text, binary.OperatorToken.SpanStart)));
-                }
+                if (assignment.Right is not BinaryExpressionSyntax binary)
+                    continue;
+
+                int operatorLine = constructor.SyntaxTree.GetLineSpan(binary.OperatorToken.Span).StartLinePosition.Line;
+                int equalsLine = constructor.SyntaxTree.GetLineSpan(assignment.OperatorToken.Span).StartLinePosition.Line;
+
+                if (operatorLine != equalsLine)
+                    continue;
+
+                operatorEntries.Add((
+                    assignment,
+                    binary.OperatorToken,
+                    GetColumn(text, binary.OperatorToken.SpanStart)));
             }
 
             if (operatorEntries.Count >= 2)
@@ -1562,6 +1596,140 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         SyntaxNode? owner = GetBraceOwner(block);
 
         return owner is null ? null : GetFirstTokenColumn(owner);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // USING ORDER (TKE046)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // The using block follows the documented order: System, then Microsoft, then
+    // third-party providers (each root namespace its own group), then the engine
+    // layers from API to Root (each project its own group), then aliases. Directives
+    // inside a group are alphabetical; between groups stands exactly one blank line.
+    private static void AnalyzeUsingOrder(SyntaxNodeAnalysisContext context)
+    {
+        SyntaxList<UsingDirectiveSyntax> usings = context.Node switch
+        {
+            CompilationUnitSyntax compilationUnit => compilationUnit.Usings,
+            NamespaceDeclarationSyntax namespaceDeclaration => namespaceDeclaration.Usings,
+            _ => default
+        };
+
+        if (usings.Count < 2)
+            return;
+
+        SyntaxTree tree = context.Node.SyntaxTree;
+
+        List<(UsingDirectiveSyntax Directive, int Order, string Group, string Key)> classified = [];
+
+        foreach (UsingDirectiveSyntax directive in usings)
+        {
+            (int Order, string Group, string Key) classification = ClassifyUsingDirective(directive);
+            classified.Add((directive, classification.Order, classification.Group, classification.Key));
+        }
+
+        // ═══ 1. Group order and 2. alphabetical order inside the group.
+        Dictionary<(int, string), string> lastKeyPerGroup = [];
+
+        for (int i = 0; i < classified.Count; i++)
+        {
+            (UsingDirectiveSyntax directive, int order, string group, string key) = classified[i];
+
+            if (i > 0 && order < classified[i - 1].Order)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    UsingOrder,
+                    directive.GetLocation(),
+                    directive.ToString(),
+                    "it belongs to a group that must come before an earlier group"));
+            }
+
+            if (lastKeyPerGroup.TryGetValue((order, group), out string? previousKey)
+                && string.CompareOrdinal(key, previousKey) < 0)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    UsingOrder,
+                    directive.GetLocation(),
+                    directive.ToString(),
+                    "it breaks the alphabetical order of its group"));
+            }
+
+            lastKeyPerGroup[(order, group)] = key;
+        }
+
+        // ═══ 3. Blank lines: exactly one between groups, none inside a group.
+        for (int i = 1; i < classified.Count; i++)
+        {
+            bool sameGroup = classified[i].Order == classified[i - 1].Order
+                && classified[i].Group == classified[i - 1].Group;
+
+            int previousEndLine = tree.GetLineSpan(classified[i - 1].Directive.Span).EndLinePosition.Line;
+            int nextStartLine = tree.GetLineSpan(classified[i].Directive.Span).StartLinePosition.Line;
+            int lineGap = nextStartLine - previousEndLine;
+
+            if (sameGroup && lineGap >= 2)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    UsingOrder,
+                    classified[i].Directive.GetLocation(),
+                    classified[i].Directive.ToString(),
+                    "it continues its group but a blank line separates it from the previous directive"));
+            }
+            else if (!sameGroup && lineGap == 1)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    UsingOrder,
+                    classified[i].Directive.GetLocation(),
+                    classified[i].Directive.ToString(),
+                    "it starts a new group but no blank line separates the two groups"));
+            }
+            else if (!sameGroup && lineGap > 2)
+            {
+                context.ReportDiagnostic(Diagnostic.Create(
+                    UsingOrder,
+                    classified[i].Directive.GetLocation(),
+                    classified[i].Directive.ToString(),
+                    "it starts a new group but more than one blank line separates the groups"));
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Classifies a using directive into its TKE046 group: order band, group
+    ///     identity and sort key. Shared with the code fixer.
+    /// </summary>
+    /// <param name="directive">The using directive to classify.</param>
+    /// <returns>The order band, group name and sort key.</returns>
+    public static (int Order, string Group, string Key) ClassifyUsingDirective(UsingDirectiveSyntax directive)
+    {
+        string target = directive.Name?.ToString() ?? string.Empty;
+
+        // ═══ Aliases form their own group at the end of the block, sorted by alias name.
+        NameEqualsSyntax? aliasEquals = directive.ChildNodes().OfType<NameEqualsSyntax>().FirstOrDefault();
+
+        if (aliasEquals is not null)
+            return (100, "aliases", aliasEquals.Name.ToString());
+
+        if (target.StartsWith("System", StringComparison.Ordinal))
+            return (0, "system", target);
+
+        if (target.StartsWith("TKingEngine.", StringComparison.Ordinal))
+        {
+            string[] segments = target.Split('.', 3);
+            string projectName = segments.Length > 1 ? segments[1] : string.Empty;
+
+            int order = EngineLayerOrder.TryGetValue(projectName, out int layerOrder)
+                ? layerOrder
+                : 95;
+
+            return (order, $"engine:{projectName}", target);
+        }
+
+        if (target == "Microsoft" || target.StartsWith("Microsoft.", StringComparison.Ordinal))
+            return (1, "microsoft", target);
+
+        // ═══ Third-party: each root namespace forms its own group.
+        string root = target.Split('.')[0];
+        return (2, $"thirdparty:{root}", target);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

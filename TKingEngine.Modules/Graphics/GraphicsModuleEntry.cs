@@ -11,6 +11,14 @@ namespace TKingEngine.Modules.Graphics;
 public static class GraphicsModuleEntry
 {
     /// <summary>Creates the module-owned functional unit for one engine composition.</summary>
-    public static TKingEngine.Core.Module.IModule Create(TKingEngine.API.Infrastructure.Logger.ILogger logger, TKingEngine.Internal.Graphics.Settings.GraphicsSettings settings, TKingEngine.Internal.Graphics.Config.GraphicsConfig config)
-        => new GraphicsModule(logger, settings, config);
+    public static TKingEngine.Core.Module.IModule Create(
+        TKingEngine.API.Infrastructure.Logger.ILogger           logger,
+        TKingEngine.Internal.Graphics.Settings.GraphicsSettings settings,
+        TKingEngine.Internal.Graphics.Config.GraphicsConfig     config
+    )
+        => new GraphicsModule(
+            logger,
+            settings,
+            config
+        );
 }

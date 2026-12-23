@@ -4,24 +4,24 @@ using TKingEngine.API.Module.Cursor;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
+using TKingEngine.Internal.Configuration;
+using TKingEngine.Internal.Cursor.Device;
+using TKingEngine.Internal.Cursor.Settings;
+using TKingEngine.Internal.Window;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.Cursor.Backend;
 using TKingEngine.Infrastructure.Cursor.Backend.Services;
 
-using TKingEngine.Internal.Configuration;
-using TKingEngine.Internal.Cursor.Device;
-using TKingEngine.Internal.Cursor.Settings;
-using TKingEngine.Internal.Window;
-
+using TKingEngine.Modules.Cursor.Contracts;
 using TKingEngine.Modules.Cursor.Device;
 using TKingEngine.Modules.Cursor.Facade;
 using TKingEngine.Modules.Cursor.Manager;
 using TKingEngine.Modules.Cursor.State;
-using TKingEngine.Modules.Cursor.Contracts;
-using TKingEngine.Modules.Window.Contracts;
 using TKingEngine.Modules.Input.Contracts;
+using TKingEngine.Modules.Window.Contracts;
 
 namespace TKingEngine.Modules.Cursor
 {
@@ -100,9 +100,9 @@ namespace TKingEngine.Modules.Cursor
         ///     🖱️ <i>Backend settings identifying the concrete cursor backend implementation
         ///     to be resolved during <see cref="Activate"/>.</i>
         /// </summary>
-        private readonly CursorSettings _cursorSettings;
+        private readonly CursorSettings     _cursorSettings;
         private readonly ConfigurationData? _engineConfiguration;
-        private ConfigurationData? _configuredEngineConfiguration;
+        private          ConfigurationData? _configuredEngineConfiguration;
 
         /// <summary>
         ///     🛠️ <i>Owned concrete cursor backend resolved during <see cref="Activate"/>.
@@ -114,7 +114,7 @@ namespace TKingEngine.Modules.Cursor
         private ICursorBackendServices _cursorBackendServices = null!;
 
         /// <summary>🪟 <i>Window context required for cursor backend resolution and cursor state construction.</i></summary>
-        private IWindowContext _windowContext = null!;
+        private IWindowContext         _windowContext = null!;
         private ICursorWindowContract? _windowServices;
 
         /// <summary>🪟 <i>Window abstraction associated with the active cursor subsystem.</i></summary>
@@ -152,6 +152,11 @@ namespace TKingEngine.Modules.Cursor
         public ICursor Cursor => Facade;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        ICursor ICursorContract.Cursor => Cursor;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -161,8 +166,8 @@ namespace TKingEngine.Modules.Cursor
         ///     🖨️ <i>Shared engine logger used for cursor module diagnostics.</i>
         /// </param>
         public CursorModule(
-            ILogger        logger,
-            CursorSettings cursorSettings,
+            ILogger            logger,
+            CursorSettings     cursorSettings,
             ConfigurationData? engineConfiguration = null
             )
         {
@@ -262,7 +267,7 @@ namespace TKingEngine.Modules.Cursor
             _input         = inputServices.Input;
 
             // ═══ Store backend services — resolver is created in Activate()
-            // ═══ once input.InputContext is available
+            // ═══ once input. InputContext is available
             _cursorBackendServices = services.Get<ICursorBackendServices>();
 
             // ═══ CursorState — IInput serves as both IInputMouseState and IInputMouseDeltaResetControl
@@ -371,7 +376,8 @@ namespace TKingEngine.Modules.Cursor
             DeviceManager.AttachDevice(_cursorBackend.GetDevice());
             _windowServices!.BindCursorPlatformHandlers(
                 State.ApplyPlatformMode,
-                State.ApplyPlatformPosition);
+                State.ApplyPlatformPosition
+            );
 
             _logger.Info(
                 LogCategory,
@@ -444,10 +450,5 @@ namespace TKingEngine.Modules.Cursor
                 "Dispose completed"
             );
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        ICursor ICursorContract.Cursor => Cursor;
     }
 }

@@ -1,4 +1,5 @@
 using TKingEngine.API.Module.Window;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Modules.Window.State
@@ -20,9 +21,9 @@ namespace TKingEngine.Modules.Window.State
         // ════════════════════════════════════════════════════════════════════════════════
         public WindowRuntimeState(Vec2I<int> size, WindowMode mode)
         {
-            Position = new Vec2I<int>(0, 0);
-            Size = size;
-            Mode = mode;
+            Position  = new Vec2I<int>(0, 0);
+            Size      = size;
+            Mode      = mode;
             Resizable = true;
         }
 
@@ -47,7 +48,8 @@ namespace TKingEngine.Modules.Window.State
             Vec2I<int> position,
             Vec2I<int> size,
             WindowMode mode,
-            bool resizable)
+            bool       resizable
+        )
         {
             Position = position;
             Size = size;

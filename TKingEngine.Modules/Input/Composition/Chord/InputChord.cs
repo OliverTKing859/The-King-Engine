@@ -100,6 +100,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
             if (tokens is null || tokens.Length == 0)
             {
                 this._tokens = Array.Empty<InputToken>();
+
                 return;
             }
 
