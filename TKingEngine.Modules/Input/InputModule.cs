@@ -383,7 +383,7 @@ namespace TKingEngine.Modules.Input
                 "Wire started"
             );
 
-            IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
+            IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
             _configuration = new InputConfigurationService(
                 () => configuration.Configuration,
                 _inputConfig

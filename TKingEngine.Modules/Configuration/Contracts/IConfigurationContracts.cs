@@ -7,7 +7,7 @@ using TKingEngine.Internal.Core.Threading;
 namespace TKingEngine.Modules.Configuration.Contracts;
 
 [ModuleContractPolicy("Configuration", "Window", "Input", "Graphics", "Composition")]
-public interface IConfigurationContract
+public interface IConfigurationContracts
 {
     IConfig Configuration { get; }
     void PersistSection(string section, IReadOnlyDictionary<string, object?> values);

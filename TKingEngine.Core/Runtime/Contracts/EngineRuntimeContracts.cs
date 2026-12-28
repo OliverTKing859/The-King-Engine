@@ -2,10 +2,7 @@ using TKingEngine.API.Core.Event;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Window;
-using TKingEngine.Core.Loop;
-using TKingEngine.Core.Module;
-using TKingEngine.Core.Module.Registry;
-using TKingEngine.Core.Services;
+
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Loop.Registry;
@@ -14,6 +11,11 @@ using TKingEngine.Internal.Core.Time;
 using TKingEngine.Internal.Core.Time.Timing;
 using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Internal.Window.Device;
+
+using TKingEngine.Core.Loop;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Registry;
+using TKingEngine.Core.Services;
 
 namespace TKingEngine.Core.Runtime.Contracts;
 
@@ -70,13 +72,15 @@ public interface IEngineLoopContract
     IEngineLoopLifecycleContract Lifecycle { get; }
     void Run();
     void ConfigureGameThread(
-        Action initializeGame,
-        Action<PlatformInputEvent> applyInputEvent,
+        Action                       initializeGame,
+        Action<PlatformInputEvent>   applyInputEvent,
         Action<WindowSettingsChange> applyWindowSettings,
-        Action processGameBoundary);
+        Action                       processGameBoundary
+    );
     void ConfigureRenderThread(
         Action<RenderPresentationChange> applyPresentationChange,
-        Action disposeRenderResources);
+        Action                           disposeRenderResources
+    );
     void ConfigureRenderRate(double hz);
     bool PostGameAction(Action action);
     bool PostWindowConfiguration(WindowSettingsChange change);
@@ -99,15 +103,16 @@ public interface IGameLifecycleAdapterContract : ITickable, IFixedTickable;
 
 /// <summary>Neutral creation payload for one engine loop instance.</summary>
 public sealed record EngineLoopCreationData(
-    IEventBus EventBus,
-    IEngineTime EngineTime,
-    ITimeUpdater TimeUpdater,
+    IEventBus                  EventBus,
+    IEngineTime                EngineTime,
+    ITimeUpdater               TimeUpdater,
     IEngineLoopWindowContract? Window,
-    WindowId WindowId,
-    IEngineThreadingContext Threading,
-    IEngineWorkerPool WorkerPool,
-    ILogger Logger,
-    IEngineDiagnosticsSink? Diagnostics);
+    WindowId                   WindowId,
+    IEngineThreadingContext    Threading,
+    IEngineWorkerPool          WorkerPool,
+    ILogger                    Logger,
+    IEngineDiagnosticsSink?    Diagnostics
+);
 
 /// <summary>
 ///     Core-owned runtime creation factory consumed by Composition.
@@ -122,7 +127,11 @@ public interface IEngineRuntimeFactory
 {
     int DefaultWorkerCount { get; }
     IEngineThreadingContext CreateThreadingContext();
-    IEngineWorkerPool CreateWorkerPool(IEngineThreadingContext threading, ILogger logger, int workerCount);
+    IEngineWorkerPool CreateWorkerPool(
+        IEngineThreadingContext threading,
+        ILogger                 logger,
+        int                     workerCount
+    );
     IEngineDiagnosticsSink CreateDiagnosticsSink();
     IEngineGameThreadServices CreateGameThreadServices();
     IEngineOrchestratorContract CreateOrchestrator(ILogger logger);
@@ -132,6 +141,7 @@ public interface IEngineRuntimeFactory
     IGameLifecycleAdapterContract CreateGameAdapter(IGame game, IGameContext context);
     IRuntimeSettings CreateRuntimeSettingsAdapter(
         Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow,
-        Func<RuntimeSettingsChangeResult> persist);
+        Func<RuntimeSettingsChangeResult>                       persist
+    );
     IEngineLoopRegistry CreateLoopRegistry(IEngineLoopLifecycleContract lifecycle);
 }

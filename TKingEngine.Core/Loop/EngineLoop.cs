@@ -1,22 +1,23 @@
 using System.Diagnostics;
 using System.Runtime.ExceptionServices;
 
+using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Core.Game;
-using TKingEngine.Core.Context;
-using TKingEngine.Core.Lifecycle;
-using TKingEngine.Internal.Core.Time.Timing;
-using TKingEngine.Core.Threading;
+using TKingEngine.API.Module.Window;
 
-using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Core.Time.Timing;
 using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Internal.Window.Event;
 
-using TKingEngine.Mathematics.Albredo.Vector2;
-using TKingEngine.API.Module.Window;
+using TKingEngine.Core.Context;
+using TKingEngine.Core.Lifecycle;
+using TKingEngine.Core.Threading;
 
 namespace TKingEngine.Core.Loop
 {
@@ -77,45 +78,48 @@ namespace TKingEngine.Core.Loop
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for engine loop diagnostic messages.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category used for engine loop messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
+
         /// <summary>🧭 <i>Logging context identifying the engine loop.</i></summary>
         private static readonly string      LogContext  = nameof(EngineLoop);
 
         /// <summary>⏱️ <i>Timing updater responsible for advancing the runtime time state.</i></summary>
         private readonly ITimeUpdater _timeUpdater;
+
         /// <summary>🪟 <i>Platform window abstraction providing engine loop callbacks.</i></summary>
-        private readonly IEngineLoopWindow? _window;
-        private readonly WindowId _windowId;
-        private readonly EngineThreadingContext _threading;
-        private readonly GameThreadRuntime _gameThread;
-        private readonly RenderThreadRuntime _renderThread;
-        private readonly WorkerPool _workerPool;
-        private readonly IEngineDiagnosticsSink? _diagnostics;
-        private Action? _runtimeShutdown;
-        private Action? _runtimeCompletion;
-        private Action? _runtimeDisposal;
-        private int _lifecycleDisposeStarted;
-        private int _updateCallbackObserved;
-        private int _renderCallbackObserved;
-        private long _platformRenderCallbackSequence;
-        private long _previousPlatformRenderTimestamp;
-        private long _updateCallbackSequence;
-        private long _previousUpdateCallbackTimestamp;
-        private long _lastPlatformDiagnosticsTimestamp;
-        private long _resizeCallbackSequence;
-        private long _previousResizeCallbackTimestamp;
-        private long _lastResizeSequence;
-        private long _presentationMessageSequence;
-        private Vec2I<int> _previousResizeExtent;
-        private bool _hasPreviousResizeExtent;
-        private long _actualDimensionChangeCount;
-        private long _duplicateResizeCallbackCount;
-        private int _gameFrameQueuedObserved;
-        private ulong _presentationGeneration;
-        private RenderPresentationChange? _pendingPresentationChange;
-        private Vec2I<int> _pendingGameExtent;
-        private double _renderHz;
+        private readonly IEngineLoopWindow?        _window;
+        private readonly WindowId                  _windowId;
+        private readonly EngineThreadingContext    _threading;
+        private readonly GameThreadRuntime         _gameThread;
+        private readonly RenderThreadRuntime       _renderThread;
+        private readonly WorkerPool                _workerPool;
+        private readonly IEngineDiagnosticsSink?   _diagnostics;
+        private          Action?                   _runtimeShutdown;
+        private          Action?                   _runtimeCompletion;
+        private          Action?                   _runtimeDisposal;
+        private          int                       _lifecycleDisposeStarted;
+        private          int                       _updateCallbackObserved;
+        private          int                       _renderCallbackObserved;
+        private          long                      _platformRenderCallbackSequence;
+        private          long                      _previousPlatformRenderTimestamp;
+        private          long                      _updateCallbackSequence;
+        private          long                      _previousUpdateCallbackTimestamp;
+        private          long                      _lastPlatformDiagnosticsTimestamp;
+        private          long                      _resizeCallbackSequence;
+        private          long                      _previousResizeCallbackTimestamp;
+        private          long                      _lastResizeSequence;
+        private          long                      _presentationMessageSequence;
+        private          Vec2I<int>                _previousResizeExtent;
+        private          bool                      _hasPreviousResizeExtent;
+        private          long                      _actualDimensionChangeCount;
+        private          long                      _duplicateResizeCallbackCount;
+        private          int                       _gameFrameQueuedObserved;
+        private          ulong                     _presentationGeneration;
+        private          RenderPresentationChange? _pendingPresentationChange;
+        private          Vec2I<int>                _pendingGameExtent;
+        private          double                    _renderHz;
 
         /// <summary>📒 <i>Shared runtime context providing timing and event services.</i></summary>
         private readonly EngineContext _context;
@@ -126,18 +130,78 @@ namespace TKingEngine.Core.Loop
         /// <summary>🩷 Lifecycle dispatcher responsible for registering and executing engine systems.</summary>
         public EngineLifecycle Lifecycle { get; }
 
-        TKingEngine.Core.Runtime.Contracts.IEngineLoopLifecycleContract TKingEngine.Core.Runtime.Contracts.IEngineLoopContract.Lifecycle => Lifecycle;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 <b>Initializes a new instance</b> of the <see cref="EngineLoop"/> class.
+        /// </summary>
+        /// <remarks>
+        ///     ⚙️ Stores the supplied runtime dependencies and creates the associated
+        ///     <see cref="EngineLifecycle"/> dispatcher.
+        /// </remarks>
+        /// <param name="context">📒 <i>Shared runtime context providing timing and event services.</i></param>
+        /// <param name="timeUpdater">⏱️ <i>Timing updater responsible for advancing runtime time state.</i></param>
+        /// <param name="window">🪟 <i>Platform window abstraction providing loop callbacks.</i></param>
+        /// <param name="logger">🖨️ <i>Logger used for runtime diagnostic output.</i></param>
+        public EngineLoop(
+            EngineContext           context,
+            ITimeUpdater            timeUpdater,
+            IEngineLoopWindow?      window,
+            WindowId                windowId,
+            EngineThreadingContext  threading,
+            WorkerPool              workerPool,
+            ILogger                 logger,
+            IEngineDiagnosticsSink? diagnostics = null
+            )
+        {
+            ArgumentNullException.ThrowIfNull(context);
+            ArgumentNullException.ThrowIfNull(timeUpdater);
+            ArgumentNullException.ThrowIfNull(logger);
+            ArgumentNullException.ThrowIfNull(threading);
+            ArgumentNullException.ThrowIfNull(workerPool);
+
+            this._timeUpdater = timeUpdater;
+            this._context     = context;
+            this._window      = window;
+            this._windowId    = windowId;
+            this._threading   = threading;
+            this._workerPool  = workerPool;
+            this._diagnostics = diagnostics;
+
+            this._logger      = logger;
+
+            Lifecycle = new EngineLifecycle(logger);
+            Lifecycle.BindThreadingContext(threading);
+            _gameThread   = new GameThreadRuntime(
+                threading,
+                Lifecycle,
+                context,
+                timeUpdater,
+                logger,
+                diagnostics,
+                workerPool
+            );
+            _renderThread = new RenderThreadRuntime(
+                threading,
+                Lifecycle,
+                logger,
+                diagnostics
+            );
+        }
 
         public void ConfigureGameThread(
-            Action initializeGame,
-            Action<PlatformInputEvent> applyInputEvent,
+            Action                       initializeGame,
+            Action<PlatformInputEvent>   applyInputEvent,
             Action<WindowSettingsChange> applyWindowSettings,
-            Action processGameBoundary)
+            Action                       processGameBoundary
+        )
             => _gameThread.Configure(
                 initializeGame,
                 applyInputEvent,
                 applyWindowSettings,
-                processGameBoundary);
+                processGameBoundary
+            );
 
         public void StartGameThread() => _gameThread.Start();
 
@@ -145,7 +209,8 @@ namespace TKingEngine.Core.Loop
 
         public void ConfigureRenderThread(
             Action<RenderPresentationChange> applyPresentationChange,
-            Action disposeRenderResources)
+            Action                           disposeRenderResources
+        )
         {
             _renderThread.BindPresentationHandler(applyPresentationChange);
             _renderThread.Configure(disposeRenderResources);
@@ -159,6 +224,7 @@ namespace TKingEngine.Core.Loop
         {
             if (double.IsNaN(hz) || double.IsInfinity(hz) || hz < 0)
                 throw new ArgumentOutOfRangeException(nameof(hz));
+
             _renderHz = hz;
             _renderThread.ConfigureRate(hz);
         }
@@ -199,53 +265,6 @@ namespace TKingEngine.Core.Loop
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🐣 <b>Initializes a new instance</b> of the <see cref="EngineLoop"/> class.
-        /// </summary>
-        /// <remarks>
-        ///     ⚙️ Stores the supplied runtime dependencies and creates the associated
-        ///     <see cref="EngineLifecycle"/> dispatcher.
-        /// </remarks>
-        /// <param name="context">📒 <i>Shared runtime context providing timing and event services.</i></param>
-        /// <param name="timeUpdater">⏱️ <i>Timing updater responsible for advancing runtime time state.</i></param>
-        /// <param name="window">🪟 <i>Platform window abstraction providing loop callbacks.</i></param>
-        /// <param name="logger">🖨️ <i>Logger used for runtime diagnostic output.</i></param>
-        public EngineLoop(
-            EngineContext    context,
-            ITimeUpdater     timeUpdater,
-            IEngineLoopWindow? window,
-            WindowId windowId,
-            EngineThreadingContext threading,
-            WorkerPool       workerPool,
-            ILogger          logger,
-            IEngineDiagnosticsSink? diagnostics = null
-            )
-        {
-            ArgumentNullException.ThrowIfNull(context);
-            ArgumentNullException.ThrowIfNull(timeUpdater);
-            ArgumentNullException.ThrowIfNull(logger);
-            ArgumentNullException.ThrowIfNull(threading);
-            ArgumentNullException.ThrowIfNull(workerPool);
-
-            this._timeUpdater = timeUpdater;
-            this._context     = context;
-            this._window      = window;
-            this._windowId    = windowId;
-            this._threading   = threading;
-            this._workerPool  = workerPool;
-            this._diagnostics = diagnostics;
-
-            this._logger      = logger;
-
-            Lifecycle = new EngineLifecycle(logger);
-            Lifecycle.BindThreadingContext(threading);
-            _gameThread = new GameThreadRuntime(threading, Lifecycle, context, timeUpdater, logger, diagnostics, workerPool);
-            _renderThread = new RenderThreadRuntime(threading, Lifecycle, logger, diagnostics);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // RUN
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -283,11 +302,13 @@ namespace TKingEngine.Core.Loop
                 {
                     using (_threading.EnterRole(ThreadRole.Platform))
                         Lifecycle.InitializeAll();
+
                     return;
                 }
 
                 _logger.Debug(LogCategory, LogContext,
-                    "Loaded callback subscription: EngineLoop.OnLoad");
+                    "Loaded callback subscription: EngineLoop.OnLoad"
+                );
                 _window.Loaded += OnLoad;
                 _window.Updated += OnUpdate;
                 _window.Rendered += OnRender;
@@ -303,44 +324,67 @@ namespace TKingEngine.Core.Loop
                 using (_threading.EnterRole(ThreadRole.Platform))
                 {
                     _logger.Info(LogCategory, LogContext,
-                        $"Platform runtime entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                        $"Platform runtime entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                    );
                     _logger.Info(LogCategory, LogContext,
-                        $"Platform loop entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                        $"Platform loop entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                    );
                     windowRunEntered = true;
-                    _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] window.Run entering");
+                    _logger.Info(
+                        LogCategory,
+                        LogContext,
+                        "[SHUTDOWN TRACE] window.Run entering"
+                    );
                     _window.Run();
                     windowLoopExited = true;
-                    _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] window.Run returned / WindowLoopExited");
+                    _logger.Info(
+                        LogCategory,
+                        LogContext,
+                        "[SHUTDOWN TRACE] window.Run returned / WindowLoopExited"
+                    );
                 }
             }
+
             catch (Exception exception)
             {
                 _logger.Error(
                     LogCategory,
                     LogContext,
                     $"===== PLATFORM LOOP FAILURE =====\nThread: Platform\nManagedThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Platform}\nState: {_threading.State}\nException: {exception}\nStackTrace: {exception.StackTrace}\n=================================",
-                    exception);
+                    exception
+                );
 
                 if (windowRunEntered)
                     windowLoopExited = true;
 
                 failures.Add(exception);
             }
+
             finally
             {
                 if (!windowLoopExited && windowRunEntered)
                     _logger.Warn(LogCategory, LogContext,
-                        "Platform window loop exited through an exception; beginning runtime finalization.");
+                        "Platform window loop exited through an exception; beginning runtime finalization."
+                    );
 
                 try
                 {
                     using (_threading.EnterRole(ThreadRole.Platform))
                     {
-                        _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Runtime shutdown request starting");
+                        _logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "[SHUTDOWN TRACE] Runtime shutdown request starting"
+                        );
                         _runtimeShutdown?.Invoke();
-                        _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Runtime shutdown request completed");
+                        _logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "[SHUTDOWN TRACE] Runtime shutdown request completed"
+                        );
                     }
                 }
+
                 catch (Exception exception)
                 {
                     failures.Add(exception);
@@ -351,18 +395,30 @@ namespace TKingEngine.Core.Loop
                     if (_runtimeCompletion is null)
                     {
                         failures.Add(new InvalidOperationException(
-                            "Runtime completion was not bound before the engine loop started."));
+                            "Runtime completion was not bound before the engine loop started."
+                        )
+                        );
                     }
+
                     else
                     {
-                        _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Runtime completion starting");
+                        _logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "[SHUTDOWN TRACE] Runtime completion starting"
+                        );
                         using (_threading.EnterRole(ThreadRole.Platform))
                             _runtimeCompletion();
 
                         runtimeShutdownComplete = true;
-                        _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] RuntimeShutdownComplete");
+                        _logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "[SHUTDOWN TRACE] RuntimeShutdownComplete"
+                        );
                     }
                 }
+
                 catch (Exception exception)
                 {
                     failures.Add(exception);
@@ -372,18 +428,31 @@ namespace TKingEngine.Core.Loop
                 {
                     try
                     {
-                        _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Dispose starting");
+                        _logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "[SHUTDOWN TRACE] Dispose starting"
+                        );
                         using (_threading.EnterRole(ThreadRole.Platform))
                             _runtimeDisposal();
-                        _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] Dispose completed");
+                        _logger.Info(
+                            LogCategory,
+                            LogContext,
+                            "[SHUTDOWN TRACE] Dispose completed"
+                        );
                     }
+
                     catch (Exception exception)
                     {
                         failures.Add(exception);
                     }
                 }
 
-                _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] EngineLoop.Run finalization completed");
+                _logger.Info(
+                    LogCategory,
+                    LogContext,
+                    "[SHUTDOWN TRACE] EngineLoop.Run finalization completed"
+                );
 
                 if (runtimeShutdownComplete)
                 {
@@ -394,17 +463,20 @@ namespace TKingEngine.Core.Loop
                         _workerPool.Dispose();
                         _threading.Dispose();
                     }
+
                     catch (Exception exception)
                     {
                         failures.Add(exception);
                     }
                 }
+
                 else
                 {
                     _logger.Error(
                         LogCategory,
                         LogContext,
-                        "Runtime completion was not proven; runtime-owned synchronization resources remain undisposed.");
+                        "Runtime completion was not proven; runtime-owned synchronization resources remain undisposed."
+                    );
                 }
             }
 
@@ -412,9 +484,16 @@ namespace TKingEngine.Core.Loop
                 ExceptionDispatchInfo.Capture(failures[0]).Throw();
 
             if (failures.Count > 1)
-                throw new AggregateException("Engine loop shutdown failed.", failures);
+                throw new AggregateException(
+                    "Engine loop shutdown failed.",
+                    failures
+                );
 
-            _logger.Info(LogCategory, LogContext, "[SHUTDOWN TRACE] EngineLoop.Run returning");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "[SHUTDOWN TRACE] EngineLoop.Run returning"
+            );
         }
 
         /// <summary>Requests shutdown of this loop's associated window only.</summary>
@@ -422,6 +501,8 @@ namespace TKingEngine.Core.Loop
 
         internal void RequirePlatformOwnerThread()
             => _threading.RequireRoleOwnerThread(ThreadRole.Platform);
+
+        TKingEngine.Core.Runtime.Contracts.IEngineLoopLifecycleContract TKingEngine.Core.Runtime.Contracts.IEngineLoopContract.Lifecycle => Lifecycle;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ONLOAD
@@ -450,7 +531,8 @@ namespace TKingEngine.Core.Loop
 
             using IDisposable platformScope = _threading.EnterRole(ThreadRole.Platform);
             _logger.Info(LogCategory, LogContext,
-                $"Platform Loaded callback entered: EngineLoop.OnLoad | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                $"Platform Loaded callback entered: EngineLoop.OnLoad | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+            );
 
             _window!.ProcessPlatformCommands();
 
@@ -474,7 +556,8 @@ namespace TKingEngine.Core.Loop
                 "TKingEngine is fully Complete."
             );
             _logger.Info(LogCategory, LogContext,
-                $"Platform Loaded callback completed: EngineLoop.OnLoad | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                $"Platform Loaded callback completed: EngineLoop.OnLoad | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -515,7 +598,8 @@ namespace TKingEngine.Core.Loop
 
             if (Interlocked.Exchange(ref _updateCallbackObserved, 1) == 0)
                 _logger.Info(LogCategory, LogContext,
-                    $"FIRST PLATFORM UPDATE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                    $"FIRST PLATFORM UPDATE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                );
 
             using (_threading.EnterRole(ThreadRole.Platform))
             {
@@ -528,11 +612,14 @@ namespace TKingEngine.Core.Loop
                 GameUpdateWriteResult result = _gameThread.PostUpdate(
                     deltatime,
                     _pendingGameExtent,
-                    Volatile.Read(ref _lastResizeSequence));
+                    Volatile.Read(ref _lastResizeSequence)
+                );
                 if (result == GameUpdateWriteResult.Stopping)
                 {
                     _logger.Warn(LogCategory, LogContext,
-                        $"Game Frame: Stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                        $"Game Frame: Stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                    );
+
                     return;
                 }
 
@@ -542,8 +629,11 @@ namespace TKingEngine.Core.Loop
                 if (result == GameUpdateWriteResult.Failed)
                 {
                     _logger.Error(LogCategory.Core, LogContext,
-                        $"Game Frame: Failed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
-                    throw new InvalidOperationException("The Game frame boundary failed.");
+                        $"Game Frame: Failed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                    );
+                    throw new InvalidOperationException(
+                        "The Game frame boundary failed."
+                    );
                 }
 
                 Vec2I<int> updateExtent = _window.ClientExtent;
@@ -556,11 +646,13 @@ namespace TKingEngine.Core.Loop
                     double.NaN,
                     Volatile.Read(ref _lastResizeSequence),
                     (uint)Math.Max(0, updateExtent.X),
-                    (uint)Math.Max(0, updateExtent.Y));
+                    (uint)Math.Max(0, updateExtent.Y)
+                );
 
                 if (Interlocked.Exchange(ref _gameFrameQueuedObserved, 1) == 0)
                     _logger.Info(LogCategory, LogContext,
-                        $"FIRST GAME FRAME QUEUED BY PLATFORM | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                        $"FIRST GAME FRAME QUEUED BY PLATFORM | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                    );
 
             }
         }
@@ -600,7 +692,8 @@ namespace TKingEngine.Core.Loop
                 _logger.Info(
                     LogCategory,
                     LogContext,
-                    "First platform render callback observed.");
+                    "First platform render callback observed."
+                );
             }
 
             if (_threading.CancellationToken.IsCancellationRequested)
@@ -620,20 +713,22 @@ namespace TKingEngine.Core.Loop
                     Stopwatch.GetElapsedTime(callbackStart).TotalMilliseconds,
                     Volatile.Read(ref _lastResizeSequence),
                     (uint)Math.Max(0, renderExtent.X),
-                    (uint)Math.Max(0, renderExtent.Y));
+                    (uint)Math.Max(0, renderExtent.Y)
+                );
             }
         }
 
         private void PublishPlatformDiagnostics(
-            long updateCallbackSequence,
+            long   updateCallbackSequence,
             double updateIntervalMs,
             double updateDurationMs,
-            long renderCallbackSequence,
+            long   renderCallbackSequence,
             double renderIntervalMs,
             double renderDurationMs,
-            long resizeSequence,
-            uint width,
-            uint height)
+            long   resizeSequence,
+            uint   width,
+            uint   height
+        )
         {
             if (_diagnostics is null)
                 return;
@@ -653,7 +748,8 @@ namespace TKingEngine.Core.Loop
                 renderDurationMs,
                 resizeSequence,
                 width,
-                height);
+                height
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -700,7 +796,8 @@ namespace TKingEngine.Core.Loop
             _pendingPresentationChange = new RenderPresentationChange(
                     size,
                     _window!.IsMinimized,
-                    generation)
+                    generation
+            )
             {
                 DiagnosticResizeCallbackSequence = resizeSequence,
                 DiagnosticMessageSequence = messageSequence,
@@ -715,7 +812,8 @@ namespace TKingEngine.Core.Loop
                     WindowId = _windowId,
                     ClientExtent = size,
                     IsMinimized = _window!.IsMinimized
-                });
+                }
+            );
 
             _logger.Debug(
                 LogCategory,
@@ -740,16 +838,19 @@ namespace TKingEngine.Core.Loop
                 $"MessageSequence={change.DiagnosticMessageSequence} | ResizeCallbackSequence={change.DiagnosticResizeCallbackSequence} | " +
                 $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
                 $"DimensionsChanged={change.DiagnosticDimensionsChanged} | Result={result} | " +
-                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+            );
             if (result == RenderMessageWriteResult.Accepted ||
                 result == RenderMessageWriteResult.Stopping)
             {
                 _pendingPresentationChange = null;
             }
+
             else
             {
                 _logger.Warn(LogCategory, LogContext,
-                    "Presentation change deferred because the Render queue is full.");
+                    "Presentation change deferred because the Render queue is full."
+                );
             }
         }
 
@@ -773,7 +874,8 @@ namespace TKingEngine.Core.Loop
         {
             using IDisposable roleScope = _threading.EnterRole(ThreadRole.Platform);
             _logger.Info(LogCategory, LogContext,
-                $"Platform Close callback entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                $"Platform Close callback entered | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+            );
 
             _logger.Info(
                 LogCategory,

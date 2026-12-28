@@ -49,27 +49,35 @@ namespace TKingEngine.Core.Lifecycle
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for lifecycle execution diagnostics.</i></summary>
-        private readonly        ILogger     _logger;
-        private IEngineThreadingContext? _threading;
+        private readonly ILogger                  _logger;
+        private          IEngineThreadingContext? _threading;
+
         /// <summary>📦 <i>Logging category used for lifecycle messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Core;
+
         /// <summary>🧭 <i>Logging context identifying the engine lifecycle dispatcher.</i></summary>
         private static readonly string      LogContext  = "EngineLifeCycle";
 
         /// <summary>📜 <i>Registered systems participating in the initialization phase.</i></summary>
         private readonly List<IInitializable> _initializables = [];
         private readonly List<IInitializable> _renderInitializables = [];
+
         /// <summary>📜 <i>Registered systems participating in the pre-tick phase.</i></summary>
         private readonly List<IPreTickable>   _preTickable    = [];
+
         /// <summary>📜 <i>Registered systems participating in the tick phase.</i></summary>
         private readonly List<ITickable>      _tickable       = [];
+
         /// <summary>📜 <i>Registered systems participating in the fixed-tick phase.</i></summary>
         private readonly List<IFixedTickable> _fixedTickable  = [];
+
         /// <summary>📜 <i>Registered systems participating in the post-tick phase.</i></summary>
         private readonly List<IPostTickable>  _postTickable   = [];
+
         /// <summary>📜 <i>Registered systems participating in the render phase.</i></summary>
-        private readonly List<IRenderable>    _render         = [];
+        private readonly List<IRenderable>          _render         = [];
         private readonly List<IGameFramePreparable> _framePreparers = [];
+
         /// <summary>📜 <i>Registered systems participating in the disposal phase.</i></summary>
         private readonly List<IDisposable>    _disposables    = [];
 
@@ -92,7 +100,9 @@ namespace TKingEngine.Core.Lifecycle
             ArgumentNullException.ThrowIfNull(threading);
 
             if (this._threading is not null)
-                throw new InvalidOperationException("Engine lifecycle threading context is already bound.");
+                throw new InvalidOperationException(
+                    "Engine lifecycle threading context is already bound."
+                );
 
             this._threading = threading;
         }
@@ -353,6 +363,7 @@ namespace TKingEngine.Core.Lifecycle
             {
                 if (_threading?.CancellationToken.IsCancellationRequested == true)
                     return;
+
                 _framePreparers[i].PrepareFrame(frameContext);
             }
         }

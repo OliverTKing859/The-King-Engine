@@ -3,10 +3,12 @@ using System.Runtime.ExceptionServices;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Core.Lifecycle;
-using TKingEngine.Core.Threading;
+
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Core.Lifecycle;
+using TKingEngine.Core.Threading;
 
 namespace TKingEngine.Core.Loop;
 
@@ -15,63 +17,69 @@ internal sealed class RenderThreadRuntime : IDisposable
 {
     private const int MessageCapacity = 256;
 
-    private readonly IEngineThreadingContext _threading;
-    private readonly EngineLifecycle _lifecycle;
-    private readonly ILogger _logger;
-    private readonly IEngineDiagnosticsSink? _diagnostics;
+    private readonly IEngineThreadingContext            _threading;
+    private readonly EngineLifecycle                    _lifecycle;
+    private readonly ILogger                            _logger;
+    private readonly IEngineDiagnosticsSink?            _diagnostics;
     private readonly BoundedMessageQueue<RenderMessage> _messages;
-    private readonly ManualResetEventSlim _initialized = new(false);
-    private readonly ManualResetEventSlim _runtimeStarted = new(false);
-    private readonly ManualResetEventSlim _renderInitialized = new(false);
-    private readonly ManualResetEventSlim _stopped = new(false);
-    private readonly AutoResetEvent _wake = new(false);
-    private readonly MonotonicTickScheduler _tickScheduler = new();
-    private readonly object _presentationGate = new();
-    private readonly CancellationTokenRegistration _cancellationRegistration;
+    private readonly ManualResetEventSlim               _initialized = new(false);
+    private readonly ManualResetEventSlim               _runtimeStarted = new(false);
+    private readonly ManualResetEventSlim               _renderInitialized = new(false);
+    private readonly ManualResetEventSlim               _stopped = new(false);
+    private readonly AutoResetEvent                     _wake = new(false);
+    private readonly MonotonicTickScheduler             _tickScheduler = new();
+    private readonly object                             _presentationGate = new();
+    private readonly CancellationTokenRegistration      _cancellationRegistration;
 
-    private Thread? _thread;
-    private Action? _disposeRenderResources;
-    private ExceptionDispatchInfo? _failure;
-    private int _state = (int)ThreadingLifecycleState.Created;
-    private int _stopRequested;
-    private int _firstFrameReceived;
-    private int _firstFrameDispatched;
-    private long _renderIteration;
-    private long _previousRenderFrameTimestamp;
-    private long _presentationDispatchSequence;
+    private Thread?                   _thread;
+    private Action?                   _disposeRenderResources;
+    private ExceptionDispatchInfo?    _failure;
+    private int                       _state = (int)ThreadingLifecycleState.Created;
+    private int                       _stopRequested;
+    private int                       _firstFrameReceived;
+    private int                       _firstFrameDispatched;
+    private long                      _renderIteration;
+    private long                      _previousRenderFrameTimestamp;
+    private long                      _presentationDispatchSequence;
     private RenderPresentationChange? _pendingPresentationChange;
-    private long _coalescedPresentationCount;
-    private long _supersededPresentationCount;
-    private double _configuredRenderHz;
+    private long                      _coalescedPresentationCount;
+    private long                      _supersededPresentationCount;
+    private double                    _configuredRenderHz;
+
+    private ulong                             _lastPresentationGeneration;
+    private Action<RenderPresentationChange>? _presentationChanged;
+
+    public ThreadingLifecycleState State
+        => (ThreadingLifecycleState)Volatile.Read(ref _state);
+
+    public bool IsStopped => _stopped.IsSet;
 
     public RenderThreadRuntime(
         IEngineThreadingContext threading,
-        EngineLifecycle lifecycle,
-        ILogger logger,
-        IEngineDiagnosticsSink? diagnostics = null)
+        EngineLifecycle         lifecycle,
+        ILogger                 logger,
+        IEngineDiagnosticsSink? diagnostics = null
+    )
     {
-        this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
-        this._lifecycle = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
-        this._logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        this._threading   = threading ?? throw new ArgumentNullException(nameof(threading));
+        this._lifecycle   = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
+        this._logger      = logger    ?? throw new ArgumentNullException(nameof(logger));
         this._diagnostics = diagnostics;
 
         _messages = new BoundedMessageQueue<RenderMessage>(
             threading,
             ThreadRole.Platform,
             ThreadRole.Render,
-            MessageCapacity);
+            MessageCapacity
+        );
 
         _cancellationRegistration = threading.CancellationToken.Register(() =>
         {
             _runtimeStarted.Set();
             _wake.Set();
-        });
+        }
+        );
     }
-
-    public ThreadingLifecycleState State
-        => (ThreadingLifecycleState)Volatile.Read(ref _state);
-
-    public bool IsStopped => _stopped.IsSet;
 
     public void WaitForStopped() => _stopped.Wait();
 
@@ -84,21 +92,27 @@ internal sealed class RenderThreadRuntime : IDisposable
         _configuredRenderHz = hz;
         _tickScheduler.ConfigureRate(hz);
         _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render scheduler configured | RendererConfiguredHz={(hz > 0 ? hz.ToString("F3") : "unlimited")} ");
+            $"Render scheduler configured | RendererConfiguredHz={(hz > 0 ? hz.ToString("F3") : "unlimited")} "
+        );
     }
 
     public void Start()
     {
         if (_disposeRenderResources is null)
-            throw new InvalidOperationException("Render resources must be configured before starting.");
+            throw new InvalidOperationException(
+                "Render resources must be configured before starting."
+            );
 
         if (Interlocked.CompareExchange(
                 ref _state,
                 (int)ThreadingLifecycleState.Starting,
-                (int)ThreadingLifecycleState.Created)
+                (int)ThreadingLifecycleState.Created
+        )
             != (int)ThreadingLifecycleState.Created)
         {
-            throw new InvalidOperationException($"Cannot start Render runtime in state {State}.");
+            throw new InvalidOperationException(
+                $"Cannot start Render runtime in state {State}."
+            );
         }
 
         _thread = new Thread(Run)
@@ -107,13 +121,16 @@ internal sealed class RenderThreadRuntime : IDisposable
             Name = "TKE Render Thread"
         };
         _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render thread created | Name={_thread.Name} | Id={_thread.ManagedThreadId} | Role={ThreadRole.Render}");
+            $"Render thread created | Name={_thread.Name} | Id={_thread.ManagedThreadId} | Role={ThreadRole.Render}"
+        );
         _thread.Start();
         _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Render waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
         _initialized.Wait();
         _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render finished waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Render finished waiting for initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
         ThrowIfFailed();
     }
 
@@ -121,29 +138,37 @@ internal sealed class RenderThreadRuntime : IDisposable
     {
         _threading.RequireRole(ThreadRole.Platform);
         _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render runtime start requested | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Render runtime start requested | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
 
         if (Interlocked.CompareExchange(
                 ref _state,
                 (int)ThreadingLifecycleState.Running,
-                (int)ThreadingLifecycleState.Starting)
+                (int)ThreadingLifecycleState.Starting
+        )
             != (int)ThreadingLifecycleState.Starting)
         {
             ThrowIfFailed();
-            throw new InvalidOperationException($"Cannot start Render runtime phase in state {State}.");
+            throw new InvalidOperationException(
+                $"Cannot start Render runtime phase in state {State}."
+            );
         }
 
         _runtimeStarted.Set();
         _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render runtime start signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Render runtime start signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
         _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Platform waiting for Render initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Platform waiting for Render initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
         _renderInitialized.Wait();
         _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Platform finished waiting for Render initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Platform finished waiting for Render initialization | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
         ThrowIfFailed();
         _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render runtime started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Render runtime started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
     }
 
     public RenderMessageWriteResult PostPresentationChange(RenderPresentationChange change)
@@ -162,12 +187,14 @@ internal sealed class RenderThreadRuntime : IDisposable
                 {
                     Interlocked.Increment(ref _supersededPresentationCount);
                 }
+
                 else
                 {
                     _pendingPresentationChange = change;
                     Interlocked.Increment(ref _coalescedPresentationCount);
                 }
             }
+
             else
             {
                 _pendingPresentationChange = change;
@@ -179,7 +206,8 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
             $"CoalescedPresentationCount={Volatile.Read(ref _coalescedPresentationCount)} | " +
             $"SupersededPresentationCount={Volatile.Read(ref _supersededPresentationCount)} | " +
-            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+        );
         _wake.Set();
 
         return RenderMessageWriteResult.Accepted;
@@ -192,7 +220,9 @@ internal sealed class RenderThreadRuntime : IDisposable
             return;
 
         if (ReferenceEquals(Thread.CurrentThread, renderThread))
-            throw new InvalidOperationException("The Render thread cannot synchronously join itself.");
+            throw new InvalidOperationException(
+                "The Render thread cannot synchronously join itself."
+            );
 
         _threading.BeginShutdown();
 
@@ -200,21 +230,27 @@ internal sealed class RenderThreadRuntime : IDisposable
         Interlocked.CompareExchange(
             ref _state,
             (int)ThreadingLifecycleState.Stopping,
-            (int)ThreadingLifecycleState.Running);
+            (int)ThreadingLifecycleState.Running
+        );
 
         _messages.Complete();
         _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"Render queue completed for shutdown | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+            $"Render queue completed for shutdown | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+        );
         _runtimeStarted.Set();
         _wake.Set();
         _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"[SHUTDOWN TRACE] Render Join starting | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}");
+            $"[SHUTDOWN TRACE] Render Join starting | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}"
+        );
         renderThread.Join();
         _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-            $"[SHUTDOWN TRACE] Render Join completed | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}");
+            $"[SHUTDOWN TRACE] Render Join completed | State={State} | IsAlive={renderThread.IsAlive} | ThreadId={renderThread.ManagedThreadId}"
+        );
 
         if (!_stopped.IsSet)
-            throw new InvalidOperationException("The Render thread joined without reporting completion.");
+            throw new InvalidOperationException(
+                "The Render thread joined without reporting completion."
+            );
     }
 
     public void ThrowIfFailed()
@@ -232,6 +268,22 @@ internal sealed class RenderThreadRuntime : IDisposable
         Volatile.Write(ref _state, (int)ThreadingLifecycleState.Disposed);
     }
 
+    public void BindPresentationHandler(Action<RenderPresentationChange> handler)
+        => _presentationChanged = handler
+            ?? throw new ArgumentNullException(nameof(handler));
+
+    private enum RenderMessageKind
+    {
+        Frame
+    }
+
+    private readonly record struct RenderMessage(RenderMessageKind Kind)
+    {
+        public static RenderMessage ForFrame()
+            => new(RenderMessageKind.Frame);
+
+    }
+
     private void Run()
     {
         bool renderResourceInitializationStarted = false;
@@ -241,30 +293,37 @@ internal sealed class RenderThreadRuntime : IDisposable
             using (_threading.EnterRole(ThreadRole.Render))
             {
                 _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"Render thread entered Run | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                    $"Render thread entered Run | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                );
                 _initialized.Set();
                 _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"Render initialization wait started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                    $"Render initialization wait started | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                );
                 WaitHandle.WaitAny([
                     _runtimeStarted.WaitHandle,
                     _threading.CancellationToken.WaitHandle
-                ]);
+                ]
+                );
                 _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"Render initialization wait completed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                    $"Render initialization wait completed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                );
 
                 if (_threading.CancellationToken.IsCancellationRequested ||
                     Volatile.Read(ref _stopRequested) != 0)
                     return;
 
                 _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"Render lifecycle initialization START | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                    $"Render lifecycle initialization START | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                );
                 renderResourceInitializationStarted = true;
                 _lifecycle.InitializeRenderAll();
                 _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"Render lifecycle initialization COMPLETE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                    $"Render lifecycle initialization COMPLETE | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                );
                 _renderInitialized.Set();
                 _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                    $"Render initialized signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                    $"Render initialized signal set | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                );
 
                 while (!_threading.CancellationToken.IsCancellationRequested &&
                        Volatile.Read(ref _stopRequested) == 0)
@@ -292,30 +351,35 @@ internal sealed class RenderThreadRuntime : IDisposable
                 }
             }
         }
+
             catch (Exception exception)
             {
             Interlocked.CompareExchange(
                 ref _failure,
                 ExceptionDispatchInfo.Capture(exception),
-                null);
+                null
+            );
 
             _logger.Error(
                 LogCategory.Core,
                 nameof(RenderThreadRuntime),
                 $"===== ENGINE THREAD FAILURE =====\nThread: Render\nManagedThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Render}\nState: {State}\nException: {exception}\nStackTrace: {exception.StackTrace}\n=================================",
-                exception);
+                exception
+            );
 
             try
             {
                 _threading.BeginShutdown();
             }
+
             catch (Exception cancellationFailure)
             {
                 _logger.Error(
                     LogCategory.Core,
                     nameof(RenderThreadRuntime),
                     "Render thread failed and cancellation signaling also failed.",
-                    cancellationFailure);
+                    cancellationFailure
+                );
             }
 
             // Render-owned resources must not be released while the Game thread
@@ -325,12 +389,13 @@ internal sealed class RenderThreadRuntime : IDisposable
             // native window callback being blocked by the join.
             while (Volatile.Read(ref _stopRequested) == 0)
                 _wake.WaitOne();
+            }
 
-        }
         finally
         {
             _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                $"Render thread stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}");
+                $"Render thread stopping | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}"
+            );
             if (renderResourceInitializationStarted)
             {
                 try
@@ -338,18 +403,21 @@ internal sealed class RenderThreadRuntime : IDisposable
                     using (_threading.EnterRole(ThreadRole.Render))
                         _disposeRenderResources!();
                 }
+
                 catch (Exception exception)
                 {
                     Interlocked.CompareExchange(
                         ref _failure,
                         ExceptionDispatchInfo.Capture(exception),
-                        null);
+                        null
+                    );
 
                     _logger.Error(
                         LogCategory.Core,
                         nameof(RenderThreadRuntime),
                         $"Render resource disposal failed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}",
-                        exception);
+                        exception
+                    );
                 }
             }
 
@@ -359,7 +427,8 @@ internal sealed class RenderThreadRuntime : IDisposable
             Volatile.Write(ref _state, (int)ThreadingLifecycleState.Stopped);
             _stopped.Set();
             _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                $"Render thread stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}");
+                $"Render thread stopped | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}"
+            );
         }
     }
 
@@ -376,17 +445,28 @@ internal sealed class RenderThreadRuntime : IDisposable
                 _previousRenderFrameTimestamp = renderStart;
                 if (Interlocked.Exchange(ref _firstFrameReceived, 1) == 0)
                     _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                        $"FIRST RENDER FRAME RECEIVED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                        $"FIRST RENDER FRAME RECEIVED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                    );
                 _lifecycle.Render();
                 double executeDurationMs = Stopwatch.GetElapsedTime(renderStart).TotalMilliseconds;
-                _diagnostics?.PublishRenderSchedule(iteration, renderIntervalMs, waitDurationMs, executeDurationMs);
+                _diagnostics?.PublishRenderSchedule(
+                    iteration,
+                    renderIntervalMs,
+                    waitDurationMs,
+                    executeDurationMs
+                );
                 if (Interlocked.Exchange(ref _firstFrameDispatched, 1) == 0)
                     _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
-                        $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                        $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+                    );
                 break;
 
             default:
-                throw new ArgumentOutOfRangeException(nameof(message), message.Kind, "Unknown Render message.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(message),
+                    message.Kind,
+                    "Unknown Render message."
+                );
         }
     }
 
@@ -408,34 +488,17 @@ internal sealed class RenderThreadRuntime : IDisposable
             $"DIAGNOSTIC PRESENTATION DISPATCH | Timestamp={Stopwatch.GetTimestamp()} | DispatchSequence={dispatchSequence} | " +
             $"MessageSequence={change.DiagnosticMessageSequence} | ResizeCallbackSequence={change.DiagnosticResizeCallbackSequence} | " +
             $"Generation={change.Generation} | Width={change.Extent.X} | Height={change.Extent.Y} | " +
-            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+        );
 
         _lastPresentationGeneration = change.Generation;
         _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
             $"DIAGNOSTIC PRESENTATION HANDLER | Timestamp={Stopwatch.GetTimestamp()} | HandlerSequence={dispatchSequence} | " +
             $"MessageSequence={change.DiagnosticMessageSequence} | Generation={change.Generation} | " +
             $"Width={change.Extent.X} | Height={change.Extent.Y} | " +
-            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+            $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+        );
         _presentationChanged?.Invoke(change);
-    }
-
-    private ulong _lastPresentationGeneration;
-    private Action<RenderPresentationChange>? _presentationChanged;
-
-    public void BindPresentationHandler(Action<RenderPresentationChange> handler)
-        => _presentationChanged = handler
-            ?? throw new ArgumentNullException(nameof(handler));
-
-    private enum RenderMessageKind
-    {
-        Frame
-    }
-
-    private readonly record struct RenderMessage(RenderMessageKind Kind)
-    {
-        public static RenderMessage ForFrame()
-            => new(RenderMessageKind.Frame);
-
     }
 
 }

@@ -285,7 +285,7 @@ namespace TKingEngine.Modules.Window
                 "Wire started"
             );
 
-            IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
+            IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
             Configuration = new WindowConfigurationService(
                 _logger,
                 () => configuration.Configuration,

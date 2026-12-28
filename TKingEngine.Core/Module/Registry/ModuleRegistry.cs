@@ -7,9 +7,9 @@ namespace TKingEngine.Core.Module.Registry;
 /// <summary>Stores module instances and their deterministic registration order for Core.</summary>
 public sealed class ModuleRegistry : IModuleRegistry
 {
-    private readonly Dictionary<Type, IModule> _byType = new();
-    private readonly List<IModule> _ordered = new();
-    private readonly HashSet<string> _names = new(StringComparer.Ordinal);
+    private readonly Dictionary<Type, IModule>                _byType = new();
+    private readonly List<IModule>                            _ordered = new();
+    private readonly HashSet<string>                          _names = new(StringComparer.Ordinal);
     private readonly Dictionary<Type, List<ContractProvider>> _contracts = new();
 
     public sealed record ContractProvider(Type ContractType, object Instance, ModuleContractPolicyAttribute Policy);
@@ -23,10 +23,14 @@ public sealed class ModuleRegistry : IModuleRegistry
 
         Type moduleType = module.GetType();
         if (_byType.ContainsKey(moduleType))
-            throw new InvalidOperationException($"A module of type '{moduleType.FullName}' is already registered.");
+            throw new InvalidOperationException(
+                $"A module of type '{moduleType.FullName}' is already registered."
+            );
 
         if (_names.Contains(module.Name))
-            throw new InvalidOperationException($"A module named '{module.Name}' is already registered.");
+            throw new InvalidOperationException(
+                $"A module named '{module.Name}' is already registered."
+            );
 
         KeyValuePair<Type, ModuleContractPolicyAttribute>[] contracts = moduleType.GetInterfaces()
             .Select(contract => (Contract: contract, Policy: contract.GetCustomAttribute<ModuleContractPolicyAttribute>()))
@@ -36,10 +40,19 @@ public sealed class ModuleRegistry : IModuleRegistry
 
         foreach ((Type contractType, ModuleContractPolicyAttribute policy) in contracts)
         {
-            if (!string.Equals(policy.Provider, GetPolicyModuleName(module), StringComparison.Ordinal)
-                && !string.Equals(policy.Provider, "Composition", StringComparison.Ordinal))
+            if (!string.Equals(
+                policy.Provider,
+                GetPolicyModuleName(module),
+                StringComparison.Ordinal
+            )
+                && !string.Equals(
+                    policy.Provider,
+                    "Composition",
+                    StringComparison.Ordinal
+                ))
                 throw new InvalidOperationException(
-                    $"Module '{module.Name}' cannot register '{contractType.FullName}' owned by '{policy.Provider}'.");
+                    $"Module '{module.Name}' cannot register '{contractType.FullName}' owned by '{policy.Provider}'."
+                );
         }
 
         _names.Add(module.Name);
@@ -54,7 +67,12 @@ public sealed class ModuleRegistry : IModuleRegistry
                 _contracts.Add(contractType, providers);
             }
 
-            providers.Add(new ContractProvider(contractType, module, policy));
+            providers.Add(new ContractProvider(
+                contractType,
+                module,
+                policy
+            )
+            );
         }
     }
 

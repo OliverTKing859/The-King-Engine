@@ -10,9 +10,9 @@ internal sealed class EngineLoopWindowAdapter : IEngineLoopWindow, TKingEngine.C
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
     private readonly EngineWindowDevice _device;
-    private Action? _processPlatformCommands;
-    private Action? _pollPlatformInput;
-    private Func<bool>? _requestClose;
+    private          Action?            _processPlatformCommands;
+    private          Action?            _pollPlatformInput;
+    private          Func<bool>?        _requestClose;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES

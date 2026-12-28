@@ -23,8 +23,10 @@ namespace TKingEngine.Core.Services
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Module;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext = nameof(ServiceContext);
 
@@ -76,7 +78,7 @@ namespace TKingEngine.Core.Services
         /// <returns><b>True</b> if the service exists within the registry; otherwise, <b>false</b>.</returns>
         public bool TryGet<TService>(out TService? service) where TService : class
         {
-            if (Services.TryGetValue(typeof(TService),out var raw))
+            if (Services.TryGetValue(typeof(TService), out var raw))
             {
                 service = (TService)raw;
 

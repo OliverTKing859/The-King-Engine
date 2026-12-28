@@ -6,14 +6,15 @@ namespace TKingEngine.Core.Game;
 internal sealed class RuntimeSettingsAdapter : IRuntimeSettings
 {
     private readonly Func<WindowSettingsChange, RuntimeSettingsChangeResult> _updateWindow;
-    private readonly Func<RuntimeSettingsChangeResult> _persist;
+    private readonly Func<RuntimeSettingsChangeResult>                       _persist;
 
     public RuntimeSettingsAdapter(
         Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow,
-        Func<RuntimeSettingsChangeResult> persist)
+        Func<RuntimeSettingsChangeResult>                       persist
+    )
     {
         _updateWindow = updateWindow ?? throw new ArgumentNullException(nameof(updateWindow));
-        _persist = persist ?? throw new ArgumentNullException(nameof(persist));
+        _persist      = persist      ?? throw new ArgumentNullException(nameof(persist));
     }
 
     /// <inheritdoc />

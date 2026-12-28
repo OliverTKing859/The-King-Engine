@@ -1,6 +1,12 @@
 using TKingEngine.API.Core.Event;
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Loop.Registry;
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Window.Device;
+
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
 using TKingEngine.Core.Game;
@@ -11,10 +17,6 @@ using TKingEngine.Core.Loop.Registry;
 using TKingEngine.Core.Orchestrator;
 using TKingEngine.Core.Runtime.Contracts;
 using TKingEngine.Core.Threading;
-using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.Loop.Registry;
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Window.Device;
 
 namespace TKingEngine.Core.Runtime;
 
@@ -37,8 +39,16 @@ public sealed class EngineRuntimeFactory : IEngineRuntimeFactory
     public IEngineThreadingContext CreateThreadingContext()
         => new EngineThreadingContext();
 
-    public IEngineWorkerPool CreateWorkerPool(IEngineThreadingContext threading, ILogger logger, int workerCount)
-        => new WorkerPool((EngineThreadingContext)threading, logger, workerCount);
+    public IEngineWorkerPool CreateWorkerPool(
+        IEngineThreadingContext threading,
+        ILogger                 logger,
+        int                     workerCount
+    )
+        => new WorkerPool(
+            (EngineThreadingContext)threading,
+            logger,
+            workerCount
+        );
 
     public IEngineDiagnosticsSink CreateDiagnosticsSink()
         => new EngineDiagnosticsSink();
@@ -57,21 +67,28 @@ public sealed class EngineRuntimeFactory : IEngineRuntimeFactory
 
     public IEngineLoopContract CreateLoop(EngineLoopCreationData data)
         => new EngineLoop(
-            new EngineContext(data.EventBus, data.EngineTime, data.EngineTime, data.EngineTime),
+            new EngineContext(
+                data.EventBus,
+                data.EngineTime,
+                data.EngineTime,
+                data.EngineTime
+            ),
             data.TimeUpdater,
             (IEngineLoopWindow?)data.Window,
             data.WindowId,
             (EngineThreadingContext)data.Threading,
             (WorkerPool)data.WorkerPool,
             data.Logger,
-            data.Diagnostics);
+            data.Diagnostics
+        );
 
     public IGameLifecycleAdapterContract CreateGameAdapter(IGame game, IGameContext context)
         => new GameLifecycleAdapter(game, context);
 
     public IRuntimeSettings CreateRuntimeSettingsAdapter(
         Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow,
-        Func<RuntimeSettingsChangeResult> persist)
+        Func<RuntimeSettingsChangeResult>                       persist
+    )
         => new RuntimeSettingsAdapter(updateWindow, persist);
 
     public IEngineLoopRegistry CreateLoopRegistry(IEngineLoopLifecycleContract lifecycle)

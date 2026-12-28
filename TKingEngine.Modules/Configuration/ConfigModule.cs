@@ -21,7 +21,7 @@ namespace TKingEngine.Modules.Configuration;
 
 
 /// <summary>Lifecycle adapter that owns the configuration module components.</summary>
-internal sealed class ConfigModule : IModule, IConfigurationContract
+internal sealed class ConfigModule : IModule, IConfigurationContracts
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -191,20 +191,20 @@ internal sealed class ConfigModule : IModule, IConfigurationContract
     internal void ApplyPendingGameChanges()
         => _configurationService.ApplyPendingGameChanges(Manager);
 
-    IConfig IConfigurationContract.Configuration => Configuration;
+    IConfig IConfigurationContracts.Configuration => Configuration;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONTRACT SURFACE
     // ════════════════════════════════════════════════════════════════════════════════
-    void IConfigurationContract.PersistSection(
+    void IConfigurationContracts.PersistSection(
         string                               section,
         IReadOnlyDictionary<string, object?> values
     )
         => _configurationService.PersistSection(section, values);
-    void IConfigurationContract.PersistGameSettings(IGameConfiguration configuration)
+    void IConfigurationContracts.PersistGameSettings(IGameConfiguration configuration)
         => _configurationService.PersistGameSettings(configuration);
 
-    void IConfigurationContract.BindRuntime(
+    void IConfigurationContracts.BindRuntime(
         TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
         IEngineWorkerPool                                           workerPool,
         Action                                                      wakeGameThread
@@ -215,9 +215,9 @@ internal sealed class ConfigModule : IModule, IConfigurationContract
             wakeGameThread
         );
 
-    RuntimeSettingsChangeResult IConfigurationContract.PersistGameSettings(IGame game)
+    RuntimeSettingsChangeResult IConfigurationContracts.PersistGameSettings(IGame game)
         => PersistGameSettings(game);
 
-    void IConfigurationContract.ApplyPendingGameChanges()
+    void IConfigurationContracts.ApplyPendingGameChanges()
         => ApplyPendingGameChanges();
 }

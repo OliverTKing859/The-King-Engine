@@ -1,6 +1,6 @@
-using TKingEngine.Core.Module.Lifecycle;
-
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
+
+using TKingEngine.Core.Module.Lifecycle;
 
 namespace TKingEngine.Core.Module
 {
@@ -66,6 +66,7 @@ namespace TKingEngine.Core.Module
         /// </summary>
         /// <param name="system">🕰️ <i>System instance participating in the pre-update tick (<see cref="IPreTickable"/>).</i></param>
         void RegisterPreUpdate(IPreTickable system);
+
         /// <summary>
         ///     📜 Registers a lifecycle participant for the variable frame update phase.
         /// </summary>

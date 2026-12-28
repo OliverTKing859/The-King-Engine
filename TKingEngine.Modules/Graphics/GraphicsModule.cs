@@ -153,7 +153,7 @@ namespace TKingEngine.Modules.Graphics
                 "Wire started"
             );
 
-            IConfigurationContract configuration = modules.GetContract<IConfigurationContract>();
+            IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
             Configuration = new GraphicsConfigurationService(
                 () => configuration.Configuration,
                 _config

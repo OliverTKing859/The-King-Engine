@@ -101,7 +101,7 @@ internal sealed class ModuleRegistration
         IModule ui = UIModuleEntry.Create(_logger);
 
         var modules = new EngineModules(
-            (IConfigurationContract)configuration,
+            (IConfigurationContracts)configuration,
             (ITimeContract)time,
             (IWindowPlatformContract)window,
             (IWindowConfigurationContract)window,
@@ -137,7 +137,7 @@ internal sealed class ModuleRegistration
 }
 
 internal sealed record EngineModules(
-    IConfigurationContract       Configuration,
+    IConfigurationContracts       Configuration,
     ITimeContract                Time,
     IWindowPlatformContract      Window,
     IWindowConfigurationContract WindowConfiguration,

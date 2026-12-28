@@ -12,22 +12,13 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     private static RoleFrame? currentFrame;
 
     private readonly CancellationTokenSource _cancellation = new();
-    private readonly CancellationToken _cancellationToken;
-    private readonly Thread?[] _roleOwners;
-    private readonly object[] _roleGates;
-    private readonly int[] _activeRoleScopes;
-    private int _state = (int)ThreadingLifecycleState.Created;
-    private int _cancellationSignalState;
-    private int _cancellationSignalThreadId;
-
-    public EngineThreadingContext()
-    {
-        _cancellationToken = _cancellation.Token;
-        int roleCount = Enum.GetValues<ThreadRole>().Length;
-        _roleOwners = new Thread?[roleCount];
-        _roleGates = Enumerable.Range(0, roleCount).Select(_ => new object()).ToArray();
-        _activeRoleScopes = new int[roleCount];
-    }
+    private readonly CancellationToken       _cancellationToken;
+    private readonly Thread?[]               _roleOwners;
+    private readonly object[]                _roleGates;
+    private readonly int[]                   _activeRoleScopes;
+    private          int                     _state = (int)ThreadingLifecycleState.Created;
+    private          int                     _cancellationSignalState;
+    private          int                     _cancellationSignalThreadId;
 
     /// <inheritdoc />
     public ThreadingLifecycleState State
@@ -45,6 +36,15 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     /// <inheritdoc />
     public int CurrentManagedThreadId => Environment.CurrentManagedThreadId;
 
+    public EngineThreadingContext()
+    {
+        _cancellationToken = _cancellation.Token;
+        int roleCount = Enum.GetValues<ThreadRole>().Length;
+        _roleOwners       = new Thread?[roleCount];
+        _roleGates        = Enumerable.Range(0, roleCount).Select(_ => new object()).ToArray();
+        _activeRoleScopes = new int[roleCount];
+    }
+
     /// <inheritdoc />
     public bool IsRoleOwnerThread(ThreadRole role)
     {
@@ -53,7 +53,8 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
         return ReferenceEquals(
             Volatile.Read(ref _roleOwners[(int)role]),
-            Thread.CurrentThread);
+            Thread.CurrentThread
+        );
     }
 
     /// <inheritdoc />
@@ -62,19 +63,25 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         if (Interlocked.CompareExchange(
                 ref _state,
                 (int)ThreadingLifecycleState.Starting,
-                (int)ThreadingLifecycleState.Created)
+                (int)ThreadingLifecycleState.Created
+        )
             != (int)ThreadingLifecycleState.Created)
         {
-            throw new InvalidOperationException($"Cannot start threading context in state {State}.");
+            throw new InvalidOperationException(
+                $"Cannot start threading context in state {State}."
+            );
         }
 
         if (Interlocked.CompareExchange(
                 ref _state,
                 (int)ThreadingLifecycleState.Running,
-                (int)ThreadingLifecycleState.Starting)
+                (int)ThreadingLifecycleState.Starting
+        )
             != (int)ThreadingLifecycleState.Starting)
         {
-            throw new InvalidOperationException($"Threading-context startup was interrupted in state {State}.");
+            throw new InvalidOperationException(
+                $"Threading-context startup was interrupted in state {State}."
+            );
         }
     }
 
@@ -82,12 +89,18 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     public IDisposable EnterRole(ThreadRole role)
     {
         if (role is ThreadRole.Unknown || !Enum.IsDefined(role))
-            throw new ArgumentOutOfRangeException(nameof(role), role, "A concrete TKE thread role is required.");
+            throw new ArgumentOutOfRangeException(
+                nameof(role),
+                role,
+                "A concrete TKE thread role is required."
+            );
 
         ThreadingLifecycleState currentState = State;
 
         if (!CanEnterRole(currentState, role))
-            throw new InvalidOperationException($"Cannot enter role {role} in threading-context state {State}.");
+            throw new InvalidOperationException(
+                $"Cannot enter role {role} in threading-context state {State}."
+            );
 
         Thread thread = Thread.CurrentThread;
         int roleIndex = (int)role;
@@ -98,7 +111,9 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
             if (!CanEnterRole(currentState, role))
             {
-                throw new InvalidOperationException($"Cannot enter role {role} in threading-context state {State}.");
+                throw new InvalidOperationException(
+                    $"Cannot enter role {role} in threading-context state {State}."
+                );
             }
 
             if (role != ThreadRole.Worker)
@@ -111,7 +126,8 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                         role,
                         CurrentRole,
                         thread.ManagedThreadId,
-                        owner.ManagedThreadId);
+                        owner.ManagedThreadId
+                    );
                 }
 
                 _roleOwners[roleIndex] = thread;
@@ -122,6 +138,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
         RoleFrame frame = new(this, role, thread, currentFrame);
         currentFrame = frame;
+
         return new RoleScope(frame);
     }
 
@@ -129,7 +146,11 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     public void RequireRole(ThreadRole expectedRole)
     {
         if (expectedRole is ThreadRole.Unknown || !Enum.IsDefined(expectedRole))
-            throw new ArgumentOutOfRangeException(nameof(expectedRole), expectedRole, "A concrete TKE thread role is required.");
+            throw new ArgumentOutOfRangeException(
+                nameof(expectedRole),
+                expectedRole,
+                "A concrete TKE thread role is required."
+            );
 
         RoleFrame? frame = currentFrame;
         ThreadRole actualRole = ReferenceEquals(frame?.Context, this)
@@ -147,7 +168,8 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                 expectedRole,
                 actualRole,
                 Environment.CurrentManagedThreadId,
-                owner?.ManagedThreadId);
+                owner?.ManagedThreadId
+            );
         }
     }
 
@@ -155,7 +177,11 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     public void RequireRoleOwnerThread(ThreadRole expectedRole)
     {
         if (expectedRole is ThreadRole.Unknown or ThreadRole.Worker || !Enum.IsDefined(expectedRole))
-            throw new ArgumentOutOfRangeException(nameof(expectedRole), expectedRole, "An exclusive TKE role is required.");
+            throw new ArgumentOutOfRangeException(
+                nameof(expectedRole),
+                expectedRole,
+                "An exclusive TKE role is required."
+            );
 
         if (IsRoleOwnerThread(expectedRole))
             return;
@@ -165,23 +191,32 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             expectedRole,
             CurrentRole,
             Environment.CurrentManagedThreadId,
-            owner?.ManagedThreadId);
+            owner?.ManagedThreadId
+        );
     }
 
     /// <inheritdoc />
     public void ReleaseRoleOwner(ThreadRole role)
     {
         if (role is ThreadRole.Unknown or ThreadRole.Worker || !Enum.IsDefined(role))
-            throw new ArgumentOutOfRangeException(nameof(role), role, "Only an exclusive TKE role owner can be released.");
+            throw new ArgumentOutOfRangeException(
+                nameof(role),
+                role,
+                "Only an exclusive TKE role owner can be released."
+            );
 
         if (State != ThreadingLifecycleState.Running)
-            throw new InvalidOperationException($"Cannot transfer role {role} in threading-context state {State}.");
+            throw new InvalidOperationException(
+                $"Cannot transfer role {role} in threading-context state {State}."
+            );
 
         int roleIndex = (int)role;
         lock (_roleGates[roleIndex])
         {
             if (_activeRoleScopes[roleIndex] != 0)
-                throw new InvalidOperationException($"Cannot release role {role} while one or more role scopes are active.");
+                throw new InvalidOperationException(
+                    $"Cannot release role {role} while one or more role scopes are active."
+                );
 
             Thread? owner = _roleOwners[roleIndex];
             if (owner is null)
@@ -193,7 +228,8 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                     role,
                     CurrentRole,
                     Environment.CurrentManagedThreadId,
-                    owner.ManagedThreadId);
+                    owner.ManagedThreadId
+                );
             }
 
             _roleOwners[roleIndex] = null;
@@ -215,19 +251,22 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             if (current == ThreadingLifecycleState.Stopping)
             {
                 SignalCancellation();
+
                 return;
             }
 
             if (Interlocked.CompareExchange(
                     ref _state,
                     (int)ThreadingLifecycleState.Stopping,
-                    (int)current)
+                    (int)current
+            )
                 != (int)current)
             {
                 continue;
             }
 
             SignalCancellation();
+
             return;
         }
     }
@@ -249,12 +288,15 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
     public void AcknowledgeRuntimeStopped()
     {
         if (State is ThreadingLifecycleState.Created or ThreadingLifecycleState.Starting or ThreadingLifecycleState.Running)
-            throw new InvalidOperationException("Runtime completion cannot be acknowledged before shutdown was requested.");
+            throw new InvalidOperationException(
+                "Runtime completion cannot be acknowledged before shutdown was requested."
+            );
 
         Interlocked.CompareExchange(
             ref _state,
             (int)ThreadingLifecycleState.Stopped,
-            (int)ThreadingLifecycleState.Stopping);
+            (int)ThreadingLifecycleState.Stopping
+        );
     }
 
     /// <inheritdoc />
@@ -270,13 +312,17 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         }
     }
 
-    private void ExitRole(RoleFrame frame)
+    internal void ExitRole(RoleFrame frame)
     {
         if (!ReferenceEquals(Thread.CurrentThread, frame.Thread))
-            throw new InvalidOperationException("A TKE role scope must be disposed on the thread that entered it.");
+            throw new InvalidOperationException(
+                "A TKE role scope must be disposed on the thread that entered it."
+            );
 
         if (!ReferenceEquals(currentFrame, frame))
-            throw new InvalidOperationException("TKE role scopes must be disposed in reverse entry order.");
+            throw new InvalidOperationException(
+                "TKE role scopes must be disposed in reverse entry order."
+            );
 
         currentFrame = frame.Previous;
 
@@ -293,7 +339,11 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
     private void SignalCancellation()
     {
-        int signalState = Interlocked.CompareExchange(ref _cancellationSignalState, 1, 0);
+        int signalState = Interlocked.CompareExchange(
+            ref _cancellationSignalState,
+            1,
+            0
+        );
 
         if (signalState == 0)
         {
@@ -303,6 +353,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             {
                 _cancellation.Cancel();
             }
+
             finally
             {
                 Volatile.Write(ref _cancellationSignalThreadId, 0);
@@ -324,35 +375,6 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
 
             while (Volatile.Read(ref _cancellationSignalState) == 1)
                 spinner.SpinOnce();
-        }
-    }
-
-    private sealed class RoleFrame(
-        EngineThreadingContext context,
-        ThreadRole role,
-        Thread thread,
-        RoleFrame? previous)
-    {
-        public EngineThreadingContext Context { get; } = context;
-
-        public ThreadRole Role { get; } = role;
-
-        public Thread Thread { get; } = thread;
-
-        public RoleFrame? Previous { get; } = previous;
-    }
-
-    private sealed class RoleScope(RoleFrame frame) : IDisposable
-    {
-        private int _disposed;
-
-        public void Dispose()
-        {
-            if (Volatile.Read(ref _disposed) != 0)
-                return;
-
-            frame.Context.ExitRole(frame);
-            Interlocked.Exchange(ref _disposed, 1);
         }
     }
 }
