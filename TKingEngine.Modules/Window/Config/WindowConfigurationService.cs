@@ -5,11 +5,10 @@ using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Window;
 
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Window.Config;
 
 using TKingEngine.Modules.Window.Config.State;
 using TKingEngine.Modules.Window.Platform;
-
-using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 
 namespace TKingEngine.Modules.Window.Config;
 

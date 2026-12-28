@@ -50,8 +50,10 @@ namespace TKingEngine.Modules.Graphics
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for graphic module lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
         private static readonly string      LogContext  = nameof(GraphicsModule);
 

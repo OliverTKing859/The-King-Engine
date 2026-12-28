@@ -49,6 +49,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier for axis analysis.</i></summary>
         private static readonly string      LogContext  = nameof(AxisAnalyzer);
 

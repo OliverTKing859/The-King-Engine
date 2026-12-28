@@ -27,11 +27,13 @@ internal sealed class ConfigurationService : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>Files below the game folder that start with this prefix are engine-side overrides.</summary>
     private const string EngineOwnershipPrefix           = "Engine";
+
     /// <summary>Game-side file the engine writes runtime engine settings into.</summary>
     private const string PersistedEngineSettingsFileName = "EngineSettingsOverride.toml";
     private const string PersistedGameSettingsFileName   = "GameSettings.toml";
     private const string OptionsFolderName               = "options";
     private const string ConfigFolderName                = "Config";
+
     /// <summary>Subdirectory that holds bootstrap-only configuration; excluded from runtime loads.</summary>
     private const string BootFolderName                  = "boot";
 
@@ -40,8 +42,10 @@ internal sealed class ConfigurationService : IDisposable
     // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>Engine defaults folder resolved by <see cref="ConfigurationRootResolver"/>.</summary>
     private readonly string?  _engineConfigRoot;
+
     /// <summary>Game-owned folder. Null when the game ships no configuration files.</summary>
     private readonly string?  _gameConfigRoot;
+
     /// <summary>True when engine and game configuration resolved to the same folder.</summary>
     private readonly bool                                  _isSharedRoot;
     private readonly ILogger?                              _logger;
@@ -55,7 +59,7 @@ internal sealed class ConfigurationService : IDisposable
             AllowSynchronousContinuations = false
         }
         );
-    private readonly Channel<string> _pendingReloadRequests =
+    private readonly Channel<string>                       _pendingReloadRequests =
         Channel.CreateBounded<string>(new BoundedChannelOptions(16)
         {
             FullMode = BoundedChannelFullMode.DropOldest,

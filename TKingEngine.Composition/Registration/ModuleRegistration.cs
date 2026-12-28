@@ -1,44 +1,45 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 
+using TKingEngine.Internal.Window.Config;
+
 using TKingEngine.Composition.Module.Dependency;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Runtime.Contracts;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Modules.Assets;
-using TKingEngine.Modules.Camera;
-using TKingEngine.Modules.Configuration;
-using TKingEngine.Modules.Cursor;
-using TKingEngine.Modules.Graphics;
-using TKingEngine.Modules.Input;
-using TKingEngine.Modules.Material;
-using TKingEngine.Modules.Mesh;
-using TKingEngine.Modules.Renderer;
-using TKingEngine.Modules.Shader;
-using TKingEngine.Modules.Texture;
-using TKingEngine.Modules.Time;
-using TKingEngine.Modules.Window;
-using TKingEngine.Modules.UserInterface;
-
 using TKingEngine.Modules.Assets.Contracts;
+using TKingEngine.Modules.Camera;
 using TKingEngine.Modules.Camera.Contracts;
+using TKingEngine.Modules.Configuration;
 using TKingEngine.Modules.Configuration.Contracts;
+using TKingEngine.Modules.Cursor;
 using TKingEngine.Modules.Cursor.Contracts;
+using TKingEngine.Modules.Graphics;
 using TKingEngine.Modules.Graphics.Contracts;
+using TKingEngine.Modules.Input;
 using TKingEngine.Modules.Input.Contracts;
+using TKingEngine.Modules.Material;
 using TKingEngine.Modules.Material.Contracts;
+using TKingEngine.Modules.Mesh;
 using TKingEngine.Modules.Mesh.Contracts;
+using TKingEngine.Modules.Renderer;
 using TKingEngine.Modules.Renderer.Contracts;
+using TKingEngine.Modules.Shader;
 using TKingEngine.Modules.Shader.Contracts;
+using TKingEngine.Modules.Texture;
 using TKingEngine.Modules.Texture.Contracts;
+using TKingEngine.Modules.Time;
 using TKingEngine.Modules.Time.Contracts;
-using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.Modules.UserInterface;
 using TKingEngine.Modules.UserInterface.Contracts;
+using TKingEngine.Modules.Window;
+using TKingEngine.Modules.Window.Contracts;
 
 using EngineGraphicsConfig = TKingEngine.Internal.Graphics.Config.GraphicsConfig;
 using EngineInputConfig = TKingEngine.Internal.Input.Backend.Config.InputConfig;
-using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
 
 namespace TKingEngine.Composition.Registration;
 
@@ -50,16 +51,17 @@ namespace TKingEngine.Composition.Registration;
 /// </remarks>
 internal sealed class ModuleRegistration
 {
-    private readonly ILogger                 _logger;
-    private readonly ConfigurationRoots      _configRoots;
+    private readonly ILogger                        _logger;
+    private readonly ConfigurationRoots             _configRoots;
     private readonly ConfigurationProviderSelection _bootstrapConfig;
-    private readonly GameConfig _gameConfig;
+    private readonly GameConfig                     _gameConfig;
 
     public ModuleRegistration(
-        ILogger                 logger,
-        ConfigurationRoots      configRoots,
+        ILogger                        logger,
+        ConfigurationRoots             configRoots,
         ConfigurationProviderSelection bootstrapConfig,
-        GameConfig gameConfig)
+        GameConfig                     gameConfig
+    )
     {
         _logger          = logger          ?? throw new ArgumentNullException(nameof(logger));
         _configRoots     = configRoots     ?? throw new ArgumentNullException(nameof(configRoots));
@@ -76,17 +78,20 @@ internal sealed class ModuleRegistration
         IModule window = WindowModuleEntry.Create(
             _logger,
             _bootstrapConfig.WindowProvider,
-            new EngineWindowConfig { Title = _gameConfig.WindowTitle });
+            new EngineWindowConfig { Title = _gameConfig.WindowTitle }
+        );
         IModule input = InputModuleEntry.Create(
             _logger,
             _bootstrapConfig.InputProvider,
-            new EngineInputConfig());
+            new EngineInputConfig()
+        );
         IModule cursor = CursorModuleEntry.Create(_logger, _bootstrapConfig.CursorProvider);
         IModule shader = ShaderModuleEntry.Create(_logger);
         IModule graphics = GraphicsModuleEntry.Create(
             _logger,
             _bootstrapConfig.GraphicsGpuApi,
-            new EngineGraphicsConfig());
+            new EngineGraphicsConfig()
+        );
         IModule assets = AssetsModuleEntry.Create(_logger);
         IModule mesh = MeshModuleEntry.Create(_logger);
         IModule texture = TextureModuleEntry.Create(_logger);
@@ -110,7 +115,8 @@ internal sealed class ModuleRegistration
             (IMaterialContract)material,
             (ICameraContract)camera,
             (IRendererContract)renderer,
-            (IUIContract)ui);
+            (IUIContract)ui
+        );
 
         IModule[] moduleGraph =
         [
@@ -131,19 +137,19 @@ internal sealed class ModuleRegistration
 }
 
 internal sealed record EngineModules(
-    IConfigurationContract Configuration,
-    ITimeContract Time,
-    IWindowPlatformContract Window,
+    IConfigurationContract       Configuration,
+    ITimeContract                Time,
+    IWindowPlatformContract      Window,
     IWindowConfigurationContract WindowConfiguration,
-    IInputPlatformContract Input,
-    ICursorContract Cursor,
-    IShaderContract Shader,
-    IGraphicsPlatformContract Graphics,
-    IAssetsContract Assets,
-    IMeshContract Mesh,
-    ITextureContract Texture,
-    IMaterialContract Material,
-    ICameraContract Camera,
-    IRendererContract Renderer,
-    IUIContract UI
+    IInputPlatformContract       Input,
+    ICursorContract              Cursor,
+    IShaderContract              Shader,
+    IGraphicsPlatformContract    Graphics,
+    IAssetsContract              Assets,
+    IMeshContract                Mesh,
+    ITextureContract             Texture,
+    IMaterialContract            Material,
+    ICameraContract              Camera,
+    IRendererContract            Renderer,
+    IUIContract                  UI
 );

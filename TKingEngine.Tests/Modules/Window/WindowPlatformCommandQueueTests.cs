@@ -1,18 +1,19 @@
+using Xunit;
+
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Cursor.Modes;
 using TKingEngine.API.Module.Window;
 
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Window.Config;
+
 using TKingEngine.Core.Threading;
 
 using TKingEngine.Infrastructure.Logger.Console;
 
-using TKingEngine.Internal.Core.Threading;
-
 using TKingEngine.Modules.Window.Config;
 using TKingEngine.Modules.Window.Platform;
-using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Window;
 
@@ -22,20 +23,25 @@ public sealed class WindowPlatformCommandQueueTests
     public void ExternalConfigurationIsAppliedOnlyWhenPlatformOwnerPumps()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         int transitions = 0;
         var configuration = new WindowConfigurationService(
             new ConsoleLogger(),
             () => new EmptyConfiguration(),
-            new EngineWindowConfig());
+            new EngineWindowConfig()
+        );
         configuration.Prepare();
         configuration.BindTransition(_ =>
         {
             transitions++;
+
             return true;
-        });
+        }
+        );
 
         var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading);
         WindowMode appliedMode = WindowMode.Windowed;
@@ -49,20 +55,25 @@ public sealed class WindowPlatformCommandQueueTests
         configuration.BindGameThreadDispatcher(change =>
         {
             gameRequest = change;
+
             return true;
-        });
+        }
+        );
         var watcherThread = new Thread(() =>
         {
             try
             {
                 accepted = configuration.ApplyExternalConfiguration(
-                    new GameConfiguration(WindowMode.Fullscreen));
+                    new GameConfiguration(WindowMode.Fullscreen)
+                );
             }
+
             catch (Exception exception)
             {
                 failure = exception;
             }
-        });
+        }
+        );
 
         watcherThread.Start();
         watcherThread.Join();
@@ -91,13 +102,16 @@ public sealed class WindowPlatformCommandQueueTests
     public void RuntimeSettingsReturnPendingAndApplyAtPlatformBoundary()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         var configuration = new WindowConfigurationService(
             new ConsoleLogger(),
             () => new EmptyConfiguration(),
-            new EngineWindowConfig());
+            new EngineWindowConfig()
+        );
         configuration.Prepare();
         configuration.BindTransition(_ => true);
 
@@ -111,7 +125,8 @@ public sealed class WindowPlatformCommandQueueTests
         using (threading.EnterRole(ThreadRole.Game))
         {
             request = configuration.ApplyRuntimeSettings(
-                new WindowSettingsChange { Mode = WindowMode.Fullscreen });
+                new WindowSettingsChange { Mode = WindowMode.Fullscreen }
+            );
             Assert.Equal(WindowMode.Fullscreen, configuration.State.Mode);
             Assert.Equal(WindowMode.Windowed, platformMode);
         }
@@ -129,11 +144,17 @@ public sealed class WindowPlatformCommandQueueTests
     public void FullQueueRejectsNewCursorRequestsAndShutdownDrainsAcceptedCommands()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         CursorMode? appliedMode = null;
-        var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading, capacity: 1);
+        var queue = new WindowPlatformCommandQueue(
+            new ConsoleLogger(),
+            threading,
+            capacity: 1
+        );
         queue.BindWindowModeHandler(_ => { });
         queue.BindCursorHandlers(mode => appliedMode = mode, _ => { });
 
@@ -158,7 +179,9 @@ public sealed class WindowPlatformCommandQueueTests
     public void PendingCommandsCannotBeProcessedFromGameRole()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
         var queue = new WindowPlatformCommandQueue(new ConsoleLogger(), threading);
         queue.BindWindowModeHandler(_ => { });
@@ -173,7 +196,9 @@ public sealed class WindowPlatformCommandQueueTests
     public void CloseRequestRunsOnlyWhenPlatformOwnerPumps()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         bool closed = false;
@@ -196,7 +221,9 @@ public sealed class WindowPlatformCommandQueueTests
     public void WindowTitleRequestRunsOnlyWhenPlatformOwnerPumps()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         string? title = null;
@@ -207,7 +234,8 @@ public sealed class WindowPlatformCommandQueueTests
         {
             Assert.Equal(
                 WindowPlatformRequestStatus.Queued,
-                queue.RequestWindowTitle("Updated title"));
+                queue.RequestWindowTitle("Updated title")
+            );
             Assert.Null(title);
         }
 
@@ -221,7 +249,9 @@ public sealed class WindowPlatformCommandQueueTests
     public void EngineCancellationRejectsNewPlatformRequestsButAcceptedCommandsCanDrain()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         var appliedModes = new List<CursorMode>();
@@ -249,6 +279,7 @@ public sealed class WindowPlatformCommandQueueTests
             where TConfig : class
         {
             configuration = null;
+
             return false;
         }
     }
@@ -258,15 +289,21 @@ public sealed class WindowPlatformCommandQueueTests
         public IReadOnlyDictionary<string, object?> Values
             => new Dictionary<string, object?>();
 
-        public bool TryGet<T>(string section, string key, out T value)
+        public bool TryGet<T>(
+            string section,
+            string key,
+            out T  value
+        )
         {
             if (section == "Window" && key == "Mode" && typeof(T) == typeof(string))
             {
                 value = (T)(object)mode.ToString();
+
                 return true;
             }
 
             value = default!;
+
             return false;
         }
     }

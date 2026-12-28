@@ -31,8 +31,6 @@ using TKingEngine.Modules.Window.Manager;
 using TKingEngine.Modules.Window.Platform;
 using TKingEngine.Modules.Window.Registry;
 
-using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
-
 namespace TKingEngine.Modules.Window
 {
     /// <summary>
@@ -112,8 +110,10 @@ namespace TKingEngine.Modules.Window
         /// <summary>🖨️ <i>Logger used for window subsystem lifecycle diagnostics.</i></summary>
         private readonly ILogger _logger;
         private          long    _modeCallbackSequence;
+
         /// <summary>📦 <i>Logging category assigned to the window module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifying this window module.</i></summary>
         private static readonly string      LogContext  = nameof(WindowModule);
 
@@ -122,6 +122,7 @@ namespace TKingEngine.Modules.Window
         ///     to be resolved during <see cref="Wire"/>.</i>
         /// </summary>
         private readonly WindowBackendSettings _backendSettings;
+
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>

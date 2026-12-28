@@ -84,15 +84,20 @@ namespace TKingEngine.Modules.Cursor
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class CursorModule : IModule, IBackendServiceRegistrar, ICursorContract
+    internal sealed class CursorModule :
+        IModule,
+        IBackendServiceRegistrar,
+        ICursorContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for cursor module lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifier for the cursor module.</i></summary>
         private static readonly string      LogContext  = nameof(CursorModule);
 
@@ -110,6 +115,7 @@ namespace TKingEngine.Modules.Cursor
         ///     cursor context remain valid while the cursor device is in use.</i>
         /// </summary>
         private ICursorBackend?        _cursorBackend;
+
         /// <summary>🏭 <i>Cursor backend service factory resolved during the wire phase and consumed during activation.</i></summary>
         private ICursorBackendServices _cursorBackendServices = null!;
 
@@ -135,10 +141,13 @@ namespace TKingEngine.Modules.Cursor
 
         /// <summary>🧩 Internal cursor device lifecycle manager.</summary>
         public CursorDeviceManager DeviceManager { get; private set; } = null!;
+
         /// <summary>💾 Cursor state containing active cursor state and subsystem references.</summary>
         public ICursorState        State         { get; private set; } = null!;
+
         /// <summary>🧠 Cursor manager responsible for runtime cursor processing.</summary>
         public ICursorManager      Manager       { get; private set; } = null!;
+
         /// <summary>🎯 Cursor facade exposing high-level cursor operations.</summary>
         public CursorFacade        Facade        { get; private set; } = null!;
 
@@ -150,11 +159,6 @@ namespace TKingEngine.Modules.Cursor
         ///     rather than the internal cursor implementation.
         /// </remarks>
         public ICursor Cursor => Facade;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        ICursor ICursorContract.Cursor => Cursor;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -450,5 +454,10 @@ namespace TKingEngine.Modules.Cursor
                 "Dispose completed"
             );
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        ICursor ICursorContract.Cursor => Cursor;
     }
 }

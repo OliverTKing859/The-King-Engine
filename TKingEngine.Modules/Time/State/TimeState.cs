@@ -25,7 +25,7 @@ namespace TKingEngine.Modules.Time.State
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IEngineTime"/>
     ///         <seealso cref="ITimeUpdater"/>
-    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IVariableTime"/>
     ///         <seealso cref="IFixedTime"/>
     ///         <seealso cref="IFrameTime"/>
     ///     </para>
@@ -39,6 +39,7 @@ namespace TKingEngine.Modules.Time.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔢 <i>Maximum number of fixed simulation ticks processed during a single frame.</i></summary>
         private const int    MaxTicksPerFrame = 5;
+
         /// <summary>⌛ <i>Maximum frame delta time accepted by the runtime timing system.</i></summary>
         private const double MaxDeltaTime     = 0.25;
 
@@ -68,6 +69,7 @@ namespace TKingEngine.Modules.Time.State
             }
             private set => _deltaTime = value;
         }
+
         /// <inheritdoc />
         public double UnscaledDeltaTime
         {
@@ -79,6 +81,7 @@ namespace TKingEngine.Modules.Time.State
             }
             private set => _unscaledDeltaTime = value;
         }
+
         /// <inheritdoc />
         public double TotalTime
         {

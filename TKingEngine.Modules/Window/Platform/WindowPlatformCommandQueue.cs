@@ -30,10 +30,6 @@ internal sealed class WindowPlatformCommandQueue
     private Action<Vec2F<double>>? _applyCursorPosition;
     private Action<WindowId>?      _closeWindow;
 
-    private bool CanAccept
-        => Volatile.Read(ref _accepting) != 0
-            && !_threading.CancellationToken.IsCancellationRequested;
-
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
@@ -224,6 +220,10 @@ internal sealed class WindowPlatformCommandQueue
         Interlocked.Exchange(ref _accepting, 0);
         _commands.Writer.TryComplete();
     }
+
+    private bool CanAccept
+        => Volatile.Read(ref _accepting) != 0
+            && !_threading.CancellationToken.IsCancellationRequested;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // HELPER METHODS

@@ -112,8 +112,10 @@ namespace TKingEngine.Modules.Shader
         private          ShaderProgramDefinitionRegistry?        _programDefinitions;
         private          ShaderProgramVariantDefinitionRegistry? _variantDefinitions;
         private          ShaderRuntimeRecompositionCoordinator?  _recomposition;
+
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
         private static readonly string      LogContext  = nameof(ShaderModule);
 
@@ -132,6 +134,7 @@ namespace TKingEngine.Modules.Shader
         /// <remarks>
         /// </remarks>
         public IShaderManager Manager { get; private set; } = null!;
+
         /// <summary>
         /// </summary>
         /// <remarks>
@@ -152,11 +155,13 @@ namespace TKingEngine.Modules.Shader
             );
         public IShaderReflectionRegistry ReflectionRegistry { get; private set; } = null!;
         public IShaderReflectionService ReflectionService { get; private set; } = null!;
+
         /// <summary>
         /// </summary>
         /// <remarks>
         /// </remarks>
         public IShaderLoader Loader { get; private set; } = null!;
+
         /// <summary>
         /// </summary>
         /// <remarks>
@@ -168,11 +173,6 @@ namespace TKingEngine.Modules.Shader
         /// <remarks>
         /// </remarks>
         public ShaderFacade Shader => Facade;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        IShader IShaderContract.Shader => Shader;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -479,6 +479,11 @@ namespace TKingEngine.Modules.Shader
             registry.Register<IShader>(path => Loader.Load(path));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        IShader IShaderContract.Shader => Shader;
+
         CompiledShaderArtifact IShaderBinarySource.RequireStage(ShaderStage stage)
             => Registry.RequireStage(stage);
 
@@ -487,47 +492,5 @@ namespace TKingEngine.Modules.Shader
 
         bool IShaderBinarySource.TryGetArtifact(ShaderArtifactId id, out CompiledShaderArtifact artifact)
             => Registry.TryGetArtifact(id, out artifact);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER METHODS
-        // ════════════════════════════════════════════════════════════════════════════════
-        private static IShaderProgramDefinition ReplaceArtifact(
-            IShaderProgramDefinition definition,
-            ShaderStage              stage,
-            ShaderArtifactId         artifact
-        )
-        {
-            var references = definition.Artifacts.Select(reference =>
-                reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference
-            );
-
-            return definition.Kind == ShaderProgramExecutionKind.Compute
-                ? new ComputeShaderProgramArtifactDefinition(
-                    definition.Id,
-                    references,
-                    definition.Label
-                )
-                : new GraphicsShaderProgramArtifactDefinition(
-                    definition.Id,
-                    references,
-                    definition.Label
-                );
-        }
-
-        private static ShaderProgramVariantArtifactDefinition ReplaceArtifact(
-            ShaderProgramVariantArtifactDefinition definition,
-            ShaderStage                            stage,
-            ShaderArtifactId                       artifact
-        )
-            => new(definition.Id, definition.Program,
-                definition.Assignments.Select(assignment => assignment.Stage == stage
-                    ? new ShaderProgramVariantAssignment(
-                        stage,
-                        assignment.Variant,
-                        artifact
-                    )
-                    : assignment
-                ), definition.Label
-            );
     }
 }

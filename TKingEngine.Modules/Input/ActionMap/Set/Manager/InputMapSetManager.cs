@@ -43,13 +43,16 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>>Console logger used for context management diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category used for input context management.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the input context manager.</i></summary>
         private static readonly string      LogContext  = "ContextManager";
 
         /// <summary>📚 <i>Input registry used for action map resolution and whitelist application.</i></summary>
         private readonly IInputRegistry _registry;
+
         /// <summary>📦 <i>Registered input contexts indexed by their handles.</i></summary>
         private readonly Dictionary<InputMapSetHandle, IInputMapSet> _sets = new();
 

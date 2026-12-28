@@ -44,13 +44,16 @@ namespace TKingEngine.Modules.Input.Map
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for action map diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📑 <i>Logging category used for input action map operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the action map.</i></summary>
         private static readonly string      LogContext  = "ActionMap";
 
         /// <summary>📚 <i>Ordered collection of registered input actions.</i></summary>
         private readonly List<IInputAction> _actions = new(16);
+
         /// <summary>🔍 <i>Name-based lookup of registered input actions.</i></summary>
         private readonly Dictionary<string, IInputAction> _actionLookup = new(16);
 
@@ -59,8 +62,10 @@ namespace TKingEngine.Modules.Input.Map
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name          { get; }
+
         /// <inheritdoc />
         public int    Priority      { get; }
+
         /// <inheritdoc />
         public ulong  CreationIndex { get; }
 

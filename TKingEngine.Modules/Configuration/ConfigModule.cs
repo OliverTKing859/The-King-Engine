@@ -58,8 +58,6 @@ internal sealed class ConfigModule : IModule, IConfigurationContract
 
     internal ConfigurationService ConfigurationService => _configurationService;
 
-    IConfig IConfigurationContract.Configuration => Configuration;
-
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
@@ -160,8 +158,8 @@ internal sealed class ConfigModule : IModule, IConfigurationContract
     // ════════════════════════════════════════════════════════════════════════════════
     internal void BindRuntime(
         IEngineThreadingContext threading,
-        IEngineWorkerPool                                           workerPool,
-        Action                                                      wakeGameThread
+        IEngineWorkerPool       workerPool,
+        Action                  wakeGameThread
     )
     {
         _configurationService.BindThreadingContext(threading);
@@ -192,6 +190,8 @@ internal sealed class ConfigModule : IModule, IConfigurationContract
 
     internal void ApplyPendingGameChanges()
         => _configurationService.ApplyPendingGameChanges(Manager);
+
+    IConfig IConfigurationContract.Configuration => Configuration;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONTRACT SURFACE

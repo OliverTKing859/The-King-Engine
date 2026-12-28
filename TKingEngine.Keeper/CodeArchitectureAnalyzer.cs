@@ -35,6 +35,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     public const string IndentationRuleId               = "TKE044";
     public const string BlockBraceRuleId                = "TKE045";
     public const string UsingOrderRuleId                = "TKE046";
+    public const string MultilineBaseListRuleId         = "TKE047";
+    public const string BlankLineBeforeDocCommentRuleId = "TKE048";
+    public const string NestedTypeSeparationRuleId      = "TKE049";
 
     private const string Category = "Architecture.CodeStructure";
 
@@ -206,6 +209,33 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         isEnabledByDefault: true
     );
 
+    private static readonly DiagnosticDescriptor MultilineBaseList = new(
+        MultilineBaseListRuleId,
+        "Type declarations with three or more base types must list each base type on its own line",
+        "'{0}' lists {1} base types on a single line; from three items on the base list must be split across multiple lines",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor BlankLineBeforeDocComment = new(
+        BlankLineBeforeDocCommentRuleId,
+        "A member's XML documentation must be separated from the previous member by a blank line",
+        "This member's XML documentation directly follows the previous member; a blank line must separate them",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
+    private static readonly DiagnosticDescriptor NestedTypeSeparation = new(
+        NestedTypeSeparationRuleId,
+        "Nested classes and structs are independent units and must live in their own file",
+        "Nested type '{0}' is an independent unit; extract it from '{1}' into its own file",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+    );
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(
             MemberOrder,
@@ -224,7 +254,10 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             SentenceSpacing,
             Indentation,
             BlockBraces,
-            UsingOrder
+            UsingOrder,
+            MultilineBaseList,
+            BlankLineBeforeDocComment,
+            NestedTypeSeparation
         );
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -260,6 +293,27 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(AnalyzeStatementIndentation, SyntaxKind.Block);
         context.RegisterSyntaxNodeAction(AnalyzeBlockBraces, SyntaxKind.Block);
         context.RegisterSyntaxNodeAction(AnalyzeUsingOrder, SyntaxKind.CompilationUnit, SyntaxKind.NamespaceDeclaration);
+        context.RegisterSyntaxNodeAction(
+            AnalyzeMultilineBaseList,
+            SyntaxKind.ClassDeclaration,
+            SyntaxKind.StructDeclaration,
+            SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration);
+        context.RegisterSyntaxNodeAction(
+            AnalyzeBlankLineBeforeDocComment,
+            SyntaxKind.ClassDeclaration,
+            SyntaxKind.StructDeclaration,
+            SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration);
+        context.RegisterSyntaxNodeAction(
+            AnalyzeNestedTypeSeparation,
+            SyntaxKind.ClassDeclaration,
+            SyntaxKind.StructDeclaration,
+            SyntaxKind.InterfaceDeclaration,
+            SyntaxKind.RecordDeclaration,
+            SyntaxKind.RecordStructDeclaration);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -316,7 +370,13 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
             case PropertyDeclarationSyntax property:
                 name = property.Identifier.Text;
-                return 1;
+
+                // ═══ TKE convention: private computed properties (expression-bodied,
+                // ═══ get-only) are helper accessors and belong to HELPER METHODS, just
+                // ═══ like private methods. Stored properties (auto-properties, with
+                // ═══ setters) remain in the property zone. Classification is
+                // ═══ syntax-based and never based on member names.
+                return IsPrivateComputedProperty(property) ? 5 : 1;
 
             case IndexerDeclarationSyntax:
                 name = "Item";
@@ -362,6 +422,28 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     private static bool IsPrivateMethod(MethodDeclarationSyntax method)
     {
         foreach (SyntaxToken modifier in method.Modifiers)
+        {
+            if (modifier.IsKind(SyntaxKind.PublicKeyword)
+                || modifier.IsKind(SyntaxKind.ProtectedKeyword)
+                || modifier.IsKind(SyntaxKind.InternalKeyword)
+                || modifier.Text == "protected internal")
+            {
+                return false;
+            }
+        }
+
+        // No accessibility modifier means private for class members.
+        return true;
+    }
+
+    private static bool IsPrivateComputedProperty(PropertyDeclarationSyntax property)
+    {
+        // ═══ An expression-bodied property is always a get-only computed accessor;
+        // ═══ a setter cannot be attached to the "=>" form.
+        if (property.ExpressionBody is null)
+            return false;
+
+        foreach (SyntaxToken modifier in property.Modifiers)
         {
             if (modifier.IsKind(SyntaxKind.PublicKeyword)
                 || modifier.IsKind(SyntaxKind.ProtectedKeyword)
@@ -512,6 +594,145 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         var openLine = tree.GetLineSpan(openParen.Span).StartLinePosition;
         var closeLine = tree.GetLineSpan(closeParen.Span).StartLinePosition;
         return openLine.Line != closeLine.Line;
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // MULTILINE BASE LIST (TKE047)
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static void AnalyzeMultilineBaseList(SyntaxNodeAnalysisContext context)
+    {
+        BaseListSyntax? baseList;
+        string declarationName;
+
+        switch (context.Node)
+        {
+            case InterfaceDeclarationSyntax interfaceDeclaration:
+                baseList = interfaceDeclaration.BaseList;
+                declarationName = interfaceDeclaration.Identifier.Text;
+                break;
+
+            case TypeDeclarationSyntax typeDeclaration:
+                baseList = typeDeclaration.BaseList;
+                declarationName = typeDeclaration.Identifier.Text;
+                break;
+
+            default:
+                return;
+        }
+
+        // ═══ Two or fewer base types keep the compact single-line form; three or more
+        // ═══ must each stand on their own line (base class and interfaces alike).
+        if (baseList is null || baseList.Types.Count < 3)
+            return;
+
+        SyntaxToken lastTypeToken = baseList.Types[^1].GetLastToken();
+        SyntaxToken firstTypeToken = baseList.Types[0].GetFirstToken();
+
+        if (IsMultiLine(context.Node.SyntaxTree, firstTypeToken, lastTypeToken))
+            return;
+
+        context.ReportDiagnostic(Diagnostic.Create(
+            MultilineBaseList,
+            baseList.GetLocation(),
+            declarationName,
+            baseList.Types.Count));
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // BLANK LINE BEFORE DOCUMENTATION COMMENT (TKE048)
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static void AnalyzeBlankLineBeforeDocComment(SyntaxNodeAnalysisContext context)
+    {
+        SyntaxList<MemberDeclarationSyntax> members = context.Node switch
+        {
+            InterfaceDeclarationSyntax interfaceDeclaration => interfaceDeclaration.Members,
+            TypeDeclarationSyntax typeDeclaration => typeDeclaration.Members,
+            _ => default
+        };
+
+        if (members.Count < 2)
+            return;
+
+        SyntaxTree tree = context.Node.SyntaxTree;
+
+        for (int i = 1; i < members.Count; i++)
+        {
+            MemberDeclarationSyntax current = members[i];
+            MemberDeclarationSyntax previous = members[i - 1];
+
+            // ═══ Find the top of this member's XML documentation comment in its
+            // ═══ leading trivia. A member without documentation takes no part.
+            SyntaxTriviaList leading = current.GetFirstToken().LeadingTrivia;
+            int docLine = -1;
+
+            for (int t = 0; t < leading.Count; t++)
+            {
+                SyntaxKind kind = leading[t].Kind();
+
+                if (kind == SyntaxKind.SingleLineDocumentationCommentTrivia
+                    || kind == SyntaxKind.MultiLineDocumentationCommentTrivia)
+                {
+                    docLine = tree.GetLineSpan(leading[t].Span).StartLinePosition.Line;
+                    break;
+                }
+            }
+
+            if (docLine < 0)
+                continue;
+
+            int previousEndLine = tree.GetLineSpan(previous.Span).EndLinePosition.Line;
+
+            // ═══ A blank line (or a separating comment block) makes the gap two or
+            // ═══ more lines; a gap of one line means the documentation sits directly
+            // ═══ below the previous member.
+            if (docLine - previousEndLine >= 2)
+                continue;
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                BlankLineBeforeDocComment,
+                current.GetLocation()));
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // NESTED TYPE SEPARATION (TKE049)
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static void AnalyzeNestedTypeSeparation(SyntaxNodeAnalysisContext context)
+    {
+        SyntaxList<MemberDeclarationSyntax> members = context.Node switch
+        {
+            InterfaceDeclarationSyntax interfaceDeclaration => interfaceDeclaration.Members,
+            TypeDeclarationSyntax typeDeclaration => typeDeclaration.Members,
+            _ => default
+        };
+
+        string outerName = context.Node switch
+        {
+            InterfaceDeclarationSyntax interfaceDeclaration => interfaceDeclaration.Identifier.Text,
+            TypeDeclarationSyntax typeDeclaration => typeDeclaration.Identifier.Text,
+            _ => string.Empty
+        };
+
+        foreach (MemberDeclarationSyntax member in members)
+        {
+            // ═══ Nested classes and structs are independent units carrying their own
+            // ═══ responsibility; nested records and enums are data and may stay nested.
+            if (member is not (ClassDeclarationSyntax or StructDeclarationSyntax))
+                continue;
+
+            string nestedName = member switch
+            {
+                ClassDeclarationSyntax classDeclaration => classDeclaration.Identifier.Text,
+                StructDeclarationSyntax structDeclaration => structDeclaration.Identifier.Text,
+                _ => string.Empty
+            };
+
+            context.ReportDiagnostic(Diagnostic.Create(
+                NestedTypeSeparation,
+                member.GetLocation(),
+                nestedName,
+                outerName));
+        }
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

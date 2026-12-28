@@ -60,6 +60,7 @@ namespace TKingEngine.Modules.Input.Action
 
         /// <summary>📦 <i>Stores all registered digital button input bindings.</i></summary>
         private readonly List<IInputBinding> _buttonBindings = new(4);
+
         /// <summary>📦 <i>Stores all registered analog axis input bindings.</i></summary>
         private readonly List<IAxisBinding>  _axisBindings   = new(2);
 
@@ -68,8 +69,10 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Previous evaluated active state used for state transition detection.</i></summary>
         private bool   _wasActive;
+
         /// <summary>📦 <i>Current evaluated active state of this input action.</i></summary>
         private bool   _isActive;
+
         /// <summary>📦 <i>Last evaluated axis value used to track the current analog state.</i></summary>
         private double _lastAxisValue;
 
@@ -78,21 +81,28 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string          Name     { get; }
+
         /// <inheritdoc />
         public InputActionType Type     { get; }
+
         /// <inheritdoc />
         public bool            Consumed { get; private set; }
 
         /// <inheritdoc />
         public bool IsHeld          => _isActive;
+
         /// <inheritdoc />
         public bool JustPressed     => _isActive && !_wasActive;
+
         /// <inheritdoc />
         public bool JustReleased    => !_isActive && _wasActive;
+
         /// <inheritdoc />
         public bool IsDoublePressed { get; set; }
+
         /// <inheritdoc />
         public bool IsLongPressed   { get; set; }
+
         /// <inheritdoc />
         public double Value => _lastAxisValue;
 

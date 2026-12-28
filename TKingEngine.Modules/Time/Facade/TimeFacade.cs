@@ -1,13 +1,13 @@
-using TKingEngine.Internal.Core.Time;
+using TKingEngine.API.Core.Time;
 
-using PublicTime = TKingEngine.API.Core.Time.ITime;
+using TKingEngine.Internal.Core.Time;
 
 namespace TKingEngine.Modules.Time.Facade
 {
     /// <summary>
     ///     Adapts the internal engine timing contracts to the public game time contract.
     /// </summary>
-    internal sealed class TimeFacade : PublicTime
+    internal sealed class TimeFacade : ITime
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

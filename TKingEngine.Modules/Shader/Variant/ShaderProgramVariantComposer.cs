@@ -152,7 +152,7 @@ internal sealed class ShaderProgramVariantComposer
             if (!interfaceResult.IsValid)
                 return ShaderProgramVariantCompositionResult.Failure(interfaceResult.Diagnostics.Select(static diagnostic =>
                     new ShaderProgramVariantDiagnostic(diagnostic.Code, diagnostic.Message)
-                    )
+                )
                 );
         }
 
@@ -190,7 +190,7 @@ internal sealed class ShaderProgramVariantComposer
                 {
                     new ShaderProgramVariantDiagnostic("VariantCandidateSuperseded",
                         "The variant candidate was superseded by a newer generation."
-                        )
+                    )
                     }
                 );
 
@@ -204,7 +204,7 @@ internal sealed class ShaderProgramVariantComposer
                     {
                         new ShaderProgramVariantDiagnostic("VariantActivationFailed",
                             "The validated variant candidate could not be activated."
-                            )
+                        )
                         }
                     );
             }

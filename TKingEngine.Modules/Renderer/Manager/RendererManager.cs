@@ -78,6 +78,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private IEngineDiagnosticsSink?                                                     _diagnostics;
         private IOverlayFrameSource?                                                        _overlaySource;
         private OverlayGpuResources?                                                        _overlayGpuResources;
+        private readonly RendererDebugGeometry                                              _debugGeometry = new();
         private Func<IMesh, MeshData>?                                                      _meshDataCapture;
         private Func<MeshData, GraphicsBufferBinding>?                                      _meshBindingFactory;
         private Func<ITexture, TextureRenderData>?                                          _textureDataCapture;
@@ -88,42 +89,6 @@ namespace TKingEngine.Modules.Renderer.Manager
         private Func<bool>?                                                                 _indexDebugSource;
         private Func<bool>?                                                                 _textureStateSource;
 
-        // ═══ F10 index markers share one procedural quad pipeline.
-        private static readonly GraphicsShaderPipelineDescription MarkerPipeline =
-            new("engine://shaders/ddebug/markers.vert");
-
-        private static readonly GraphicsShaderPipelineDescription TriangleEdgePipeline =
-            new("engine://shaders/ddebug/triangle-edges.vert");
-
-        private static readonly GraphicsVertexLayout MarkerInstanceLayout =
-            new(
-                new[] { new MeshVertexElement(
-                    "POSITION",
-                    3,
-                    MeshVertexElementFormat.Float32,
-                    0,
-                    0
-                ) },
-                3 * sizeof(float),
-                GraphicsVertexInputRate.Instance
-            );
-
-        private static readonly GraphicsVertexLayout PositionLayout =
-            new(
-                new[] { new MeshVertexElement(
-                    "POSITION",
-                    3,
-                    MeshVertexElementFormat.Float32,
-                    0,
-                    0
-                ) },
-                3 * sizeof(float)
-            );
-
-        private const uint MarkerQuadVertexCount = 6;
-
-        // ═══ Marker instance buffers are built once per mesh and reused for every frame.
-        private readonly Dictionary<MeshData, MarkerInstanceBuffers> _markerInstanceBuffers = new();
         // ═══ F8-off scene pipeline: same mesh transforms, no descriptor or texture sampling.
         private static readonly GraphicsShaderPipelineDescription UntexturedPipeline =
             new("engine://shaders/untextured/untextured.vert");
@@ -145,7 +110,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         public bool RequiresRenderDisposal
             => Volatile.Read(ref _renderObserved) != 0
                 || _overlayGpuResources is not null
-                || _markerInstanceBuffers.Count > 0;
+                || _debugGeometry.HasBuffers;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -543,7 +508,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 // ═══ F9: draw the actual edges of each triangle, not vertex markers.
                 if (verticesEnabled)
                 {
-                    DrawTriangleEdges(
+                    _debugGeometry.DrawTriangleEdges(
                         pass,
                         graphics,
                         renderObject,
@@ -555,7 +520,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 // ═══ F10: one marker per index entry, resolved through the index buffer.
                 if (indicesEnabled)
                 {
-                    DrawMarkerInstances(
+                    _debugGeometry.DrawMarkerInstances(
                         pass,
                         graphics,
                         renderObject,
@@ -638,12 +603,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             _overlayGpuResources?.Dispose();
             _overlayGpuResources = null;
 
-            foreach (MarkerInstanceBuffers buffers in _markerInstanceBuffers.Values)
-            {
-                buffers.IndexMarkers?.Dispose();
-                buffers.TriangleEdges?.Dispose();
-            }
-            _markerInstanceBuffers.Clear();
+            _debugGeometry.DisposeBuffers();
             _graphics   = null;
             _isDisposed = true;
 
@@ -851,166 +811,6 @@ namespace TKingEngine.Modules.Renderer.Manager
             return pathResolver(path, internalStage);
         }
 
-        /// <summary>
-        ///     Records instanced debug marker quads for each index entry.
-        /// </summary>
-        private void DrawMarkerInstances(
-            RenderPassContext              pass,
-            IGraphicsManager               graphics,
-            RenderObject                   renderObject,
-            MeshData                       mesh,
-            FrameContext                   renderContext,
-            uint                           markerCount
-        )
-        {
-            if (markerCount == 0)
-                return;
-
-            GraphicsBuffer? instances = GetMarkerInstanceBuffer(graphics, mesh);
-            if (instances is null)
-                return;
-
-            pass.Render.Draw(new GraphicsDrawCommand(
-                MarkerQuadVertexCount,
-                0,
-                new GraphicsBufferBinding(
-                    instances,
-                    null,
-                    MarkerInstanceLayout
-                ),
-                null,
-                MarkerPipeline,
-                renderObject.Model,
-                renderContext.View,
-                renderContext.Projection,
-                GraphicsPolygonMode.Fill,
-                GraphicsPrimitiveTopology.TriangleList,
-                markerCount
-                )
-            );
-        }
-
-        private void DrawTriangleEdges(
-            RenderPassContext pass,
-            IGraphicsManager  graphics,
-            RenderObject      renderObject,
-            MeshData          mesh,
-            FrameContext      renderContext
-        )
-        {
-            GraphicsBuffer? edgeBuffer = GetTriangleEdgeBuffer(
-                graphics,
-                mesh,
-                out uint edgeVertexCount
-            );
-            if (edgeBuffer is null || edgeVertexCount == 0)
-                return;
-
-            pass.Render.Draw(new GraphicsDrawCommand(
-                edgeVertexCount,
-                0,
-                new GraphicsBufferBinding(
-                    edgeBuffer,
-                    null,
-                    PositionLayout
-                ),
-                null,
-                TriangleEdgePipeline,
-                renderObject.Model,
-                renderContext.View,
-                renderContext.Projection,
-                GraphicsPolygonMode.Fill,
-                GraphicsPrimitiveTopology.LineList
-                )
-            );
-        }
-
-        private GraphicsBuffer? GetTriangleEdgeBuffer(
-            IGraphicsManager graphics,
-            MeshData         mesh,
-            out uint         edgeVertexCount
-        )
-        {
-            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
-            {
-                buffers = new MarkerInstanceBuffers();
-                _markerInstanceBuffers.Add(mesh, buffers);
-            }
-
-            if (!buffers.TriangleEdgesCreated)
-            {
-                buffers.TriangleEdgesCreated = true;
-                float[] positions = MeshDebugGeometry.BuildTriangleEdgePositions(mesh);
-                if (positions.Length > 0)
-                {
-                    var device = graphics.TryGetDevice()
-                        ?? throw new InvalidOperationException(
-                            "Triangle-edge rendering requires an initialized graphics device."
-                        );
-
-                    buffers.TriangleEdges = device.CreateBuffer(
-                        new GraphicsBufferDescriptor(
-                            checked((ulong)(positions.Length * sizeof(float))),
-                            GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
-                            GraphicsBufferCpuAccess.None,
-                            GraphicsBufferUpdateMode.Static,
-                            GraphicsBufferMemoryPreference.DeviceLocalPreferred
-                        ),
-                        MemoryMarshal.AsBytes(positions.AsSpan())
-                    );
-                    buffers.TriangleEdgeVertexCount = checked((uint)(positions.Length / 3));
-                }
-            }
-
-            edgeVertexCount = buffers.TriangleEdgeVertexCount;
-
-            return buffers.TriangleEdges;
-        }
-
-        private GraphicsBuffer? GetMarkerInstanceBuffer(
-            IGraphicsManager graphics,
-            MeshData         mesh
-        )
-        {
-            if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
-            {
-                buffers = new MarkerInstanceBuffers();
-                _markerInstanceBuffers.Add(mesh, buffers);
-            }
-
-            buffers.IndexMarkers ??= CreateMarkerInstanceBuffer(graphics, mesh);
-
-            return buffers.IndexMarkers;
-        }
-
-        private static GraphicsBuffer? CreateMarkerInstanceBuffer(
-            IGraphicsManager graphics,
-            MeshData         mesh
-        )
-        {
-            float[] positions = MeshDebugGeometry.BuildIndexMarkerPositions(mesh);
-
-            if (positions.Length == 0)
-                return null;
-
-            var device = graphics.TryGetDevice()
-                ?? throw new InvalidOperationException(
-                    "Debug markers require an initialized graphics device."
-                );
-
-            return device.CreateBuffer(
-                new GraphicsBufferDescriptor(
-                    checked((ulong)(positions.Length * sizeof(float))),
-                    GraphicsBufferUsage.Vertex | GraphicsBufferUsage.TransferDestination,
-                    GraphicsBufferCpuAccess.None,
-                    GraphicsBufferUpdateMode.Static,
-                    GraphicsBufferMemoryPreference.DeviceLocalPreferred
-                ),
-
-                MemoryMarshal.AsBytes(positions.AsSpan())
-            );
-        }
-
         private void AppendOverlayCommands(
             RenderFrame           frame,
             IGraphicsManager      graphics,
@@ -1081,55 +881,6 @@ namespace TKingEngine.Modules.Renderer.Manager
             }
 
             _overlayGpuResources?.RetireFrame(frameId);
-        }
-
-        private sealed class MarkerInstanceBuffers
-        {
-            public GraphicsBuffer? IndexMarkers;
-            public GraphicsBuffer? TriangleEdges;
-            public uint            TriangleEdgeVertexCount;
-            public bool            TriangleEdgesCreated;
-        }
-
-        private sealed class MaterialTextureSnapshot
-        {
-            private readonly IReadOnlyDictionary<string, ITexture> _sourceTextures;
-            public IReadOnlyDictionary<string, TextureRenderData> RenderTextures { get; }
-
-            public MaterialTextureSnapshot(
-                IReadOnlyDictionary<string, ITexture>          sourceTextures,
-                IReadOnlyDictionary<string, TextureRenderData> renderTextures
-                )
-            {
-                _sourceTextures = sourceTextures;
-                RenderTextures  = renderTextures;
-            }
-
-            public bool Matches(
-                IReadOnlyDictionary<string, ITexture>               currentTextures,
-                IReadOnlyDictionary<string, TextureSamplerSettings> currentSampling
-                )
-            {
-                if (!ReferenceEquals(_sourceTextures, currentTextures)
-                    || _sourceTextures.Count != currentTextures.Count)
-                    return false;
-
-                foreach ((string slot, ITexture texture) in currentTextures)
-                {
-                    TextureSamplerSettings expectedSettings = currentSampling.TryGetValue(slot, out TextureSamplerSettings? configured)
-                        ? configured
-                        : TextureSamplerSettings.FromLegacyFilter(texture.Filter);
-                    if (!_sourceTextures.TryGetValue(slot, out ITexture? previous)
-                        || !ReferenceEquals(previous, texture)
-                        || RenderTextures[slot].Settings != expectedSettings)
-                        return false;
-                }
-
-                if (currentSampling.Keys.Any(slot => !currentTextures.ContainsKey(slot)))
-                    return false;
-
-                return true;
-            }
         }
     }
 }

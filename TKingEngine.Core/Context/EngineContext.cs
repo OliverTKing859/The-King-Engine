@@ -1,8 +1,8 @@
 using TKingEngine.API.Core.Event;
 
-using TKingEngine.Core.Loop;
-
 using TKingEngine.Internal.Core.Time.Timing;
+
+using TKingEngine.Core.Loop;
 
 namespace TKingEngine.Core.Context
 {
@@ -46,7 +46,7 @@ namespace TKingEngine.Core.Context
     ///         🧱 <i>Related classes and interfaces:</i>
     ///         <seealso cref="EngineLoop"/>
     ///         <seealso cref="IEventBus"/>
-    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IVariableTime"/>
     ///         <seealso cref="IFixedTime"/>
     ///         <seealso cref="IFrameTime"/>
     ///     </para>
@@ -57,16 +57,16 @@ namespace TKingEngine.Core.Context
         // SUBSYSTEMS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🎆 Event bus service used for engine and runtime event communication.</summary>
-        public IEventBus  Events    { get; }
+        public IEventBus     Events    { get; }
 
         /// <summary>⌛ Variable-step timing service providing frame timing information.</summary>
-        public ITime      Time      { get; }
+        public IVariableTime Time      { get; }
 
         /// <summary>⏱️ Fixed-step timing service providing fixed-step execution timing.</summary>
-        public IFixedTime FixedTime { get; }
+        public IFixedTime    FixedTime { get; }
 
         /// <summary>⌛ Frame timing service providing sequential runtime frame information</summary>
-        public IFrameTime FrameTime { get; }
+        public IFrameTime    FrameTime { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -85,10 +85,10 @@ namespace TKingEngine.Core.Context
         /// <param name="fixedTime">⏱️ <i>Fixed-step timing service.</i></param>
         /// <param name="frameTime">⌛ <i>Frame timing service.</i></param>
         public EngineContext(
-            IEventBus  events,
-            ITime      time,
-            IFixedTime fixedTime,
-            IFrameTime frameTime
+            IEventBus     events,
+            IVariableTime time,
+            IFixedTime    fixedTime,
+            IFrameTime    frameTime
             )
         {
             Events    = events;

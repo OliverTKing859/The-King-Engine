@@ -38,10 +38,13 @@ namespace TKingEngine.Modules.Renderer
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for graphic module lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category associated with root-level engine module operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifier for the graphic module.</i></summary>
         private static readonly string      LogContext  = nameof(RendererModule);
+
         /// <summary>Asset access used to preload engine-owned overlay shaders during Activate.</summary>
         private IAssets? _engineAssets;
 
@@ -64,11 +67,6 @@ namespace TKingEngine.Modules.Renderer
         public IRenderer Renderer => Facade;
 
         public double RenderRateHz => Settings.Hz;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        IRenderer IRendererContract.Renderer => Renderer;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -226,6 +224,11 @@ namespace TKingEngine.Modules.Renderer
                 "Dispose completed"
             );
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        IRenderer IRendererContract.Renderer => Renderer;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS

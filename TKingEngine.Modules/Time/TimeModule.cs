@@ -2,15 +2,15 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Internal.Core.Time;
+using TKingEngine.Internal.Core.Time.Timing;
 
 using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Modules.Time.Contracts;
 using TKingEngine.Modules.Time.Facade;
 using TKingEngine.Modules.Time.State;
-using TKingEngine.Core.Module.Lifecycle;
-using TKingEngine.Internal.Core.Time.Timing;
 
 namespace TKingEngine.Modules.Time
 {

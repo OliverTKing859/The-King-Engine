@@ -1,12 +1,14 @@
+using Xunit;
+
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Module.Config;
 using TKingEngine.API.Module.Window;
 
+using TKingEngine.Internal.Window.Config;
+
 using TKingEngine.Infrastructure.Logger.Console;
 
 using TKingEngine.Modules.Window.Config;
-using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Window;
 
@@ -18,10 +20,12 @@ public sealed class WindowConfigurationServiceTests
         bool persisted = false;
         var service = CreateService(
             _ => true,
-            (_, _) => persisted = true);
+            (_, _) => persisted = true
+        );
 
         RuntimeSettingsChangeResult result = service.ApplyRuntimeSettings(
-            new WindowSettingsChange { Mode = WindowMode.Fullscreen });
+            new WindowSettingsChange { Mode = WindowMode.Fullscreen }
+        );
 
         Assert.Equal(RuntimeSettingsChangeStatus.Applied, result.Status);
         Assert.Equal(WindowMode.Fullscreen, service.State.Mode);
@@ -33,11 +37,15 @@ public sealed class WindowConfigurationServiceTests
     {
         bool persisted = false;
         var service = CreateService(
-            _ => throw new InvalidOperationException("apply failed"),
-            (_, _) => persisted = true);
+            _ => throw new InvalidOperationException(
+                "apply failed"
+            ),
+            (_, _) => persisted = true
+        );
 
         RuntimeSettingsChangeResult result = service.ApplyRuntimeSettings(
-            new WindowSettingsChange { Mode = WindowMode.Fullscreen });
+            new WindowSettingsChange { Mode = WindowMode.Fullscreen }
+        );
 
         Assert.Equal(RuntimeSettingsChangeStatus.Failed, result.Status);
         Assert.Equal(WindowMode.Windowed, service.State.Mode);
@@ -49,10 +57,14 @@ public sealed class WindowConfigurationServiceTests
     {
         var service = CreateService(
             _ => true,
-            (_, _) => throw new IOException("write failed"));
+            (_, _) => throw new IOException(
+                "write failed"
+            )
+        );
 
         RuntimeSettingsChangeResult result = service.ApplyRuntimeSettings(
-            new WindowSettingsChange { Mode = WindowMode.Fullscreen });
+            new WindowSettingsChange { Mode = WindowMode.Fullscreen }
+        );
 
         Assert.Equal(RuntimeSettingsChangeStatus.PersistenceFailed, result.Status);
         Assert.Equal(WindowMode.Fullscreen, service.State.Mode);
@@ -62,21 +74,25 @@ public sealed class WindowConfigurationServiceTests
     [InlineData("Windowed", WindowMode.Windowed)]
     [InlineData("Fullscreen", WindowMode.Fullscreen)]
     public void StartupConfigurationPreparesAndAppliesConfiguredWindowMode(
-        string modeName,
-        WindowMode expectedMode)
+        string     modeName,
+        WindowMode expectedMode
+    )
     {
         WindowMode? appliedMode = null;
         var service = new WindowConfigurationService(
             new ConsoleLogger(),
             () => new TestConfiguration(modeName),
-            new EngineWindowConfig());
+            new EngineWindowConfig()
+        );
 
         service.Prepare();
         service.BindTransition(mode =>
         {
             appliedMode = mode;
+
             return mode != WindowMode.Fullscreen || expectedMode == WindowMode.Fullscreen;
-        });
+        }
+        );
 
         service.Activate();
 
@@ -85,16 +101,19 @@ public sealed class WindowConfigurationServiceTests
     }
 
     private static WindowConfigurationService CreateService(
-        Func<WindowMode, bool> apply,
-        Action<string, IReadOnlyDictionary<string, object?>> persist)
+        Func<WindowMode, bool>                               apply,
+        Action<string, IReadOnlyDictionary<string, object?>> persist
+    )
     {
         var service = new WindowConfigurationService(
             new ConsoleLogger(),
             () => new EmptyConfiguration(),
             new EngineWindowConfig(),
-            persist);
+            persist
+        );
         service.BindTransition(apply);
         service.Prepare();
+
         return service;
     }
 
@@ -104,6 +123,7 @@ public sealed class WindowConfigurationServiceTests
             where TConfig : class
         {
             configuration = null;
+
             return false;
         }
     }
@@ -119,6 +139,7 @@ public sealed class WindowConfigurationServiceTests
             where TConfig : class
         {
             configuration = _gameConfiguration as TConfig;
+
             return configuration is not null;
         }
     }
@@ -127,21 +148,27 @@ public sealed class WindowConfigurationServiceTests
     {
         private readonly string _mode;
 
-        public GameConfiguration(string mode)
-            => this._mode = mode;
-
         public IReadOnlyDictionary<string, object?> Values
             => new Dictionary<string, object?>();
 
-        public bool TryGet<T>(string section, string key, out T value)
+        public GameConfiguration(string mode)
+            => this._mode = mode;
+
+        public bool TryGet<T>(
+            string section,
+            string key,
+            out T  value
+        )
         {
             if (section == "Window" && key == "Mode" && typeof(T) == typeof(string))
             {
                 value = (T)(object)_mode;
+
                 return true;
             }
 
             value = default!;
+
             return false;
         }
     }

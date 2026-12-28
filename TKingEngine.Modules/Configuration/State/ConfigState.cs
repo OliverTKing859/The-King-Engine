@@ -1,16 +1,5 @@
 namespace TKingEngine.Modules.Configuration.State
 {
-internal enum ConfigModuleStatus
-{
-    Created,
-    Built,
-    Configured,
-    Wired,
-    Validated,
-    Active,
-    Disposed
-}
-
 /// <summary>Tracks only the configuration module's lifecycle state.</summary>
 internal sealed class ConfigState
 {

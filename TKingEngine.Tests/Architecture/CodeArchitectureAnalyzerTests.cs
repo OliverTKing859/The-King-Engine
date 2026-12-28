@@ -67,6 +67,63 @@ public sealed class CodeArchitectureAnalyzerTests
         Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.MemberOrderRuleId);
     }
 
+    [Fact]
+    public async Task PrivateComputedPropertyBeforeConstructorIsFlagged()
+    {
+        // ═══ TKE030/2.2: eine private computierte Property (expression-bodied) ist ein
+        // ═══ Helper und gehört ans Ende — vor dem Constructor ist sie fehl platziert.
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly int _value;
+
+                public int Value => _value;
+
+                private int Helper => _value + 1;
+
+                public Sample(int value)
+                {
+                    _value = value;
+                }
+
+                public void Work()
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.MemberOrderRuleId);
+    }
+
+    [Fact]
+    public async Task PrivateAutoPropertyWithSetterStaysInPropertyZone()
+    {
+        // ═══ Eine private Auto-Property mit Setter ist State, kein Helper — sie bleibt
+        // ═══ in der Property-Zone (vor dem Constructor) und wird nicht nach hinten verschoben.
+        const string source = """
+            internal sealed class Sample
+            {
+                private int _state { get; set; }
+
+                public Sample()
+                {
+                    _state = 1;
+                }
+
+                public void Work()
+                {
+                    _state++;
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.MemberOrderRuleId);
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
     // TKE031 — CLOSING PARENTHESIS LINE
     // ════════════════════════════════════════════════════════════════════════════════
@@ -1803,6 +1860,137 @@ public sealed class CodeArchitectureAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
 
         Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.UsingOrderRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE047 — MULTILINE BASE LIST
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task ThreeBaseTypesOnSingleLineIsFlagged()
+    {
+        const string source = """
+            internal sealed class Sample : IModule, IContract, ILoader
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.MultilineBaseListRuleId);
+    }
+
+    [Fact]
+    public async Task TwoBaseTypesOnSingleLineIsAccepted()
+    {
+        const string source = """
+            internal sealed class Sample : IModule, IContract
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.MultilineBaseListRuleId);
+    }
+
+    [Fact]
+    public async Task ThreeBaseTypesAcrossMultipleLinesIsAccepted()
+    {
+        const string source = """
+            internal sealed class Sample :
+                IModule,
+                IContract,
+                ILoader
+            {
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.MultilineBaseListRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE048 — BLANK LINE BEFORE DOCUMENTATION COMMENT
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task MemberDocumentationWithoutPrecedingBlankLineIsFlagged()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly int _value;
+
+                public int Value { get; }
+                /// <summary>Second property.</summary>
+                public int Other { get; }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlankLineBeforeDocCommentRuleId);
+    }
+
+    [Fact]
+    public async Task MemberDocumentationWithPrecedingBlankLineIsAccepted()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly int _value;
+
+                public int Value { get; }
+
+                /// <summary>Second property.</summary>
+                public int Other { get; }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.BlankLineBeforeDocCommentRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE049 — NESTED TYPE SEPARATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task NestedClassIsFlagged()
+    {
+        const string source = """
+            internal sealed class Outer
+            {
+                private sealed class Helper
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.NestedTypeSeparationRuleId);
+    }
+
+    [Fact]
+    public async Task NestedRecordAndEnumAreAccepted()
+    {
+        const string source = """
+            internal sealed class Outer
+            {
+                private sealed record HelperRecord(int Value);
+
+                private enum HelperStatus
+                {
+                    A,
+                    B
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.NestedTypeSeparationRuleId);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

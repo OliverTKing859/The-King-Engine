@@ -81,18 +81,22 @@ namespace TKingEngine.Modules.Input.Device
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for device lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category used for device manager messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the input device subsystem.</i></summary>
         private static readonly string      LogContext  = "DeviceManager";
 
         /// <summary>📚 <i>Input devices currently owned by the manager.</i></summary>
         private IReadOnlyList<IInputDeviceCycle> _devices = [];
+
         /// <summary>🖱️ <i>Optional backend control for resetting mouse delta state.</i></summary>
         private IMouseDeltaReset? _deltaControl;
 
         /// <summary>🚩 <i>Indicates whether the device manager has been initialized.</i></summary>
         private bool _initialized;
+
         /// <summary>🚩 <i>Indicates whether the device manager has been disposed.</i></summary>
         private bool _disposed;
 
@@ -101,6 +105,7 @@ namespace TKingEngine.Modules.Input.Device
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📚 Gets the input devices currently owned by the manager.</summary>
         internal IReadOnlyList<IInputDeviceCycle> Devices => _devices;
+
         /// <summary>🖱️ Gets the optional backend mouse delta reset control.</summary>
         internal IMouseDeltaReset? DeltaControl => _deltaControl;
 

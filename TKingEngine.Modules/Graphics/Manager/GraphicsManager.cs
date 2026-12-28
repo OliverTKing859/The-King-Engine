@@ -3,6 +3,8 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Internal.Core.Threading;
 
+using TKingEngine.Infrastructure.Graphics.Backend;
+
 using TKingEngine.Modules.Graphics.Binding;
 using TKingEngine.Modules.Graphics.Contracts;
 
@@ -11,8 +13,6 @@ using TKingEngine.Neutral.Graphics.Commands.Submission;
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
-
-using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
@@ -34,7 +34,7 @@ namespace TKingEngine.Modules.Graphics.Manager
         private readonly ILogger                _logger;
         private readonly GraphicsBackendBinding _binding;
 
-        private GraphicsBackend?   _backend;
+        private IGraphicsBackend?  _backend;
         private GraphicsDevice?    _graphicsDevice;
         private GraphicsPresenter? _graphicsPresenter;
 

@@ -50,15 +50,6 @@ namespace TKingEngine.Modules.Camera.Facade
         public Mat4x4<float> ViewProjectionMatrix => ActiveCamera.ViewProjectionMatrix;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER METHODS
-        // ════════════════════════════════════════════════════════════════════════════════
-        private Camera ActiveCamera
-            => _manager.ActiveCamera
-                ?? throw new InvalidOperationException(
-                    "The camera manager has no active camera."
-                );
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public CameraFacade(CameraManager manager)
@@ -100,5 +91,14 @@ namespace TKingEngine.Modules.Camera.Facade
                 pitchRadians,
                 rollRadians
             );
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private Camera ActiveCamera
+            => _manager.ActiveCamera
+                ?? throw new InvalidOperationException(
+                    "The camera manager has no active camera."
+                );
     }
 }

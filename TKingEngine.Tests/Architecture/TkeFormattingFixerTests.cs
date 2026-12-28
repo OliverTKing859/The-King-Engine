@@ -859,6 +859,93 @@ public sealed class TkeFormattingFixerTests
     }
 
     [Fact]
+    public async Task FixerSplitsThreeBaseTypesAcrossLines()
+    {
+        // ═══ TKE047/5.1: Eine Base-List mit drei oder mehr Basistypen wird je Typ
+        // ═══ eine Zeile umgebrochen (AssetsModule-Konvention).
+        const string source = """
+            internal sealed class Sample : IModule, IContract, ILoader
+            {
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.MultilineBaseListRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ Der Doppelpunkt beendet die Deklarationszeile; jeder Basistyp steht
+        // ═══ allein auf seiner eigenen Zeile.
+        Assert.Contains("Sample :", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("\n    IModule,\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("\n    IContract,\n", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("\n    ILoader\n", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerInsertsBlankLineBeforeMemberDocumentation()
+    {
+        // ═══ TKE048/5.4: Ein Member, der direkt (ohne Leerzeile) von der XML-Doku
+        // ═══ des nächsten Members gefolgt wird, bekommt die Leerzeile.
+        const string source = """
+            internal sealed class Sample
+            {
+                public int Value { get; }
+                /// <summary>Second property.</summary>
+                public int Other { get; }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        // ═══ Der Fix stellt den stabilen, diagnosefreien Zustand her.
+        Assert.Empty(await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ Struktur und Doku bleiben erhalten.
+        Assert.Contains("public int Value { get; }", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("/// <summary>Second property.</summary>", fixedSource, StringComparison.Ordinal);
+        Assert.Contains("public int Other { get; }", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerMovesPrivateComputedPropertyToEnd()
+    {
+        // ═══ 2.2: Eine private computierte Property (Helper) wird ans Ende der Klasse
+        // ═══ verschoben — das CameraFacade.ActiveCamera-Muster.
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly int _value;
+
+                public int Value => _value;
+
+                private int Helper => _value + 1;
+
+                public Sample(int value)
+                {
+                    _value = value;
+                }
+
+                public void Work()
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        // ═══ Der Helper steht jetzt hinter der Methode (am Ende).
+        int helperIndex = fixedSource.IndexOf("private int Helper", StringComparison.Ordinal);
+        int methodIndex = fixedSource.IndexOf("public void Work()", StringComparison.Ordinal);
+
+        Assert.True(helperIndex >= 0);
+        Assert.True(methodIndex >= 0);
+        Assert.True(methodIndex < helperIndex);
+
+        Assert.Empty(await AnalyzeIdsAsync(fixedSource));
+    }
+
+    [Fact]
     public async Task FixerReordersMembersWithoutDroppingStructure()
     {
         // ═══ Regression: FixMemberOrder muss den GESAMTEN Baum zurückgeben —
@@ -1140,7 +1227,8 @@ public sealed class TkeFormattingFixerTests
 
             CodeArchitectureAnalyzer.GuardClauseSeparationRuleId or
             CodeArchitectureAnalyzer.GroupingSeparationRuleId or
-            CodeArchitectureAnalyzer.ReturnSpacingRuleId =>
+            CodeArchitectureAnalyzer.ReturnSpacingRuleId or
+            CodeArchitectureAnalyzer.BlankLineBeforeDocCommentRuleId =>
                 TkeFormattingFixer.FixBlankLineBefore(root, span),
 
             CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId =>
@@ -1166,6 +1254,9 @@ public sealed class TkeFormattingFixerTests
 
             CodeArchitectureAnalyzer.UsingOrderRuleId =>
                 TkeFormattingFixer.FixUsingOrder(root, span),
+
+            CodeArchitectureAnalyzer.MultilineBaseListRuleId =>
+                TkeFormattingFixer.FixMultilineBaseList(root, span),
 
             _ => null
         };

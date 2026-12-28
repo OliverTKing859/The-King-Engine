@@ -76,8 +76,10 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for registry diagnostics and state changes.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📑 <i>Logging category assigned to input registry messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier used for registry messages.</i></summary>
         private static readonly string      LogContext  = "Registry";
 
@@ -89,13 +91,16 @@ namespace TKingEngine.Modules.Input.Registry
         ///     technical engine identifiers rather than user-facing textual values.
         /// </remarks>
         private readonly Dictionary<string, IInputActionMap> _maps          = new(StringComparer.Ordinal);
+
         /// <summary>📦 <i>Cached collection of registered action maps ordered for runtime evaluation.</i></summary>
         private readonly List<IInputActionMap>               _sortedMaps   = new();
+
         /// <summary>📋 <i>Set of action map identifiers permitted to participate in the current input evaluation.</i></summary>
         private readonly HashSet<string>                     _mapWhitelist = new(StringComparer.Ordinal);
 
         /// <summary>🚩 <i>Indicates whether the cached action map evaluation order requires rebuilding.</i></summary>
         private bool  _dirty = true;
+
         /// <summary>🔢 <i>Monotonic counter used to preserve deterministic action map creation order.</i></summary>
         private ulong _creationCounter;
 

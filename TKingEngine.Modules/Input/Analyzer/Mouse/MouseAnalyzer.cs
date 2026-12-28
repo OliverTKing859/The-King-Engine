@@ -64,6 +64,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to mouse input analysis.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier for the mouse analyzer.</i></summary>
         private static readonly string      LogContext  = nameof(MouseAnalyzer);
 
@@ -72,15 +73,19 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
 
         /// <summary>⌛ <i>Clamped frame delta time used for temporal input calculations.</i></summary>
         private double _deltaTime;
+
         /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
         private double _currentTime;
 
         /// <summary>⌛ <i>Accumulated hold duration for each mouse button in seconds.</i></summary>
         private readonly double[] _holdTimes;
+
         /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each mouse button.</i></summary>
         private readonly double[] _lastPressTime;
+
         /// <summary>🚩 <i>Tracks whether each mouse button has an active previous press for double-press detection.</i></summary>
         private readonly bool[] _everPressed;
+
         /// <summary>🚩 <i>Stores double-press results generated during the current frame.</i></summary>
         private readonly bool[] _doublePressed;
 

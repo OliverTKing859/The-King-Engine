@@ -60,12 +60,6 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
             _subjects.Clear();
         }
     }
-
-    private sealed class SubjectState
-    {
-        public long                     Value;
-        public CancellationTokenSource? Cancellation;
-    }
 }
 
 internal sealed class ShaderReloadLease : IDisposable

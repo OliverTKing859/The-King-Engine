@@ -63,23 +63,29 @@ namespace TKingEngine.Modules.Input.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for input manager diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input subsystem.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the input manager.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>⚙️ <i>Analyzer responsible for interpreting processed input patterns and timing conditions.</i></summary>
         private readonly IInputAnalyzer      _analyzer;
+
         /// <summary>🎮 <i>Manager responsible for initializing, polling, and releasing input devices.</i></summary>
         private readonly IInputDeviceManager _device;
+
         /// <summary>🛠️ <i>Facade providing the input subsystem's higher-level access layer.</i></summary>
         private readonly IInputFacade        _facade;
+
         /// <summary>📜 <i>Registry responsible for processing registered input action maps.</i></summary>
         private readonly IInputRegistry      _registry;
+
         /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
         private readonly IInputState         _state;
 
-        private IEngineThreadingContext?     _threading;
+        private IEngineThreadingContext?        _threading;
         private Func<PlatformInputEvent, bool>? _postPlatformInputEvent;
 
         /// <summary>⌛ <i>Accumulated engine time used for time-dependent input analysis.</i></summary>

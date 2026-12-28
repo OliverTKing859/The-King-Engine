@@ -85,17 +85,5 @@ namespace TKingEngine.Modules.Assets.Facade
                 );
             }
         }
-
-        private sealed class TextureSamplerPreparationFacade : ITextureSamplerPreparation
-        {
-            private readonly ITextureSamplerPreparationState _state;
-
-            public bool IsCompleted => _state.IsCompleted;
-            public bool Succeeded => _state.Succeeded;
-            public string? Error => _state.Error;
-
-            public TextureSamplerPreparationFacade(ITextureSamplerPreparationState state)
-                => _state = state ?? throw new ArgumentNullException(nameof(state));
-        }
     }
 }

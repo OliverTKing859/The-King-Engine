@@ -57,11 +57,6 @@ namespace TKingEngine.Modules.Texture
         public ITexture Texture => Facade;
         public IImageService? ImageService { get; private set; }
 
-        private IAssetLoader AssetLoader
-            => _assetLoader ?? throw new InvalidOperationException(
-                "The texture module has not completed Wire."
-            );
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -202,6 +197,11 @@ namespace TKingEngine.Modules.Texture
 
         public ITextureSamplerPreparationState PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
             => Manager.PrepareSamplers(profiles);
+
+        private IAssetLoader AssetLoader
+            => _assetLoader ?? throw new InvalidOperationException(
+                "The texture module has not completed Wire."
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS

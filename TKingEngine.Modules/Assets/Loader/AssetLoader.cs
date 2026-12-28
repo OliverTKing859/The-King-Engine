@@ -8,8 +8,6 @@ using TKingEngine.Internal.Assets;
 
 using TKingEngine.Modules.Assets.Mount;
 
-using AssetPathParser = TKingEngine.Internal.Assets.AssetPathParser;
-
 namespace TKingEngine.Modules.Assets.Loader
 {
     /// <summary>

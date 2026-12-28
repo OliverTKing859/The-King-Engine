@@ -9,7 +9,7 @@ namespace TKingEngine.Internal.Window.Config
     ///     This backend-neutral record crosses the public Window boundary. The Window
     ///     module maps its title, dimensions, and resizable preference to its platform device.
     /// </remarks>
-    public sealed record WindowConfig
+    public sealed record EngineWindowConfig
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -19,6 +19,7 @@ namespace TKingEngine.Internal.Window.Config
 
         /// <summary>Requested initial width in pixels.</summary>
         public int Width    { get; init; } = 1280;
+
         /// <summary>Requested initial height in pixels.</summary>
         public int Height   { get; init; } = 720;
 

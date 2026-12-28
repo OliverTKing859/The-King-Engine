@@ -17,7 +17,11 @@ namespace TKingEngine.Modules.UserInterface;
 
 
 /// <summary>Composition module that owns and wires the engine UI subsystem.</summary>
-internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract, IOverlayFrameSource
+internal sealed class UIModule :
+    IModule,
+    IBackendServiceRegistrar,
+    IUIContract,
+    IOverlayFrameSource
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -41,11 +45,6 @@ internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract,
     public UIFacade   Facade  { get; private set; } = null!;
     public IUI        UI      => Facade;
     public OverlayFrameSnapshot? CurrentFrame => Manager.CurrentFrame;
-
-    // ════════════════════════════════════════════════════════════════════════════════
-    // CONTRACT SURFACE
-    // ════════════════════════════════════════════════════════════════════════════════
-    IUI IUIContract.UI => UI;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
@@ -138,4 +137,9 @@ internal sealed class UIModule : IModule, IBackendServiceRegistrar, IUIContract,
             "Dispose completed"
         );
     }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONTRACT SURFACE
+    // ════════════════════════════════════════════════════════════════════════════════
+    IUI IUIContract.UI => UI;
 }

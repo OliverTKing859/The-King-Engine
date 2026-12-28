@@ -64,21 +64,28 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Unique identifier name of this input action.</summary>
         string          Name     { get; }
+
         /// <summary>🏷️ Behavioral evaluation type assigned to this input action.</summary>
         InputActionType Type     { get; }
+
         /// <summary>📦 Indicates whether this input action has been consumed during the current evaluation frame.</summary>
         bool            Consumed { get; }
 
         /// <summary>🚩 Indicates whether this input action is currently active.</summary>
         bool IsHeld          { get; }
+
         /// <summary>🚩 Indicates whether this input action became active during the current evaluation.</summary>
         bool JustPressed     { get; }
+
         /// <summary>🚩 Indicates whether this input action became inactive during the current evaluation.</summary>
         bool JustReleased    { get; }
+
         /// <summary>🚩 Indicates whether a valid double-press state was evaluated for this input action.</summary>
         bool IsDoublePressed { get; }
+
         /// <summary>🚩 Indicates whether a valid long-press state was evaluated for this input action.</summary>
         bool IsLongPressed   { get; }
+
         /// <summary>🕹️ Accumulated analog axis value of this input action, clamped to <c>[-1, 1]</c>.</summary>
         double Value { get; }
 
@@ -88,12 +95,15 @@ namespace TKingEngine.Modules.Input.Action
         /// <summary>⌨️ Adds one or more keyboard keys as input bindings for this action.</summary>
         /// <param name="keys">⌨️ <i>Keyboard keys associated with the action.</i></param>
         void AddKey(params     KeyCode[]       keys);
+
         /// <summary>🖱️ Adds one or more mouse buttons as input bindings for this action.</summary>
         /// <param name="buttons">🖱️ <i>Mouse buttons associated with the action.</i></param>
         void AddMouse(params   MouseButton[]   buttons);
+
         /// <summary>🎮 Adds one or more gamepad buttons as input bindings for this action.</summary>
         /// <param name="buttons">🎮 <i>Gamepad buttons associated with the action.</i></param>
         void AddGamepad(params GamepadButton[] buttons);
+
         /// <summary>🕹️ Adds a gamepad axis as an analog input binding for this action.</summary>
         /// <param name="axis">🕹️ <i>Gamepad axis associated with the action.</i></param>
         void AddAxis(          GamepadAxis     axis);

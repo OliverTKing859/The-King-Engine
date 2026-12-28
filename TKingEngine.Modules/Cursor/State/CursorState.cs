@@ -53,17 +53,22 @@ namespace TKingEngine.Modules.Cursor.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for state resolution diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to cursor state resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
+
         /// <summary>🧭 <i>Logging context identifying the cursor state.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>📦 <i>Real-time mouse input state supplier.</i></summary>
         private readonly IInputMouseState     _mouseState;
+
         /// <summary>🪟 <i>Window host interface providing boundary metrics.</i></summary>
         private readonly IWindow              _window;
+
         /// <summary>🛠️ <i>Internal cursor device control abstraction.</i></summary>
         private readonly ICursorDeviceControl _deviceControl;
+
         /// <summary>⚙️ <i>Input sub-system interface for delta manipulation.</i></summary>
         private readonly IMouseDeltaControl         _deltaControl;
         private readonly Func<CursorMode, bool>?    _requestPlatformMode;

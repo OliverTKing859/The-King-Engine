@@ -36,12 +36,14 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
         CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId,
         CodeArchitectureAnalyzer.ExceptionFormattingRuleId,
         CodeArchitectureAnalyzer.ReturnSpacingRuleId,
+        CodeArchitectureAnalyzer.BlankLineBeforeDocCommentRuleId,
         CodeArchitectureAnalyzer.MultilineThresholdRuleId,
         CodeArchitectureAnalyzer.CommaSpacingRuleId,
         CodeArchitectureAnalyzer.SentenceSpacingRuleId,
         CodeArchitectureAnalyzer.IndentationRuleId,
         CodeArchitectureAnalyzer.BlockBraceRuleId,
-        CodeArchitectureAnalyzer.UsingOrderRuleId
+        CodeArchitectureAnalyzer.UsingOrderRuleId,
+        CodeArchitectureAnalyzer.MultilineBaseListRuleId
     ];
 
     /// <summary>Enables batch fixing (fix all in file / fix all in solution).</summary>
@@ -114,6 +116,9 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
             CodeArchitectureAnalyzer.ReturnSpacingRuleId =>
                 TkeFormattingFixer.FixBlankLineBefore(root, span),
 
+            CodeArchitectureAnalyzer.BlankLineBeforeDocCommentRuleId =>
+                TkeFormattingFixer.FixBlankLineBefore(root, span),
+
             CodeArchitectureAnalyzer.MultilineThresholdRuleId =>
                 TkeFormattingFixer.FixMultilineThreshold(root, span),
 
@@ -131,6 +136,9 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
 
             CodeArchitectureAnalyzer.UsingOrderRuleId =>
                 TkeFormattingFixer.FixUsingOrder(root, span),
+
+            CodeArchitectureAnalyzer.MultilineBaseListRuleId =>
+                TkeFormattingFixer.FixMultilineBaseList(root, span),
 
             _ => root
         };

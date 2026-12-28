@@ -41,11 +41,6 @@ namespace TKingEngine.Modules.Camera
         public TKingEngine.API.Module.Camera.ICamera Camera => Facade;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        ICamera ICameraContract.Camera => Camera;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public CameraModule(ILogger logger)
@@ -121,5 +116,10 @@ namespace TKingEngine.Modules.Camera
             Facade   = null!;
             Registry = null!;
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONTRACT SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
+        ICamera ICameraContract.Camera => Camera;
     }
 }

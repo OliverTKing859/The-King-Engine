@@ -39,8 +39,10 @@ namespace TKingEngine.Modules.Input.State.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
         private static readonly string      LogContext  = nameof(MouseState);
 
@@ -49,13 +51,16 @@ namespace TKingEngine.Modules.Input.State.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public Vec2F<double> MousePosition { get; private set; }
+
         /// <inheritdoc />
         public Vec2F<double> MouseDelta { get; private set; }
+
         /// <inheritdoc />
         public Vec2F<double> ScrollDelta { get; private set; }
 
         /// <inheritdoc />
         public ulong CurrentMouseButtons { get; private set; }
+
         /// <inheritdoc />
         public ulong PreviousMouseButtons { get; private set; }
 

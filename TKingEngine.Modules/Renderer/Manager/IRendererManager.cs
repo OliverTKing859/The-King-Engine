@@ -24,7 +24,10 @@ namespace TKingEngine.Modules.Renderer.Manager
     /// <summary>
     ///     Connects the engine render cycle to a neutral graphics frame sink.
     /// </summary>
-    internal interface IRendererManager : IRenderable, IGameFramePreparable, IDisposable
+    internal interface IRendererManager :
+        IRenderable,
+        IGameFramePreparable,
+        IDisposable
     {
         bool RequiresRenderDisposal { get; }
 

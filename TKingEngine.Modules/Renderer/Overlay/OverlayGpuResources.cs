@@ -33,36 +33,6 @@ namespace TKingEngine.Modules.Renderer.Overlay
     internal sealed class OverlayGpuResources : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // INNER TYPE
-        // ════════════════════════════════════════════════════════════════════════════════
-        private sealed class OverlayBufferPair : IDisposable
-        {
-            public  GraphicsBuffer Vertex;
-            public  GraphicsBuffer Index;
-            public  ulong          VertexCapacityBytes;
-            public  ulong          IndexCapacityBytes;
-            private bool           _isDisposed;
-
-            public OverlayBufferPair(GraphicsBuffer vertex, GraphicsBuffer index)
-            {
-                Vertex              = vertex;
-                Index               = index;
-                VertexCapacityBytes = vertex.Descriptor.SizeInBytes;
-                IndexCapacityBytes  = index.Descriptor.SizeInBytes;
-            }
-
-            public void Dispose()
-            {
-                if (_isDisposed)
-                    return;
-
-                _isDisposed = true;
-                Vertex.Dispose();
-                Index.Dispose();
-            }
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
         private const int   MaxPoolSize                = 4;

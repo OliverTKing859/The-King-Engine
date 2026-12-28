@@ -39,6 +39,7 @@ namespace TKingEngine.Modules.Input.Bindings
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🎹 Input chord associated with this binding.</summary>
         InputChord      Chord       { get; }
+
         /// <summary>🏷️ Input action type used for trigger evaluation.</summary>
         InputActionType TriggerType { get; }
 
@@ -63,18 +64,22 @@ namespace TKingEngine.Modules.Input.Bindings
         /// <param name="analyzer">🧠 <i>Input analyzer used to evaluate the binding.</i></param>
         /// <returns><c>true</c> if the binding is held; otherwise, <c>false</c>.</returns>
         bool IsHeld(IInputAnalyzer analyzer);
+
         /// <summary>🚩 Evaluates whether the binding was pressed.</summary>
         /// <param name="analyzer">🧠 <i>Input analyzer used to evaluate the binding.</i></param>
         /// <returns><c>true</c> if the binding was pressed; otherwise, <c>false</c>.</returns>
         bool IsPressed(IInputAnalyzer analyzer);
+
         /// <summary>🔽 Evaluates whether the binding was released.</summary>
         /// <param name="analyzer">🧠 <i>Input analyzer used to evaluate the binding.</i></param>
         /// <returns><c>true</c> if the binding was released; otherwise, <c>false</c>.</returns>
         bool IsReleased(IInputAnalyzer analyzer);
+
         /// <summary>🚩 Evaluates whether the binding was long-pressed.</summary>
         /// <param name="analyzer">🧠 <i>Input analyzer used to evaluate the binding.</i></param>
         /// <returns><c>true</c> if the binding satisfies its long-press condition; otherwise, <c>false</c>.</returns>
         bool IsLongPressed(IInputAnalyzer analyzer);
+
         /// <summary>🚩 Evaluates whether the binding was double-pressed.</summary>
         /// <param name="analyzer">🧠 <i>Input analyzer used to evaluate the binding.</i></param>
         /// <returns><c>true</c> if the binding satisfies its double-press condition; otherwise, <c>false</c>.</returns>

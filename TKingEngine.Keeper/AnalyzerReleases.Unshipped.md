@@ -35,3 +35,5 @@ https://github.com/dotnet/roslyn
 ## TKE044 - 📑 Statement Indentation
 ## TKE045 - 🔲 Block Braces
 ## TKE046 - 🔤 Using Order
+## TKE047 - 📋 Multiline Base List
+## TKE048 - 📄 Blank Line Before Documentation

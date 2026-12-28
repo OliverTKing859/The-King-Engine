@@ -32,6 +32,7 @@ namespace TKingEngine.Modules.Cursor.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Cursor state used for operational cursor processing.</i></summary>
         private readonly ICursorState         _state;
+
         /// <summary>🧠 <i>Cursor device manager responsible for cursor device disposal.</i></summary>
         private readonly ICursorDeviceManager _deviceManager;
 

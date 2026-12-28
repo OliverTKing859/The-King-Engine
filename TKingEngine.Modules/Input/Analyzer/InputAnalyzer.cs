@@ -104,15 +104,19 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier for the input analyzer.</i></summary>
         private static readonly string      LogContext  = "Analyzer";
 
         /// <summary>⌨️ <i>Keyboard-specific input analyzer.</i></summary>
         private readonly KeyboardAnalyzer _keyboard;
+
         /// <summary>🖱️ <i>Mouse-specific input analyzer.</i></summary>
         private readonly MouseAnalyzer    _mouse;
+
         /// <summary>🎮 <i>Gamepad button-specific input analyzer.</i></summary>
         private readonly GamepadAnalyzer  _gamepad;
+
         /// <summary>🎚️ <i>Gamepad axis and analog stick analyzer.</i></summary>
         private readonly AxisAnalyzer     _axis;
 

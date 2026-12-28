@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Internal.Core.Time.Timing
+namespace TKingEngine.Internal.Core.Time.Timing
 {
     /// <summary>
     ///     🤝 <b>Frame identification contract</b> tracking unique sequential frame indices across runtime execution.
@@ -10,7 +10,7 @@
     ///
     ///     <para>
     ///         🧱 <i>Related contracts:</i>
-    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IVariableTime"/>
     ///     </para>
     /// </remarks>
     public interface IFrameTime

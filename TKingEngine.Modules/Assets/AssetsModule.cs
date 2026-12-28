@@ -72,8 +72,10 @@ namespace TKingEngine.Modules.Assets
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for assets subsystem lifecycle diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifying this assets module.</i></summary>
         private static readonly string      LogContext  = nameof(AssetsModule);
 
@@ -91,16 +93,19 @@ namespace TKingEngine.Modules.Assets
         /// <remarks>
         /// </remarks>
         public IAssetLoader       Loader { get; private set; } = null!;
+
         /// <summary>
         /// </summary>
         /// <remarks>
         /// </remarks>
         public IAssetManager      Manager { get; private set; } = null!;
+
         /// <summary>
         /// </summary>
         /// <remarks>
         /// </remarks>
         public IAssetTypeRegistry Registry { get; private set; } = null!;
+
         /// <summary>
         /// </summary>
         /// <remarks>
@@ -112,13 +117,6 @@ namespace TKingEngine.Modules.Assets
         /// <remarks>
         /// </remarks>
         public IAssets Assets => Facade;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRACT SURFACE
-        // ════════════════════════════════════════════════════════════════════════════════
-        IAssets IAssetsContract.Assets => Assets;
-
-        IAssetLoader IAssetsContract.Loader => Loader;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -160,7 +158,7 @@ namespace TKingEngine.Modules.Assets
 
             // ═══ Discover the engine asset root from the application binary's directory hierarchy.
             // ═══ Engine assets are packaged in an 'engine-assets/' directory alongside the binary.
-            string? engineRoot = DiscoverEngineAssetRoot();
+            string? engineRoot = EngineAssetRootResolver.Discover();
             if (engineRoot is not null)
             {
                 assetLoader.RegisterMount(AssetLoader.EngineMountId, engineRoot);
@@ -330,29 +328,15 @@ namespace TKingEngine.Modules.Assets
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // ENGINE ASSET ROOT DISCOVERY
+        // CONTRACT SURFACE
         // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     Walks up from <see cref="AppContext.BaseDirectory"/> looking for the
-        ///     engine-owned <c>engine-assets/</c> directory that is packaged alongside
-        ///     the application binary by <c>TKingEngine.Root.csproj</c>.
-        /// </summary>
-        private static string? DiscoverEngineAssetRoot()
-        {
-            DirectoryInfo? current = new(AppContext.BaseDirectory);
+        IAssets IAssetsContract.Assets => Assets;
 
-            while (current is not null)
-            {
-                string candidate = Path.Combine(current.FullName, "engine-assets");
-                if (Directory.Exists(candidate))
-                    return candidate;
+        IAssetLoader IAssetsContract.Loader => Loader;
 
-                current = current.Parent;
-            }
-
-            return null;
-        }
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET LOADER SURFACE
+        // ════════════════════════════════════════════════════════════════════════════════
         string? IAssetLoader.ResolveAssetPath(string path) => Loader.ResolveAssetPath(path);
         byte[] IAssetLoader.LoadBinaryAsset(string path) => Loader.LoadBinaryAsset(path);
         string IAssetLoader.LoadTextAsset(string path) => Loader.LoadTextAsset(path);

@@ -20,7 +20,10 @@ namespace TKingEngine.Modules.Mesh
     /// <summary>
     ///     Integrates the mesh subsystem into the root composition and connects the mesh facade, manager, and graphics device.
     /// </summary>
-    internal sealed class MeshModule : IModule, IMeshContract, IMeshRenderDataProvider
+    internal sealed class MeshModule :
+        IModule,
+        IMeshContract,
+        IMeshRenderDataProvider
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

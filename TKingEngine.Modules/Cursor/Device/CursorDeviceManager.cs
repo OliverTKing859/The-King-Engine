@@ -55,13 +55,16 @@ namespace TKingEngine.Modules.Cursor.Device
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for device manager resolution diagnostics.</i></summary>
         private readonly ILogger _logger;
+
         /// <summary>📑 <i>Logging category assigned to cursor device manager resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
+
         /// <summary>🧭 <i>Logging context identifying the cursor device manager.</i></summary>
         private static readonly string      LogContext  = "Device";
 
         /// <summary>🛠️ <i>Currently attached cursor device.</i></summary>
         private ICursorDevice? _device;
+
         /// <summary>🚩 <i>Indicates whether the manager has been disposed.</i></summary>
         private bool _disposed;
 

@@ -125,7 +125,7 @@ internal sealed class ShaderProgramComposer
                         diagnostic.Stage,
                         diagnostic.Artifact
                         )
-                    )
+                )
                 );
             }
         }

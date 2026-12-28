@@ -104,7 +104,8 @@ public static class TkeFormattingFixer
     private static int CategorizeMember(MemberDeclarationSyntax member) => member switch
     {
         FieldDeclarationSyntax => 0,
-        PropertyDeclarationSyntax or IndexerDeclarationSyntax => 1,
+        PropertyDeclarationSyntax property => IsPrivateComputedProperty(property) ? 5 : 1,
+        IndexerDeclarationSyntax => 1,
         EventFieldDeclarationSyntax or EventDeclarationSyntax => 2,
         ConstructorDeclarationSyntax => 3,
         MethodDeclarationSyntax method => IsPrivateMethod(method) ? 5 : 4,
@@ -115,6 +116,27 @@ public static class TkeFormattingFixer
     private static bool IsPrivateMethod(MethodDeclarationSyntax method)
     {
         foreach (SyntaxToken modifier in method.Modifiers)
+        {
+            if (modifier.IsKind(SyntaxKind.PublicKeyword)
+                || modifier.IsKind(SyntaxKind.ProtectedKeyword)
+                || modifier.IsKind(SyntaxKind.InternalKeyword)
+                || modifier.Text == "protected internal")
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsPrivateComputedProperty(PropertyDeclarationSyntax property)
+    {
+        // ═══ An expression-bodied property is always a get-only computed accessor;
+        // ═══ a setter cannot be attached to the "=>" form.
+        if (property.ExpressionBody is null)
+            return false;
+
+        foreach (SyntaxToken modifier in property.Modifiers)
         {
             if (modifier.IsKind(SyntaxKind.PublicKeyword)
                 || modifier.IsKind(SyntaxKind.ProtectedKeyword)
@@ -1232,6 +1254,70 @@ public static class TkeFormattingFixer
 
         // ═══ The brace stands at the owning construct's column.
         replacements.Add((brace, brace.WithLeadingTrivia(Whitespace(ownerColumn.Value))));
+
+        return ReplaceTokens(root, replacements);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TKE047 — MULTILINE BASE LIST
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    ///     Splits a single-line base list that carries three or more base types across
+    ///     multiple lines, one base type per line at the declaration indent plus four.
+    /// </summary>
+    public static SyntaxNode FixMultilineBaseList(SyntaxNode root, TextSpan span)
+    {
+        SyntaxNode node = root.FindNode(span);
+
+        TypeDeclarationSyntax? declaration = node as TypeDeclarationSyntax
+            ?? node.FirstAncestorOrSelf<TypeDeclarationSyntax>();
+
+        if (declaration?.BaseList is not BaseListSyntax baseList)
+            return root;
+
+        if (baseList.Types.Count < 3)
+            return root;
+
+        string text = root.SyntaxTree.ToString();
+        SyntaxToken lastTypeToken = baseList.Types[^1].GetLastToken();
+        SyntaxToken firstTypeToken = baseList.Types[0].GetFirstToken();
+
+        // ═══ A base list that already spans multiple lines stays untouched.
+        int firstTypeLine = root.SyntaxTree.GetLineSpan(firstTypeToken.Span).StartLinePosition.Line;
+        int lastTypeLine = root.SyntaxTree.GetLineSpan(lastTypeToken.Span).StartLinePosition.Line;
+
+        if (firstTypeLine != lastTypeLine)
+            return root;
+
+        string newline = GetNewline(text);
+        int baseIndent = GetColumn(text, declaration.GetFirstToken().SpanStart) + 4;
+
+        // ═══ The base list's colon is the first colon token of the declaration.
+        SyntaxToken colonToken = declaration.DescendantTokens().First(t => t.IsKind(SyntaxKind.ColonToken));
+
+        List<(SyntaxToken, SyntaxToken)> replacements = [];
+
+        // ═══ The colon ends the declaration line; the first base type starts below it.
+        replacements.Add((colonToken, colonToken.WithTrailingTrivia(SyntaxFactory.EndOfLine(newline))));
+
+        SeparatedSyntaxList<BaseTypeSyntax> types = baseList.Types;
+
+        for (int i = 0; i < types.Count; i++)
+        {
+            SyntaxToken first = types[i].GetFirstToken();
+
+            // ═══ Each base type stands on its own line at the base indent.
+            replacements.Add((first, first.WithLeadingTrivia(Whitespace(baseIndent))));
+
+            if (i < types.Count - 1)
+            {
+                SyntaxToken separator = types.GetSeparator(i);
+
+                // ═══ The separating comma ends the line; the next type starts below it.
+                replacements.Add((separator, separator.WithTrailingTrivia(SyntaxFactory.EndOfLine(newline))));
+            }
+        }
 
         return ReplaceTokens(root, replacements);
     }

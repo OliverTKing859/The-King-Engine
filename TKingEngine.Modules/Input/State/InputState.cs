@@ -67,15 +67,19 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to the input state container.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the input state container.</i></summary>
         private static readonly string      LogContext  = "State";
 
         /// <summary>⌨️ <i>Keyboard input state.</i></summary>
         private readonly IKeyboardState _keyboard;
+
         /// <summary>🖱️ <i>Mouse input state.</i></summary>
         private readonly IMouseState    _mouse;
+
         /// <summary>🎮 <i>Gamepad button input state.</i></summary>
         private readonly IGamepadState  _gamepad;
+
         /// <summary>🕹️ <i>Gamepad analog axis input state.</i></summary>
         private readonly IAxisState     _axis;
 
@@ -84,10 +88,13 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IKeyboardState Keyboard => _keyboard;
+
         /// <inheritdoc />
         public IMouseState    Mouse    => _mouse;
+
         /// <inheritdoc />
         public IGamepadState  Gamepad  => _gamepad;
+
         /// <inheritdoc />
         public IAxisState     Axis     => _axis;
 

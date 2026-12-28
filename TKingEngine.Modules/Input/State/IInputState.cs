@@ -42,10 +42,13 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌨️ Keyboard input state.</summary>
         IKeyboardState Keyboard { get; }
+
         /// <summary>🖱️ Mouse input state.</summary>
         IMouseState    Mouse    { get; }
+
         /// <summary>🎮 Gamepad button input state.</summary>
         IGamepadState  Gamepad  { get; }
+
         /// <summary>🕹️ Gamepad analog axis input state.</summary>
         IAxisState     Axis     { get; }
 
@@ -54,6 +57,7 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Commits the current state of all contained input devices for the current frame.</summary>
         void CommitFrame();
+
         /// <summary>🔄 Finalizes processing for all contained input device states.</summary>
         void EndFrame();
     }

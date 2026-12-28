@@ -38,8 +38,10 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
         private static readonly string      LogContext  = nameof(KeyboardState);
 
@@ -48,11 +50,13 @@ namespace TKingEngine.Modules.Input.State.Keyboard
 
         /// <summary>📦 Currently pressed keyboard keys bitmask (indices 0 to 63).</summary>
         internal ulong CurrentKeysLow;
+
         /// <summary>📦 Currently pressed keyboard keys bitmask (indices 64 to 127).</summary>
         internal ulong CurrentKeysHigh;
 
         /// <summary>📦 Previously pressed keyboard keys bitmask from former frame (indices 0 to 63).</summary>
         internal ulong PreviousKeysLow;
+
         /// <summary>📦 Previously pressed keyboard keys bitmask from former frame (indices 64 to 127).</summary>
         internal ulong PreviousKeysHigh;
 

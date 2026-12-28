@@ -1,9 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Core.Module;
-
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
+
+using TKingEngine.Core.Module;
 
 namespace TKingEngine.Modules.Input;
 

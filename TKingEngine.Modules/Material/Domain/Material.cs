@@ -1,7 +1,6 @@
+using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
-
-using MaterialParameter = TKingEngine.API.Module.Material.MaterialParameter;
 
 namespace TKingEngine.Modules.Material.Domain
 {

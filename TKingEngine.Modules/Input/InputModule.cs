@@ -122,15 +122,20 @@ namespace TKingEngine.Modules.Input
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class InputModule : IModule, IBackendServiceRegistrar, IInputPlatformContract
+    internal sealed class InputModule :
+        IModule,
+        IBackendServiceRegistrar,
+        IInputPlatformContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for input subsystem lifecycle diagnostics.</i></summary>
         private readonly ILogger _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifying this input module.</i></summary>
         private static readonly string LogContext  = nameof(InputModule);
 
@@ -152,6 +157,7 @@ namespace TKingEngine.Modules.Input
         ///     Disposed during <see cref="Dispose"/>.</i>
         /// </summary>
         private IInputBackend?        _inputBackend;
+
         /// <summary>
         ///     🏭 <i>Input backend service factory resolved during the <see cref="Wire"/>
         ///     phase and consumed during <see cref="Activate"/>.</i>
@@ -181,6 +187,7 @@ namespace TKingEngine.Modules.Input
         ///     Processes input state information supplied by <see cref="State"/>.
         /// </remarks>
         public IInputAnalyzer       Analyzer      { get; private set; } = null!;
+
         /// <summary>
         ///     🔀 <i>Input context manager responsible for active input contexts,
         ///     state isolation, and dynamic context switching.</i>
@@ -189,11 +196,13 @@ namespace TKingEngine.Modules.Input
         ///     Operates on the registered input mappings provided by <see cref="Registry"/>.
         /// </remarks>
         public IInputMapSetManager  MapManager    { get; private set; } = null!;
+
         /// <summary>
         ///     🎮 <i>Internal device manager responsible for input device lifecycle
         ///     and backend device integration.</i>
         /// </summary>
         public IInputDeviceManager  DeviceManager { get; private set; } = null!;
+
         /// <summary>
         ///     🧠 <i>Main input lifecycle manager driving per-frame device polling
         ///     and input update processing.</i>
@@ -202,16 +211,19 @@ namespace TKingEngine.Modules.Input
         ///     The manager is registered with the runtime system during <see cref="Runtime"/>.
         /// </remarks>
         public IInputManager        Manager       { get; private set; } = null!;
+
         /// <summary>
         ///     💾 <i>Raw input state container tracking current-frame input data
         ///     across the attached input devices.</i>
         /// </summary>
         public IInputState          State         { get; private set; } = null!;
+
         /// <summary>
         ///     📚 <i>Input registry maintaining abstract input bindings and
         ///     user-defined action mappings.</i>
         /// </summary>
         public IInputRegistry       Registry      { get; private set; } = null!;
+
         /// <summary>
         ///     🎮 <i>Internal input facade providing unified access to the
         ///     configured input state and mappings.</i>
@@ -231,11 +243,6 @@ namespace TKingEngine.Modules.Input
         ///     by the rest of the engine.
         /// </remarks>
         public IInput Input => Facade;
-
-        private InputConfigurationService Configuration
-            => _configuration ?? throw new InvalidOperationException(
-                "Input configuration has not been configured."
-            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -597,27 +604,9 @@ namespace TKingEngine.Modules.Input
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
-        private sealed class WindowModeDeltaControl : IPreTickable
-        {
-            private readonly IWindow            _window;
-            private readonly IMouseDeltaControl _deltaControl;
-            private          WindowMode         _lastMode;
-
-            public WindowModeDeltaControl(IWindow window, IInput input)
-            {
-                _window       = window ?? throw new ArgumentNullException(nameof(window));
-                _deltaControl = input;
-                _lastMode     = _window.Mode;
-            }
-
-            public void PreTick(double preDeltaTime)
-            {
-                if (_window.Mode == _lastMode)
-                    return;
-
-                _lastMode = _window.Mode;
-                _deltaControl.MouseDeltaControl();
-            }
-        }
+        private InputConfigurationService Configuration
+            => _configuration ?? throw new InvalidOperationException(
+                "Input configuration has not been configured."
+            );
     }
 }
