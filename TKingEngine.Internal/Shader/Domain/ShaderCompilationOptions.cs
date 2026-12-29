@@ -22,20 +22,6 @@ public enum ShaderCompilationOptimizationLevel
 /// </remarks>
 public sealed class ShaderCompilationOptions
 {
-    public ShaderCompilationOptions(
-        ShaderCompilationOptimizationLevel optimization = ShaderCompilationOptimizationLevel.None,
-        bool generateDebugInfo = false,
-        bool warningsAsErrors = false,
-        IReadOnlyDictionary<string, string>? defines = null)
-    {
-        Optimization = optimization;
-        GenerateDebugInfo = generateDebugInfo;
-        WarningsAsErrors = warningsAsErrors;
-        Defines = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
-            new Dictionary<string, string>(
-                defines ?? new Dictionary<string, string>(),
-                StringComparer.Ordinal));
-    }
 
     public ShaderCompilationOptimizationLevel Optimization { get; }
 
@@ -44,4 +30,21 @@ public sealed class ShaderCompilationOptions
     public bool WarningsAsErrors { get; }
 
     public IReadOnlyDictionary<string, string> Defines { get; }
+    public ShaderCompilationOptions(
+        ShaderCompilationOptimizationLevel   optimization = ShaderCompilationOptimizationLevel.None,
+        bool                                 generateDebugInfo = false,
+        bool                                 warningsAsErrors = false,
+        IReadOnlyDictionary<string, string>? defines = null
+    )
+    {
+        Optimization      = optimization;
+        GenerateDebugInfo = generateDebugInfo;
+        WarningsAsErrors  = warningsAsErrors;
+        Defines           = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
+            new Dictionary<string, string>(
+                defines ?? new Dictionary<string, string>(),
+                StringComparer.Ordinal
+            )
+        );
+    }
 }

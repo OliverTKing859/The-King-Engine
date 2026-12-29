@@ -57,13 +57,16 @@ namespace TKingEngine.Internal.Input.Backend.Device
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🟢 Prepares public backend handles and allocates required device resources.</summary>
         void Initialize();
+
         /// <summary>
         ///     🔌 Attaches hardware event callbacks to the specified target input sink.
         /// </summary>
         /// <param name="sink">🧩 <i>Target input sink receiving forwarded raw input events.</i></param>
         void RegisterEvents(IInputSink sink);
+
         /// <summary>🧹 Detaches all registered event callbacks from the currently attached input sink.</summary>
         void UnregisterEvents();
+
         /// <summary>
         ///     🔄 Queries current hardware state snapshots and pushes polled updates into the given sink.
         /// </summary>

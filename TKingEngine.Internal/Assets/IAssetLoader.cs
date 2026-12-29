@@ -15,6 +15,7 @@ namespace TKingEngine.Internal.Assets
             {
                 string normalized = NormalizeRelativePath(path);
                 ValidateRelativePath(normalized, path);
+
                 return (null, normalized);
             }
 
@@ -23,6 +24,7 @@ namespace TKingEngine.Internal.Assets
             ValidateMountId(mountId, path);
             string normalizedRelative = NormalizeRelativePath(relativePart);
             ValidateRelativePath(normalizedRelative, path);
+
             return (mountId, normalizedRelative);
         }
 
@@ -37,25 +39,37 @@ namespace TKingEngine.Internal.Assets
         private static void ValidateMountId(string mountId, string fullPath)
         {
             if (string.IsNullOrWhiteSpace(mountId))
-                throw new ArgumentException($"The asset path '{fullPath}' contains an empty mount identifier.", "path");
+                throw new ArgumentException(
+                    $"The asset path '{fullPath}' contains an empty mount identifier.",
+                    "path"
+                );
+
             foreach (char c in mountId)
                 if (!char.IsLetterOrDigit(c) && c != '-' && c != '_')
                     throw new ArgumentException(
                         $"The asset path '{fullPath}' contains an invalid mount identifier '{mountId}'. " +
-                        "Mount identifiers must use only letters, digits, hyphens, or underscores.", "path");
+                        "Mount identifiers must use only letters, digits, hyphens, or underscores.", "path"
+                    );
         }
 
         private static void ValidateRelativePath(string normalizedPath, string originalPath)
         {
             if (string.IsNullOrWhiteSpace(normalizedPath))
-                throw new ArgumentException($"The asset path '{originalPath}' has an empty relative component.", "path");
+                throw new ArgumentException(
+                    $"The asset path '{originalPath}' has an empty relative component.",
+                    "path"
+                );
+
             if (normalizedPath.Contains(':'))
                 throw new ArgumentException(
-                    $"The asset path '{originalPath}' contains an illegal colon character in the relative path component.", "path");
+                    $"The asset path '{originalPath}' contains an illegal colon character in the relative path component.", "path"
+                );
+
             foreach (string segment in normalizedPath.Split('/'))
                 if (segment == "..")
                     throw new ArgumentException(
-                        $"The asset path '{originalPath}' contains illegal directory traversal '..'.", "path");
+                        $"The asset path '{originalPath}' contains illegal directory traversal '..'.", "path"
+                    );
         }
     }
 

@@ -11,9 +11,12 @@ public readonly record struct ShaderDefine
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         if (name.Any(char.IsControl))
-            throw new ArgumentException("A define name must not contain control characters.", nameof(name));
+            throw new ArgumentException(
+                "A define name must not contain control characters.",
+                nameof(name)
+            );
 
-        Name = name;
+        Name  = name;
         Value = value;
     }
 
@@ -35,6 +38,9 @@ public sealed class ShaderVariantDefineSet
 {
     public static ShaderVariantDefineSet Empty { get; } = new(Array.Empty<ShaderDefine>());
 
+    public IReadOnlyList<ShaderDefine> Defines { get; }
+    public string Fingerprint { get; }
+
     public ShaderVariantDefineSet(IEnumerable<ShaderDefine> defines)
     {
         ArgumentNullException.ThrowIfNull(defines);
@@ -43,17 +49,22 @@ public sealed class ShaderVariantDefineSet
             .GroupBy(static define => define.Name, StringComparer.Ordinal)
             .FirstOrDefault(group => group.Count() > 1);
         if (duplicate is not null)
-            throw new ArgumentException($"The define '{duplicate.Key}' occurs more than once.", nameof(defines));
-        if (values.Any(static define => !define.IsValid))
-            throw new ArgumentException("The variant contains an invalid define.", nameof(defines));
+            throw new ArgumentException(
+                $"The define '{duplicate.Key}' occurs more than once.",
+                nameof(defines)
+            );
 
-        Defines = new ReadOnlyCollection<ShaderDefine>(
-            values.OrderBy(static define => define.Name, StringComparer.Ordinal).ToArray());
+        if (values.Any(static define => !define.IsValid))
+            throw new ArgumentException(
+                "The variant contains an invalid define.",
+                nameof(defines)
+            );
+
+        Defines     = new ReadOnlyCollection<ShaderDefine>(
+            values.OrderBy(static define => define.Name, StringComparer.Ordinal).ToArray()
+        );
         Fingerprint = CalculateFingerprint(Defines);
     }
-
-    public IReadOnlyList<ShaderDefine> Defines { get; }
-    public string Fingerprint { get; }
 
     public ShaderCompilationOptions MergeInto(ShaderCompilationOptions options)
     {
@@ -62,29 +73,52 @@ public sealed class ShaderVariantDefineSet
         foreach ((string name, string value) in options.Defines)
         {
             var existing = Defines.FirstOrDefault(define =>
-                string.Equals(define.Name, name, StringComparison.Ordinal));
+                string.Equals(
+                    define.Name,
+                    name,
+                    StringComparison.Ordinal
+                )
+            );
             if (existing.IsValid)
             {
-                if (!existing.HasValue || !string.Equals(existing.Value, value, StringComparison.Ordinal))
-                    throw new ArgumentException($"Define '{name}' conflicts with the variant configuration.", nameof(options));
+                if (!existing.HasValue || !string.Equals(
+                    existing.Value,
+                    value,
+                    StringComparison.Ordinal
+                    ))
+                    throw new ArgumentException(
+                        $"Define '{name}' conflicts with the variant configuration.",
+                        nameof(options)
+                    );
+
                 continue;
             }
 
             merged.Add(new ShaderDefine(name, value));
         }
 
-        var dictionary = merged.ToDictionary(static define => define.Name, static define => define.Value ?? string.Empty, StringComparer.Ordinal);
+        var dictionary = merged.ToDictionary(
+            static define => define.Name,
+            static define => define.Value ?? string.Empty,
+            StringComparer.Ordinal
+        );
+
         return new ShaderCompilationOptions(
             options.Optimization,
             options.GenerateDebugInfo,
             options.WarningsAsErrors,
-            dictionary);
+            dictionary
+        );
     }
 
     private static string CalculateFingerprint(IReadOnlyList<ShaderDefine> defines)
     {
         using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(
+            stream,
+            Encoding.UTF8,
+            leaveOpen: true
+        ))
         {
             writer.Write(defines.Count);
             foreach (ShaderDefine define in defines)

@@ -1,7 +1,7 @@
+using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Context.InputContext;
-
-using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Internal.Window.Device
 {

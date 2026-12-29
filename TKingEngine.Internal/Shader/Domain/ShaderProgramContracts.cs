@@ -1,11 +1,13 @@
 using System.Collections.ObjectModel;
+
 using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Internal.Shader.Domain;
 
 public readonly record struct ShaderProgramArtifactReference(
-    ShaderStage Stage,
-    ShaderArtifactId Artifact)
+    ShaderStage      Stage,
+    ShaderArtifactId Artifact
+)
 {
     public bool IsValid => Enum.IsDefined(Stage) && Artifact.IsValid;
 }
@@ -28,49 +30,59 @@ public interface IShaderProgramDefinition
 /// <summary>Graphics-kind engine-internal program definition over artifact references.</summary>
 public sealed class GraphicsShaderProgramArtifactDefinition : IShaderProgramDefinition
 {
-    public GraphicsShaderProgramArtifactDefinition(
-        ShaderProgramDomainId id,
-        IEnumerable<ShaderProgramArtifactReference> artifacts,
-        string? label = null)
-    {
-        if (!id.IsValid)
-            throw new ArgumentException("The program identity is invalid.", nameof(id));
-        ArgumentNullException.ThrowIfNull(artifacts);
-
-        Id = id;
-        Kind = ShaderProgramExecutionKind.Graphics;
-        Label = string.IsNullOrWhiteSpace(label) ? null : label;
-        Artifacts = new ReadOnlyCollection<ShaderProgramArtifactReference>(artifacts.ToArray());
-    }
 
     public ShaderProgramDomainId Id { get; }
     public ShaderProgramExecutionKind Kind { get; }
     public string? Label { get; }
     public IReadOnlyList<ShaderProgramArtifactReference> Artifacts { get; }
+    public GraphicsShaderProgramArtifactDefinition(
+        ShaderProgramDomainId                       id,
+        IEnumerable<ShaderProgramArtifactReference> artifacts,
+        string?                                     label = null
+    )
+    {
+        if (!id.IsValid)
+            throw new ArgumentException(
+                "The program identity is invalid.",
+                nameof(id)
+            );
+
+        ArgumentNullException.ThrowIfNull(artifacts);
+
+        Id        = id;
+        Kind      = ShaderProgramExecutionKind.Graphics;
+        Label     = string.IsNullOrWhiteSpace(label) ? null : label;
+        Artifacts = new ReadOnlyCollection<ShaderProgramArtifactReference>(artifacts.ToArray());
+    }
 }
 
 /// <summary>Compute-kind engine-internal program definition over artifact references.</summary>
 public sealed class ComputeShaderProgramArtifactDefinition : IShaderProgramDefinition
 {
-    public ComputeShaderProgramArtifactDefinition(
-        ShaderProgramDomainId id,
-        IEnumerable<ShaderProgramArtifactReference> artifacts,
-        string? label = null)
-    {
-        if (!id.IsValid)
-            throw new ArgumentException("The program identity is invalid.", nameof(id));
-        ArgumentNullException.ThrowIfNull(artifacts);
-
-        Id = id;
-        Kind = ShaderProgramExecutionKind.Compute;
-        Label = string.IsNullOrWhiteSpace(label) ? null : label;
-        Artifacts = new ReadOnlyCollection<ShaderProgramArtifactReference>(artifacts.ToArray());
-    }
 
     public ShaderProgramDomainId Id { get; }
     public ShaderProgramExecutionKind Kind { get; }
     public string? Label { get; }
     public IReadOnlyList<ShaderProgramArtifactReference> Artifacts { get; }
+    public ComputeShaderProgramArtifactDefinition(
+        ShaderProgramDomainId                       id,
+        IEnumerable<ShaderProgramArtifactReference> artifacts,
+        string?                                     label = null
+    )
+    {
+        if (!id.IsValid)
+            throw new ArgumentException(
+                "The program identity is invalid.",
+                nameof(id)
+            );
+
+        ArgumentNullException.ThrowIfNull(artifacts);
+
+        Id        = id;
+        Kind      = ShaderProgramExecutionKind.Compute;
+        Label     = string.IsNullOrWhiteSpace(label) ? null : label;
+        Artifacts = new ReadOnlyCollection<ShaderProgramArtifactReference>(artifacts.ToArray());
+    }
 }
 
 public enum ShaderProgramDiagnosticSeverity
@@ -81,31 +93,34 @@ public enum ShaderProgramDiagnosticSeverity
 
 public sealed record ShaderProgramDiagnostic(
     ShaderProgramDiagnosticSeverity Severity,
-    string Code,
-    string Message,
-    ShaderStage? Stage = null,
-    ShaderArtifactId? Artifact = null);
+    string                          Code,
+    string                          Message,
+    ShaderStage?                    Stage = null,
+    ShaderArtifactId?               Artifact = null
+);
 
 public sealed class ShaderProgramCompositionResult
 {
-    private ShaderProgramCompositionResult(
-        bool succeeded,
-        IComposedShaderProgram? program,
-        IEnumerable<ShaderProgramDiagnostic> diagnostics)
-    {
-        Succeeded = succeeded;
-        Program = program;
-        Diagnostics = diagnostics.ToArray();
-    }
 
     public bool Succeeded { get; }
     public IComposedShaderProgram? Program { get; }
     public IReadOnlyList<ShaderProgramDiagnostic> Diagnostics { get; }
+    private ShaderProgramCompositionResult(
+        bool                                 succeeded,
+        IComposedShaderProgram?              program,
+        IEnumerable<ShaderProgramDiagnostic> diagnostics
+    )
+    {
+        Succeeded   = succeeded;
+        Program     = program;
+        Diagnostics = diagnostics.ToArray();
+    }
 
     public static ShaderProgramCompositionResult Success(IComposedShaderProgram program)
         => new(true, program, Array.Empty<ShaderProgramDiagnostic>());
 
     public static ShaderProgramCompositionResult Failure(
-        IEnumerable<ShaderProgramDiagnostic> diagnostics)
+        IEnumerable<ShaderProgramDiagnostic> diagnostics
+    )
         => new(false, null, diagnostics);
 }

@@ -11,11 +11,12 @@ public interface IOverlayFrameSource
 }
 
 public sealed record OverlayOptions(
-    bool Enabled,
-    bool ShowLeftWing,
-    bool ShowRightWing,
-    float Scale,
-    IReadOnlyList<(string Label, string Value)>? GamePanelRows);
+    bool                                         Enabled,
+    bool                                         ShowLeftWing,
+    bool                                         ShowRightWing,
+    float                                        Scale,
+    IReadOnlyList<(string Label, string Value)>? GamePanelRows
+);
 
 public interface IOverlayBackend : IDisposable
 {

@@ -8,7 +8,10 @@ public readonly record struct ShaderSourceAssetId
     public ShaderSourceAssetId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("An asset identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "An asset identity must not be empty.",
+                nameof(value)
+            );
 
         Value = value;
     }
@@ -23,7 +26,10 @@ public readonly record struct ShaderSourceUnitId
     public ShaderSourceUnitId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("A source-unit identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "A source-unit identity must not be empty.",
+                nameof(value)
+            );
 
         Value = value;
     }
@@ -38,7 +44,10 @@ public readonly record struct ShaderCompilationRequestId
     public ShaderCompilationRequestId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("A compilation-request identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "A compilation-request identity must not be empty.",
+                nameof(value)
+            );
 
         Value = value;
     }
@@ -53,7 +62,10 @@ public readonly record struct ShaderArtifactId
     public ShaderArtifactId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("An artifact identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "An artifact identity must not be empty.",
+                nameof(value)
+            );
 
         Value = value;
     }
@@ -75,7 +87,10 @@ public readonly record struct ShaderProgramDomainId
     public ShaderProgramDomainId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("A program identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "A program identity must not be empty.",
+                nameof(value)
+            );
 
         Value = value;
     }
@@ -90,7 +105,10 @@ public readonly record struct ShaderVariantId
     public ShaderVariantId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("A variant identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "A variant identity must not be empty.",
+                nameof(value)
+            );
 
         Value = value;
     }
@@ -112,7 +130,11 @@ public readonly record struct ShaderProgramVariantDomainId
     public ShaderProgramVariantDomainId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("A program-variant identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "A program-variant identity must not be empty.",
+                nameof(value)
+            );
+
         Value = value;
     }
 
@@ -126,7 +148,10 @@ public readonly record struct ShaderPipelineId
     public ShaderPipelineId(string value)
     {
         if (string.IsNullOrWhiteSpace(value))
-            throw new ArgumentException("A pipeline identity must not be empty.", nameof(value));
+            throw new ArgumentException(
+                "A pipeline identity must not be empty.",
+                nameof(value)
+            );
 
         Value = value;
     }

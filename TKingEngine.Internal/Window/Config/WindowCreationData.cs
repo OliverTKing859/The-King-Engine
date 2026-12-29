@@ -4,7 +4,8 @@ namespace TKingEngine.Internal.Window.Config
 {
     /// <summary>Minimal native creation data crossing into Window Infrastructure.</summary>
     public sealed record WindowCreationData(
-        string Title,
+        string     Title,
         Vec2I<int> Size,
-        bool Resizable);
+        bool       Resizable
+    );
 }

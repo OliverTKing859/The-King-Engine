@@ -24,7 +24,7 @@ public readonly record struct ShaderSourceReference
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
         Value = value;
-        Kind = kind;
+        Kind  = kind;
     }
 
     public string Value { get; }
@@ -33,24 +33,14 @@ public readonly record struct ShaderSourceReference
 }
 
 public sealed record ShaderSourceResolutionContext(
-    ShaderSourceAssetId ParentAsset,
-    string ParentLogicalPath,
-    string? ParentProvenance,
-    ShaderSourceReferenceKind ReferenceKind);
+    ShaderSourceAssetId       ParentAsset,
+    string                    ParentLogicalPath,
+    string?                   ParentProvenance,
+    ShaderSourceReferenceKind ReferenceKind
+);
 
 public sealed class ShaderSourceResolution
 {
-    private ShaderSourceResolution(
-        bool succeeded,
-        IShaderSourceAsset? asset,
-        IShaderSourceUnit? unit,
-        IReadOnlyList<ShaderSourceDiagnostic> diagnostics)
-    {
-        Succeeded = succeeded;
-        Asset = asset;
-        Unit = unit;
-        Diagnostics = diagnostics;
-    }
 
     public bool Succeeded { get; }
 
@@ -59,35 +49,52 @@ public sealed class ShaderSourceResolution
     public IShaderSourceUnit? Unit { get; }
 
     public IReadOnlyList<ShaderSourceDiagnostic> Diagnostics { get; }
+    private ShaderSourceResolution(
+        bool                                  succeeded,
+        IShaderSourceAsset?                   asset,
+        IShaderSourceUnit?                    unit,
+        IReadOnlyList<ShaderSourceDiagnostic> diagnostics
+    )
+    {
+        Succeeded   = succeeded;
+        Asset       = asset;
+        Unit        = unit;
+        Diagnostics = diagnostics;
+    }
 
     public static ShaderSourceResolution Success(
         IShaderSourceAsset asset,
-        IShaderSourceUnit unit)
+        IShaderSourceUnit  unit
+    )
         => new(true, asset, unit, Array.Empty<ShaderSourceDiagnostic>());
 
     public static ShaderSourceResolution Failure(
-        IEnumerable<ShaderSourceDiagnostic> diagnostics)
+        IEnumerable<ShaderSourceDiagnostic> diagnostics
+    )
     {
         ShaderSourceDiagnostic[] values = diagnostics.ToArray();
+
         return new(false, null, null, values);
     }
 }
 
 public sealed record ShaderSourceDependencyNode(
-    ShaderSourceUnitId Unit,
-    ShaderSourceAssetId Asset,
-    string LogicalPath,
-    string Language,
-    string? Provenance,
-    ShaderDependencyResolutionStatus Status);
+    ShaderSourceUnitId               Unit,
+    ShaderSourceAssetId              Asset,
+    string                           LogicalPath,
+    string                           Language,
+    string?                          Provenance,
+    ShaderDependencyResolutionStatus Status
+);
 
 public sealed record ShaderSourceDependencyEdge(
-    ShaderSourceUnitId Source,
-    ShaderSourceUnitId? Target,
-    ShaderSourceReference Reference,
-    int? Line,
-    int? Column,
-    ShaderDependencyResolutionStatus Status);
+    ShaderSourceUnitId               Source,
+    ShaderSourceUnitId?              Target,
+    ShaderSourceReference            Reference,
+    int?                             Line,
+    int?                             Column,
+    ShaderDependencyResolutionStatus Status
+);
 
 public interface IShaderDependencyGraph
 {
@@ -98,24 +105,28 @@ public interface IShaderDependencyGraph
     IReadOnlyCollection<IReadOnlyList<ShaderSourceUnitId>> Cycles { get; }
 
     IReadOnlyCollection<ShaderSourceUnitId> GetTransitiveDependencies(
-        ShaderSourceUnitId root);
+        ShaderSourceUnitId root
+    );
 }
 
 public interface IShaderSourceResolver
 {
     ShaderSourceResolution Resolve(
-        ShaderSourceReference reference,
-        ShaderSourceResolutionContext? context = null);
+        ShaderSourceReference          reference,
+        ShaderSourceResolutionContext? context = null
+    );
 }
 
 public sealed record ShaderSourceProcessingFragment(
-    string Content,
-    IReadOnlyList<ShaderSourceReferenceOccurrence> References);
+    string                                         Content,
+    IReadOnlyList<ShaderSourceReferenceOccurrence> References
+);
 
 public sealed record ShaderSourceReferenceOccurrence(
     ShaderSourceReference Reference,
-    int? Line,
-    int? Column);
+    int?                  Line,
+    int?                  Column
+);
 
 public interface IShaderSourceProcessor
 {
@@ -160,37 +171,15 @@ public enum ShaderSourceDiagnosticSeverity
 
 public sealed record ShaderSourceDiagnostic(
     ShaderSourceDiagnosticSeverity Severity,
-    string Message,
-    ShaderSourceUnitId? SourceUnit = null,
-    int? Line = null,
-    int? Column = null,
-    string? Code = null);
+    string                         Message,
+    ShaderSourceUnitId?            SourceUnit = null,
+    int?                           Line = null,
+    int?                           Column = null,
+    string?                        Code = null
+);
 
 public sealed class ShaderSourceProcessingResult : IShaderSourceProcessingResult
 {
-    public ShaderSourceProcessingResult(
-        IShaderSourceAsset rootAsset,
-        IShaderSourceUnit rawRootSource,
-        IShaderSourceUnit processedRootSource,
-        IShaderDependencyGraph dependencies,
-        IEnumerable<ShaderSourceDiagnostic> diagnostics,
-        IReadOnlyDictionary<string, string>? metadata = null)
-    {
-        ArgumentNullException.ThrowIfNull(rootAsset);
-        ArgumentNullException.ThrowIfNull(rawRootSource);
-        ArgumentNullException.ThrowIfNull(processedRootSource);
-        ArgumentNullException.ThrowIfNull(dependencies);
-        ArgumentNullException.ThrowIfNull(diagnostics);
-
-        RootAsset = rootAsset;
-        RawRootSource = rawRootSource;
-        ProcessedRootSource = processedRootSource;
-        Dependencies = dependencies;
-        Diagnostics = diagnostics.ToArray();
-        Metadata = new Dictionary<string, string>(
-            metadata ?? new Dictionary<string, string>(),
-            StringComparer.Ordinal);
-    }
 
     public IShaderSourceAsset RootAsset { get; }
 
@@ -206,4 +195,29 @@ public sealed class ShaderSourceProcessingResult : IShaderSourceProcessingResult
 
     public bool Succeeded
         => Diagnostics.All(static diagnostic => diagnostic.Severity != ShaderSourceDiagnosticSeverity.Error);
+    public ShaderSourceProcessingResult(
+        IShaderSourceAsset                   rootAsset,
+        IShaderSourceUnit                    rawRootSource,
+        IShaderSourceUnit                    processedRootSource,
+        IShaderDependencyGraph               dependencies,
+        IEnumerable<ShaderSourceDiagnostic>  diagnostics,
+        IReadOnlyDictionary<string, string>? metadata = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(rootAsset);
+        ArgumentNullException.ThrowIfNull(rawRootSource);
+        ArgumentNullException.ThrowIfNull(processedRootSource);
+        ArgumentNullException.ThrowIfNull(dependencies);
+        ArgumentNullException.ThrowIfNull(diagnostics);
+
+        RootAsset           = rootAsset;
+        RawRootSource       = rawRootSource;
+        ProcessedRootSource = processedRootSource;
+        Dependencies        = dependencies;
+        Diagnostics         = diagnostics.ToArray();
+        Metadata            = new Dictionary<string, string>(
+            metadata ?? new Dictionary<string, string>(),
+            StringComparer.Ordinal
+        );
+    }
 }

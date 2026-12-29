@@ -16,8 +16,10 @@
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌨️ Controls instantiation and event routing for physical keyboard devices.</summary>
         public bool EnableKeyboard { get; init; } = true;
+
         /// <summary>🖱️ Controls instantiation and event routing for physical mouse devices.</summary>
         public bool EnableMouse    { get; init; } = true;
+
         /// <summary>🎮 Controls instantiation and event routing for connected gamepads and controllers.</summary>
         public bool EnableGamepad  { get; init; } = false;
     }

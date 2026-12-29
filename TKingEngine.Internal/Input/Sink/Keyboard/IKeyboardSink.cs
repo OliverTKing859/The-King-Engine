@@ -24,6 +24,7 @@ namespace TKingEngine.Internal.Input.Sink.Keyboard
         /// <summary>⌨️ Handles a keyboard key press event.</summary>
         /// <param name="key">⌨️ <i>Keyboard key that was pressed.</i></param>
         void OnKeyDown(KeyCode key);
+
         /// <summary>⌨️ Handles a keyboard key release event.</summary>
         /// <param name="key">⌨️ <i>Keyboard key that was released.</i></param>
         void OnKeyUp(KeyCode key);

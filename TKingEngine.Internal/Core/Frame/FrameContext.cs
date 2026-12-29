@@ -30,6 +30,7 @@ namespace TKingEngine.Internal.Core.Frame
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🕰️ Monotonically increasing identifier of the current frame.</summary>
         public ulong UpdateSequence { get; set; }
+
         /// <summary>⌛ Elapsed time in seconds since the previous frame.</summary>
         public double DeltaTime { get; set; }
 
@@ -43,6 +44,7 @@ namespace TKingEngine.Internal.Core.Frame
         ///     A value of <c>0</c> indicates that the framebuffer currently has no drawable width.
         /// </remarks>
         public uint Width { get; set; }
+
         /// <summary>
         ///     🪟 <i>Current framebuffer height in pixels.</i>
         /// </summary>

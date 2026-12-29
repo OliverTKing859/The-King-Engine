@@ -13,28 +13,16 @@ public enum ShaderProgramInterfaceValidationStatus
 
 public sealed record ShaderProgramInterfaceDiagnostic(
     ShaderReflectionDiagnosticSeverity Severity,
-    string Code,
-    string Message,
-    ShaderStage? Stage = null,
-    string? EntryPoint = null,
-    ShaderArtifactId? Artifact = null,
-    string? ResourceName = null);
+    string                             Code,
+    string                             Message,
+    ShaderStage?                       Stage = null,
+    string?                            EntryPoint = null,
+    ShaderArtifactId?                  Artifact = null,
+    string?                            ResourceName = null
+);
 
 public sealed class ShaderProgramInterfaceValidationResult
 {
-    public ShaderProgramInterfaceValidationResult(
-        ShaderProgramDomainId program,
-        string compositionFingerprint,
-        ShaderProgramInterfaceValidationStatus status,
-        IEnumerable<ShaderArtifactId> artifacts,
-        IEnumerable<ShaderProgramInterfaceDiagnostic> diagnostics)
-    {
-        Program = program;
-        CompositionFingerprint = compositionFingerprint;
-        Status = status;
-        Artifacts = artifacts.ToArray();
-        Diagnostics = diagnostics.ToArray();
-    }
 
     public ShaderProgramDomainId Program { get; }
     public string CompositionFingerprint { get; }
@@ -42,4 +30,18 @@ public sealed class ShaderProgramInterfaceValidationResult
     public IReadOnlyList<ShaderArtifactId> Artifacts { get; }
     public IReadOnlyList<ShaderProgramInterfaceDiagnostic> Diagnostics { get; }
     public bool IsValid => Status == ShaderProgramInterfaceValidationStatus.Valid;
+    public ShaderProgramInterfaceValidationResult(
+        ShaderProgramDomainId                         program,
+        string                                        compositionFingerprint,
+        ShaderProgramInterfaceValidationStatus        status,
+        IEnumerable<ShaderArtifactId>                 artifacts,
+        IEnumerable<ShaderProgramInterfaceDiagnostic> diagnostics
+    )
+    {
+        Program                = program;
+        CompositionFingerprint = compositionFingerprint;
+        Status                 = status;
+        Artifacts              = artifacts.ToArray();
+        Diagnostics            = diagnostics.ToArray();
+    }
 }

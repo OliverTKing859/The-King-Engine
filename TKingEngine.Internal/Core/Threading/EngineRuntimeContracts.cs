@@ -25,10 +25,11 @@ public interface IEngineWorkerResult
 public interface IEngineWorkerPool : IDisposable
 {
     IEngineWorkerJob? Submit<T>(
-        Func<CancellationToken, T> work,
-        ulong generation = 0,
-        CancellationToken cancellationToken = default,
-        Action<IEngineWorkerResult>? completed = null);
+        Func<CancellationToken, T>   work,
+        ulong                        generation = 0,
+        CancellationToken            cancellationToken = default,
+        Action<IEngineWorkerResult>? completed = null
+    );
 
     bool TryReadResult(out IEngineWorkerResult result);
 }
@@ -41,8 +42,9 @@ public interface IEngineGameThreadServices
     bool PostInputEvent(PlatformInputEvent inputEvent);
     void Wake();
     void Bind(
-        Func<Action, bool> postAction,
+        Func<Action, bool>               postAction,
         Func<WindowSettingsChange, bool> postWindowConfiguration,
-        Func<PlatformInputEvent, bool> postInputEvent,
-        Action wake);
+        Func<PlatformInputEvent, bool>   postInputEvent,
+        Action                           wake
+    );
 }

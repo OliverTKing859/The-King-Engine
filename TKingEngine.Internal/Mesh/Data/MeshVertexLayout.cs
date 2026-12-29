@@ -52,7 +52,10 @@ namespace TKingEngine.Internal.Mesh.Data
         {
             ArgumentNullException.ThrowIfNull(elements);
             if (elements.Length == 0)
-                throw new ArgumentException("A mesh vertex layout must contain at least one element.", nameof(elements));
+                throw new ArgumentException(
+                    "A mesh vertex layout must contain at least one element.",
+                    nameof(elements)
+                );
 
             this._elements = [.. elements];
             Validate(this._elements);
@@ -76,11 +79,15 @@ namespace TKingEngine.Internal.Mesh.Data
         {
             ArgumentNullException.ThrowIfNull(elements);
             if (elements.Length == 0)
-                throw new ArgumentException("A mesh vertex layout must contain at least one element.", nameof(elements));
+                throw new ArgumentException(
+                    "A mesh vertex layout must contain at least one element.",
+                    nameof(elements)
+                );
 
             if (explicitStride <= 0)
                 throw new ArgumentOutOfRangeException(nameof(explicitStride),
-                    "Vertex stride must be greater than zero.");
+                    "Vertex stride must be greater than zero."
+                );
 
             this._elements = [.. elements];
             Validate(this._elements);
@@ -89,7 +96,8 @@ namespace TKingEngine.Internal.Mesh.Data
             if (explicitStride < autoStride)
                 throw new ArgumentOutOfRangeException(nameof(explicitStride),
                     $"Explicit stride {explicitStride} is less than the minimum stride {autoStride} " +
-                    "required to contain all vertex elements.");
+                    "required to contain all vertex elements."
+                );
 
             Stride = explicitStride;
         }
@@ -100,13 +108,39 @@ namespace TKingEngine.Internal.Mesh.Data
 
         public static MeshVertexLayout CreatePackedFloat32()
             => new(
-                new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
-                new MeshVertexElement("COLOR",    3, MeshVertexElementFormat.Float32, 8, 1));
+                new MeshVertexElement(
+                    "POSITION",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    0,
+                    0
+                ),
+                new MeshVertexElement(
+                    "COLOR",
+                    3,
+                    MeshVertexElementFormat.Float32,
+                    8,
+                    1
+                )
+            );
 
         public static MeshVertexLayout CreatePositionUv()
             => new(
-                new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
-                new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32, 8, 1));
+                new MeshVertexElement(
+                    "POSITION",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    0,
+                    0
+                ),
+                new MeshVertexElement(
+                    "UV",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    8,
+                    1
+                )
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY
@@ -116,6 +150,7 @@ namespace TKingEngine.Internal.Mesh.Data
         {
             if (ReferenceEquals(this, other))
                 return true;
+
             if (other is null || _elements.Length != other._elements.Length)
                 return false;
 
@@ -136,6 +171,7 @@ namespace TKingEngine.Internal.Mesh.Data
             HashCode hash = new();
             foreach (MeshVertexElement element in _elements)
                 hash.Add(element);
+
             return hash.ToHashCode();
         }
 
@@ -154,10 +190,15 @@ namespace TKingEngine.Internal.Mesh.Data
                 ArgumentException.ThrowIfNullOrWhiteSpace(element.Semantic);
                 if (element.ComponentCount is < 1 or > 4)
                     throw new ArgumentOutOfRangeException(nameof(element.ComponentCount));
+
                 if (element.Offset < 0)
                     throw new ArgumentOutOfRangeException(nameof(element.Offset));
+
                 if (!locations.Add(element.Location))
-                    throw new ArgumentException("Vertex element locations must be unique.", nameof(elements));
+                    throw new ArgumentException(
+                        "Vertex element locations must be unique.",
+                        nameof(elements)
+                    );
             }
         }
     }

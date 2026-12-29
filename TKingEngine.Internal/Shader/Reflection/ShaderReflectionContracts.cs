@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 
@@ -50,11 +51,12 @@ public enum ShaderReflectionDiagnosticSeverity
 
 public sealed record ShaderReflectionDiagnostic(
     ShaderReflectionDiagnosticSeverity Severity,
-    string Code,
-    string Message,
-    ShaderStage? Stage = null,
-    string? EntryPoint = null,
-    ShaderArtifactId? Artifact = null);
+    string                             Code,
+    string                             Message,
+    ShaderStage?                       Stage = null,
+    string?                            EntryPoint = null,
+    ShaderArtifactId?                  Artifact = null
+);
 
 public enum ShaderInterfaceDirection
 {
@@ -88,26 +90,6 @@ public enum ShaderTypeKind
 
 public sealed class ShaderTypeDescription
 {
-    public ShaderTypeDescription(
-        ShaderTypeKind kind,
-        ShaderScalarType scalar = ShaderScalarType.Unknown,
-        int vectorWidth = 0,
-        int matrixColumns = 0,
-        int matrixRows = 0,
-        int? arrayLength = null,
-        ShaderInformationAvailability availability = ShaderInformationAvailability.Known,
-        IEnumerable<ShaderTypeMember>? members = null)
-    {
-        Kind = kind;
-        Scalar = scalar;
-        VectorWidth = vectorWidth;
-        MatrixColumns = matrixColumns;
-        MatrixRows = matrixRows;
-        ArrayLength = arrayLength;
-        Availability = availability;
-        Members = new ReadOnlyCollection<ShaderTypeMember>(
-            (members ?? Enumerable.Empty<ShaderTypeMember>()).ToArray());
-    }
 
     public ShaderTypeKind Kind { get; }
     public ShaderScalarType Scalar { get; }
@@ -117,46 +99,44 @@ public sealed class ShaderTypeDescription
     public int? ArrayLength { get; }
     public ShaderInformationAvailability Availability { get; }
     public IReadOnlyList<ShaderTypeMember> Members { get; }
+    public ShaderTypeDescription(
+        ShaderTypeKind                 kind,
+        ShaderScalarType               scalar = ShaderScalarType.Unknown,
+        int                            vectorWidth = 0,
+        int                            matrixColumns = 0,
+        int                            matrixRows = 0,
+        int?                           arrayLength = null,
+        ShaderInformationAvailability  availability = ShaderInformationAvailability.Known,
+        IEnumerable<ShaderTypeMember>? members = null
+    )
+    {
+        Kind          = kind;
+        Scalar        = scalar;
+        VectorWidth   = vectorWidth;
+        MatrixColumns = matrixColumns;
+        MatrixRows    = matrixRows;
+        ArrayLength   = arrayLength;
+        Availability  = availability;
+        Members       = new ReadOnlyCollection<ShaderTypeMember>(
+            (members ?? Enumerable.Empty<ShaderTypeMember>()).ToArray()
+        );
+    }
 }
 
 public sealed record ShaderTypeMember(
-    string Name,
-    ShaderTypeDescription Type,
-    int? Offset = null,
-    int? Size = null,
-    int? Alignment = null,
-    int? ArrayStride = null,
-    int? MatrixStride = null,
-    bool? RowMajor = null,
-    ShaderInformationAvailability Availability = ShaderInformationAvailability.Known);
+    string                        Name,
+    ShaderTypeDescription         Type,
+    int?                          Offset = null,
+    int?                          Size = null,
+    int?                          Alignment = null,
+    int?                          ArrayStride = null,
+    int?                          MatrixStride = null,
+    bool?                         RowMajor = null,
+    ShaderInformationAvailability Availability = ShaderInformationAvailability.Known
+);
 
 public sealed class ShaderInterfaceVariable
 {
-    public ShaderInterfaceVariable(
-        string name,
-        ShaderInterfaceDirection direction,
-        ShaderTypeDescription type,
-        ShaderStage stage,
-        string entryPoint,
-        int? location = null,
-        int? component = null,
-        string? builtIn = null,
-        IEnumerable<string>? qualifiers = null,
-        int? arrayLength = null)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
-        Name = name;
-        Direction = direction;
-        Type = type ?? throw new ArgumentNullException(nameof(type));
-        Stage = stage;
-        EntryPoint = entryPoint;
-        Location = location;
-        Component = component;
-        BuiltIn = builtIn;
-        Qualifiers = new ReadOnlyCollection<string>((qualifiers ?? Enumerable.Empty<string>()).ToArray());
-        ArrayLength = arrayLength;
-    }
 
     public string Name { get; }
     public ShaderInterfaceDirection Direction { get; }
@@ -168,6 +148,32 @@ public sealed class ShaderInterfaceVariable
     public string? BuiltIn { get; }
     public IReadOnlyList<string> Qualifiers { get; }
     public int? ArrayLength { get; }
+    public ShaderInterfaceVariable(
+        string                   name,
+        ShaderInterfaceDirection direction,
+        ShaderTypeDescription    type,
+        ShaderStage              stage,
+        string                   entryPoint,
+        int?                     location = null,
+        int?                     component = null,
+        string?                  builtIn = null,
+        IEnumerable<string>?     qualifiers = null,
+        int?                     arrayLength = null
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
+        Name        = name;
+        Direction   = direction;
+        Type        = type ?? throw new ArgumentNullException(nameof(type));
+        Stage       = stage;
+        EntryPoint  = entryPoint;
+        Location    = location;
+        Component   = component;
+        BuiltIn     = builtIn;
+        Qualifiers  = new ReadOnlyCollection<string>((qualifiers ?? Enumerable.Empty<string>()).ToArray());
+        ArrayLength = arrayLength;
+    }
 }
 
 public enum ShaderResourceKind
@@ -197,35 +203,6 @@ public enum ShaderResourceAccess
 
 public sealed class ShaderResourceBinding
 {
-    public ShaderResourceBinding(
-        string name,
-        ShaderResourceKind kind,
-        ShaderTypeDescription type,
-        string entryPoint,
-        IEnumerable<ShaderStage> stages,
-        int? logicalSet = null,
-        int? binding = null,
-        int? arrayCount = null,
-        bool runtimeArray = false,
-        ShaderResourceAccess access = ShaderResourceAccess.Read,
-        ShaderInformationAvailability availability = ShaderInformationAvailability.Known,
-        ShaderResourceLayout? layout = null)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
-        Name = name;
-        Kind = kind;
-        Type = type ?? throw new ArgumentNullException(nameof(type));
-        EntryPoint = entryPoint;
-        Stages = new ReadOnlySet<ShaderStage>(stages ?? throw new ArgumentNullException(nameof(stages)));
-        LogicalSet = logicalSet;
-        Binding = binding;
-        ArrayCount = arrayCount;
-        RuntimeArray = runtimeArray;
-        Access = access;
-        Availability = availability;
-        Layout = layout;
-    }
 
     public string Name { get; }
     public ShaderResourceKind Kind { get; }
@@ -239,37 +216,50 @@ public sealed class ShaderResourceBinding
     public ShaderResourceAccess Access { get; }
     public ShaderInformationAvailability Availability { get; }
     public ShaderResourceLayout? Layout { get; }
+    public ShaderResourceBinding(
+        string                        name,
+        ShaderResourceKind            kind,
+        ShaderTypeDescription         type,
+        string                        entryPoint,
+        IEnumerable<ShaderStage>      stages,
+        int?                          logicalSet = null,
+        int?                          binding = null,
+        int?                          arrayCount = null,
+        bool                          runtimeArray = false,
+        ShaderResourceAccess          access = ShaderResourceAccess.Read,
+        ShaderInformationAvailability availability = ShaderInformationAvailability.Known,
+        ShaderResourceLayout?         layout = null
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
+        Name         = name;
+        Kind         = kind;
+        Type         = type ?? throw new ArgumentNullException(nameof(type));
+        EntryPoint   = entryPoint;
+        Stages       = new ReadOnlySet<ShaderStage>(stages ?? throw new ArgumentNullException(nameof(stages)));
+        LogicalSet   = logicalSet;
+        Binding      = binding;
+        ArrayCount   = arrayCount;
+        RuntimeArray = runtimeArray;
+        Access       = access;
+        Availability = availability;
+        Layout       = layout;
+    }
 }
 
 public sealed record ShaderResourceLayout(
-    int? Size = null,
-    int? Alignment = null,
-    int? Offset = null,
-    int? ArrayStride = null,
-    int? MatrixStride = null,
-    bool? RowMajor = null,
-    ShaderInformationAvailability Availability = ShaderInformationAvailability.Known);
+    int?                          Size = null,
+    int?                          Alignment = null,
+    int?                          Offset = null,
+    int?                          ArrayStride = null,
+    int?                          MatrixStride = null,
+    bool?                         RowMajor = null,
+    ShaderInformationAvailability Availability = ShaderInformationAvailability.Known
+);
 
 public sealed class ShaderSpecializationConstant
 {
-    public ShaderSpecializationConstant(
-        int constantId,
-        ShaderTypeDescription type,
-        string entryPoint,
-        string? name = null,
-        object? defaultValue = null,
-        ShaderInformationAvailability availability = ShaderInformationAvailability.Known)
-    {
-        if (constantId < 0)
-            throw new ArgumentOutOfRangeException(nameof(constantId));
-        ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
-        ConstantId = constantId;
-        Type = type ?? throw new ArgumentNullException(nameof(type));
-        EntryPoint = entryPoint;
-        Name = string.IsNullOrWhiteSpace(name) ? null : name;
-        DefaultValue = defaultValue;
-        Availability = availability;
-    }
 
     public int ConstantId { get; }
     public string? Name { get; }
@@ -277,35 +267,38 @@ public sealed class ShaderSpecializationConstant
     public object? DefaultValue { get; }
     public string EntryPoint { get; }
     public ShaderInformationAvailability Availability { get; }
+    public ShaderSpecializationConstant(
+        int                           constantId,
+        ShaderTypeDescription         type,
+        string                        entryPoint,
+        string?                       name = null,
+        object?                       defaultValue = null,
+        ShaderInformationAvailability availability = ShaderInformationAvailability.Known
+    )
+    {
+        if (constantId < 0)
+            throw new ArgumentOutOfRangeException(nameof(constantId));
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
+        ConstantId   = constantId;
+        Type         = type ?? throw new ArgumentNullException(nameof(type));
+        EntryPoint   = entryPoint;
+        Name         = string.IsNullOrWhiteSpace(name) ? null : name;
+        DefaultValue = defaultValue;
+        Availability = availability;
+    }
 }
 
 public sealed record ShaderWorkgroupSize(
-    int? X,
-    int? Y,
-    int? Z,
+    int?                          X,
+    int?                          Y,
+    int?                          Z,
     ShaderInformationAvailability Availability,
-    IReadOnlyList<int>? SpecializationConstantIds = null);
+    IReadOnlyList<int>?           SpecializationConstantIds = null
+);
 
 public sealed class ShaderEntryPointReflection
 {
-    public ShaderEntryPointReflection(
-        string name,
-        ShaderStage stage,
-        IEnumerable<ShaderInterfaceVariable>? inputs = null,
-        IEnumerable<ShaderInterfaceVariable>? outputs = null,
-        IEnumerable<ShaderResourceBinding>? resources = null,
-        IEnumerable<ShaderSpecializationConstant>? specializationConstants = null,
-        ShaderWorkgroupSize? workgroupSize = null)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        Name = name;
-        Stage = stage;
-        Inputs = new ReadOnlyCollection<ShaderInterfaceVariable>((inputs ?? Enumerable.Empty<ShaderInterfaceVariable>()).ToArray());
-        Outputs = new ReadOnlyCollection<ShaderInterfaceVariable>((outputs ?? Enumerable.Empty<ShaderInterfaceVariable>()).ToArray());
-        Resources = new ReadOnlyCollection<ShaderResourceBinding>((resources ?? Enumerable.Empty<ShaderResourceBinding>()).ToArray());
-        SpecializationConstants = new ReadOnlyCollection<ShaderSpecializationConstant>((specializationConstants ?? Enumerable.Empty<ShaderSpecializationConstant>()).ToArray());
-        WorkgroupSize = workgroupSize;
-    }
 
     public string Name { get; }
     public ShaderStage Stage { get; }
@@ -314,6 +307,25 @@ public sealed class ShaderEntryPointReflection
     public IReadOnlyList<ShaderResourceBinding> Resources { get; }
     public IReadOnlyList<ShaderSpecializationConstant> SpecializationConstants { get; }
     public ShaderWorkgroupSize? WorkgroupSize { get; }
+    public ShaderEntryPointReflection(
+        string                                     name,
+        ShaderStage                                stage,
+        IEnumerable<ShaderInterfaceVariable>?      inputs = null,
+        IEnumerable<ShaderInterfaceVariable>?      outputs = null,
+        IEnumerable<ShaderResourceBinding>?        resources = null,
+        IEnumerable<ShaderSpecializationConstant>? specializationConstants = null,
+        ShaderWorkgroupSize?                       workgroupSize = null
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        Name                    = name;
+        Stage                   = stage;
+        Inputs                  = new ReadOnlyCollection<ShaderInterfaceVariable>((inputs ?? Enumerable.Empty<ShaderInterfaceVariable>()).ToArray());
+        Outputs                 = new ReadOnlyCollection<ShaderInterfaceVariable>((outputs ?? Enumerable.Empty<ShaderInterfaceVariable>()).ToArray());
+        Resources               = new ReadOnlyCollection<ShaderResourceBinding>((resources ?? Enumerable.Empty<ShaderResourceBinding>()).ToArray());
+        SpecializationConstants = new ReadOnlyCollection<ShaderSpecializationConstant>((specializationConstants ?? Enumerable.Empty<ShaderSpecializationConstant>()).ToArray());
+        WorkgroupSize           = workgroupSize;
+    }
 }
 
 public sealed record ShaderReflectorIdentity(string Id, string Technology, string Version)
@@ -324,31 +336,13 @@ public sealed record ShaderReflectorIdentity(string Id, string Technology, strin
 }
 
 public sealed record ShaderReflectorDescriptor(
-    ShaderReflectorIdentity Identity,
+    ShaderReflectorIdentity            Identity,
     IReadOnlySet<ShaderArtifactFormat> Formats,
-    bool IsAvailable = true);
+    bool                               IsAvailable = true
+);
 
 public sealed class ShaderReflectionResult
 {
-    public ShaderReflectionResult(
-        ShaderReflectionResultId id,
-        ShaderArtifactId artifact,
-        ShaderReflectionSchemaVersion schema,
-        ShaderReflectorIdentity reflector,
-        ShaderReflectionStatus status,
-        IEnumerable<ShaderEntryPointReflection> entryPoints,
-        IEnumerable<ShaderReflectionDiagnostic>? diagnostics = null)
-    {
-        if (!id.IsValid || !artifact.IsValid || !schema.IsValid || !reflector.IsValid)
-            throw new ArgumentException("Reflection identity metadata is invalid.");
-        Id = id;
-        Artifact = artifact;
-        Schema = schema;
-        Reflector = reflector;
-        Status = status;
-        EntryPoints = new ReadOnlyCollection<ShaderEntryPointReflection>((entryPoints ?? throw new ArgumentNullException(nameof(entryPoints))).ToArray());
-        Diagnostics = new ReadOnlyCollection<ShaderReflectionDiagnostic>((diagnostics ?? Enumerable.Empty<ShaderReflectionDiagnostic>()).ToArray());
-    }
 
     public ShaderReflectionResultId Id { get; }
     public ShaderArtifactId Artifact { get; }
@@ -357,6 +351,29 @@ public sealed class ShaderReflectionResult
     public ShaderReflectionStatus Status { get; }
     public IReadOnlyList<ShaderEntryPointReflection> EntryPoints { get; }
     public IReadOnlyList<ShaderReflectionDiagnostic> Diagnostics { get; }
+    public ShaderReflectionResult(
+        ShaderReflectionResultId                 id,
+        ShaderArtifactId                         artifact,
+        ShaderReflectionSchemaVersion            schema,
+        ShaderReflectorIdentity                  reflector,
+        ShaderReflectionStatus                   status,
+        IEnumerable<ShaderEntryPointReflection>  entryPoints,
+        IEnumerable<ShaderReflectionDiagnostic>? diagnostics = null
+    )
+    {
+        if (!id.IsValid || !artifact.IsValid || !schema.IsValid || !reflector.IsValid)
+            throw new ArgumentException(
+                "Reflection identity metadata is invalid."
+            );
+
+        Id          = id;
+        Artifact    = artifact;
+        Schema      = schema;
+        Reflector   = reflector;
+        Status      = status;
+        EntryPoints = new ReadOnlyCollection<ShaderEntryPointReflection>((entryPoints ?? throw new ArgumentNullException(nameof(entryPoints))).ToArray());
+        Diagnostics = new ReadOnlyCollection<ShaderReflectionDiagnostic>((diagnostics ?? Enumerable.Empty<ShaderReflectionDiagnostic>()).ToArray());
+    }
 }
 
 public interface IShaderReflector
@@ -364,8 +381,9 @@ public interface IShaderReflector
     ShaderReflectorDescriptor Descriptor { get; }
 
     ShaderReflectionResult Reflect(
-        IShaderArtifact artifact,
-        CancellationToken cancellationToken = default);
+        IShaderArtifact   artifact,
+        CancellationToken cancellationToken = default
+    );
 }
 
 public interface IShaderReflectionRegistry

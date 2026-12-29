@@ -29,15 +29,26 @@ public sealed class ShaderPipeline : IShaderPipeline
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR
     // ════════════════════════════════════════════════════════════════════════════════
-    public ShaderPipeline(ShaderPipelineId id, ShaderProgramDomainId program, string? label = null)
+    public ShaderPipeline(
+        ShaderPipelineId      id,
+        ShaderProgramDomainId program,
+        string?               label = null
+    )
     {
         if (!id.IsValid)
-            throw new ArgumentException("The pipeline identity is invalid.", nameof(id));
-        if (!program.IsValid)
-            throw new ArgumentException("The program identity is invalid.", nameof(program));
+            throw new ArgumentException(
+                "The pipeline identity is invalid.",
+                nameof(id)
+            );
 
-        Id = id;
+        if (!program.IsValid)
+            throw new ArgumentException(
+                "The program identity is invalid.",
+                nameof(program)
+            );
+
+        Id      = id;
         Program = program;
-        Label = string.IsNullOrWhiteSpace(label) ? null : label;
+        Label   = string.IsNullOrWhiteSpace(label) ? null : label;
     }
 }

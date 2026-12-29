@@ -12,12 +12,13 @@ public readonly record struct ShaderVariantTarget
 {
     private ShaderVariantTarget(
         ShaderVariantTargetKind kind,
-        ShaderSourceAssetId? sourceAsset,
-        ShaderProgramDomainId? program)
+        ShaderSourceAssetId?    sourceAsset,
+        ShaderProgramDomainId?  program
+    )
     {
-        Kind = kind;
+        Kind        = kind;
         SourceAsset = sourceAsset;
-        Program = program;
+        Program     = program;
     }
 
     public ShaderVariantTargetKind Kind { get; }
@@ -64,52 +65,6 @@ public interface IShaderVariant
 
 public sealed class ShaderVariant : IShaderVariant
 {
-    public ShaderVariant(
-        ShaderVariantId id,
-        ShaderVariantTarget target,
-        IReadOnlyDictionary<string, string>? parameters = null,
-        string? label = null)
-        : this(
-            id,
-            target,
-            new ShaderVariantDefineSet((parameters ?? new Dictionary<string, string>())
-                .Select(static pair => new ShaderDefine(pair.Key, pair.Value))),
-            label,
-            parameters)
-    { }
-
-    public ShaderVariant(
-        ShaderVariantId id,
-        ShaderVariantTarget target,
-        ShaderVariantDefineSet configuration,
-        string? label = null)
-        : this(id, target, configuration, label,
-            configuration.Defines
-                .Where(static define => define.HasValue)
-                .ToDictionary(static define => define.Name, static define => define.Value!, StringComparer.Ordinal))
-    { }
-
-    private ShaderVariant(
-        ShaderVariantId id,
-        ShaderVariantTarget target,
-        ShaderVariantDefineSet configuration,
-        string? label,
-        IReadOnlyDictionary<string, string>? parameters)
-    {
-        if (!id.IsValid)
-            throw new ArgumentException("The variant identity is invalid.", nameof(id));
-        if (!target.IsValid)
-            throw new ArgumentException("The variant target is invalid.", nameof(target));
-        ArgumentNullException.ThrowIfNull(configuration);
-
-        Id = id;
-        Target = target;
-        Parameters = new ReadOnlyDictionary<string, string>(
-            new Dictionary<string, string>(parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal));
-        Configuration = configuration;
-        ConfigurationFingerprint = configuration.Fingerprint;
-        Label = string.IsNullOrWhiteSpace(label) ? null : label;
-    }
 
     public ShaderVariantId Id { get; }
 
@@ -122,4 +77,71 @@ public sealed class ShaderVariant : IShaderVariant
     public string ConfigurationFingerprint { get; }
 
     public string? Label { get; }
+    public ShaderVariant(
+        ShaderVariantId                      id,
+        ShaderVariantTarget                  target,
+        IReadOnlyDictionary<string, string>? parameters = null,
+        string?                              label = null
+        )
+        : this(
+            id,
+            target,
+            new ShaderVariantDefineSet((parameters ?? new Dictionary<string, string>())
+                .Select(static pair => new ShaderDefine(pair.Key, pair.Value))
+            ),
+            label,
+            parameters
+        )
+    {
+    }
+
+    public ShaderVariant(
+        ShaderVariantId        id,
+        ShaderVariantTarget    target,
+        ShaderVariantDefineSet configuration,
+        string?                label = null
+        )
+        : this(id, target, configuration, label,
+            configuration.Defines
+                .Where(static define => define.HasValue)
+                .ToDictionary(
+                static define => define.Name,
+                static define => define.Value!,
+                StringComparer.Ordinal
+            )
+        )
+    {
+    }
+
+    private ShaderVariant(
+        ShaderVariantId                      id,
+        ShaderVariantTarget                  target,
+        ShaderVariantDefineSet               configuration,
+        string?                              label,
+        IReadOnlyDictionary<string, string>? parameters
+    )
+    {
+        if (!id.IsValid)
+            throw new ArgumentException(
+                "The variant identity is invalid.",
+                nameof(id)
+                );
+
+        if (!target.IsValid)
+            throw new ArgumentException(
+                "The variant target is invalid.",
+                nameof(target)
+                );
+
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        Id                       = id;
+        Target                   = target;
+        Parameters               = new ReadOnlyDictionary<string, string>(
+            new Dictionary<string, string>(parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal)
+        );
+        Configuration            = configuration;
+        ConfigurationFingerprint = configuration.Fingerprint;
+        Label                    = string.IsNullOrWhiteSpace(label) ? null : label;
+    }
 }
