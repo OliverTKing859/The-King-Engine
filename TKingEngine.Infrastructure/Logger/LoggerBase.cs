@@ -69,8 +69,10 @@ namespace TKingEngine.Infrastructure.Logger
         {
             if (level == LogLevel.Debug && !Config.IsEnableDebug)
                 return false;
+
             if (level < Config.MinimumLevel)
                 return false;
+
             return !IsBlocked(category.ToCategoryString(), level);
         }
 
@@ -112,6 +114,53 @@ namespace TKingEngine.Infrastructure.Logger
             => Config.DisabledRules.Remove((category.ToUpperInvariant(), level));
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // ABSTRACT OUTPUT
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Implemented by concrete loggers.
+        public abstract void Trace(
+            LogCategory category,
+            string      context,
+            string      message
+        );
+        public abstract void Debug(
+            LogCategory category,
+            string      context,
+            string      message
+        );
+        public abstract void Info(
+            LogCategory category,
+            string      context,
+            string      message
+        );
+        public abstract void Warn(
+            LogCategory category,
+            string      context,
+            string      message
+        );
+        public abstract void Error(
+            LogCategory category,
+            string      context,
+            string      message
+        );
+        public abstract void Error(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+        );
+        public abstract void Fatal(
+            LogCategory category,
+            string      context,
+            string      message
+        );
+        public abstract void Fatal(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+        );
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE FILTER HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -135,23 +184,11 @@ namespace TKingEngine.Infrastructure.Logger
                 if (Config.DisabledRules.Contains((parentCategory, null)) ||
                     Config.DisabledRules.Contains((parentCategory, level)))
                     return true;
+
                 separator = category.IndexOf(':', separator + 1);
             }
 
             return false;
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ABSTRACT OUTPUT
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ═══ Implemented by concrete loggers.
-        public abstract void Trace(LogCategory category, string context, string message);
-        public abstract void Debug(LogCategory category, string context, string message);
-        public abstract void Info(LogCategory category, string context, string message);
-        public abstract void Warn(LogCategory category, string context, string message);
-        public abstract void Error(LogCategory category, string context, string message);
-        public abstract void Error(LogCategory category, string context, string message, Exception ex);
-        public abstract void Fatal(LogCategory category, string context, string message);
-        public abstract void Fatal(LogCategory category, string context, string message, Exception ex);
     }
 }

@@ -3,9 +3,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Keyboard;
-
 using TKingEngine.Internal.Input.Sink;
+
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
 {
@@ -52,17 +52,19 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category for keyboard input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier for keyboard operations.</i></summary>
-        protected override string           LogContext  => "SilkNetKeyboard";
 
         /// <summary>⌨️ <i>Underlying Silk.NET keyboard device handle.</i></summary>
         private readonly IKeyboard? _keyboard;
+
+        /// <summary>🧭 <i>Logging context identifier for keyboard operations.</i></summary>
+        protected override string           LogContext  => "SilkNetKeyboard";
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string Name        => _keyboard?.Name ?? "Unknown Keyboard";
+
         /// <inheritdoc/>
         public override bool   IsConnected => _keyboard is not null;
 
@@ -164,7 +166,9 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
         // INPUT POLLING (NOT USED)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override void Poll() { } // ═══ Keyboard uses event-driven input
+        public override void Poll()
+        {
+        } // ═══ Keyboard uses event-driven input
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT EVENTS

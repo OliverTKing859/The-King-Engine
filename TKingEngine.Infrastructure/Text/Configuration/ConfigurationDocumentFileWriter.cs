@@ -10,8 +10,8 @@ public sealed class ConfigurationDocumentFileWriter
     // ════════════════════════════════════════════════════════════════════════════════════
     public void WriteToFile(
         ConfigurationDocument document,
-        ConfigurationSource destination,
-        IConfigurationWriter writer
+        ConfigurationSource   destination,
+        IConfigurationWriter  writer
         )
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -31,28 +31,39 @@ public sealed class ConfigurationDocumentFileWriter
                 temporaryPath,
                 FileMode.Create,
                 FileAccess.Write,
-                FileShare.None)
+                FileShare.None
+            )
                 )
             {
                 writer.Write(document, stream);
             }
 
-            File.Move(temporaryPath, destination.Path, true);
+            File.Move(
+                temporaryPath,
+                destination.Path,
+                true
+            );
         }
+
         catch (FormatException)
         {
             TryDeleteTemporaryFile(temporaryPath);
             throw;
         }
+
         catch (IOException)
         {
             TryDeleteTemporaryFile(temporaryPath);
             throw;
         }
+
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             TryDeleteTemporaryFile(temporaryPath);
-            throw new IOException($"Could not write configuration '{destination.Path}'.",exception);
+            throw new IOException(
+                $"Could not write configuration '{destination.Path}'.",
+                exception
+            );
         }
     }
 
@@ -66,6 +77,7 @@ public sealed class ConfigurationDocumentFileWriter
             if (File.Exists(path))
                 File.Delete(path);
         }
+
         catch (IOException)
         {
             // ═══ Preserve the original write failure.

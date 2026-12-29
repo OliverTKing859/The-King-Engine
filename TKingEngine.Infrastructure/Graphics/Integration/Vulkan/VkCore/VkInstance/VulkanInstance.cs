@@ -40,8 +40,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Instance";
 
@@ -84,6 +86,34 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                 LogCategory,
                 LogContext,
                 "Vulkan Instance created successfully."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the owned Vulkan Instance handle.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            // ═══ Destroy the native Vulkan instance
+            _vkApi.DestroyInstance(
+                Handle,
+                null
+            );
+
+            Handle = default;
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Vulkan Instance destroyed."
             );
         }
 
@@ -172,7 +202,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
 
                 VulkanExtensions.FreePointerArray(
                     extensionPtr,
-                    VulkanExtensions.InstanceExtensions.Length);
+                    VulkanExtensions.InstanceExtensions.Length
+                );
 
                 if (validatePtr != null)
                 {
@@ -194,34 +225,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
 
             return ((uint)settings.VulkanMajorVersion << 22)
                 | ((uint)settings.VulkanMinorVersion << 12);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the owned Vulkan Instance handle.
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            // ═══ Destroy the native Vulkan instance
-            _vkApi.DestroyInstance(
-                Handle,
-                null
-            );
-
-            Handle = default;
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Vulkan Instance destroyed."
-            );
         }
     }
 }

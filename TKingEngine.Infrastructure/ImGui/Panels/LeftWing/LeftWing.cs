@@ -1,4 +1,5 @@
 using ImGuiNET;
+
 using DearImGui = ImGuiNET.ImGui;
 
 namespace TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
@@ -12,13 +13,15 @@ internal static class LeftWing
         DearImGui.SetNextWindowBgAlpha(0.72f);
         if (DearImGui.Begin("CyA##left-wing", ImGuiWindowFlags.NoSavedSettings |
             ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav |
-            ImGuiWindowFlags.AlwaysAutoResize))
+            ImGuiWindowFlags.AlwaysAutoResize
+        ))
         {
             if (gameRows is not null && gameRows.Count > 0)
             {
                 foreach ((string label, string value) in gameRows)
-                    DearImGui.Text($"{label,-10} {value}");
+                    DearImGui.Text($"{label, -10} {value}");
             }
+
             else
             {
                 DearImGui.TextDisabled("(no game data)");

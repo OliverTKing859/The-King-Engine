@@ -1,12 +1,12 @@
-﻿using Silk.NET.Input;
+﻿using System.Numerics;
 
-using System.Numerics;
+using Silk.NET.Input;
 
-using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 using TKingEngine.Internal.Cursor.Device;
 
-using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter;
 
 using EngineCursorMode = TKingEngine.API.Module.Cursor.Modes.CursorMode;
 

@@ -29,7 +29,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "API/Obsidian/02 - PersonalDev/Todo/To-Do.md",
+                "file": "API/Obsidian/02 - PersonalDev/Todo/To-Do Vulkan & Shader.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -37,7 +37,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "To-Do"
+              "title": "To-Do Vulkan & Shader"
             }
           }
         ],
@@ -207,8 +207,10 @@
   },
   "active": "57086e8ac0f2f2e7",
   "lastOpenFiles": [
-    "API/Obsidian/02 - PersonalDev/Private/Private Todos 1.md",
+    "API/Obsidian/02 - PersonalDev/Todo/To-Do TKE.Graphics ist nicht mehr zu gebrauchen.md",
+    "API/Obsidian/02 - PersonalDev/Todo/To-Do Vulkan & Shader.md",
     "API/Obsidian/02 - PersonalDev/Todo/To-Do.md",
+    "API/Obsidian/02 - PersonalDev/Private/Private Todos 1.md",
     "API/Obsidian/01 - WikiProjects/01 - CyA/Ideas/Bosse/CyA - Modifikation Encounter-System (MES).md",
     "bin/Debug/net10.0/TKingEngine.Documentation.xml",
     "bin/Debug/net10.0/TKingEngine.Documentation.pdb",
@@ -241,8 +243,6 @@
     "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Composition/EngineCompositionBuilder.md",
     "API/Obsidian/03 - LokalAI/Strata/Input/TKE Input System Architecture Audit.md",
     "API/Obsidian/01 - WikiProjects/02 - TemplateFormat/XML/XML Architektur.md",
-    "API/Obsidian/01 - WikiProjects/02 - TemplateFormat/Code/Extras/Code Formatierung.md",
-    "API/Obsidian/01 - WikiProjects/01 - CyA/Ideas/Builder-Weapon Mode/CyA – Kamera- und Input-Konzept.md",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",

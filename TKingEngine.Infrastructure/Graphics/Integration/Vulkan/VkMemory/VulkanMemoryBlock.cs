@@ -22,7 +22,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
 
         // Free ranges sorted ascending by offset for O(n) first-fit and coalescing.
         private readonly List<(ulong Offset, ulong Size)> _freeRanges = new();
-        private bool _isDisposed;
+        private          bool                             _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -48,9 +48,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             ulong          totalSize,
             uint           memoryTypeIndex,
             bool           isHostVisible,
-            void*          mappedPointer)
+            void*          mappedPointer
+        )
         {
-            _vkApi   = vkApi;
+            _vkApi    = vkApi;
             _vkDevice = vkDevice;
 
             Memory          = memory;
@@ -69,7 +70,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
         ///     Attempts to carve a suballocation of <paramref name="size"/> bytes aligned to
         ///     <paramref name="alignment"/> out of this block using first-fit.
         /// </summary>
-        public bool TryAllocate(ulong size, ulong alignment, out VulkanSuballocation suballocation)
+        public bool TryAllocate(
+            ulong                   size,
+            ulong                   alignment,
+            out VulkanSuballocation suballocation
+        )
         {
             for (int i = 0; i < _freeRanges.Count; i++)
             {
@@ -86,14 +91,22 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 int insertAt = i;
                 if (alignedOffset > rangeOffset)
                 {
-                    InsertAt(insertAt, rangeOffset, alignedOffset - rangeOffset);
+                    InsertAt(
+                        insertAt,
+                        rangeOffset,
+                        alignedOffset - rangeOffset
+                    );
                     insertAt++;
                 }
 
                 ulong rightOffset = alignedOffset + size;
                 ulong rightSize   = rangeOffset + rangeSize - rightOffset;
                 if (rightSize > 0)
-                    InsertAt(insertAt, rightOffset, rightSize);
+                    InsertAt(
+                        insertAt,
+                        rightOffset,
+                        rightSize
+                    );
 
                 suballocation = new VulkanSuballocation
                 {
@@ -104,10 +117,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                     IsHostVisible   = IsHostVisible,
                     MappedPointer   = IsHostVisible ? (byte*)MappedPointer + alignedOffset : null
                 };
+
                 return true;
             }
 
             suballocation = default;
+
             return false;
         }
 
@@ -134,7 +149,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             if (insertIndex + 1 < _freeRanges.Count)
             {
                 (ulong nextOffset, ulong nextSize) = _freeRanges[insertIndex + 1];
-                (ulong curOffset,  ulong curSize)  = _freeRanges[insertIndex];
+                (ulong curOffset, ulong curSize)  = _freeRanges[insertIndex];
                 if (curOffset + curSize == nextOffset)
                 {
                     _freeRanges[insertIndex] = (curOffset, curSize + nextSize);
@@ -146,7 +161,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             if (insertIndex > 0)
             {
                 (ulong prevOffset, ulong prevSize) = _freeRanges[insertIndex - 1];
-                (ulong curOffset,  ulong curSize)  = _freeRanges[insertIndex];
+                (ulong curOffset, ulong curSize)  = _freeRanges[insertIndex];
                 if (prevOffset + prevSize == curOffset)
                 {
                     _freeRanges[insertIndex - 1] = (prevOffset, prevSize + curSize);
@@ -169,15 +184,27 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 _vkApi.UnmapMemory(_vkDevice, Memory);
 
             if (Memory.Handle != 0)
-                _vkApi.FreeMemory(_vkDevice, Memory, null);
+                _vkApi.FreeMemory(
+                    _vkDevice,
+                    Memory,
+                    null
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
-        private void InsertAt(int position, ulong offset, ulong size)
+        private void InsertAt(
+            int   position,
+            ulong offset,
+            ulong size
+        )
         {
-            position = Math.Clamp(position, 0, _freeRanges.Count);
+            position = Math.Clamp(
+                position,
+                0,
+                _freeRanges.Count
+            );
             _freeRanges.Insert(position, (offset, size));
         }
 

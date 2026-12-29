@@ -1,9 +1,9 @@
-﻿using System.Collections.Frozen;
+using System.Collections.Frozen;
 
 using TKingEngine.Infrastructure.Input.Backend.Converter.Helper;
-using EngineMouseButton = TKingEngine.API.Module.Input.Mapping.Mouse.MouseButton;
 
-using SilkMouseButton = Silk.NET.Input.MouseButton;
+using EngineMouseButton = TKingEngine.API.Module.Input.Mapping.Mouse.MouseButton;
+using SilkMouseButton   = Silk.NET.Input.MouseButton;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Mouse
 {
@@ -59,17 +59,17 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Mouse
         /// </returns>
         private static IEnumerable<(SilkMouseButton, EngineMouseButton)> GetMappings()
         {
-            yield return (SilkMouseButton.Left,     EngineMouseButton.Left);
-            yield return (SilkMouseButton.Right,    EngineMouseButton.Right);
-            yield return (SilkMouseButton.Middle,   EngineMouseButton.Middle);
+            yield return (SilkMouseButton.Left, EngineMouseButton.Left);
+            yield return (SilkMouseButton.Right, EngineMouseButton.Right);
+            yield return (SilkMouseButton.Middle, EngineMouseButton.Middle);
 
-            yield return (SilkMouseButton.Button4,  EngineMouseButton.Button4); // ═══ Extended mouse side buttons
-            yield return (SilkMouseButton.Button5,  EngineMouseButton.Button5); // ═══ Extended mouse side buttons
+            yield return (SilkMouseButton.Button4, EngineMouseButton.Button4); // ═══ Extended mouse side buttons
+            yield return (SilkMouseButton.Button5, EngineMouseButton.Button5); // ═══ Extended mouse side buttons
 
-            yield return (SilkMouseButton.Button6,  EngineMouseButton.Button6);
-            yield return (SilkMouseButton.Button7,  EngineMouseButton.Button7);
-            yield return (SilkMouseButton.Button8,  EngineMouseButton.Button8);
-            yield return (SilkMouseButton.Button9,  EngineMouseButton.Button9);
+            yield return (SilkMouseButton.Button6, EngineMouseButton.Button6);
+            yield return (SilkMouseButton.Button7, EngineMouseButton.Button7);
+            yield return (SilkMouseButton.Button8, EngineMouseButton.Button8);
+            yield return (SilkMouseButton.Button9, EngineMouseButton.Button9);
             yield return (SilkMouseButton.Button10, EngineMouseButton.Button10);
             yield return (SilkMouseButton.Button11, EngineMouseButton.Button11);
             yield return (SilkMouseButton.Button12, EngineMouseButton.Button12);

@@ -2,8 +2,8 @@ using Silk.NET.Vulkan;
 
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VkBuffer       = Silk.NET.Vulkan.Buffer;
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
 {
@@ -26,7 +26,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
         private readonly VkDeviceHandle        _vkDevice;
         private readonly VulkanMemoryAllocator _allocator;
         private          VulkanSuballocation   _suballocation;
-        private bool _isDisposed;
+        private          bool                  _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -44,10 +44,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             Vk                    vkApi,
             VkDeviceHandle        vkDevice,
             VulkanMemoryAllocator allocator,
-            ulong                 size)
+            ulong                 size
+        )
         {
-            _vkApi    = vkApi;
-            _vkDevice = vkDevice;
+            _vkApi     = vkApi;
+            _vkDevice  = vkDevice;
             _allocator = allocator;
             Size       = size;
 
@@ -59,19 +60,38 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 SharingMode = SharingMode.Exclusive
             };
 
-            if (vkApi.CreateBuffer(vkDevice, ref createInfo, null, out VkBuffer buffer) != Result.Success)
-                throw new InvalidOperationException("VulkanStagingBuffer: Failed to create buffer.");
+            if (vkApi.CreateBuffer(
+                vkDevice,
+                ref createInfo,
+                null,
+                out VkBuffer buffer
+            ) != Result.Success)
+                throw new InvalidOperationException(
+                    "VulkanStagingBuffer: Failed to create buffer."
+                );
 
             Handle = buffer;
 
-            vkApi.GetBufferMemoryRequirements(vkDevice, Handle, out MemoryRequirements requirements);
+            vkApi.GetBufferMemoryRequirements(
+                vkDevice,
+                Handle,
+                out MemoryRequirements requirements
+            );
 
             _suballocation = allocator.Allocate(
                 in requirements,
-                MemoryPropertyFlags.HostVisibleBit | MemoryPropertyFlags.HostCoherentBit);
+                MemoryPropertyFlags.HostVisibleBit | MemoryPropertyFlags.HostCoherentBit
+            );
 
-            if (vkApi.BindBufferMemory(vkDevice, Handle, _suballocation.Memory, _suballocation.Offset) != Result.Success)
-                throw new InvalidOperationException("VulkanStagingBuffer: Failed to bind buffer memory.");
+            if (vkApi.BindBufferMemory(
+                vkDevice,
+                Handle,
+                _suballocation.Memory,
+                _suballocation.Offset
+            ) != Result.Success)
+                throw new InvalidOperationException(
+                    "VulkanStagingBuffer: Failed to bind buffer memory."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -86,7 +106,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
 
             if (Handle.Handle != 0)
             {
-                _vkApi.DestroyBuffer(_vkDevice, Handle, null);
+                _vkApi.DestroyBuffer(
+                    _vkDevice,
+                    Handle,
+                    null
+                );
                 Handle = default;
             }
 

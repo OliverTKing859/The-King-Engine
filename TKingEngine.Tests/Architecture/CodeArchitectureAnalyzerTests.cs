@@ -249,6 +249,34 @@ public sealed class CodeArchitectureAnalyzerTests
         Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ParameterAlignmentRuleId);
     }
 
+    [Fact]
+    public async Task ParametersWithAttributesAreNotFlagged()
+    {
+        // ═══ Parameters carrying attributes are excluded from auto-alignment (the fixer
+        // ═══ refuses them); the analyzer must not demand an alignment it cannot produce
+        // ═══ (real-world case: VulkanRenderer.TryResolveActiveFrame).
+        const string source = """
+            internal sealed class Sample
+            {
+                public bool TryResolve(
+                    [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out object? swapchain,
+                    [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? renderPass,
+                    [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out int frameBuffer
+                    )
+                {
+                    swapchain = null;
+                    renderPass = null;
+                    frameBuffer = 0;
+                    return true;
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ParameterAlignmentRuleId);
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
     // TKE033 — FIELD ALIGNMENT
     // ════════════════════════════════════════════════════════════════════════════════
@@ -626,6 +654,72 @@ public sealed class CodeArchitectureAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
 
         Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
+    }
+
+    [Fact]
+    public async Task CommentBetweenArgumentsIsNotFlagged()
+    {
+        // ═══ A comment line between two arguments is inline documentation, not a
+        // ═══ blank-line group split (real-world case: VulkanRenderer.AcquireNextImage).
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Acquire(
+                        _device,
+                        timeout,
+                        // ═══ No fence on the acquire side — semaphore synchronization instead
+                        default,
+                        out index
+                    );
+                }
+
+                private void Acquire(object device, long timeout, object fence, out int index)
+                {
+                    index = 0;
+                }
+
+                private readonly object _device = new();
+
+                private long timeout;
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
+    }
+
+    [Fact]
+    public async Task BlankLineAfterCommentInsideArgumentListIsFlagged()
+    {
+        // ═══ A truly empty line after a comment still splits the argument list into
+        // ═══ groups and must stay flagged (the comment exclusion must not mask it).
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Acquire(
+                        _device,
+                        // ═══ Note
+
+                        timeout
+                    );
+                }
+
+                private void Acquire(object device, long timeout)
+                {
+                }
+
+                private readonly object _device = new();
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ArgumentListIntegrityRuleId);
     }
 
     [Fact]
@@ -1138,6 +1232,33 @@ public sealed class CodeArchitectureAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
 
         Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.CommaSpacingRuleId);
+    }
+
+    [Fact]
+    public async Task IndentedLeadingCommaIsNotFlagged()
+    {
+        // ═══ A leading comma on its own parameter line carries only indentation before
+        // ═══ it — that whitespace is structural, not spacing (real-world case: VulkanContext).
+        const string source = """
+            internal sealed class Sample
+            {
+                public void DoWork()
+                {
+                    Calculate(1);
+                }
+
+                private void Calculate(
+                    int a
+                    , int b
+                    )
+                {
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.CommaSpacingRuleId);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

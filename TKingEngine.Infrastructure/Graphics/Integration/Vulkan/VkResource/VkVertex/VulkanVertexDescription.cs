@@ -133,7 +133,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVe
 
                 _ => throw new ArgumentOutOfRangeException(nameof(element),
                     $"Unsupported format {element.Format} with {element.ComponentCount} " +
-                    $"component(s) for semantic '{element.Semantic}'.")
+                    $"component(s) for semantic '{element.Semantic}'."
+                )
             };
     }
 }

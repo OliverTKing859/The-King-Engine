@@ -4,6 +4,11 @@ namespace TKingEngine.Infrastructure.Image.Backend.Context
 {
     internal sealed class ImageBackendContext
     {
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public ILogger Logger { get; }
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -11,10 +16,5 @@ namespace TKingEngine.Infrastructure.Image.Backend.Context
         {
             Logger = logger ?? throw new ArgumentNullException(nameof(logger));
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        public ILogger Logger { get; }
     }
 }

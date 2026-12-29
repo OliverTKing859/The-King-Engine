@@ -1,8 +1,8 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
 
-using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Composition;
+using TKingEngine.Internal.Window;
 
 using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
 

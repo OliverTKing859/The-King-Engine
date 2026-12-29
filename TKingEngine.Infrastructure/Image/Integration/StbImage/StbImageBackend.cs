@@ -1,8 +1,8 @@
 using StbImageSharp;
 
-using TKingEngine.Infrastructure.Image.Backend.Context;
-
 using TKingEngine.Internal.Image;
+
+using TKingEngine.Infrastructure.Image.Backend.Context;
 
 namespace TKingEngine.Infrastructure.Image.Integration.StbImage
 {
@@ -30,7 +30,10 @@ namespace TKingEngine.Infrastructure.Image.Integration.StbImage
         public DecodedImage Decode(ReadOnlyMemory<byte> encodedData)
         {
             if (encodedData.IsEmpty)
-                throw new ArgumentException("Encoded image data cannot be empty.", nameof(encodedData));
+                throw new ArgumentException(
+                    "Encoded image data cannot be empty.",
+                    nameof(encodedData)
+                );
 
             ImageResult image = ImageResult.FromMemory(
                 encodedData.ToArray(),

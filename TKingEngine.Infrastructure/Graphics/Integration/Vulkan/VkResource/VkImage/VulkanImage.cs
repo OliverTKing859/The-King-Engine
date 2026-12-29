@@ -1,8 +1,10 @@
 using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Neutral.Graphics.Image;
+
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
+
+using TKingEngine.Neutral.Graphics.Image;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VkImageHandle = Silk.NET.Vulkan.Image;
@@ -29,7 +31,15 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
         private readonly VulkanMemoryAllocator _allocator;
         private readonly ILogger               _logger;
         private          VulkanSuballocation   _suballocation;
-        private bool _isDisposed;
+        private          bool                  _isDisposed;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public override GraphicsImageDescriptor Descriptor { get; }
+
+        /// <summary>Native Vulkan image handle.</summary>
+        public VkImageHandle Handle { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -42,29 +52,25 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             VkDeviceHandle          vkDevice,
             VulkanMemoryAllocator   allocator,
             GraphicsImageDescriptor descriptor,
-            ILogger                 logger)
+            ILogger                 logger
+        )
         {
-            _vkApi     = vkApi;
+            _vkApi          = vkApi;
             _physicalDevice = physicalDevice;
-            _vkDevice  = vkDevice;
-            _allocator = allocator;
-            _logger    = logger ?? throw new ArgumentNullException(nameof(logger));
+            _vkDevice       = vkDevice;
+            _allocator      = allocator;
+            _logger         = logger ?? throw new ArgumentNullException(nameof(logger));
 
             ArgumentNullException.ThrowIfNull(descriptor);
             if (!descriptor.IsValid)
-                throw new ArgumentException("Graphics image descriptor is invalid.", nameof(descriptor));
+                throw new ArgumentException(
+                    "Graphics image descriptor is invalid.",
+                    nameof(descriptor)
+                );
 
             Descriptor = descriptor;
             Allocate();
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        public override GraphicsImageDescriptor Descriptor { get; }
-
-        /// <summary>Native Vulkan image handle.</summary>
-        public VkImageHandle Handle { get; private set; }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FORMAT CONTRACT
@@ -80,51 +86,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             {
                 GraphicsImageFormat.Rgba8Unorm => Format.R8G8B8A8Unorm,
                 _ => throw new ArgumentOutOfRangeException(
-                    nameof(format), format, "Unsupported graphics image format for Vulkan.")
+                    nameof(format), format, "Unsupported graphics image format for Vulkan."
+                )
             };
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ALLOCATION
-        // ════════════════════════════════════════════════════════════════════════════════
-        private void Allocate()
-        {
-            ImageCreateInfo createInfo = new()
-            {
-                SType         = StructureType.ImageCreateInfo,
-                ImageType     = ImageType.Type2D,
-                Format        = ToVulkanFormat(Descriptor.Format),
-                Extent        = new Extent3D(Descriptor.Width, Descriptor.Height, 1),
-                MipLevels     = Descriptor.MipLevels,
-                ArrayLayers   = 1,
-                Samples       = SampleCountFlags.Count1Bit,
-                Tiling        = ImageTiling.Optimal,
-                Usage         = ImageUsageFlags.SampledBit
-                                | ImageUsageFlags.TransferSrcBit
-                                | ImageUsageFlags.TransferDstBit,
-                SharingMode   = SharingMode.Exclusive,
-                InitialLayout = ImageLayout.Undefined
-            };
-
-            if (_vkApi.CreateImage(_vkDevice, ref createInfo, null, out VkImageHandle image) != Result.Success)
-                throw new InvalidOperationException("VulkanImage: Failed to create Vulkan image.");
-
-            Handle = image;
-
-            _vkApi.GetImageMemoryRequirements(_vkDevice, Handle, out MemoryRequirements requirements);
-
-            _suballocation = _allocator.Allocate(
-                in requirements,
-                MemoryPropertyFlags.DeviceLocalBit);
-
-            if (_vkApi.BindImageMemory(
-                    _vkDevice, Handle, _suballocation.Memory, _suballocation.Offset) != Result.Success)
-                throw new InvalidOperationException("VulkanImage: Failed to bind image memory.");
-        }
 
         internal void ValidateMipGenerationSupport()
         {
             Format nativeFormat = ToVulkanFormat(Descriptor.Format);
-            _vkApi.GetPhysicalDeviceFormatProperties(_physicalDevice, nativeFormat, out FormatProperties properties);
+            _vkApi.GetPhysicalDeviceFormatProperties(
+                _physicalDevice,
+                nativeFormat,
+                out FormatProperties properties
+            );
 
             FormatFeatureFlags required =
                 FormatFeatureFlags.BlitSrcBit
@@ -133,18 +106,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
 
             if ((properties.OptimalTilingFeatures & required) != required)
                 throw new NotSupportedException(
-                    $"Vulkan image format {nativeFormat} does not support filtered mipmap generation.");
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // MEMORY HELPERS (kept for diagnostic access)
-        // ════════════════════════════════════════════════════════════════════════════════
-        private uint FindMemoryType(uint typeFilter, MemoryPropertyFlags properties)
-        {
-            // Delegated to the allocator; this method is unused after the refactor
-            // but retained to avoid breaking any future diagnostic tooling.
-            throw new NotSupportedException(
-                "VulkanImage: Use VulkanMemoryAllocator for memory type selection.");
+                    $"Vulkan image format {nativeFormat} does not support filtered mipmap generation."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -159,11 +122,84 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
 
             if (Handle.Handle != 0)
             {
-                _vkApi.DestroyImage(_vkDevice, Handle, null);
+                _vkApi.DestroyImage(
+                    _vkDevice,
+                    Handle,
+                    null
+                );
                 Handle = default;
             }
 
             _allocator.Free(in _suballocation);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ALLOCATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        private void Allocate()
+        {
+            ImageCreateInfo createInfo = new()
+            {
+                SType         = StructureType.ImageCreateInfo,
+                ImageType     = ImageType.Type2D,
+                Format        = ToVulkanFormat(Descriptor.Format),
+                Extent        = new Extent3D(
+                    Descriptor.Width,
+                    Descriptor.Height,
+                    1
+                ),
+                MipLevels     = Descriptor.MipLevels,
+                ArrayLayers   = 1,
+                Samples       = SampleCountFlags.Count1Bit,
+                Tiling        = ImageTiling.Optimal,
+                Usage         = ImageUsageFlags.SampledBit
+                                | ImageUsageFlags.TransferSrcBit
+                                | ImageUsageFlags.TransferDstBit,
+                SharingMode   = SharingMode.Exclusive,
+                InitialLayout = ImageLayout.Undefined
+            };
+
+            if (_vkApi.CreateImage(
+                _vkDevice,
+                ref createInfo,
+                null,
+                out VkImageHandle image
+            ) != Result.Success)
+                throw new InvalidOperationException(
+                    "VulkanImage: Failed to create Vulkan image."
+                );
+
+            Handle = image;
+
+            _vkApi.GetImageMemoryRequirements(
+                _vkDevice,
+                Handle,
+                out MemoryRequirements requirements
+            );
+
+            _suballocation = _allocator.Allocate(
+                in requirements,
+                MemoryPropertyFlags.DeviceLocalBit
+            );
+
+            if (_vkApi.BindImageMemory(
+                    _vkDevice, Handle, _suballocation.Memory, _suballocation.Offset
+            ) != Result.Success)
+                throw new InvalidOperationException(
+                    "VulkanImage: Failed to bind image memory."
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MEMORY HELPERS (kept for diagnostic access)
+        // ════════════════════════════════════════════════════════════════════════════════
+        private uint FindMemoryType(uint typeFilter, MemoryPropertyFlags properties)
+        {
+            // Delegated to the allocator; this method is unused after the refactor
+            // but retained to avoid breaking any future diagnostic tooling.
+            throw new NotSupportedException(
+                "VulkanImage: Use VulkanMemoryAllocator for memory type selection."
+            );
         }
     }
 }

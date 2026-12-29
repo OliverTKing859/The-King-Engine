@@ -50,8 +50,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "DeviceContext";
 
@@ -66,30 +68,37 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📼 Selected physical GPU adapter handle.</summary>
         public PhysicalDevice PhysicalDevice { get; private set; }
+
         /// <summary>🔌 Active logical Vulkan device instance for hardware execution.</summary>
         public VulkanDevice   LogicalDevice  { get; private set; }
         
         /// <summary>🚦 Queue family index utilized for graphics operations.</summary>
         public uint GraphicsFamily { get; private set; }
+
         /// <summary>🚦 Queue family index utilized for surface presentation.</summary>
         public uint PresentFamily  { get; private set; }
 
         /// <summary>🎯 Queue handle used to submit rendering and graphics commands.</summary>
         public Queue GraphicsQueue { get; private set; }
+
         /// <summary>🎯 Queue handle used to submit presentation commands to display surfaces.</summary>
         public Queue PresentQueue  { get; private set; }
 
         /// <summary>🏷️ Human-readable GPU name extracted from device properties.</summary>
         public string             DeviceName     { get; private set; } = string.Empty;
+
         /// <summary>🏭 PCI vendor identifier of the selected physical device.</summary>
         public uint               DeviceVendorId { get; private set; }
+
         /// <summary>📐 Vulkan device type of the selected physical device.</summary>
         public PhysicalDeviceType DeviceType     { get; private set; }
 
         /// <summary>📏 Hardware limits queried from the selected physical device.</summary>
         public PhysicalDeviceLimits   DeviceLimits      { get; private set; }
+
         /// <summary>🎛️ Optional features supported by the selected physical device.</summary>
         public PhysicalDeviceFeatures SupportedFeatures { get; private set; }
+
         /// <summary>✅ Optional features actually enabled on the logical device.</summary>
         public PhysicalDeviceFeatures EnabledFeatures   { get; private set; }
 
@@ -132,6 +141,56 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // WAIT IDLE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🚧 Blocks execution until all submitted operations on the logical device have finished.
+        /// </summary>
+        public void WaitIdle()
+        {
+            _vkApi.DeviceWaitIdle(LogicalDevice);
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "DeviceWaitIdle completed."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases the logical Vulkan device and all queue handles owned by this object.
+        /// </summary>
+        /// <remarks>
+        ///     The physical device itself is not destroyed because it is owned by the Vulkan implementation.
+        /// </remarks>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            _vkApi.DestroyDevice(
+                LogicalDevice,
+                null
+            );
+
+            LogicalDevice  = default;
+            GraphicsQueue  = default;
+            PresentQueue   = default;
+            PhysicalDevice = default;
+
+            _isDisposed = true;
+
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "VulkanDeviceContext disposed."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // PHYSICAL DEVICE SELECTION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -143,7 +202,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
         ///     Thrown when no Vulkan-capable GPU or mandatory surface extension is found on the host system.
         /// </exception>
         private void SelectPhysicalDevice(
-            Instance instance,
+            Instance   instance,
             SurfaceKHR vkSurface
             )
         {
@@ -189,7 +248,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} VK_KHR_surface extension not available.");
+                    $"{LogCategory}:{LogContext} VK_KHR_surface extension not available."
+                );
             }
 
             for (int i = 0; i < devices.Length; i++)
@@ -360,20 +420,20 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 };
 
                 fixed (float* pPriorities = priorities)
-                fixed (DeviceQueueCreateInfo* pQueueInfos = queueCreateInfos)
-                {
-                    for (int i = 0; i < uniqueFamilies.Length; i++)
+                    fixed (DeviceQueueCreateInfo* pQueueInfos = queueCreateInfos)
                     {
-                        queueCreateInfos[i] = new DeviceQueueCreateInfo
+                        for (int i = 0; i < uniqueFamilies.Length; i++)
+                        {
+                            queueCreateInfos[i] = new DeviceQueueCreateInfo
                         {
                             SType            = StructureType.DeviceQueueCreateInfo,
                             QueueFamilyIndex = uniqueFamilies[i],
                             QueueCount       = 1,
                             PQueuePriorities = &pPriorities[i]
                         };
-                    }
+                        }
 
-                    var createInfo = new DeviceCreateInfo
+                        var createInfo = new DeviceCreateInfo
                     {
                         SType                   = StructureType.DeviceCreateInfo,
                         QueueCreateInfoCount    = (uint)queueCreateInfos.Length,
@@ -385,31 +445,33 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                         PEnabledFeatures        = &features
                     };
 
-                    if (_vkApi.CreateDevice(
+                        if (_vkApi.CreateDevice(
                         PhysicalDevice,
                         in createInfo,
                         null,
-                        out var vkDevice)
+                        out var vkDevice
+                        )
                         != Result.Success)
-                    {
-                        _logger.Error(
+                        {
+                            _logger.Error(
                             LogCategory,
                             LogContext,
                             "Failed to create logical Vulkan device."
                         );
 
-                        throw new InvalidOperationException(
+                            throw new InvalidOperationException(
                             $"{LogCategory}:{LogContext} Failed to create logical Vulkan device."
                         );
-                    }
+                        }
 
                     // ═══ Logical device is owned by this context and used for all GPU operations
-                    LogicalDevice = vkDevice;
+                        LogicalDevice = vkDevice;
 
                     // ═══ Capture exactly the features that were requested and passed to vkCreateDevice
-                    EnabledFeatures = features;
-                }
+                        EnabledFeatures = features;
+                    }
             }
+
             finally
             {
                 VulkanExtensions.FreePointerArray(
@@ -441,55 +503,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 LogCategory,
                 LogContext,
                 "Logical device and queues created."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // WAIT IDLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚧 Blocks execution until all submitted operations on the logical device have finished.
-        /// </summary>
-        public void WaitIdle()
-        {
-            _vkApi.DeviceWaitIdle(LogicalDevice);
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "DeviceWaitIdle completed."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Releases the logical Vulkan device and all queue handles owned by this object.
-        /// </summary>
-        /// <remarks>
-        ///     The physical device itself is not destroyed because it is owned by the Vulkan implementation.
-        /// </remarks>
-        public void Dispose()
-        {
-            if (_isDisposed) return;
-
-            _vkApi.DestroyDevice(
-                LogicalDevice,
-                null
-            );
-
-            LogicalDevice  = default;
-            GraphicsQueue  = default;
-            PresentQueue   = default;
-            PhysicalDevice = default;
-
-            _isDisposed = true;
-
-            _logger.Info(
-                LogCategory,
-                LogContext,
-                "VulkanDeviceContext disposed."
             );
         }
     }

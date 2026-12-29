@@ -24,13 +24,18 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 writer.Write(TomlSerializer.Serialize(table));
                 writer.Flush();
             }
+
             catch (FormatException)
             {
                 throw;
             }
+
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                throw new IOException($"Could not write TOML configuration '{document.Source.Path}'.",exception);
+                throw new IOException(
+                    $"Could not write TOML configuration '{document.Source.Path}'.",
+                    exception
+                );
             }
         }
 
@@ -65,7 +70,9 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 ConfigurationScalar scalar => ConvertScalar(scalar.Value),
                 ConfigurationTable  table  => ConvertTable(table),
                 ConfigurationArray  array  => ConvertArray(array),
-                _ => throw new FormatException($"Unsupported configuration value '{value.GetType().FullName}'.")
+                _ => throw new FormatException(
+                    $"Unsupported configuration value '{value.GetType().FullName}'."
+                )
             };
 
         private static TomlArray ConvertArray(ConfigurationArray array)
@@ -81,8 +88,12 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
         private static object ConvertScalar(object? value)
             => value switch
             {
-                null     => throw new FormatException("TOML does not support null scalar values."),
-                TimeSpan => throw new FormatException("TOML does not support TimeSpan scalar values."),
+                null     => throw new FormatException(
+                    "TOML does not support null scalar values."
+                ),
+                TimeSpan => throw new FormatException(
+                    "TOML does not support TimeSpan scalar values."
+                ),
                 _        => value
             };
     }

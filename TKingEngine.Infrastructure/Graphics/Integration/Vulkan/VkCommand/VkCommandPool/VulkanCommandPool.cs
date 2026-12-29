@@ -31,13 +31,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandPool";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk     _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
@@ -62,10 +65,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         /// <param name="logger">🖨️ <i>The engine logger instance used for diagnostics and status reporting.</i></param>
         /// <exception cref="InvalidOperationException">💥 Thrown when native Vulkan command pool creation fails.</exception>
         public VulkanCommandPool(
-            Vk           vkApi,
-            VkDeviceHandle vkDevice,
-            uint         graphicsFamilyIndex,
-            ILogger      logger,
+            Vk                     vkApi,
+            VkDeviceHandle         vkDevice,
+            uint                   graphicsFamilyIndex,
+            ILogger                logger,
             CommandPoolCreateFlags flags = CommandPoolCreateFlags.ResetCommandBufferBit
             )
         {
@@ -79,6 +82,39 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Vulkan command pool created successfully."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases native <see cref="CommandPool"/> handles allocated by this instance.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            // ═══ Destroy the command pool only when the handle is valid
+            if (Handle.Handle != 0)
+            {
+                _vkApi.DestroyCommandPool(
+                    _vkDevice,
+                    Handle,
+                    null
+                    );
+
+                // ═══ Reset handle to zero so callers can detect the invalid state
+                Handle = default;
+            }
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Destroyed Vulkan command pool."
             );
         }
 
@@ -134,39 +170,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 $"VkCommandPool created | QueueFamilyIndex: {graphicsFamilyIndex}"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Releases native <see cref="CommandPool"/> handles allocated by this instance.
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            // ═══ Destroy the command pool only when the handle is valid
-            if (Handle.Handle != 0)
-            {
-                _vkApi.DestroyCommandPool(
-                    _vkDevice,
-                    Handle,
-                    null
-                    );
-
-                // ═══ Reset handle to zero so callers can detect the invalid state
-                Handle = default;
-            }
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Destroyed Vulkan command pool."
             );
         }
     }

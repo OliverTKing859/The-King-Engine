@@ -1,10 +1,10 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
 
+using TKingEngine.Internal.Window;
+
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
-
-using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Services
 {
@@ -57,7 +57,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
                 new CursorBackendResolver(
                     cursorContext,
                     logger
-            );
+                );
 
             return resolver;
         }

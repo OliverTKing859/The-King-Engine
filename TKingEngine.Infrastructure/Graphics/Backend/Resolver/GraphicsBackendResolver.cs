@@ -1,11 +1,11 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Internal.Graphics.Settings;
+
 using TKingEngine.Infrastructure.Graphics.Backend.Context;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
-
-using TKingEngine.Internal.Graphics.Settings;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
 {
@@ -50,8 +50,10 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ Shared engine logger used for graphics infrastructure diagnostics.</summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to graphics backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
+
         /// <summary>🧭 <i>Logging context identifier used for graphics backend resolution diagnostics.</i></summary>
         private static readonly string      LogContext  = nameof(GraphicsBackendResolver);
 
@@ -145,7 +147,9 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
                 message
             );
 
-            throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
+            throw new NotSupportedException(
+                $"{LogCategory}:{LogContext} {message}"
+            );
         }
     }
 }

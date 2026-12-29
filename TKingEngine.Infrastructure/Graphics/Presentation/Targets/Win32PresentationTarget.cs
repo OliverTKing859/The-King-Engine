@@ -35,10 +35,16 @@ namespace TKingEngine.Infrastructure.Graphics.Presentation.Targets
         public Win32PresentationTarget(nint hwnd, nint hInstance)
         {
             if (hwnd == 0)
-                throw new ArgumentException("HWND must not be zero.", nameof(hwnd));
+                throw new ArgumentException(
+                    "HWND must not be zero.",
+                    nameof(hwnd)
+                );
 
             if (hInstance == 0)
-                throw new ArgumentException("HINSTANCE must not be zero.", nameof(hInstance));
+                throw new ArgumentException(
+                    "HINSTANCE must not be zero.",
+                    nameof(hInstance)
+                );
 
             Hwnd      = hwnd;
             HInstance = hInstance;

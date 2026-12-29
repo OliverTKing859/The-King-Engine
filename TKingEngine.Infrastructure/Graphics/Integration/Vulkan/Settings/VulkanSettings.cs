@@ -21,6 +21,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Requested major Vulkan API version.</summary>
         public int VulkanMajorVersion { get; init; } = 1;
+
         /// <summary>📦 Requested minor Vulkan API version.</summary>
         public int VulkanMinorVersion { get; init; } = 3;
         

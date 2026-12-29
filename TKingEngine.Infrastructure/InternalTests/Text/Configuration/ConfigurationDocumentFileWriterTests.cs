@@ -1,7 +1,8 @@
+using Xunit;
+
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Text.Formats.TOML;
-using Xunit;
 
 namespace TKingEngine.Tests.Infrastructure.Text.Configuration;
 
@@ -10,13 +11,19 @@ public sealed class ConfigurationDocumentFileWriterTests : IDisposable
     private readonly string _rootPath = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ConfigurationDocumentWriter.Tests",
-        Guid.NewGuid().ToString("N"));
+        Guid.NewGuid().ToString("N")
+    );
 
     [Fact]
     public void WritesAConfigurationDocumentAtomicallyThroughTheFormatWriter()
     {
         var source = new ConfigurationSource(
-            Path.Combine(_rootPath, "nested", "Game.toml"));
+            Path.Combine(
+                _rootPath,
+                "nested",
+                "Game.toml"
+            )
+        );
         var document = new ConfigurationDocument(
             source,
             new ConfigurationTable(
@@ -26,13 +33,17 @@ public sealed class ConfigurationDocumentFileWriterTests : IDisposable
                         new Dictionary<string, ConfigurationValue>
                         {
                             ["VSync"] = new ConfigurationScalar(false)
-                        })
-                }));
+                        }
+                    )
+                }
+            )
+        );
 
         new ConfigurationDocumentFileWriter().WriteToFile(
             document,
             source,
-            new TomlConfigurationWriter());
+            new TomlConfigurationWriter()
+        );
 
         Assert.True(File.Exists(source.Path));
         Assert.False(File.Exists(source.Path + ".tmp"));

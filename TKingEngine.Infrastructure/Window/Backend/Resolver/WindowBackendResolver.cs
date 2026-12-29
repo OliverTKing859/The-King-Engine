@@ -1,9 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Window.Backend.Context;
-
 using TKingEngine.Internal.Window.Backend.Settings;
+
+using TKingEngine.Infrastructure.Window.Backend.Context;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Resolver
 {
@@ -53,7 +53,8 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
             _logger.Info(
                 LogCategory,
                 LogContext,
-                $"Window backend resolved: '{backend.GetType().Name}'");
+                $"Window backend resolved: '{backend.GetType().Name}'"
+            );
 
             return backend;
         }
@@ -73,7 +74,9 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
                 message
             );
 
-            throw new NotSupportedException($"{LogCategory}:{LogContext} {message}");
+            throw new NotSupportedException(
+                $"{LogCategory}:{LogContext} {message}"
+            );
         }
     }
 }

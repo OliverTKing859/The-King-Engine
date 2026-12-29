@@ -48,15 +48,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandBuffer";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk          _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
+
         /// <summary>💾 <i>Parent command pool hosting buffer memory.</i></summary>
         private readonly CommandPool _commandPool;
 
@@ -87,10 +91,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         /// <param name="logger">🖨️ <i>The engine logger instance used for recording allocation diagnostics.</i></param>
         /// <exception cref="InvalidOperationException">💥 Thrown when native command buffer allocation fails.</exception>
         public VulkanCommandBuffer(
-            Vk           vkApi,
+            Vk             vkApi,
             VkDeviceHandle vkDevice,
-            CommandPool commandPool,
-            ILogger     logger
+            CommandPool    commandPool,
+            ILogger        logger
             )
         {
             this._vkApi       = vkApi;
@@ -104,60 +108,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Vulkan command buffer allocated successfully."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ALLOCATION
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🛠️ Allocates primary command buffers from the parent pool for all frames in flight.
-        /// </summary>
-        /// <exception cref="InvalidOperationException">💥 Thrown when native buffer allocation fails.</exception>
-        private void AllocateCommandBuffer()
-        {
-            // ════════════════════════════════════════════════════════════════════════════════
-            // COMMAND BUFFER ALLOCATE INFO
-            // ════════════════════════════════════════════════════════════════════════════════
-            CommandBufferAllocateInfo commandBufferAllocateInfo = new()
-            {
-                SType              = StructureType.CommandBufferAllocateInfo,
-                // ═══ Source pool — not owned by this instance
-                CommandPool        = _commandPool,
-                // ═══ Primary buffers can be submitted directly to a queue
-                Level              = CommandBufferLevel.Primary,
-                // ═══ Allocate exactly one buffer
-                CommandBufferCount = (uint)VulkanSynchronization.MaxFramesInFlight
-            };
-
-            Handles = new CommandBuffer[VulkanSynchronization.MaxFramesInFlight];
-
-            fixed (CommandBuffer* pBuffers = Handles)
-            {
-                Result result = _vkApi.AllocateCommandBuffers(
-                _vkDevice,
-                &commandBufferAllocateInfo,
-                pBuffers
-                );
-
-                if (result != Result.Success)
-                {
-                    _logger.Error(
-                        LogCategory,
-                        LogContext,
-                        $"Failed to allocate command buffer. Vulkan result: {result}"
-                    );
-
-                    throw new InvalidOperationException(
-                        $"{LogCategory}:{LogContext} Failed to allocate Vulkan command buffer. Vulkan result: {result}"
-                    );
-                }
-            }
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "VkCommandBuffer allocated | Count: {VulkanSynchronization.MaxFramesInFlight} | Level: Primary"
             );
         }
 
@@ -342,6 +292,60 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Freed Vulkan command buffer."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ALLOCATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🛠️ Allocates primary command buffers from the parent pool for all frames in flight.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">💥 Thrown when native buffer allocation fails.</exception>
+        private void AllocateCommandBuffer()
+        {
+            // ════════════════════════════════════════════════════════════════════════════════
+            // COMMAND BUFFER ALLOCATE INFO
+            // ════════════════════════════════════════════════════════════════════════════════
+            CommandBufferAllocateInfo commandBufferAllocateInfo = new()
+            {
+                SType              = StructureType.CommandBufferAllocateInfo,
+                // ═══ Source pool — not owned by this instance
+                CommandPool        = _commandPool,
+                // ═══ Primary buffers can be submitted directly to a queue
+                Level              = CommandBufferLevel.Primary,
+                // ═══ Allocate exactly one buffer
+                CommandBufferCount = (uint)VulkanSynchronization.MaxFramesInFlight
+            };
+
+            Handles = new CommandBuffer[VulkanSynchronization.MaxFramesInFlight];
+
+            fixed (CommandBuffer* pBuffers = Handles)
+            {
+                Result result = _vkApi.AllocateCommandBuffers(
+                _vkDevice,
+                &commandBufferAllocateInfo,
+                pBuffers
+                );
+
+                if (result != Result.Success)
+                {
+                    _logger.Error(
+                        LogCategory,
+                        LogContext,
+                        $"Failed to allocate command buffer. Vulkan result: {result}"
+                    );
+
+                    throw new InvalidOperationException(
+                        $"{LogCategory}:{LogContext} Failed to allocate Vulkan command buffer. Vulkan result: {result}"
+                    );
+                }
+            }
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "VkCommandBuffer allocated | Count: {VulkanSynchronization.MaxFramesInFlight} | Level: Primary"
             );
         }
     }

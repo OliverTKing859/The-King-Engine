@@ -111,6 +111,68 @@ public sealed class TkeFormattingFixerTests
         Assert.Contains("int     first", fixedSource, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void FixerLeavesSharedLineParameterListUnchanged()
+    {
+        // ═══ Two parameters sharing one line cannot be aligned safely: every padding
+        // ═══ insertion shifts the following parameters and inflates the target column
+        // ═══ without bound (runaway). The fixer must leave such lists untouched
+        // ═══ (real-world case: LogHandlerTests.Make).
+        const string source = """
+            internal sealed class Sample
+            {
+                private static int Make(
+                    int minimumLevel = 1, bool debugEnabled = true)
+                {
+                    return minimumLevel;
+                }
+            }
+            """;
+
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
+        SyntaxNode root = tree.GetRoot();
+
+        int identifierStart = source.IndexOf("debugEnabled", StringComparison.Ordinal);
+        SyntaxNode result = TkeFormattingFixer.FixParameterAlignment(
+            root,
+            new TextSpan(identifierStart, "debugEnabled".Length)
+        );
+
+        Assert.Equal(source, result.ToFullString());
+    }
+
+    [Fact]
+    public void FixerLeavesSharedLineAssignmentsUnchanged()
+    {
+        // ═══ Assignments sharing one line cannot be aligned safely: every padding
+        // ═══ insertion shifts the following assignments and inflates the target column
+        // ═══ without bound (runaway). The fixer must leave them untouched
+        // ═══ (real-world case: SpirvShaderReflector SpirvType constructor).
+        const string source = """
+            internal sealed class Sample
+            {
+                private int _kind;
+                private int _elementType;
+
+                public Sample(int kind, int elementType)
+                {
+                    _kind = kind; _elementType = elementType;
+                }
+            }
+            """;
+
+        SyntaxTree tree = CSharpSyntaxTree.ParseText(source);
+        SyntaxNode root = tree.GetRoot();
+
+        int identifierStart = source.IndexOf("_elementType = elementType", StringComparison.Ordinal);
+        SyntaxNode result = TkeFormattingFixer.FixAssignmentAlignment(
+            root,
+            new TextSpan(identifierStart, "_elementType".Length)
+        );
+
+        Assert.Equal(source, result.ToFullString());
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
     // TKE033 — FIELD ALIGNMENT
     // ════════════════════════════════════════════════════════════════════════════════

@@ -55,29 +55,37 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category for Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context identifier for swapchain management.</i></summary>
         private static readonly string      LogContext  = "SwapchainManager";
+
         /// <summary>🛠️ <i>Global Silk.NET Vulkan API function loader reference.</i></summary>
         private readonly Vk       _vkApi;
+
         /// <summary>🪢 <i>Vulkan instance handle owning the presentation surface.</i></summary>
         private readonly Instance _vkInstance;
 
         /// <summary>📼 <i>Physical GPU handle used for capability queries.</i></summary>
         private readonly PhysicalDevice _vkPhysicalDevice;
+
         /// <summary>🔌 <i>Logical Vulkan device handle used for swapchain creation.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
         /// <summary>🗃️ <i>VK_KHR_swapchain device extension wrapper.</i></summary>
         private readonly KhrSwapchain _khrSwapchain;
+
         /// <summary>🗃️ <i>VK_KHR_surface instance extension wrapper for surface capability queries.</i></summary>
         private readonly KhrSurface   _khrSurface;
+
         /// <summary>🪞 <i>Target presentation window surface handle.</i></summary>
         private readonly SurfaceKHR   _vkSurface;
 
         /// <summary>🚦 <i>Queue family index used for graphics command submission.</i></summary>
         private readonly uint _graphicsFamily;
+
         /// <summary>🚦 <i>Queue family index used for presentation to the display surface.</i></summary>
         private readonly uint _presentFamily;
 
@@ -92,15 +100,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
 
         /// <summary>📋 <i>Pending target framebuffer width in pixels.</i></summary>
         private uint _pendingWidth;
+
         /// <summary>📋 <i>Pending target framebuffer height in pixels.</i></summary>
         private uint _pendingHeight;
 
         /// <summary>🔽 <i>Disposal guard state indicating whether this instance has been cleaned up.</i></summary>
-        private bool _isDisposed;
-        private long _invalidationSequence;
-        private long _recreationSequence;
+        private bool   _isDisposed;
+        private long   _invalidationSequence;
+        private long   _recreationSequence;
         private string _lastInvalidationTrigger = "Unknown";
-        private long _lastRecreationEndTimestamp;
+        private long   _lastRecreationEndTimestamp;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -240,131 +249,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🏗️ Builds the initial swapchain instance without referencing a previous handle.
-        /// </summary>
-        private void BuildInitialSwapchain()
-        {
-            SwapchainBuildInfo buildInfo = QueryBuildInfo(previousSwapchain: default);
-            _swapchain                    = CreateSwapchain(buildInfo);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // SWAPCHAIN LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     ⚙️ Rebuilds the Vulkan swapchain while preserving the previous handle until all dependent resources have been recreated.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         Flushes all pending GPU execution queues via <c>DeviceWaitIdle</c>, preserves the old swapchain handle
-        ///         for driver memory optimization, recreates dependent framebuffers and image views, and frees obsolete resources.
-        ///     </para>
-        /// </remarks>
-        private void RecreateSwapchain()
-        {
-            long sequence = Interlocked.Increment(ref _recreationSequence);
-            long start = Stopwatch.GetTimestamp();
-            _logger.Info(LogCategory, LogContext,
-                $"DIAGNOSTIC SWAPCHAIN RECREATE START | Sequence={sequence} | InvalidationSequence={Volatile.Read(ref _invalidationSequence)} | " +
-                $"TriggerSource={_lastInvalidationTrigger} | Timestamp={start} | " +
-                $"Width={_pendingWidth} | Height={_pendingHeight} | ManagedMemory={GC.GetTotalMemory(false)} | " +
-                $"AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
-            // ═══ TODO:
-            // ═══ Recreate Depth Resources
-
-            // ═══ TODO:
-            // ═══ Recreate Graphics Pipeline Viewport/Scissor
-
-            // ═══ TODO:
-            // ═══ Re-record Command Buffers
-
-            // ═══ TODO:
-            // ═══ Frames In Flight synchronization
-
-            // ════════════════════════════════════════════════════════════════════════════════
-            // RECREATE SWAPCHAIN
-            // ════════════════════════════════════════════════════════════════════════════════
-            _logger.Trace(
-                LogCategory,
-                LogContext,
-                $"Recreating swapchain: {_pendingWidth}×{_pendingHeight}"
-            );
-
-            // ═══ Wait until all GPU operations are finished
-            _vkApi.DeviceWaitIdle(_vkDevice);
-
-            VulkanSwapchain? oldSwapchain = _swapchain;
-            // ═══ Keep old handle alive for Vulkan driver optimization
-            SwapchainKHR oldHandle        = oldSwapchain?.Handle ?? default;
-
-            // ═══ Destroy dependent first
-            oldSwapchain?.DestroyFrameBuffer();
-            oldSwapchain?.DestroyRenderPass();
-            oldSwapchain?.DestroyImageViews();
-
-            // ═══ Recreate swapchain
-            SwapchainBuildInfo buildInfo = QueryBuildInfo(oldHandle);
-            _swapchain                    = CreateSwapchain(buildInfo);
-
-            // ═══ Destroy old swapchain handle last
-            if (oldHandle.Handle != 0)
-            {
-                _khrSwapchain.DestroySwapchain(
-                    _vkDevice,
-                    oldHandle,
-                    null
-                    );
-
-                _logger.Trace(
-                    LogCategory,
-                    LogContext,
-                    "Destroyed old swapchain handle."
-                );
-            }
-
-            _logger.Info(LogCategory, LogContext,
-                $"DIAGNOSTIC SWAPCHAIN RECREATE END | Sequence={sequence} | DurationMs={Stopwatch.GetElapsedTime(start).TotalMilliseconds:F3} | " +
-                $"ManagedMemory={GC.GetTotalMemory(false)} | AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | " +
-                $"Gen0={GC.CollectionCount(0)} | Gen1={GC.CollectionCount(1)} | Gen2={GC.CollectionCount(2)} | " +
-                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
-            _lastRecreationEndTimestamp = Stopwatch.GetTimestamp();
-        }
-
-        /// <summary>
-        ///     🏗️ Instantiates and initializes a new <see cref="VulkanSwapchain"/> instance from build parameters.
-        /// </summary>
-        /// <param name="buildInfo">📋 <i>Immutable snapshot of query parameters and surface properties.</i></param>
-        /// <returns>🚀 <i>Fully constructed Vulkan swapchain resource wrapper.</i></returns>
-        private VulkanSwapchain CreateSwapchain(in SwapchainBuildInfo buildInfo)
-        {
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Creating swapchain resource."
-            );
-
-            VulkanSwapchain swapchain = new(
-                _vkApi,
-                _vkDevice,
-                _khrSwapchain,
-                _logger
-            );
-
-            swapchain.Build(buildInfo);
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Swapchain resource created."
-            );
-
-            return swapchain;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // SWAPCHAIN INVALIDATION HANDLER
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
@@ -375,9 +259,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         ///     </para>
         /// </remarks>
         public void OnSwapchainInvalidated(uint width, uint height)
-            => OnSwapchainInvalidated(width, height, "Unknown");
+            => OnSwapchainInvalidated(
+                width,
+                height,
+                "Unknown"
+            );
 
-        public void OnSwapchainInvalidated(uint width, uint height, string triggerSource)
+        public void OnSwapchainInvalidated(
+            uint   width,
+            uint   height,
+            string triggerSource
+        )
         {
             long sequence = Interlocked.Increment(ref _invalidationSequence);
             long timestamp = Stopwatch.GetTimestamp();
@@ -439,6 +331,159 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
                 $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=false"
             );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Waits for GPU completion and releases all managed swapchain resources.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            _vkApi.DeviceWaitIdle(_vkDevice);
+
+            _swapchain?.Destroy();
+
+            _swapchain = null;
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Vulkan Swapchain destroyed."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BUILD
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🏗️ Builds the initial swapchain instance without referencing a previous handle.
+        /// </summary>
+        private void BuildInitialSwapchain()
+        {
+            SwapchainBuildInfo buildInfo = QueryBuildInfo(previousSwapchain: default);
+            _swapchain                    = CreateSwapchain(buildInfo);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SWAPCHAIN LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     ⚙️ Rebuilds the Vulkan swapchain while preserving the previous handle until all dependent resources have been recreated.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Flushes all pending GPU execution queues via <c>DeviceWaitIdle</c>, preserves the old swapchain handle
+        ///         for driver memory optimization, recreates dependent framebuffers and image views, and frees obsolete resources.
+        ///     </para>
+        /// </remarks>
+        private void RecreateSwapchain()
+        {
+            long sequence = Interlocked.Increment(ref _recreationSequence);
+            long start = Stopwatch.GetTimestamp();
+            _logger.Info(LogCategory, LogContext,
+                $"DIAGNOSTIC SWAPCHAIN RECREATE START | Sequence={sequence} | InvalidationSequence={Volatile.Read(ref _invalidationSequence)} | " +
+                $"TriggerSource={_lastInvalidationTrigger} | Timestamp={start} | " +
+                $"Width={_pendingWidth} | Height={_pendingHeight} | ManagedMemory={GC.GetTotalMemory(false)} | " +
+                $"AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+            );
+            // ═══ TODO:
+            // ═══ Recreate Depth Resources
+
+            // ═══ TODO:
+            // ═══ Recreate Graphics Pipeline Viewport/Scissor
+
+            // ═══ TODO:
+            // ═══ Re-record Command Buffers
+
+            // ═══ TODO:
+            // ═══ Frames In Flight synchronization
+
+            // ════════════════════════════════════════════════════════════════════════════════
+            // RECREATE SWAPCHAIN
+            // ════════════════════════════════════════════════════════════════════════════════
+            _logger.Trace(
+                LogCategory,
+                LogContext,
+                $"Recreating swapchain: {_pendingWidth}×{_pendingHeight}"
+            );
+
+            // ═══ Wait until all GPU operations are finished
+            _vkApi.DeviceWaitIdle(_vkDevice);
+
+            VulkanSwapchain? oldSwapchain = _swapchain;
+            // ═══ Keep old handle alive for Vulkan driver optimization
+            SwapchainKHR oldHandle        = oldSwapchain?.Handle ?? default;
+
+            // ═══ Destroy dependent first
+            oldSwapchain?.DestroyFrameBuffer();
+            oldSwapchain?.DestroyRenderPass();
+            oldSwapchain?.DestroyImageViews();
+
+            // ═══ Recreate swapchain
+            SwapchainBuildInfo buildInfo = QueryBuildInfo(oldHandle);
+            _swapchain                    = CreateSwapchain(buildInfo);
+
+            // ═══ Destroy old swapchain handle last
+            if (oldHandle.Handle != 0)
+            {
+                _khrSwapchain.DestroySwapchain(
+                    _vkDevice,
+                    oldHandle,
+                    null
+                    );
+
+                _logger.Trace(
+                    LogCategory,
+                    LogContext,
+                    "Destroyed old swapchain handle."
+                );
+            }
+
+            _logger.Info(LogCategory, LogContext,
+                $"DIAGNOSTIC SWAPCHAIN RECREATE END | Sequence={sequence} | DurationMs={Stopwatch.GetElapsedTime(start).TotalMilliseconds:F3} | " +
+                $"ManagedMemory={GC.GetTotalMemory(false)} | AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | " +
+                $"Gen0={GC.CollectionCount(0)} | Gen1={GC.CollectionCount(1)} | Gen2={GC.CollectionCount(2)} | " +
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+            );
+            _lastRecreationEndTimestamp = Stopwatch.GetTimestamp();
+        }
+
+        /// <summary>
+        ///     🏗️ Instantiates and initializes a new <see cref="VulkanSwapchain"/> instance from build parameters.
+        /// </summary>
+        /// <param name="buildInfo">📋 <i>Immutable snapshot of query parameters and surface properties.</i></param>
+        /// <returns>🚀 <i>Fully constructed Vulkan swapchain resource wrapper.</i></returns>
+        private VulkanSwapchain CreateSwapchain(in SwapchainBuildInfo buildInfo)
+        {
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Creating swapchain resource."
+            );
+
+            VulkanSwapchain swapchain = new(
+                _vkApi,
+                _vkDevice,
+                _khrSwapchain,
+                _logger
+            );
+
+            swapchain.Build(buildInfo);
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Swapchain resource created."
+            );
+
+            return swapchain;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -520,7 +565,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 _vkSurface,
                 ref modeCount,
                 null
-                );
+            );
 
             if (modeCount == 0)
             {
@@ -568,32 +613,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 PresentFamily  = _presentFamily,
                 VSync          = _vSync
             };
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Waits for GPU completion and releases all managed swapchain resources.
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            _vkApi.DeviceWaitIdle(_vkDevice);
-
-            _swapchain?.Destroy();
-
-            _swapchain = null;
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Vulkan Swapchain destroyed."
-            );
         }
     }
 }

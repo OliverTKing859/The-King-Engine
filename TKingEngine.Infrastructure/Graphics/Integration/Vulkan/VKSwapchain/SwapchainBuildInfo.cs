@@ -25,25 +25,31 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🪞 Target OS window surface handle for swapchain presentation.</summary>
         public SurfaceKHR             Surface        { get; init; }
+
         /// <summary>📦 Surface capabilities, limits, and image extent boundaries.</summary>
         public SurfaceCapabilitiesKHR Capabilities   { get; init; }
+
         /// <summary>🎨 Supported pixel formats and color spaces for the surface.</summary>
         public SurfaceFormatKHR[]     Formats        { get; init; }
 
         /// <summary>🔄️ Supported presentation modes (e.g., V-Sync, Immediate, Mailbox).</summary>
         public PresentModeKHR[]       PresentModes   { get; init; }
+
         /// <summary>⛓️ Previous swapchain handle reused during recreation to retire old resources.</summary>
         public SwapchainKHR           OldSwapchain   { get; init; }
 
         /// <summary>📋 Fallback pixel width if current surface extent is undefined.</summary>
         public uint                   FallbackWidth  { get; init; }
+
         /// <summary>📋 Fallback pixel height if current surface extent is undefined.</summary>
         public uint                   FallbackHeight { get; init; }
 
         /// <summary>🚦 Queue family index supporting graphics operations.</summary>
         public uint                   GraphicsFamily { get; init; }
+
         /// <summary>🎯 Queue family index supporting presentation to the surface.</summary>
         public uint                   PresentFamily  { get; init; }
+
         /// <summary>🔼 Whether presentation synchronizes to the display refresh.</summary>
         public bool                   VSync          { get; init; }
     }

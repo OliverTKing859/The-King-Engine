@@ -4,9 +4,9 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VkImageHandle  = Silk.NET.Vulkan.Image;
@@ -57,13 +57,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for Vulkan swapchain diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging context identifying swapchain related messages.</i></summary>
         private static readonly string      LogContext = "Swapchain";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point used for native operations.</i></summary>
         private readonly Vk     _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device used for resource ownership and destruction.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
@@ -72,6 +75,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
 
         /// <summary>⛓️ <i>Native Vulkan swapchain handle owned by this resource.</i></summary>
         private SwapchainKHR _handle;
+
         /// <summary>📦 <i>Immutable configuration snapshot used during swapchain creation.</i></summary>
         private SwapchainBuildInfo _buildInfo;
 
@@ -83,8 +87,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
 
         /// <summary>🖼️ Swapchain images retrieved from the Vulkan driver.</summary>
         public VkImageHandle[] Images      { get; private set; } = [];
+
         /// <summary>🔎 Image views created for each swapchain image.</summary>
         public ImageView[] ImageViews  { get; private set; } = [];
+
         /// <summary>🎨 Selected pixel format used by swapchain images.</summary>
         public Format      ImageFormat { get; private set; }
 
@@ -109,10 +115,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         /// <param name="khrSwapchain">🪢 Vulkan swapchain extension wrapper.</param>
         /// <param name="logger">🖨️ Engine logger used for diagnostics.</param>
         public VulkanSwapchain(
-            Vk           vkApi,
+            Vk             vkApi,
             VkDeviceHandle vkDevice,
-            KhrSwapchain khrSwapchain,
-            ILogger      logger
+            KhrSwapchain   khrSwapchain,
+            ILogger        logger
             )
         {
             this._vkApi        = vkApi;
@@ -203,6 +209,97 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // PRIVATE — DESTROY HELPERS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys framebuffer resources owned by this swapchain.
+        /// </summary>
+        internal void DestroyFrameBuffer()
+        {
+            FrameBuffer?.Dispose();
+            FrameBuffer = null;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY RENDERPASS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the render pass resource owned by this swapchain.
+        /// </summary>
+        internal void DestroyRenderPass()
+        {
+            RenderPass?.Dispose();
+            RenderPass = null;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY IMAGE VIEWS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys all image views created for swapchain images.
+        /// </summary>
+        /// <remarks>
+        ///     The native swapchain handle remains alive until
+        ///     <see cref="DestroyHandle"/> is called.
+        /// </remarks>
+        internal void DestroyImageViews()
+        {
+            // ═══ Destroy all Vulkan image view handles
+            for (int i = 0; i < ImageViews.Length; i++)
+            {
+                if (ImageViews[i].Handle != 0)
+                {
+                    _vkApi.DestroyImageView(
+                        _vkDevice,
+                        ImageViews[i],
+                        null
+                    );
+
+                    _logger.Trace(
+                        LogCategory,
+                        LogContext,
+                        $"ImageView [{i}] destroyed."
+                    );
+                }
+            }
+
+            ImageViews = [];
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "All image views destroyed."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY HANDLE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the native <c>VkSwapchainKHR</c> handle.
+        /// </summary>
+        internal void DestroyHandle()
+        {
+            // ═══ Prevent duplicate destruction
+            if (Handle.Handle == 0)
+                return;
+
+            _khrSwapchain.DestroySwapchain(
+                _vkDevice,
+                Handle,
+                null
+                );
+
+            _handle = default;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Destroyed Swapchain Handle"
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE — SWAPCHAIN CREATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⛓️ Creates the native Vulkan swapchain handle.</summary>
@@ -238,6 +335,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
             {
                 extent = caps.CurrentExtent;
             }
+
             else
             {
                 extent = new Extent2D(
@@ -614,7 +712,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         $"Failed to create image view [{i}]: {result}"
                     );
 
-
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to create image view [{i}]: {result}"
                     );
@@ -675,97 +772,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Framebuffers created."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PRIVATE — DESTROY HELPERS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys framebuffer resources owned by this swapchain.
-        /// </summary>
-        internal void DestroyFrameBuffer()
-        {
-            FrameBuffer?.Dispose();
-            FrameBuffer = null;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DESTROY RENDERPASS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the render pass resource owned by this swapchain.
-        /// </summary>
-        internal void DestroyRenderPass()
-        {
-            RenderPass?.Dispose();
-            RenderPass = null;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DESTROY IMAGE VIEWS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys all image views created for swapchain images.
-        /// </summary>
-        /// <remarks>
-        ///     The native swapchain handle remains alive until
-        ///     <see cref="DestroyHandle"/> is called.
-        /// </remarks>
-        internal void DestroyImageViews()
-        {
-            // ═══ Destroy all Vulkan image view handles
-            for (int i = 0; i < ImageViews.Length; i++)
-            {
-                if (ImageViews[i].Handle != 0)
-                {
-                    _vkApi.DestroyImageView(
-                        _vkDevice,
-                        ImageViews[i],
-                        null
-                    );
-
-                    _logger.Trace(
-                        LogCategory,
-                        LogContext,
-                        $"ImageView [{i}] destroyed."
-                    );
-                }
-            }
-
-            ImageViews = [];
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "All image views destroyed."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DESTROY HANDLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the native <c>VkSwapchainKHR</c> handle.
-        /// </summary>
-        internal void DestroyHandle()
-        {
-            // ═══ Prevent duplicate destruction
-            if (Handle.Handle == 0)
-                return;
-
-            _khrSwapchain.DestroySwapchain(
-                _vkDevice,
-                Handle,
-                null
-                );
-
-            _handle = default;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Destroyed Swapchain Handle"
             );
         }
 

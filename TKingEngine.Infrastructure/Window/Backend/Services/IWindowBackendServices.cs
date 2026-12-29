@@ -1,9 +1,9 @@
 using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Window.Backend.Resolver;
-
-using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Composition;
+using TKingEngine.Internal.Window.Config;
+
+using TKingEngine.Infrastructure.Window.Backend.Resolver;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Services
 {

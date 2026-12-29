@@ -2,6 +2,7 @@ using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGraphicsPipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer;
 
@@ -50,8 +51,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandRecorder";
 
@@ -146,26 +149,35 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         }
 
         public void BindPipeline(
-            CommandBuffer commandBuffer,
-            VulkanGraphicsPipeline pipeline)
+            CommandBuffer          commandBuffer,
+            VulkanGraphicsPipeline pipeline
+        )
         {
             ArgumentNullException.ThrowIfNull(pipeline);
             if (!pipeline.IsValid || pipeline.IsDisposed)
                 throw new InvalidOperationException(
-                    "Cannot bind a disposed or invalid Vulkan graphics pipeline.");
+                    "Cannot bind a disposed or invalid Vulkan graphics pipeline."
+                );
+
             if (commandBuffer.Handle == 0)
                 throw new InvalidOperationException(
-                    "Cannot bind a graphics pipeline to an invalid Vulkan command buffer.");
+                    "Cannot bind a graphics pipeline to an invalid Vulkan command buffer."
+                );
 
             if (!pipeline.TryBeginRecordingUse())
-                throw new InvalidOperationException("The Vulkan graphics pipeline became invalid before recording.");
+                throw new InvalidOperationException(
+                    "The Vulkan graphics pipeline became invalid before recording."
+                );
+
             try
             {
                 _vkApi.CmdBindPipeline(
                     commandBuffer,
                     PipelineBindPoint.Graphics,
-                    pipeline.Handle);
+                    pipeline.Handle
+                );
             }
+
             finally
             {
                 pipeline.EndRecordingUse();
@@ -174,12 +186,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
 
         public void SetScissor(CommandBuffer commandBuffer, Rect2D scissor)
         {
-            _vkApi.CmdSetScissor(commandBuffer, 0, 1, &scissor);
+            _vkApi.CmdSetScissor(
+                commandBuffer,
+                0,
+                1,
+                &scissor
+            );
         }
 
         public void BindVertexBuffer(
             CommandBuffer commandBuffer,
-            VulkanBuffer vertexBuffer)
+            VulkanBuffer  vertexBuffer
+        )
         {
             ArgumentNullException.ThrowIfNull(vertexBuffer);
 
@@ -196,9 +214,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         }
 
         public void BindDescriptorSet(
-            CommandBuffer commandBuffer,
+            CommandBuffer  commandBuffer,
             PipelineLayout pipelineLayout,
-            DescriptorSet descriptorSet)
+            DescriptorSet  descriptorSet
+        )
         {
             _vkApi.CmdBindDescriptorSets(
                 commandBuffer,
@@ -208,13 +227,15 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 descriptorSetCount: 1,
                 &descriptorSet,
                 dynamicOffsetCount: 0,
-                null);
+                null
+            );
         }
 
         public void PushConstants(
-            CommandBuffer commandBuffer,
-            PipelineLayout pipelineLayout,
-            ReadOnlySpan<byte> data)
+            CommandBuffer      commandBuffer,
+            PipelineLayout     pipelineLayout,
+            ReadOnlySpan<byte> data
+        )
         {
             fixed (byte* pointer = data)
             {
@@ -224,19 +245,26 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                     ShaderStageFlags.VertexBit,
                     0,
                     (uint)data.Length,
-                    pointer);
+                    pointer
+                );
             }
         }
 
         public void BindIndexBuffer(
             CommandBuffer commandBuffer,
-            VulkanBuffer indexBuffer)
-            => BindIndexBuffer(commandBuffer, indexBuffer, IndexType.Uint32);
+            VulkanBuffer  indexBuffer
+        )
+            => BindIndexBuffer(
+                commandBuffer,
+                indexBuffer,
+                IndexType.Uint32
+            );
 
         public void BindIndexBuffer(
             CommandBuffer commandBuffer,
-            VulkanBuffer indexBuffer,
-            IndexType indexType)
+            VulkanBuffer  indexBuffer,
+            IndexType     indexType
+        )
         {
             ArgumentNullException.ThrowIfNull(indexBuffer);
 
@@ -250,7 +278,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
 
         public void Draw(
             CommandBuffer commandBuffer,
-            uint vertexCount)
+            uint          vertexCount
+        )
         {
             _vkApi.CmdDraw(
                 commandBuffer,
@@ -267,8 +296,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         /// </summary>
         public void Draw(
             CommandBuffer commandBuffer,
-            uint vertexCount,
-            uint instanceCount)
+            uint          vertexCount,
+            uint          instanceCount
+        )
         {
             _vkApi.CmdDraw(
                 commandBuffer,
@@ -281,7 +311,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
 
         public void DrawIndexed(
             CommandBuffer commandBuffer,
-            uint indexCount)
+            uint          indexCount
+        )
         {
             _vkApi.CmdDrawIndexed(
                 commandBuffer,
@@ -295,9 +326,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
 
         public void DrawIndexed(
             CommandBuffer commandBuffer,
-            uint indexCount,
-            uint firstIndex,
-            int vertexOffset)
+            uint          indexCount,
+            uint          firstIndex,
+            int           vertexOffset
+        )
         {
             _vkApi.CmdDrawIndexed(
                 commandBuffer,
@@ -305,7 +337,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 instanceCount: 1,
                 firstIndex,
                 vertexOffset,
-                firstInstance: 0);
+                firstInstance: 0
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

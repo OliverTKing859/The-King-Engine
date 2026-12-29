@@ -1,4 +1,5 @@
 ﻿using System.Collections.Concurrent;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 
@@ -21,6 +22,115 @@ namespace TKingEngine.Infrastructure.Logger.Console
         private static readonly ConsoleOutputDispatcher Output = new();
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // OUTPUT METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        public override void Trace(
+            LogCategory category,
+            string      context,
+            string      message
+        )
+            => Log(
+                LogLevel.Trace,
+                category,
+                context,
+                message,
+                ConsoleColor.DarkGray
+            );
+
+        public override void Debug(
+            LogCategory category,
+            string      context,
+            string      message
+        )
+            => Log(
+                LogLevel.Debug,
+                category,
+                context,
+                message,
+                ConsoleColor.Gray
+            );
+
+        public override void Info(
+            LogCategory category,
+            string      context,
+            string      message
+        )
+            => Log(
+                LogLevel.Info,
+                category,
+                context,
+                message,
+                ConsoleColor.White
+            );
+
+        public override void Warn(
+            LogCategory category,
+            string      context,
+            string      message
+        )
+            => Log(
+                LogLevel.Warn,
+                category,
+                context,
+                message,
+                ConsoleColor.Yellow
+            );
+
+        public override void Error(
+            LogCategory category,
+            string      context,
+            string      message
+        )
+            => Log(
+                LogLevel.Error,
+                category,
+                context,
+                message,
+                ConsoleColor.Red
+            );
+
+        public override void Error(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+        )
+            => Log(
+                LogLevel.Error,
+                category,
+                context,
+                $"{message}\n{ex}",
+                ConsoleColor.Red
+            );
+
+        public override void Fatal(
+            LogCategory category,
+            string      context,
+            string      message
+        )
+            => Log(
+                LogLevel.Fatal,
+                category,
+                context,
+                message,
+                ConsoleColor.DarkRed
+            );
+
+        public override void Fatal(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+        )
+            => Log(
+                LogLevel.Fatal,
+                category,
+                context,
+                $"{message}\n{ex}",
+                ConsoleColor.DarkRed
+            );
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL LOG DISPATCH
         // ════════════════════════════════════════════════════════════════════════════════
         private void Log(
@@ -28,7 +138,8 @@ namespace TKingEngine.Infrastructure.Logger.Console
             LogCategory  category,
             string       context,
             string       message,
-            ConsoleColor color)
+            ConsoleColor color
+        )
         {
             if (!IsEnabled(category, level))
                 return;
@@ -36,43 +147,17 @@ namespace TKingEngine.Infrastructure.Logger.Console
             var finalCategory = $"{category.ToCategoryString()}:{context}";
             Output.Enqueue(
                 $"[{level.ToString().ToUpperInvariant()}][{finalCategory}] {message}",
-                color);
+                color
+            );
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // OUTPUT METHODS
-        // ════════════════════════════════════════════════════════════════════════════════
-        public override void Trace(LogCategory category, string context, string message)
-            => Log(LogLevel.Trace, category, context, message, ConsoleColor.DarkGray);
-
-        public override void Debug(LogCategory category, string context, string message)
-            => Log(LogLevel.Debug, category, context, message, ConsoleColor.Gray);
-
-        public override void Info(LogCategory category, string context, string message)
-            => Log(LogLevel.Info, category, context, message, ConsoleColor.White);
-
-        public override void Warn(LogCategory category, string context, string message)
-            => Log(LogLevel.Warn, category, context, message, ConsoleColor.Yellow);
-
-        public override void Error(LogCategory category, string context, string message)
-            => Log(LogLevel.Error, category, context, message, ConsoleColor.Red);
-
-        public override void Error(LogCategory category, string context, string message, Exception ex)
-            => Log(LogLevel.Error, category, context, $"{message}\n{ex}", ConsoleColor.Red);
-
-        public override void Fatal(LogCategory category, string context, string message)
-            => Log(LogLevel.Fatal, category, context, message, ConsoleColor.DarkRed);
-
-        public override void Fatal(LogCategory category, string context, string message, Exception ex)
-            => Log(LogLevel.Fatal, category, context, $"{message}\n{ex}", ConsoleColor.DarkRed);
     }
 
     /// <summary>Serializes console I/O away from engine worker and render threads.</summary>
     internal sealed class ConsoleOutputDispatcher
     {
         private readonly ConcurrentQueue<(string Message, ConsoleColor Color)> _pending = new();
-        private readonly AutoResetEvent _wake = new(false);
-        private readonly Thread _worker;
+        private readonly AutoResetEvent                                        _wake = new(false);
+        private readonly Thread                                                _worker;
 
         public ConsoleOutputDispatcher()
         {
@@ -103,6 +188,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
                         System.Console.WriteLine(entry.Message);
                         System.Console.ResetColor();
                     }
+
                     catch (IOException)
                     {
                         // Console output can disappear when the host closes its stream.

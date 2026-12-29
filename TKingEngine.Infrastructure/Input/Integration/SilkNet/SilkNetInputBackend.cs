@@ -1,14 +1,12 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Input.Backend.Context;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
-
 using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Input.Backend.Device;
 
 using TKingEngine.Infrastructure.Input.Backend;
-
-using TKingEngine.Internal.Input.Backend.Device;
+using TKingEngine.Infrastructure.Input.Backend.Context;
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
 {
@@ -54,13 +52,16 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Input logging category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying this backend.</i></summary>
         private static readonly string      LogContext  = nameof(SilkNetInputBackend);
 
         /// <summary>📒 <i>Construction-time configuration and dependencies required by the input backend.</i></summary>
         private readonly InputBackendContext       _context;
+
         /// <summary>⚙️ <i>Deferred Silk.NET input context created during initialization.</i></summary>
         private          SilkNetInputContext?      _silkNetInputContext;
+
         /// <summary>🏭 <i>Factory responsible for creating the configured Silk.NET input devices.</i></summary>
         private readonly SilkNetInputDeviceFactory _silkNetInputdeviceFactory;
 
@@ -149,7 +150,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
 
             _disposed = true;
 
-            // ═══ The native Silk.NET IInputContext is owned by the Window subsystem.
+            // ═══ The native Silk. NET IInputContext is owned by the Window subsystem.
             // ═══ This backend only clears its reference — it does not dispose the native context.
             _silkNetInputContext = null;
         }

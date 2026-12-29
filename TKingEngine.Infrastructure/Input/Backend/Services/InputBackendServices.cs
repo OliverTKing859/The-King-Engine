@@ -1,10 +1,10 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Input.Backend.Context;
-using TKingEngine.Infrastructure.Input.Backend.Resolver;
-
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;
+
+using TKingEngine.Infrastructure.Input.Backend.Context;
+using TKingEngine.Infrastructure.Input.Backend.Resolver;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Services
 {

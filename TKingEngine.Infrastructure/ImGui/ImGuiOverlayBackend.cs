@@ -7,6 +7,7 @@ using TKingEngine.Internal.Core.Overlay;
 
 using TKingEngine.Infrastructure.ImGui.Panels.LeftWing;
 using TKingEngine.Infrastructure.ImGui.Panels.RightWing;
+
 using DearImGui = ImGuiNET.ImGui;
 
 namespace TKingEngine.Infrastructure.ImGui;
@@ -14,23 +15,25 @@ namespace TKingEngine.Infrastructure.ImGui;
 /// <summary>Translates the neutral overlay contract into Dear ImGui draw data.</summary>
 internal sealed class ImGuiOverlayBackend : IOverlayBackend
 {
-    private readonly ImGuiConfig _config = new();
-    private readonly List<OverlayVertex> _vertices = [];
-    private readonly List<ushort> _indices = [];
+    private readonly ImGuiConfig              _config = new();
+    private readonly List<OverlayVertex>      _vertices = [];
+    private readonly List<ushort>             _indices = [];
     private readonly List<OverlayDrawCommand> _commands = [];
-    private ImGuiContext? _context;
-    private byte[]? _fontAtlasRgba;
-    private uint _fontAtlasWidth;
-    private uint _fontAtlasHeight;
-    private ulong _fontAtlasGeneration;
-    private bool _frameOpen;
-    private bool _disposed;
+    private          ImGuiContext?            _context;
+    private          byte[]?                  _fontAtlasRgba;
+    private          uint                     _fontAtlasWidth;
+    private          uint                     _fontAtlasHeight;
+    private          ulong                    _fontAtlasGeneration;
+    private          bool                     _frameOpen;
+    private          bool                     _disposed;
 
     public OverlayFrameSnapshot Render(EngineDiagnosticsSnapshot snapshot, OverlayOptions options)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (_frameOpen)
-            throw new InvalidOperationException("An overlay frame is already open.");
+            throw new InvalidOperationException(
+                "An overlay frame is already open."
+            );
 
         _context ??= new ImGuiContext();
         _config.Enabled = options.Enabled;
@@ -44,15 +47,24 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
         _config.UiScale = options.Scale;
         DearImGui.GetIO().FontGlobalScale = Math.Max(0.5f, options.Scale);
 
-        _context.BeginFrame(snapshot.Render.Width, snapshot.Render.Height, (float)snapshot.Game.DeltaTime);
+        _context.BeginFrame(
+            snapshot.Render.Width,
+            snapshot.Render.Height,
+            (float)snapshot.Game.DeltaTime
+        );
         _frameOpen = true;
         try
         {
             if (options.ShowLeftWing)
                 LeftWing.Draw(options.GamePanelRows, _config);
             if (options.ShowRightWing)
-                RightWing.Draw(snapshot, _config, snapshot.Render.Width);
+                RightWing.Draw(
+                    snapshot,
+                    _config,
+                    snapshot.Render.Width
+                );
         }
+
         finally
         {
             EndFrame();
@@ -65,6 +77,7 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
     {
         if (_disposed)
             return;
+
         _context?.Dispose();
         _context = null;
         _disposed = true;
@@ -74,10 +87,12 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
     {
         if (!_frameOpen)
             return;
+
         try
         {
             _context!.EndFrame();
         }
+
         finally
         {
             _frameOpen = false;
@@ -105,7 +120,9 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
                     height > 0 ? 1f - (vertex.NativePtr->pos.Y / height * 2f) : 1f,
                     vertex.NativePtr->uv.X,
                     vertex.NativePtr->uv.Y,
-                    vertex.NativePtr->col));
+                    vertex.NativePtr->col
+                )
+                );
             }
 
             for (int index = 0; index < drawList.IdxBuffer.Size; index++)
@@ -122,7 +139,14 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
                     command.TextureId == IntPtr.Zero
                         ? OverlayTextureHandle.FontAtlas
                         : new OverlayTextureHandle(checked((ulong)command.TextureId.ToInt64())),
-                    new OverlayClipRect(clip.X, clip.Y, clip.Z, clip.W)));
+                    new OverlayClipRect(
+                        clip.X,
+                        clip.Y,
+                        clip.Z,
+                        clip.W
+                    )
+                )
+                );
             }
         }
 
@@ -141,6 +165,7 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
             _fontAtlasRgba,
             _fontAtlasWidth,
             _fontAtlasHeight,
-            _fontAtlasGeneration);
+            _fontAtlasGeneration
+        );
     }
 }

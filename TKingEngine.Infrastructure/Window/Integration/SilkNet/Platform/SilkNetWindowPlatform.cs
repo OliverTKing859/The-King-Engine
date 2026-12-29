@@ -1,10 +1,10 @@
 using Silk.NET.Windowing;
 
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle;
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.Helpers;
-
 using TKingEngine.Internal.Window.Context.Handle;
 using TKingEngine.Internal.Window.Platform;
+
+using TKingEngine.Infrastructure.Window.Integration.SilkNet.Helpers;
+using TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle;
 
 using NativeWindowPlatform = TKingEngine.Internal.Window.Platform.IWindowPlatform;
 
@@ -35,7 +35,9 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Platform
         public INativeWindowHandle GetNativeHandle()
         {
             if (Window.Native is not { } native)
-                throw new InvalidOperationException("The native window is not initialized.");
+                throw new InvalidOperationException(
+                    "The native window is not initialized."
+                );
 
             return new SilkNetNativeWindowHandle(native);
         }
@@ -60,7 +62,9 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Platform
         public virtual void SetMonitorBounds()
         {
             if (Window.Monitor is not { } monitor)
-                throw new InvalidOperationException("No monitor is associated with the native window.");
+                throw new InvalidOperationException(
+                    "No monitor is associated with the native window."
+                );
 
             Window.Position = monitor.Bounds.Origin;
             Window.Size     = monitor.Bounds.Size;

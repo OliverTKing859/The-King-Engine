@@ -14,7 +14,10 @@ namespace TKingEngine.Infrastructure.Text.Configuration
         public ConfigurationScalar(object? Value)
         {
             if (Value is not null && !IsSupported(Value.GetType()))
-                throw new ArgumentException($"Type '{Value.GetType().FullName}' is not a supported configuration scalar.", nameof(Value));
+                throw new ArgumentException(
+                    $"Type '{Value.GetType().FullName}' is not a supported configuration scalar.",
+                    nameof(Value)
+                );
 
             this.Value = Value;
         }

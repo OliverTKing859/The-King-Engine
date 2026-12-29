@@ -1,10 +1,10 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Internal.Cursor.Settings;
+
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Integration.SilkNet;
-
-using TKingEngine.Internal.Cursor.Settings;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
 {
@@ -53,8 +53,10 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for backend resolution diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to cursor backend resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
+
         /// <summary>🧭 <i>Logging context identifying the cursor backend resolver.</i></summary>
         private static readonly string      LogContext  = nameof(CursorBackendResolver);
 

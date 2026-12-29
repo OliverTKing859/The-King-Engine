@@ -3,9 +3,11 @@ using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
+
 using TKingEngine.Neutral.Graphics.Pipeline;
 using TKingEngine.Neutral.Graphics.Shader.Pipeline;
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VulkanPipeline = Silk.NET.Vulkan.Pipeline;
@@ -41,21 +43,24 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
-        private readonly        ILogger     _logger;
-        private readonly        bool        _blendedPipeline;
-        private readonly        bool        _alphaBlend;
-        private readonly        bool        _cullBack;
-        private readonly        bool        _ownsPipelineLayout = true;
-        private readonly        GraphicsPolygonMode _polygonMode;
-        private readonly        GraphicsPrimitiveTopology _topology;
-        private int _recordingUsers;
+        private readonly ILogger                   _logger;
+        private readonly bool                      _blendedPipeline;
+        private readonly bool                      _alphaBlend;
+        private readonly bool                      _cullBack;
+        private readonly bool                      _ownsPipelineLayout = true;
+        private readonly GraphicsPolygonMode       _polygonMode;
+        private readonly GraphicsPrimitiveTopology _topology;
+        private          int                       _recordingUsers;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string LogContext = "GraphicsPipeline";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk     _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device owning pipeline resources.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
@@ -66,6 +71,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         public VulkanPipeline Handle { get; private set; }
         public bool IsValid => Handle.Handle != 0;
         public bool IsDisposed { get; private set; }
+
         /// <summary>📖 Pipeline layout handle defining resource bindings and push constants.</summary>
         public PipelineLayout Layout { get; private set; }
         public VulkanPipelineLayout? ContractLayout { get; }
@@ -99,32 +105,32 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         ///     💥 Thrown when pipeline layout creation or graphics pipeline instantiation fails.
         /// </exception>
         public VulkanGraphicsPipeline(
-            Vk             vkApi,
-            VkDeviceHandle vkDevice,
-            RenderPass     renderPass,
-            ShaderModule   vertexShader,
-            ShaderModule   fragmentShader,
-            GraphicsVertexLayout vertexLayout,
-            DescriptorSetLayout descriptorSetLayout,
-            ILogger        logger,
-            bool           blendedPipeline = false,
-            string         vertexEntryPoint = "main",
-             string         fragmentEntryPoint = "main",
-            GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill,
-            bool cullBack = true,
-            bool alphaBlend = false,
+            Vk                        vkApi,
+            VkDeviceHandle            vkDevice,
+            RenderPass                renderPass,
+            ShaderModule              vertexShader,
+            ShaderModule              fragmentShader,
+            GraphicsVertexLayout      vertexLayout,
+            DescriptorSetLayout       descriptorSetLayout,
+            ILogger                   logger,
+            bool                      blendedPipeline = false,
+            string                    vertexEntryPoint = "main",
+             string                   fragmentEntryPoint = "main",
+            GraphicsPolygonMode       polygonMode = GraphicsPolygonMode.Fill,
+            bool                      cullBack = true,
+            bool                      alphaBlend = false,
             GraphicsPrimitiveTopology topology = GraphicsPrimitiveTopology.TriangleList
             )
         {
-            this._vkApi    = vkApi;
-            this._vkDevice = vkDevice;
-            this._logger   = logger;
+            this._vkApi           = vkApi;
+            this._vkDevice        = vkDevice;
+            this._logger          = logger;
             this._blendedPipeline = blendedPipeline;
-            this._alphaBlend = blendedPipeline || alphaBlend;
-            this._cullBack = cullBack;
-            this._topology = topology;
-            this._polygonMode = polygonMode;
-            ContractLayout = null;
+            this._alphaBlend      = blendedPipeline || alphaBlend;
+            this._cullBack        = cullBack;
+            this._topology        = topology;
+            this._polygonMode     = polygonMode;
+            ContractLayout        = null;
 
             ArgumentNullException.ThrowIfNull(vertexLayout);
 
@@ -158,33 +164,34 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         /// the caller so it can be shared with a compute pipeline.
         /// </summary>
         public VulkanGraphicsPipeline(
-            Vk vkApi,
-            VkDeviceHandle vkDevice,
-            RenderPass renderPass,
-            ShaderModule vertexShader,
-            ShaderModule fragmentShader,
+            Vk                   vkApi,
+            VkDeviceHandle       vkDevice,
+            RenderPass           renderPass,
+            ShaderModule         vertexShader,
+            ShaderModule         fragmentShader,
             GraphicsVertexLayout vertexLayout,
             VulkanPipelineLayout pipelineLayout,
-            ILogger logger,
-            string vertexEntryPoint,
-             string fragmentEntryPoint,
-             bool blendedPipeline = false,
+            ILogger              logger,
+            string               vertexEntryPoint,
+             string              fragmentEntryPoint,
+             bool                blendedPipeline = false,
              GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill,
-            bool alphaBlend = false)
+            bool                 alphaBlend = false
+        )
         {
-            _vkApi = vkApi;
-            _vkDevice = vkDevice;
-            _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-            _blendedPipeline = blendedPipeline;
-            _alphaBlend = blendedPipeline || alphaBlend;
-            _cullBack = true;
-            _topology = GraphicsPrimitiveTopology.TriangleList;
-            _polygonMode = polygonMode;
+            _vkApi              = vkApi;
+            _vkDevice           = vkDevice;
+            _logger             = logger          ?? throw new ArgumentNullException(nameof(logger));
+            _blendedPipeline    = blendedPipeline;
+            _alphaBlend         = blendedPipeline || alphaBlend;
+            _cullBack           = true;
+            _topology           = GraphicsPrimitiveTopology.TriangleList;
+            _polygonMode        = polygonMode;
             _ownsPipelineLayout = false;
             ArgumentNullException.ThrowIfNull(vertexLayout);
             ArgumentNullException.ThrowIfNull(pipelineLayout);
 
-            Layout = pipelineLayout.Layout;
+            Layout         = pipelineLayout.Layout;
             ContractLayout = pipelineLayout;
             CreateGraphicsPipeline(
                 renderPass,
@@ -192,8 +199,73 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 fragmentShader,
                 vertexLayout,
                 vertexEntryPoint,
-                fragmentEntryPoint);
+                fragmentEntryPoint
+            );
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys native Vulkan pipeline and pipeline layout handles and releases underlying GPU resources.
+        /// </summary>
+        /// <remarks>
+        ///     Destruction order follows Vulkan ownership rules:
+        ///     Graphics pipeline is destroyed before pipeline layout.
+        /// </remarks>
+        public void Dispose()
+        {
+            if (IsDisposed)
+                return;
+
+            IsDisposed = true;
+
+            var spin = new SpinWait();
+            while (Volatile.Read(ref _recordingUsers) != 0)
+                spin.SpinOnce();
+
+            if (Handle.Handle != 0)
+                _vkApi.DestroyPipeline(
+                _vkDevice,
+                Handle,
+                null
+            );
+
+            if (_ownsPipelineLayout && Layout.Handle != 0)
+                _vkApi.DestroyPipelineLayout(
+                _vkDevice,
+                Layout,
+                null
+            );
+
+            Handle = default;
+            Layout = default;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Graphics pipeline destroyed."
+            );
+        }
+
+        internal bool TryBeginRecordingUse()
+        {
+            if (IsDisposed || !IsValid)
+                return false;
+
+            Interlocked.Increment(ref _recordingUsers);
+            if (IsDisposed || !IsValid)
+            {
+                Interlocked.Decrement(ref _recordingUsers);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        internal void EndRecordingUse()
+            => Interlocked.Decrement(ref _recordingUsers);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PIPELINE LAYOUT
@@ -254,7 +326,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Pipeline layout creation failed: {result}");
+                    $"{LogCategory}:{LogContext} Pipeline layout creation failed: {result}"
+                );
             }
 
             Layout = pipelineLayout;
@@ -287,12 +360,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
         ///     💥 Thrown when the native Vulkan API fails to compile the graphics pipeline.
         /// </exception>
         private void CreateGraphicsPipeline(
-            RenderPass   renderPass,
-            ShaderModule vertexShader,
-            ShaderModule fragmentShader,
+            RenderPass           renderPass,
+            ShaderModule         vertexShader,
+            ShaderModule         fragmentShader,
             GraphicsVertexLayout vertexLayout,
-            string vertexEntryPoint,
-            string fragmentEntryPoint
+            string               vertexEntryPoint,
+            string               fragmentEntryPoint
             )
         {
             _logger.Debug(
@@ -305,7 +378,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             ArgumentException.ThrowIfNullOrWhiteSpace(fragmentEntryPoint);
             byte* vertexEntryPointPointer = (byte*)SilkMarshal.StringToPtr(vertexEntryPoint);
             byte* fragmentEntryPointPointer = (byte*)SilkMarshal.StringToPtr(fragmentEntryPoint);
-
 
             VertexInputBindingDescription bindingDescription = VulkanVertexDescription.GetBindingDescription(vertexLayout);
 
@@ -482,66 +554,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
             SilkMarshal.Free((nint)vertexEntryPointPointer);
             SilkMarshal.Free((nint)fragmentEntryPointPointer);
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys native Vulkan pipeline and pipeline layout handles and releases underlying GPU resources.
-        /// </summary>
-        /// <remarks>
-        ///     Destruction order follows Vulkan ownership rules:
-        ///     Graphics pipeline is destroyed before pipeline layout.
-        /// </remarks>
-        public void Dispose()
-        {
-            if (IsDisposed)
-                return;
-            IsDisposed = true;
-
-            var spin = new SpinWait();
-            while (Volatile.Read(ref _recordingUsers) != 0)
-                spin.SpinOnce();
-
-            if (Handle.Handle != 0)
-            _vkApi.DestroyPipeline(
-                _vkDevice,
-                Handle,
-                null
-            );
-
-            if (_ownsPipelineLayout && Layout.Handle != 0)
-            _vkApi.DestroyPipelineLayout(
-                _vkDevice,
-                Layout,
-                null
-            );
-
-            Handle = default;
-            Layout = default;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Graphics pipeline destroyed."
-            );
-        }
-
-        internal bool TryBeginRecordingUse()
-        {
-            if (IsDisposed || !IsValid)
-                return false;
-            Interlocked.Increment(ref _recordingUsers);
-            if (IsDisposed || !IsValid)
-            {
-                Interlocked.Decrement(ref _recordingUsers);
-                return false;
-            }
-            return true;
-        }
-
-        internal void EndRecordingUse()
-            => Interlocked.Decrement(ref _recordingUsers);
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ═══ TODO:

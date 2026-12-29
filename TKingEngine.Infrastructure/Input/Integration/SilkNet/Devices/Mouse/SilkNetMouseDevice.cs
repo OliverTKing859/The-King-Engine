@@ -1,16 +1,16 @@
-﻿using Silk.NET.Input;
+﻿using System.Numerics;
 
-using System.Numerics;
+using Silk.NET.Input;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Mouse;
+using TKingEngine.Mathematics.Albredo.Vector2;
 
 using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Sink;
 
-using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Mouse;
 
 using SilkMouseButton = Silk.NET.Input.MouseButton;
 
@@ -71,18 +71,21 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category for mouse input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier for mouse operations.</i></summary>
-        protected override string           LogContext  => "SilkNetMouse";
 
         /// <summary>🖱️ <i>Underlying Silk.NET mouse device handle.</i></summary>
         private readonly IMouse? _mouse;
 
         /// <summary>📦 <i>Cached absolute cursor position from the previous input event.</i></summary>
         private Vector2 _lastPosition;
+
         /// <summary>🚩 <i>Indicates whether the next calculated mouse movement delta should be suppressed.</i></summary>
         private bool    _skipNextDelta;
+
         /// <summary>🚩 <i>Indicates whether the initial cursor position has been captured.</i></summary>
         private bool    _hasInitialPosition;
+
+        /// <summary>🧭 <i>Logging context identifier for mouse operations.</i></summary>
+        protected override string           LogContext  => "SilkNetMouse";
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -200,7 +203,22 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
         // INPUT POLLING (NOT USED)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override void Poll() { } // ═══ Mouse uses event-driven input
+        public override void Poll()
+        {
+        } // ═══ Mouse uses event-driven input
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESET MOUSE DELTA
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc/>
+        public void MouseResetDelta()
+        {
+            if (_mouse is null)
+                return;
+
+            _skipNextDelta = true;
+            _lastPosition  = _mouse.Position;
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT EVENTS
@@ -261,7 +279,8 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                     new Vec2F<double>(
                         0,
                         0
-                    ));
+                    )
+                );
 
                 return;
             }
@@ -312,19 +331,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                     scroll.Y
                 )
             );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // RESET MOUSE DELTA
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc/>
-        public void MouseResetDelta()
-        {
-            if (_mouse is null)
-                return;
-
-            _skipNextDelta = true;
-            _lastPosition  = _mouse.Position;
         }
     }
 }

@@ -26,33 +26,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly Vk             _vkApi;
-        private readonly VkDeviceHandle _vkDevice;
-        private readonly Fence          _fence;
-        private readonly CommandBuffer  _commandBuffer; // default = no-op fence (no cmd buf to free)
-        private readonly CommandPool    _commandPool;   // pool to free _commandBuffer back to
+        private readonly Vk                        _vkApi;
+        private readonly VkDeviceHandle            _vkDevice;
+        private readonly Fence                     _fence;
+        private readonly CommandBuffer             _commandBuffer; // default = no-op fence (no cmd buf to free)
+        private readonly CommandPool               _commandPool;   // pool to free _commandBuffer back to
         private readonly List<VulkanStagingBuffer> _stagingBuffers;
-        private bool _waited;
-        private bool _isDisposed;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        public VulkanTransferFence(
-            Vk                        vkApi,
-            VkDeviceHandle            vkDevice,
-            Fence                     fence,
-            CommandBuffer             commandBuffer,
-            CommandPool               commandPool,
-            List<VulkanStagingBuffer> stagingBuffers)
-        {
-            _vkApi          = vkApi;
-            _vkDevice       = vkDevice;
-            _fence          = fence;
-            _commandBuffer  = commandBuffer;
-            _commandPool    = commandPool;
-            _stagingBuffers = stagingBuffers;
-        }
+        private          bool                      _waited;
+        private          bool                      _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -65,8 +46,29 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     return true;
 
                 Result status = _vkApi.GetFenceStatus(_vkDevice, _fence);
+
                 return status == Result.Success;
             }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public VulkanTransferFence(
+            Vk                        vkApi,
+            VkDeviceHandle            vkDevice,
+            Fence                     fence,
+            CommandBuffer             commandBuffer,
+            CommandPool               commandPool,
+            List<VulkanStagingBuffer> stagingBuffers
+        )
+        {
+            _vkApi          = vkApi;
+            _vkDevice       = vkDevice;
+            _fence          = fence;
+            _commandBuffer  = commandBuffer;
+            _commandPool    = commandPool;
+            _stagingBuffers = stagingBuffers;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -83,10 +85,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 fenceCount: 1,
                 &fence,
                 waitAll: true,
-                timeout: ulong.MaxValue);
+                timeout: ulong.MaxValue
+            );
 
             if (result != Result.Success)
-                throw new InvalidOperationException($"VulkanTransferFence: vkWaitForFences failed: {result}");
+                throw new InvalidOperationException(
+                    $"VulkanTransferFence: vkWaitForFences failed: {result}"
+                );
 
             _waited = true;
         }
@@ -108,7 +113,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             if (_commandBuffer.Handle != 0 && _commandPool.Handle != 0)
             {
                 CommandBuffer cb = _commandBuffer;
-                _vkApi.FreeCommandBuffers(_vkDevice, _commandPool, 1, &cb);
+                _vkApi.FreeCommandBuffers(
+                    _vkDevice,
+                    _commandPool,
+                    1,
+                    &cb
+                );
             }
 
             // Release all staging buffers; their suballocations return to the allocator.
@@ -121,7 +131,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
 
             // Destroy the fence.
             if (_fence.Handle != 0)
-                _vkApi.DestroyFence(_vkDevice, _fence, null);
+                _vkApi.DestroyFence(
+                    _vkDevice,
+                    _fence,
+                    null
+                );
         }
     }
 }

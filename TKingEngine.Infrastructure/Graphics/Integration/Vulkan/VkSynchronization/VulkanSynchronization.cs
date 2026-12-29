@@ -3,8 +3,8 @@ using Silk.NET.Vulkan;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using Semaphore      = Silk.NET.Vulkan.Semaphore;
+using VkDeviceHandle = Silk.NET.Vulkan.Device;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronization
 {
@@ -53,13 +53,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category for Vulkan subsystems.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context identifier for synchronization operations.</i></summary>
         private static readonly string      LogContext  = "Synchronization";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point binding.</i></summary>
         private readonly Vk     _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device handle used to manage synchronization primitives.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
@@ -106,9 +109,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
         ///     💥 Thrown when the underlying Vulkan API fails to construct any primitive.
         /// </exception>
         public VulkanSynchronization(
-            Vk      vkApi,
+            Vk             vkApi,
             VkDeviceHandle vkDevice,
-            ILogger logger
+            ILogger        logger
             ) 
         {
             this._vkApi    = vkApi;
@@ -211,6 +214,63 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                     $"{LogCategory}:{LogContext} Vulkan vkResetFences failed. Vulkan result: {result}"
                 );
             }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Releases and destroys all owned Vulkan semaphores and fences.
+        /// </summary>
+        /// <remarks>
+        ///     Destroys all owned synchronization primitives for each frame slot in a deterministic order.
+        /// </remarks>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            for (int i = 0; i < MaxFramesInFlight; i++)
+            {
+                // ════════════════════════════════════════════════════════════════════════════════
+                // STEP 1 — DESTROY IN-FLIGHT FENCE
+                // ════════════════════════════════════════════════════════════════════════════════
+                // ═══ Destroy the fence only when the handle is valid
+                if (InFlightFences[i].Handle != 0)
+                    _vkApi.DestroyFence(
+                        _vkDevice,
+                        InFlightFences[i],
+                        null
+                    );
+
+                // ════════════════════════════════════════════════════════════════════════════════
+                // STEP 2 — DESTROY RENDER FINISHED SEMAPHORE
+                // ════════════════════════════════════════════════════════════════════════════════
+                if (RenderFinishedSemaphores[i].Handle != 0)
+                    _vkApi.DestroySemaphore(
+                        _vkDevice,
+                        RenderFinishedSemaphores[i],
+                        null
+                    );
+
+                // ════════════════════════════════════════════════════════════════════════════════
+                // STEP 3 — DESTROY IMAGE AVAILABLE SEMAPHORE
+                // ════════════════════════════════════════════════════════════════════════════════
+                if (ImageAvailableSemaphores[i].Handle != 0)
+                    _vkApi.DestroySemaphore(
+                        _vkDevice,
+                        ImageAvailableSemaphores[i],
+                        null
+                    );
+            }
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Destroyed Vulkan synchronization primitives (Fence, RenderFinishedSemaphore, ImageAvailableSemaphore)."
+            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -345,63 +405,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
             );
 
             return vkFence;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Releases and destroys all owned Vulkan semaphores and fences.
-        /// </summary>
-        /// <remarks>
-        ///     Destroys all owned synchronization primitives for each frame slot in a deterministic order.
-        /// </remarks>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            for (int i = 0; i < MaxFramesInFlight; i++)
-            {
-                // ════════════════════════════════════════════════════════════════════════════════
-                // STEP 1 — DESTROY IN-FLIGHT FENCE
-                // ════════════════════════════════════════════════════════════════════════════════
-                // ═══ Destroy the fence only when the handle is valid
-                if (InFlightFences[i].Handle != 0)
-                    _vkApi.DestroyFence(
-                        _vkDevice,
-                        InFlightFences[i],
-                        null
-                    );
-
-                // ════════════════════════════════════════════════════════════════════════════════
-                // STEP 2 — DESTROY RENDER FINISHED SEMAPHORE
-                // ════════════════════════════════════════════════════════════════════════════════
-                if (RenderFinishedSemaphores[i].Handle != 0)
-                    _vkApi.DestroySemaphore(
-                        _vkDevice,
-                        RenderFinishedSemaphores[i],
-                        null
-                    );
-
-                // ════════════════════════════════════════════════════════════════════════════════
-                // STEP 3 — DESTROY IMAGE AVAILABLE SEMAPHORE
-                // ════════════════════════════════════════════════════════════════════════════════
-                if (ImageAvailableSemaphores[i].Handle != 0)
-                    _vkApi.DestroySemaphore(
-                        _vkDevice,
-                        ImageAvailableSemaphores[i],
-                        null
-                    );
-            }
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Destroyed Vulkan synchronization primitives (Fence, RenderFinishedSemaphore, ImageAvailableSemaphore)."
-            );
         }
     }
 }

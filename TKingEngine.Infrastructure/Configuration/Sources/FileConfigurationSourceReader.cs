@@ -11,7 +11,10 @@ namespace TKingEngine.Infrastructure.Configuration.Sources
             ArgumentNullException.ThrowIfNull(source);
 
             if (!File.Exists(source.Path))
-                throw new FileNotFoundException($"Configuration source '{source.Path}' was not found.", source.Path);
+                throw new FileNotFoundException(
+                    $"Configuration source '{source.Path}' was not found.",
+                    source.Path
+                );
 
             return File.Open(
                 source.Path,

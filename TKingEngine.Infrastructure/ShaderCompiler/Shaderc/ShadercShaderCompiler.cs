@@ -1,10 +1,12 @@
 using System.Text;
 
 using Silk.NET.Shaderc;
-using ShadercApi = Silk.NET.Shaderc.Shaderc;
+
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
+
+using ShadercApi = Silk.NET.Shaderc.Shaderc;
 
 namespace TKingEngine.Infrastructure.ShaderCompiler.Shaderc;
 
@@ -37,9 +39,12 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     new ShaderEntryPointCapability(
                         SupportsExplicitEntryPoint: true,
                         SupportsArbitraryNames: true,
-                        RequiresExplicitEntryPoint: true),
-                     new HashSet<ShaderCompilerOptionKind> { ShaderCompilerOptionKind.Defines })
-            });
+                        RequiresExplicitEntryPoint: true
+                    ),
+                     new HashSet<ShaderCompilerOptionKind> { ShaderCompilerOptionKind.Defines }
+                )
+            }
+        );
 
     public ShaderCompilerDescriptor Descriptor
     {
@@ -53,6 +58,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                 _ = ShadercApi.GetApi();
                 available = true;
             }
+
             catch (Exception exception)
             {
                 available = false;
@@ -64,9 +70,11 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     new ShaderCompilerId("shaderc"),
                     "Shaderc",
                     "Shaderc via Silk.NET",
-                    typeof(ShadercShaderCompiler).Assembly.GetName().Version?.ToString() ?? "unknown"),
+                    typeof(ShadercShaderCompiler).Assembly.GetName().Version?.ToString() ?? "unknown"
+                ),
                 available,
-                message);
+                message
+            );
         }
     }
 
@@ -74,7 +82,8 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
 
     public ShaderCompilationResult Compile(
         IShaderCompilationRequest request,
-        CancellationToken cancellationToken = default)
+        CancellationToken         cancellationToken = default
+    )
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -91,12 +100,17 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         issue.Message,
                         Code: issue.Kind.ToString(),
                         Context: issue.Capability,
-                        Origin: ShaderDiagnosticOrigin.Capability)),
-                    request.Id);
+                        Origin: ShaderDiagnosticOrigin.Capability
+                    )
+                    ),
+                    request.Id
+                );
             }
 
             IShaderSourceUnit sourceUnit = request.SourceUnit
-                ?? throw new InvalidOperationException("The compilation request has no source unit.");
+                ?? throw new InvalidOperationException(
+                    "The compilation request has no source unit."
+                );
 
             // A compiler/options pair is deliberately owned by this invocation.
             // Shaderc does not provide a portable managed thread-safety contract for
@@ -109,11 +123,19 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             {
                 compiler = shaderc.CompilerInitialize();
                 if (compiler is null)
-                    return Failure(request, "Shaderc compiler initialization failed.", "CompilerInitialize");
+                    return Failure(
+                        request,
+                        "Shaderc compiler initialization failed.",
+                        "CompilerInitialize"
+                    );
 
                 options = shaderc.CompileOptionsInitialize();
                 if (options is null)
-                    return Failure(request, "Shaderc compile options initialization failed.", "CompileOptionsInitialize");
+                    return Failure(
+                        request,
+                        "Shaderc compile options initialization failed.",
+                        "CompileOptionsInitialize"
+                    );
 
                 shaderc.CompileOptionsSetSourceLanguage(options, SourceLanguage.Glsl);
                 foreach ((string name, string value) in request.Options.Defines)
@@ -123,7 +145,8 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         name,
                         (nuint)Encoding.UTF8.GetByteCount(name),
                         value,
-                        (nuint)Encoding.UTF8.GetByteCount(value));
+                        (nuint)Encoding.UTF8.GetByteCount(value)
+                    );
                 }
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -134,14 +157,16 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     ToShaderKind(request.Stage),
                     sourceUnit.SourceAsset.Value,
                     request.EntryPoint,
-                    options);
+                    options
+                );
 
                 if (result is null)
                 {
                     return Failure(
                         request,
                         "Shaderc returned no compilation result.",
-                        "CompileIntoSpv");
+                        "CompileIntoSpv"
+                    );
                 }
 
                 CompilationStatus status = shaderc.ResultGetCompilationStatus(result);
@@ -150,7 +175,11 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     string diagnostic = shaderc.ResultGetErrorMessageS(result)
                         ?? "Unknown Shaderc compilation error.";
 
-                    return Failure(request, diagnostic, status.ToString());
+                    return Failure(
+                        request,
+                        diagnostic,
+                        status.ToString()
+                    );
                 }
 
                 nuint length = shaderc.ResultGetLength(result);
@@ -165,10 +194,12 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     request.Stage,
                     request.EntryPoint,
                     new ShaderArtifactFormat(TargetFormat),
-                    bytecode);
+                    bytecode
+                );
 
                 return ShaderCompilationResult.Success(artifact);
             }
+
             finally
             {
                 if (result is not null)
@@ -180,10 +211,12 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     shaderc.CompilerRelease(compiler);
             }
         }
+
         catch (OperationCanceledException)
         {
             throw;
         }
+
         catch (Exception exception)
         {
             return ShaderCompilationResult.Failure(
@@ -193,15 +226,18 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         ShaderCompilationDiagnosticSeverity.Error,
                         exception.Message,
                         Code: exception.GetType().Name,
-                        Context: "Shaderc")
-                });
+                        Context: "Shaderc"
+                    )
+                }
+            );
         }
     }
 
     private static ShaderCompilationResult Failure(
         IShaderCompilationRequest request,
-        string message,
-        string code)
+        string                    message,
+        string                    code
+    )
         => ShaderCompilationResult.Failure(
             new[]
             {
@@ -210,8 +246,10 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     $"Shader compilation failed for '{request.SourceUnit?.SourceAsset.Value ?? request.Source.Value}'. {message}",
                     SourceName: request.SourceUnit?.SourceAsset.Value,
                     Code: code,
-                    Context: "Shaderc")
-            });
+                    Context: "Shaderc"
+                )
+            }
+        );
 
     private static ShaderKind ToShaderKind(ShaderStage stage)
         => stage switch
@@ -219,6 +257,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             ShaderStage.Vertex   => ShaderKind.VertexShader,
             ShaderStage.Fragment => ShaderKind.FragmentShader,
             _ => throw new NotSupportedException(
-                $"Shaderc compilation for stage '{stage}' is not configured.")
+                $"Shaderc compilation for stage '{stage}' is not configured."
+            )
         };
 }

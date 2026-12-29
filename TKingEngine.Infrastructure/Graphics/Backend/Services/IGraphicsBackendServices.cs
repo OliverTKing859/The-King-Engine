@@ -1,11 +1,11 @@
 using TKingEngine.API.Infrastructure.Logger;
 
+using TKingEngine.Internal.Composition;
+using TKingEngine.Internal.Graphics.Config;
+
 using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
 
 using TKingEngine.Neutral.Graphics.Presentation;
-
-using TKingEngine.Internal.Graphics.Config;
-using TKingEngine.Internal.Composition;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend.Services
 {

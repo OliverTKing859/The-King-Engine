@@ -1,16 +1,17 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
+
 using TKingEngine.Infrastructure.Graphics.Backend;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
+
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings;
-
-using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Graphics.Config;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {
@@ -42,8 +43,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 
         /// <summary>🪟 <i>Native OS window handle data for surface construction.</i></summary>
         private readonly PresentationDescription _surface;
+
         /// <summary>⚙️ <i>Backend-independent graphics configuration.</i></summary>
         private readonly GraphicsConfig          _graphicsConfig;
+
         /// <summary>📦 <i>Vulkan-specific API configuration.</i></summary>
         private readonly VulkanSettings          _settings;
 
@@ -54,7 +57,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         private CompiledShaderArtifact? _pendingFrag;
          
         private Func<string, ShaderStage, CompiledShaderArtifact>? _shaderResolver;
-        private Func<ShaderArtifactId, CompiledShaderArtifact>? _artifactResolver;
+        private Func<ShaderArtifactId, CompiledShaderArtifact>?    _artifactResolver;
+
+        /// <inheritdoc />
+        public string Name => "Vulkan";
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -86,9 +92,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             this._logger         = logger;
         }
 
-        /// <inheritdoc />
-        public string Name => "Vulkan";
-
         // ════════════════════════════════════════════════════════════════════════════════
         // RENDERER BACKEND
         // ════════════════════════════════════════════════════════════════════════════════
@@ -102,7 +105,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         public void AttachShaderResolver(
             Func<string,
             ShaderStage,
-            CompiledShaderArtifact> resolver)
+            CompiledShaderArtifact> resolver
+        )
         {
             ArgumentNullException.ThrowIfNull(resolver);
 
@@ -130,7 +134,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         public void Initialize()
         {
             if (_pendingVert is null || _pendingFrag is null || _shaderResolver is null || _artifactResolver is null)
-                throw new InvalidOperationException("Shader artifacts and both shader resolvers must be attached before Initialize.");
+                throw new InvalidOperationException(
+                    "Shader artifacts and both shader resolvers must be attached before Initialize."
+                );
 
             _vkCoreContext =
                 new VulkanContext(
@@ -166,7 +172,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             _logger.Info(LogCategory.Vulkan, nameof(VulkanBackend),
                 $"DIAGNOSTIC VULKAN BACKEND RESIZE | Timestamp={System.Diagnostics.Stopwatch.GetTimestamp()} | " +
                 $"Width={extent.Width} | Height={extent.Height} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
-                $"ThreadId={Environment.CurrentManagedThreadId}");
+                $"ThreadId={Environment.CurrentManagedThreadId}"
+            );
             _vkCoreContext?.RecreateSwapchain(extent);
         }
 

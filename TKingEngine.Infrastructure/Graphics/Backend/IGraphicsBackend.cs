@@ -1,10 +1,10 @@
+using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
+
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
-
-using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Internal.Shader.Domain;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {

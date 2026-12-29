@@ -1,7 +1,7 @@
+using Xunit;
+
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Infrastructure.Text.Configuration;
 
@@ -30,7 +30,8 @@ public sealed class ConfigurationValueTests
     public void RejectsUnsupportedScalarTypes()
     {
         Assert.Throws<ArgumentException>(
-            () => new ConfigurationScalar(new object()));
+            () => new ConfigurationScalar(new object())
+        );
     }
 
     [Fact]
@@ -47,9 +48,12 @@ public sealed class ConfigurationValueTests
                             new Dictionary<string, ConfigurationValue>
                             {
                                 ["Width"] = new ConfigurationScalar(1920)
-                            })
-                    })
-            });
+                            }
+                        )
+                    }
+                )
+            }
+        );
 
         var modes = Assert.IsType<ConfigurationArray>(nested.Values["Modes"]);
         Assert.Equal(2, modes.Values.Count);
@@ -91,12 +95,15 @@ public sealed class ConfigurationValueTests
                     new Dictionary<string, ConfigurationValue>
                     {
                         ["Title"] = new ConfigurationScalar("Game")
-                    })
-            });
+                    }
+                )
+            }
+        );
 
         var document = new ConfigurationDocument(
             new ConfigurationSource("config.example"),
-            root);
+            root
+        );
 
         Assert.EndsWith("config.example", document.Source.Path);
         Assert.IsType<ConfigurationTable>(document.Root.Values["Window"]);

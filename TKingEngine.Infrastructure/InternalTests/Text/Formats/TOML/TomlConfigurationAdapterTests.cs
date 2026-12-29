@@ -1,8 +1,10 @@
 using System.Text;
+
+using Xunit;
+
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Text.Formats.TOML;
-using Xunit;
 
 namespace TKingEngine.Tests.Infrastructure.Text.Formats.TOML;
 
@@ -18,7 +20,8 @@ public sealed class TomlConfigurationAdapterTests
             "Title = \"Game\"\n"
             + "Enabled = true\n"
             + "Count = 42\n"
-            + "Ratio = 3.14\n");
+            + "Ratio = 3.14\n"
+        );
 
         Assert.Equal("Game", Scalar(document, "Title"));
         Assert.Equal(true, Scalar(document, "Enabled"));
@@ -39,29 +42,35 @@ public sealed class TomlConfigurationAdapterTests
             + "[Graphics.Rendering]\n"
             + "VSync = true\n\n"
             + "Values = [1, 2, 3]\n"
-            + "Position = { X = 10, Y = 20 }\n");
+            + "Position = { X = 10, Y = 20 }\n"
+        );
 
         var window = Assert.IsType<ConfigurationTable>(
-            document.Root.Values["Window"]);
+            document.Root.Values["Window"]
+        );
         Assert.Equal("Game", Scalar(window, "Title"));
         Assert.Equal(1920L, Scalar(window, "Width"));
         Assert.Equal(1080L, Scalar(window, "Height"));
 
         var graphics = Assert.IsType<ConfigurationTable>(
-            document.Root.Values["Graphics"]);
+            document.Root.Values["Graphics"]
+        );
         var rendering = Assert.IsType<ConfigurationTable>(
-            graphics.Values["Rendering"]);
+            graphics.Values["Rendering"]
+        );
         Assert.Equal(true, Scalar(rendering, "VSync"));
 
         var values = Assert.IsType<ConfigurationArray>(
-            rendering.Values["Values"]);
+            rendering.Values["Values"]
+        );
         Assert.Equal(3, values.Values.Count);
         Assert.Equal(1L, Scalar(values.Values[0]));
         Assert.Equal(2L, Scalar(values.Values[1]));
         Assert.Equal(3L, Scalar(values.Values[2]));
 
         var position = Assert.IsType<ConfigurationTable>(
-            rendering.Values["Position"]);
+            rendering.Values["Position"]
+        );
         Assert.Equal(10L, Scalar(position, "X"));
         Assert.Equal(20L, Scalar(position, "Y"));
     }
@@ -70,7 +79,8 @@ public sealed class TomlConfigurationAdapterTests
     public void RejectsTomlynSpecificDateTimeValues()
     {
         Assert.Throws<FormatException>(
-            () => Parse("Timestamp = 1979-05-27T07:32:00Z\n"));
+            () => Parse("Timestamp = 1979-05-27T07:32:00Z\n")
+        );
     }
 
     [Fact]
@@ -89,10 +99,13 @@ public sealed class TomlConfigurationAdapterTests
                             {
                                 new ConfigurationScalar("Windowed"),
                                 new ConfigurationScalar("Fullscreen")
-                            })
-                    }),
+                            }
+                        )
+                    }
+                ),
                 ["Enabled"] = new ConfigurationScalar(true)
-            });
+            }
+        );
         var expected = new ConfigurationDocument(Source, root);
 
         string text = Write(expected);
@@ -105,7 +118,8 @@ public sealed class TomlConfigurationAdapterTests
     public void RejectsInvalidToml()
     {
         Assert.Throws<FormatException>(
-            () => Parse("[Window\nWidth = 1920\n"));
+            () => Parse("[Window\nWidth = 1920\n")
+        );
     }
 
     [Fact]
@@ -117,7 +131,9 @@ public sealed class TomlConfigurationAdapterTests
                 new Dictionary<string, ConfigurationValue>
                 {
                     ["Value"] = new ConfigurationScalar(null)
-                }));
+                }
+            )
+        );
 
         Assert.Throws<FormatException>(() => Write(document));
     }
@@ -125,6 +141,7 @@ public sealed class TomlConfigurationAdapterTests
     private static ConfigurationDocument Parse(string text)
     {
         using var stream = new MemoryStream(Encoding.UTF8.GetBytes(text));
+
         return new TomlConfigurationParser().Parse(Source, stream);
     }
 
@@ -132,17 +149,20 @@ public sealed class TomlConfigurationAdapterTests
     {
         using var stream = new MemoryStream();
         new TomlConfigurationWriter().Write(document, stream);
+
         return Encoding.UTF8.GetString(stream.ToArray());
     }
 
     private static object? Scalar(
         ConfigurationDocument document,
-        string key)
+        string                key
+    )
         => Scalar(document.Root.Values[key]);
 
     private static object? Scalar(
         ConfigurationTable table,
-        string key)
+        string             key
+    )
         => Scalar(table.Values[key]);
 
     private static object? Scalar(ConfigurationValue value)
@@ -150,7 +170,8 @@ public sealed class TomlConfigurationAdapterTests
 
     private static void AssertEquivalent(
         ConfigurationValue expected,
-        ConfigurationValue actual)
+        ConfigurationValue actual
+    )
     {
         switch (expected)
         {
@@ -159,14 +180,16 @@ public sealed class TomlConfigurationAdapterTests
                 Assert.Equal(expectedScalar.Value, actualScalar.Value);
                 Assert.Equal(
                     expectedScalar.Value?.GetType(),
-                    actualScalar.Value?.GetType());
+                    actualScalar.Value?.GetType()
+                );
                 return;
 
             case ConfigurationTable expectedTable:
                 var actualTable = Assert.IsType<ConfigurationTable>(actual);
                 Assert.Equal(
                     expectedTable.Values.Keys.OrderBy(key => key),
-                    actualTable.Values.Keys.OrderBy(key => key));
+                    actualTable.Values.Keys.OrderBy(key => key)
+                );
                 foreach (string key in expectedTable.Values.Keys)
                     AssertEquivalent(expectedTable.Values[key], actualTable.Values[key]);
                 return;
@@ -180,7 +203,8 @@ public sealed class TomlConfigurationAdapterTests
 
             default:
                 throw new InvalidOperationException(
-                    $"Unsupported test value '{expected.GetType().FullName}'.");
+                    $"Unsupported test value '{expected.GetType().FullName}'."
+                );
         }
     }
 }

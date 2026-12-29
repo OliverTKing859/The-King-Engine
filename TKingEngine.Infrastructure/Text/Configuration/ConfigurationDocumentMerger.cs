@@ -42,6 +42,7 @@ public static class ConfigurationDocumentMerger
             {
                 values[entry.Key] = MergeTable(baseChild, overrideChild);
             }
+
             else
             {
                 values[entry.Key] = entry.Value;

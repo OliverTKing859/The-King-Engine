@@ -32,18 +32,22 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger instance used for forwarding diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Log category assigned to Vulkan diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Log context string identifying debug messenger output.</i></summary>
         private static readonly string      LogContext  = "DebugMessenger";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function entry reference.</i></summary>
         private readonly Vk       _vkApi;
+
         /// <summary>🪢 <i>Active Vulkan instance handle bound to the messenger.</i></summary>
         private readonly Instance _vkInstance;
 
         /// <summary>🎆 <i>Pinned native delegate reference kept alive to prevent garbage collection.</i></summary>
         private readonly DebugUtilsMessengerCallbackFunctionEXT _callbackDelegate;
+
         /// <summary>🗃️ <i>Loaded EXT_debug_utils extension wrapper instance.</i></summary>
         private readonly ExtDebugUtils                          _debugUtilsExtension;
 
@@ -100,6 +104,42 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                 LogCategory,
                 LogContext,
                 "Vulkan debug messenger initialized successfully."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the native Vulkan debug messenger, releases the loaded debug-utils extension and performs final cleanup of native resources.
+        /// </summary>
+        /// <remarks>
+        ///     Ensures clean teardown of native hooks during application shutdown or driver reset.
+        /// </remarks>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            // ═══ Destroy the native debug messenger if it was created
+            if (_handle.Handle != 0)
+            {
+                _debugUtilsExtension.DestroyDebugUtilsMessenger(
+                    _vkInstance,
+                    _handle,
+                    null
+                );
+            }
+
+            _debugUtilsExtension.Dispose();
+
+            _handle     = default;
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Debug messenger destroyed."
             );
         }
 
@@ -188,6 +228,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                     message
                 );
             }
+
             else if (severity.HasFlag(DebugUtilsMessageSeverityFlagsEXT.WarningBitExt))
             {
                 _logger.Warn(
@@ -196,6 +237,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                     message
                 );
             }
+
             else
             {
                 _logger.Info(
@@ -206,42 +248,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
             }
 
             return Vk.False;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the native Vulkan debug messenger, releases the loaded debug-utils extension and performs final cleanup of native resources.
-        /// </summary>
-        /// <remarks>
-        ///     Ensures clean teardown of native hooks during application shutdown or driver reset.
-        /// </remarks>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            // ═══ Destroy the native debug messenger if it was created
-            if (_handle.Handle != 0)
-            {
-                _debugUtilsExtension.DestroyDebugUtilsMessenger(
-                    _vkInstance,
-                    _handle,
-                    null
-                );
-            }
-
-            _debugUtilsExtension.Dispose();
-
-            _handle     = default;
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Debug messenger destroyed."
-            );
         }
     }
 }

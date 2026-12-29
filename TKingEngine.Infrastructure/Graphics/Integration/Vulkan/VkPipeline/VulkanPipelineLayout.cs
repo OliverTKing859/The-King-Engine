@@ -1,25 +1,32 @@
 using Silk.NET.Vulkan;
+
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
+
 using TKingEngine.Neutral.Graphics.Shader.Binding;
 using TKingEngine.Neutral.Graphics.Shader.Pipeline;
+
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 
 /// <summary>Owns Vulkan descriptor-set layouts and the pipeline layout derived from neutral contracts.</summary>
 internal sealed unsafe class VulkanPipelineLayout : IDisposable
 {
-    private readonly Vk _vk;
-    private readonly VkDeviceHandle _device;
+    private readonly Vk                    _vk;
+    private readonly VkDeviceHandle        _device;
     private readonly DescriptorSetLayout[] _setLayouts;
-    private bool _disposed;
+    private          bool                  _disposed;
+
+    public PipelineLayout Layout { get; }
+    public IReadOnlyList<DescriptorSetLayout> SetLayouts => _setLayouts;
 
     public VulkanPipelineLayout(
-        Vk vk,
-        VkDeviceHandle device,
-        PipelineLayoutDescription description)
+        Vk                        vk,
+        VkDeviceHandle            device,
+        PipelineLayoutDescription description
+    )
     {
-        _vk = vk;
+        _vk     = vk;
         _device = device;
         ArgumentNullException.ThrowIfNull(description);
 
@@ -28,6 +35,7 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
         {
             Layout = CreatePipelineLayout(description);
         }
+
         catch
         {
             DestroySetLayouts();
@@ -35,8 +43,20 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
         }
     }
 
-    public PipelineLayout Layout { get; }
-    public IReadOnlyList<DescriptorSetLayout> SetLayouts => _setLayouts;
+    public void Dispose()
+    {
+        if (_disposed)
+            return;
+
+        _disposed = true;
+        if (Layout.Handle != 0)
+            _vk.DestroyPipelineLayout(
+                _device,
+                Layout,
+                null
+            );
+        DestroySetLayouts();
+    }
 
     private DescriptorSetLayout[] CreateSetLayouts(IReadOnlyList<GraphicsResourceLayoutDescription> layouts)
     {
@@ -47,15 +67,15 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
         {
             if (layout.LogicalSet is int explicitSet && !bySet.ContainsKey(explicitSet))
                 bySet.Add(explicitSet, new List<GraphicsResourceBindingDescription>());
-        foreach (GraphicsResourceBindingDescription binding in layout.Bindings)
-        {
-            if (!bySet.TryGetValue(binding.Key.LogicalSet, out List<GraphicsResourceBindingDescription>? bindings))
+            foreach (GraphicsResourceBindingDescription binding in layout.Bindings)
             {
-                bindings = new List<GraphicsResourceBindingDescription>();
-                bySet.Add(binding.Key.LogicalSet, bindings);
+                if (!bySet.TryGetValue(binding.Key.LogicalSet, out List<GraphicsResourceBindingDescription>? bindings))
+                {
+                    bindings = new List<GraphicsResourceBindingDescription>();
+                    bySet.Add(binding.Key.LogicalSet, bindings);
+                }
+                bindings.Add(binding);
             }
-            bindings.Add(binding);
-        }
         }
 
         int maxSet = bySet.Keys.DefaultIfEmpty(-1).Max();
@@ -77,10 +97,17 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                     BindingCount = checked((uint)nativeBindings.Length),
                     PBindings = bindingPtr
                 };
-                Check(_vk.CreateDescriptorSetLayout(_device, &createInfo, null, out result[set]),
-                    $"Failed to create Vulkan descriptor set layout {set}.");
+                Check(_vk.CreateDescriptorSetLayout(
+                    _device,
+                    &createInfo,
+                    null,
+                    out result[set]
+                ),
+                    $"Failed to create Vulkan descriptor set layout {set}."
+                );
             }
         }
+
         return result;
     }
 
@@ -93,15 +120,17 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                 Size = checked((uint)range.Size),
                 StageFlags = range.Visibility.Aggregate(
                     ShaderStageFlags.None,
-                    (flags, stage) => flags | VulkanShaderStageTranslation.ToFlags(stage))
-            })
+                    (flags, stage) => flags | VulkanShaderStageTranslation.ToFlags(stage)
+                )
+            }
+            )
             .OrderBy(static range => range.Offset)
             .ToArray();
 
         fixed (DescriptorSetLayout* setPtr = _setLayouts)
-        fixed (PushConstantRange* rangePtr = ranges)
-        {
-            PipelineLayoutCreateInfo createInfo = new()
+            fixed (PushConstantRange* rangePtr = ranges)
+            {
+                PipelineLayoutCreateInfo createInfo = new()
             {
                 SType = StructureType.PipelineLayoutCreateInfo,
                 SetLayoutCount = checked((uint)_setLayouts.Length),
@@ -109,32 +138,35 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                 PushConstantRangeCount = checked((uint)ranges.Length),
                 PPushConstantRanges = rangePtr
             };
-            Check(_vk.CreatePipelineLayout(_device, &createInfo, null, out PipelineLayout layout),
-                "Failed to create Vulkan pipeline layout.");
-            return layout;
-        }
+                Check(_vk.CreatePipelineLayout(
+                    _device,
+                    &createInfo,
+                    null,
+                    out PipelineLayout layout
+                ),
+                "Failed to create Vulkan pipeline layout."
+                );
+
+                return layout;
+            }
     }
 
     private void DestroySetLayouts()
     {
         foreach (DescriptorSetLayout layout in _setLayouts)
             if (layout.Handle != 0)
-                _vk.DestroyDescriptorSetLayout(_device, layout, null);
-    }
-
-    public void Dispose()
-    {
-        if (_disposed)
-            return;
-        _disposed = true;
-        if (Layout.Handle != 0)
-            _vk.DestroyPipelineLayout(_device, Layout, null);
-        DestroySetLayouts();
+                _vk.DestroyDescriptorSetLayout(
+                    _device,
+                    layout,
+                    null
+                );
     }
 
     private static void Check(Result result, string message)
     {
         if (result != Result.Success)
-            throw new InvalidOperationException($"{message} Vulkan result: {result}");
+            throw new InvalidOperationException(
+                $"{message} Vulkan result: {result}"
+            );
     }
 }

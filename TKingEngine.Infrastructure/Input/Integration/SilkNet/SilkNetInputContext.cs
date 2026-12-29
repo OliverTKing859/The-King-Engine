@@ -1,10 +1,10 @@
-﻿using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad;
+﻿using TKingEngine.Internal.Input.Backend.Config;
+using TKingEngine.Internal.Window.Context.InputContext;
+
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Input;
-
-using TKingEngine.Internal.Input.Backend.Config;
-using TKingEngine.Internal.Window.Context.InputContext;
 
 using SilkInputContext = Silk.NET.Input.IInputContext;
 
@@ -40,6 +40,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🛠️ <i>Native Silk.NET input context used for device creation.</i></summary>
         public SilkInputContext Native { get; }
+
         /// <summary>📦 <i>Configuration controlling which input device types are created.</i></summary>
         public InputConfig      Config { get; }
 
@@ -63,7 +64,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
             var silkNetWindowContext = (SilkNetWindowInputContext)windowInputContext;
 
             // ═══ Infrastructure seam: cast the abstract window input context
-            // ═══ to the native Silk.NET IInputContext.
+            // ═══ to the native Silk. NET IInputContext.
             Native = silkNetWindowContext.Native;
             Config = deviceConfig;
         }

@@ -1,6 +1,7 @@
+using Xunit;
+
 using TKingEngine.Infrastructure.Configuration.Sources;
 using TKingEngine.Infrastructure.Text.Configuration;
-using Xunit;
 
 namespace TKingEngine.Tests.Infrastructure.Text.Configuration;
 
@@ -22,19 +23,23 @@ public sealed class ConfigurationDocumentMergerTests
                 ["Window"] = Table(
                     ("Title", Scalar("Engine Default")),
                     ("Width", Scalar(1920L)),
-                    ("Height", Scalar(1080L)))
-            });
+                    ("Height", Scalar(1080L))
+                )
+            }
+        );
         ConfigurationDocument game = Document(
             GameSource,
             new Dictionary<string, ConfigurationValue>
             {
                 ["Window"] = Table(("Title", Scalar("My Game")))
-            });
+            }
+        );
 
         ConfigurationDocument merged =
             ConfigurationDocumentMerger.Merge(engine, game)!;
         var window = Assert.IsType<ConfigurationTable>(
-            merged.Root.Values["Window"]);
+            merged.Root.Values["Window"]
+        );
 
         Assert.Equal("My Game", Value(window, "Title"));
         Assert.Equal(1920L, Value(window, "Width"));
@@ -50,21 +55,26 @@ public sealed class ConfigurationDocumentMergerTests
             new Dictionary<string, ConfigurationValue>
             {
                 ["Graphics"] = Table(
-                    ("Rendering", Table(("VSync", Scalar(true)))))
-            });
+                    ("Rendering", Table(("VSync", Scalar(true))))
+                )
+            }
+        );
         ConfigurationDocument game = Document(
             GameSource,
             new Dictionary<string, ConfigurationValue>
             {
                 ["Graphics"] = Table(
-                    ("Rendering", Table(("MSAA", Scalar(4L)))))
-            });
+                    ("Rendering", Table(("MSAA", Scalar(4L))))
+                )
+            }
+        );
 
         ConfigurationDocument merged =
             ConfigurationDocumentMerger.Merge(engine, game)!;
         var rendering = Assert.IsType<ConfigurationTable>(
             Assert.IsType<ConfigurationTable>(merged.Root.Values["Graphics"])
-                .Values["Rendering"]);
+                .Values["Rendering"]
+        );
 
         Assert.Equal(true, Value(rendering, "VSync"));
         Assert.Equal(4L, Value(rendering, "MSAA"));
@@ -78,20 +88,25 @@ public sealed class ConfigurationDocumentMergerTests
             new Dictionary<string, ConfigurationValue>
             {
                 ["Values"] = new ConfigurationArray(
-                    new ConfigurationValue[] { Scalar(1L), Scalar(2L) })
-            });
+                    new ConfigurationValue[] { Scalar(1L), Scalar(2L) }
+                )
+            }
+        );
         ConfigurationDocument game = Document(
             GameSource,
             new Dictionary<string, ConfigurationValue>
             {
                 ["Values"] = new ConfigurationArray(
-                    new ConfigurationValue[] { Scalar(3L) })
-            });
+                    new ConfigurationValue[] { Scalar(3L) }
+                )
+            }
+        );
 
         ConfigurationDocument merged =
             ConfigurationDocumentMerger.Merge(engine, game)!;
         var values = Assert.IsType<ConfigurationArray>(
-            merged.Root.Values["Values"]);
+            merged.Root.Values["Values"]
+        );
 
         Assert.Single(values.Values);
         Assert.Equal(3L, Assert.IsType<ConfigurationScalar>(values.Values[0]).Value);
@@ -106,12 +121,14 @@ public sealed class ConfigurationDocumentMergerTests
     }
 
     private static ConfigurationDocument Document(
-        ConfigurationSource source,
-        IReadOnlyDictionary<string, ConfigurationValue> values)
+        ConfigurationSource                             source,
+        IReadOnlyDictionary<string, ConfigurationValue> values
+    )
         => new(source, new ConfigurationTable(values));
 
     private static ConfigurationTable Table(
-        params (string Key, ConfigurationValue Value)[] values)
+        params (string Key, ConfigurationValue Value)[] values
+    )
         => new(values.ToDictionary(item => item.Key, item => item.Value));
 
     private static ConfigurationScalar Scalar(object? value)

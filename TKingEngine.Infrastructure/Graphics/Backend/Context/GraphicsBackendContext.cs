@@ -1,5 +1,6 @@
-using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Internal.Graphics.Config;
+
+using TKingEngine.Neutral.Graphics.Presentation;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend.Context
 {
@@ -11,7 +12,8 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Context
 
         public GraphicsBackendContext(
             PresentationDescription surface,
-            GraphicsConfig          config)
+            GraphicsConfig          config
+        )
         {
             Surface = surface;
             Config  = config;

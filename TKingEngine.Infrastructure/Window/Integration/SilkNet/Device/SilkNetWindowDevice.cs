@@ -1,6 +1,8 @@
 using Silk.NET.Input;
 using Silk.NET.Windowing;
 
+using TKingEngine.Mathematics.Albredo.Vector2;
+
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Config;
 using TKingEngine.Internal.Window.Context.Handle;
@@ -8,12 +10,11 @@ using TKingEngine.Internal.Window.Context.InputContext;
 using TKingEngine.Internal.Window.Device;
 using TKingEngine.Internal.Window.Platform;
 
-using TKingEngine.Mathematics.Albredo.Vector2;
-
-using NativeWindowPlatform = TKingEngine.Internal.Window.Platform.IWindowPlatform;
 using TKingEngine.Infrastructure.Window.Integration.OS;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Helpers;
 using TKingEngine.Infrastructure.Window.Integration.SilkNet.Input;
+
+using NativeWindowPlatform = TKingEngine.Internal.Window.Platform.IWindowPlatform;
 
 namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
 {
@@ -23,18 +24,18 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly IWindow _window;
+        private readonly IWindow              _window;
         private readonly NativeWindowPlatform _platform;
-        private IWindowInputContext? _inputContext;
-        private bool _isOpen    = true;
-        private int _closeRequested;
-        private int _loopExited;
-        private int _disposeStarted;
-        private int _disposed;
-        private bool _isFocused = true;
-        private bool _isResizable;
-        private bool _hasPendingResize;
-        private Vec2I<int> _size;
+        private          IWindowInputContext? _inputContext;
+        private          bool                 _isOpen    = true;
+        private          int                  _closeRequested;
+        private          int                  _loopExited;
+        private          int                  _disposeStarted;
+        private          int                  _disposed;
+        private          bool                 _isFocused = true;
+        private          bool                 _isResizable;
+        private          bool                 _hasPendingResize;
+        private          Vec2I<int>           _size;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -157,6 +158,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
             {
                 _window.Run();
             }
+
             finally
             {
                 Volatile.Write(ref _loopExited, 1);
@@ -216,7 +218,47 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
 
         public IWindowInputContext GetInput()
         {
-            return _inputContext ?? throw new InvalidOperationException("Input is unavailable before window load.");
+            return _inputContext ?? throw new InvalidOperationException(
+                "Input is unavailable before window load."
+            );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESOURCE DISPOSAL
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
+                return;
+
+            _window.Load         -= OnWindowLoad;
+            _window.Update       -= OnWindowUpdate;
+            _window.Render       -= OnWindowRender;
+            _window.Closing      -= OnWindowClosing;
+            _window.Resize       -= OnWindowResize;
+            _window.FocusChanged -= OnWindowFocusChanged;
+
+            if (_inputContext is SilkNetWindowInputContext)
+            {
+                // ═══ IInputContext is owned by the Silk. NET IWindow and disposed automatically
+                // ═══ via _window.Dispose() below. Calling Native.Dispose() here while the window
+                // ═══ is already in a closing/invalid state triggers ExecutionEngineException in
+                // ═══ native code.
+            }
+
+            _inputContext = null;
+            _isOpen       = false;
+
+            _window.Dispose();
+            Volatile.Write(ref _disposed, 1);
+
+            Loaded         = null;
+            Updated        = null;
+            Rendered       = null;
+            CloseRequested = null;
+            LoopExited     = null;
+            Resized        = null;
+            FocusChanged   = null;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -224,7 +266,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         // ════════════════════════════════════════════════════════════════════════════════
         private void OnWindowLoad()
         {
-            // ═══ Silk.NET may expose its placeholder size before the native window
+            // ═══ Silk. NET may expose its placeholder size before the native window
             // ═══ has completed loading. Refresh the client extent at the real load
             // ═══ boundary before the engine captures its initial baseline.
             _size         = _window.Size.ToAbstraction();
@@ -264,44 +306,6 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
             _hasPendingResize = true;
             Resized?.Invoke(_size);
             _hasPendingResize = false;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // RESOURCE DISPOSAL
-        // ════════════════════════════════════════════════════════════════════════════════
-        public void Dispose()
-        {
-            if (Interlocked.Exchange(ref _disposeStarted, 1) != 0)
-                return;
-
-            _window.Load         -= OnWindowLoad;
-            _window.Update       -= OnWindowUpdate;
-            _window.Render       -= OnWindowRender;
-            _window.Closing      -= OnWindowClosing;
-            _window.Resize       -= OnWindowResize;
-            _window.FocusChanged -= OnWindowFocusChanged;
-
-            if (_inputContext is SilkNetWindowInputContext)
-            {
-                // ═══ IInputContext is owned by the Silk.NET IWindow and disposed automatically
-                // ═══ via _window.Dispose() below. Calling Native.Dispose() here while the window
-                // ═══ is already in a closing/invalid state triggers ExecutionEngineException in
-                // ═══ native code.
-            }
-
-            _inputContext = null;
-            _isOpen       = false;
-
-            _window.Dispose();
-            Volatile.Write(ref _disposed, 1);
-
-            Loaded         = null;
-            Updated        = null;
-            Rendered       = null;
-            CloseRequested = null;
-            LoopExited     = null;
-            Resized        = null;
-            FocusChanged   = null;
         }
 
     }

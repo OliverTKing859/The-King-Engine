@@ -1,10 +1,10 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
+using TKingEngine.Internal.Input.Backend.Settings;
+
 using TKingEngine.Infrastructure.Input.Backend.Context;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet;
-
-using TKingEngine.Internal.Input.Backend.Settings;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Resolver
 {
@@ -49,8 +49,10 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ Shared engine logger used for input infrastructure diagnostics.</summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to input backend resolution diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Backend;
+
         /// <summary>🧭 <i>Logging context identifier used for input backend resolution diagnostics.</i></summary>
         private static readonly string      LogContext  = nameof(InputBackendResolver);
 

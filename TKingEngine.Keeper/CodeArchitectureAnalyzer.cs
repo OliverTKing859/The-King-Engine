@@ -492,6 +492,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         if (list.Parameters.Count < 2)
             return;
 
+        // ═══ Parameters carrying attributes are not auto-aligned by the fixer (the
+        // ═══ attribute placement makes safe padding ambiguous); the analyzer must not
+        // ═══ demand an alignment the fixer refuses to produce.
+        foreach (ParameterSyntax parameter in list.Parameters)
+        {
+            if (parameter.AttributeLists.Count > 0)
+                return;
+        }
+
         string text = tree.ToString();
         int? expectedColumn = null;
 
@@ -1105,11 +1114,40 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             if (EndsInClosedBlock(previous))
                 continue;
 
+            // ═══ A comment line between two arguments is inline documentation, not a
+            // ═══ blank-line group split; only a truly empty line counts.
+            if (!HasTrulyBlankLineInGap(arguments.GetSeparator(i), next.GetFirstToken()))
+                continue;
+
             context.ReportDiagnostic(Diagnostic.Create(
                 ArgumentListIntegrity,
                 next.GetFirstToken().GetLocation(),
                 GetArgumentLabel(previous)));
         }
+    }
+
+    private static bool HasTrulyBlankLineInGap(SyntaxToken separator, SyntaxToken nextFirst)
+    {
+        int consecutive = 0;
+
+        SyntaxTriviaList gap = separator.TrailingTrivia.AddRange(nextFirst.LeadingTrivia);
+
+        foreach (SyntaxTrivia trivia in gap)
+        {
+            if (trivia.IsKind(SyntaxKind.EndOfLineTrivia))
+            {
+                consecutive++;
+
+                if (consecutive >= 2)
+                    return true;
+            }
+            else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
+            {
+                consecutive = 0;
+            }
+        }
+
+        return false;
     }
 
     private static bool EndsInClosedBlock(ArgumentSyntax argument)
@@ -1303,11 +1341,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             if (!token.IsKind(SyntaxKind.CommaToken))
                 continue;
 
-            // ═══ Space before the comma.
+            // ═══ Space before the comma. A line break before the comma means the
+            // ═══ preceding whitespace is indentation (e.g. a leading comma on its own
+            // ═══ line), which is structural — only same-line spacing counts.
             string before = (index > 0 ? tokens[index - 1].TrailingTrivia.ToString() : string.Empty)
                 + token.LeadingTrivia.ToString();
 
-            if (before.Length > 0 && (before[^1] == ' ' || before[^1] == '\t'))
+            if (before.Length > 0
+                && !before.Contains('\n')
+                && (before[^1] == ' ' || before[^1] == '\t'))
             {
                 context.ReportDiagnostic(Diagnostic.Create(CommaSpacing, token.GetLocation()));
                 continue;

@@ -1,6 +1,6 @@
-﻿using Silk.NET.Input;
+﻿using System.Collections.Frozen;
 
-using System.Collections.Frozen;
+using Silk.NET.Input;
 
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 
@@ -68,23 +68,23 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Gamepad
             yield return (ButtonName.Y, GamepadButton.Y);
 
             // ═══ Shoulder buttons
-            yield return (ButtonName.LeftBumper,  GamepadButton.LeftBumper);
+            yield return (ButtonName.LeftBumper, GamepadButton.LeftBumper);
             yield return (ButtonName.RightBumper, GamepadButton.RightBumper);
 
             // ═══ Stick buttons
-            yield return (ButtonName.LeftStick,  GamepadButton.LeftStick);
+            yield return (ButtonName.LeftStick, GamepadButton.LeftStick);
             yield return (ButtonName.RightStick, GamepadButton.RightStick);
 
             // ═══ D-Pad
-            yield return (ButtonName.DPadUp,    GamepadButton.DPadUp);
-            yield return (ButtonName.DPadDown,  GamepadButton.DPadDown);
-            yield return (ButtonName.DPadLeft,  GamepadButton.DPadLeft);
+            yield return (ButtonName.DPadUp, GamepadButton.DPadUp);
+            yield return (ButtonName.DPadDown, GamepadButton.DPadDown);
+            yield return (ButtonName.DPadLeft, GamepadButton.DPadLeft);
             yield return (ButtonName.DPadRight, GamepadButton.DPadRight);
 
             // ═══ System
             yield return (ButtonName.Start, GamepadButton.Start);
-            yield return (ButtonName.Back,  GamepadButton.Back);
-            yield return (ButtonName.Home,  GamepadButton.Guide);
+            yield return (ButtonName.Back, GamepadButton.Back);
+            yield return (ButtonName.Home, GamepadButton.Guide);
         }
     }
 }

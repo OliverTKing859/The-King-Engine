@@ -256,6 +256,18 @@ public static class TkeFormattingFixer
                 return root;
         }
 
+        // ═══ Parameters that share a line cannot be aligned safely: every padding
+        // ═══ insertion shifts the following parameters to the right and inflates the
+        // ═══ target column without bound (runaway). Such lists need manual splitting.
+        for (int i = 1; i < list.Parameters.Count; i++)
+        {
+            int previousLine = root.SyntaxTree.GetLineSpan(list.Parameters[i - 1].Identifier.Span).StartLinePosition.Line;
+            int currentLine = root.SyntaxTree.GetLineSpan(list.Parameters[i].Identifier.Span).StartLinePosition.Line;
+
+            if (previousLine == currentLine)
+                return root;
+        }
+
         int targetColumn = 0;
 
         foreach (ParameterSyntax candidate in list.Parameters)
@@ -466,6 +478,18 @@ public static class TkeFormattingFixer
             int operatorLine = root.SyntaxTree.GetLineSpan(candidate.OperatorToken.Span).StartLinePosition.Line;
 
             if (leftEndLine != operatorLine)
+                return root;
+        }
+
+        // ═══ Assignments that share a line cannot be aligned safely: every padding
+        // ═══ insertion shifts the following assignments to the right and inflates the
+        // ═══ target column without bound (runaway). Such lines need manual splitting.
+        for (int i = 1; i < block.Count; i++)
+        {
+            int previousLine = root.SyntaxTree.GetLineSpan(block[i - 1].Left.GetLastToken().Span).EndLinePosition.Line;
+            int currentLine = root.SyntaxTree.GetLineSpan(block[i].Left.GetFirstToken().Span).StartLinePosition.Line;
+
+            if (previousLine == currentLine)
                 return root;
         }
 
