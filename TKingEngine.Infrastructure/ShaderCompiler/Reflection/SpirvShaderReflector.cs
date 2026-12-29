@@ -2,7 +2,12 @@ using System.Buffers.Binary;
 using System.Text;
 
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Reflection.Diagnostics;
+using TKingEngine.Internal.Shader.Reflection.EntryPoints;
+using TKingEngine.Internal.Shader.Reflection.Reflectors;
+using TKingEngine.Internal.Shader.Reflection.Resources;
+using TKingEngine.Internal.Shader.Reflection.Results;
+using TKingEngine.Internal.Shader.Reflection.Types;
 using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Infrastructure.ShaderCompiler.Reflection;

@@ -8,8 +8,8 @@ using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Reflection;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Reflection.Reflectors;
+using TKingEngine.Internal.Shader.Source.Processing;
 using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Core.Module;

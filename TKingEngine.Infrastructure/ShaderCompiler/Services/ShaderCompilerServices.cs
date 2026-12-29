@@ -1,5 +1,5 @@
 using TKingEngine.Internal.Shader.Compiler;
-using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Reflection.Reflectors;
 
 using TKingEngine.Infrastructure.ShaderCompiler.Reflection;
 using TKingEngine.Infrastructure.ShaderCompiler.Shaderc;

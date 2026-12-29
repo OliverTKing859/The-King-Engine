@@ -7,7 +7,7 @@ using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Source.Processing;
 using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Core.Threading;
 

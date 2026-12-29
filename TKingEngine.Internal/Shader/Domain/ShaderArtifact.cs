@@ -1,7 +1,7 @@
 using System.Collections.ObjectModel;
 
 using TKingEngine.Internal.Shader.Compiler;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Source.Dependencies;
 using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Internal.Shader.Domain;

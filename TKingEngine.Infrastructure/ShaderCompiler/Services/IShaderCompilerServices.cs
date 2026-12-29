@@ -1,6 +1,6 @@
 using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Shader.Compiler;
-using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Reflection.Reflectors;
 
 namespace TKingEngine.Infrastructure.ShaderCompiler.Services;
 

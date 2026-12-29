@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Reflection.Validation;
 using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.HotReload;

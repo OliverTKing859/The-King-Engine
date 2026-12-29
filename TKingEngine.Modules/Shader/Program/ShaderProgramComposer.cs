@@ -1,5 +1,6 @@
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Reflection.Diagnostics;
+using TKingEngine.Internal.Shader.Reflection.Validation;
 using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.HotReload;

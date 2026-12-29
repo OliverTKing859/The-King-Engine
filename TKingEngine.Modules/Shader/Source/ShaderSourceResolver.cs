@@ -1,6 +1,8 @@
 using TKingEngine.Internal.Assets;
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Source.Diagnostics;
+using TKingEngine.Internal.Shader.Source.References;
+using TKingEngine.Internal.Shader.Source.Resolution;
 
 namespace TKingEngine.Modules.Shader.Source;
 

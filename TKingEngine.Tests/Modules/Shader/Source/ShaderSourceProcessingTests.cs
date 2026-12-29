@@ -1,5 +1,10 @@
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Source.Dependencies;
+using TKingEngine.Internal.Shader.Source.Diagnostics;
+using TKingEngine.Internal.Shader.Source.Processing;
+using TKingEngine.Internal.Shader.Source.References;
+using TKingEngine.Internal.Shader.Source.Resolution;
+using TKingEngine.Internal.Shader.Source.Results;
 
 using TKingEngine.Modules.Shader.Source;
 

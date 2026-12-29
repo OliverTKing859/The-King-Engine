@@ -1,7 +1,9 @@
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Source.Dependencies;
+using TKingEngine.Internal.Shader.Source.Diagnostics;
+using TKingEngine.Internal.Shader.Source.Results;
 using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.Artifacts;
