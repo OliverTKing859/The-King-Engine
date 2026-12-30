@@ -25,7 +25,7 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
 
                 TomlTable table = TomlSerializer.Deserialize<TomlTable>(text) ?? throw new FormatException(
                     "The TOML document did not produce a root table."
-                );
+                    );
 
                 return new ConfigurationDocument(source, ConvertTable(table));
             }
@@ -40,7 +40,7 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 throw new FormatException(
                     $"Could not parse TOML configuration '{source.Path}'.",
                     exception
-                );
+                    );
             }
         }
 

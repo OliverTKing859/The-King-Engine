@@ -91,7 +91,7 @@ namespace TKingEngine.Core.HotReload
                     current = new PendingChange(
                         Merge(current.Change, change),
                         new CancellationTokenSource()
-                    );
+                        );
 
                     _pending[key] = current;
                 }
@@ -204,7 +204,7 @@ namespace TKingEngine.Core.HotReload
                             existing.Change.Path,
                             change.PreviousPath,
                             StringComparison.OrdinalIgnoreCase
-                    )
+                            )
                         )
                         continue;
 
@@ -215,7 +215,7 @@ namespace TKingEngine.Core.HotReload
                         new PendingChange(
                             Merge(existing.Change, change),
                             new CancellationTokenSource()
-                        )
+                            )
                     );
                 }
             }
@@ -239,7 +239,7 @@ namespace TKingEngine.Core.HotReload
                 return new ResourceChange(
                     ResourceChangeType.Deleted,
                     next.Path
-                );
+                    );
 
             if (previous.ChangeType == ResourceChangeType.Created
                 && next.ChangeType is ResourceChangeType.Changed
@@ -249,7 +249,7 @@ namespace TKingEngine.Core.HotReload
                 return new ResourceChange(
                     ResourceChangeType.Created,
                     next.Path
-                );
+                    );
 
             if (previous.ChangeType == ResourceChangeType.Renamed && next.ChangeType == ResourceChangeType.Changed)
                 return previous with { Path = next.Path };
@@ -259,7 +259,7 @@ namespace TKingEngine.Core.HotReload
                     ResourceChangeType.Renamed,
                     next.Path,
                     previous.PreviousPath ?? previous.Path
-                );
+                    );
 
             return next;
         }
@@ -269,7 +269,7 @@ namespace TKingEngine.Core.HotReload
                 change.ChangeType,
                 change.Path,
                 change.PreviousPath
-            );
+                );
 
         private static bool CanRead(string path)
         {
@@ -278,7 +278,7 @@ namespace TKingEngine.Core.HotReload
                 FileMode.Open,
                 FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete
-            );
+                );
 
             return stream.CanRead;
         }

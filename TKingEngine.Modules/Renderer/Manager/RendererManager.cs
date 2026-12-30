@@ -133,7 +133,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (this._graphics is not null)
                 throw new InvalidOperationException(
                     "Graphics is already attached to the renderer."
-                );
+                    );
 
             this._graphics = graphics;
             graphics.BindFrameCompletionHandler(RetireFrame);
@@ -146,7 +146,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (this._threading is not null)
                 throw new InvalidOperationException(
                     "A renderer threading context is already attached."
-                );
+                    );
 
             this._threading = threading;
         }
@@ -158,7 +158,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_diagnostics is not null)
                 throw new InvalidOperationException(
                     "A renderer diagnostics sink is already attached."
-                );
+                    );
 
             _diagnostics = sink;
         }
@@ -170,7 +170,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_overlaySource is not null)
                 throw new InvalidOperationException(
                     "An overlay frame source is already attached."
-                );
+                    );
 
             _overlaySource = source;
         }
@@ -179,7 +179,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             IMesh         mesh,
             IMaterial     material,
             Mat4x4<float> model
-        )
+            )
         {
             _threading?.RequireRole(ThreadRole.Game);
 
@@ -189,7 +189,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             MeshData meshData = (_meshDataCapture
                 ?? throw new InvalidOperationException(
                     "A mesh snapshot factory is not attached."
-                ))(mesh);
+                    ))(mesh);
             IReadOnlyDictionary<string, TextureRenderData> textureSnapshots =
                 CaptureTextureSnapshots(material);
 
@@ -216,7 +216,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                         programSelection,
                         material.Variant,
                         textureSnapshots.Count > 0
-                    )
+                        )
                     : _shaderArtifactResolver is null
                     ? new GraphicsShaderPipelineDescription(shaderPath)
                     : CreateContractPipeline(shaderPath, textureSnapshots.Count > 0);
@@ -260,7 +260,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             RenderFrame frame = new(
                 FrameContextSnapshot.Capture(frameContext),
                 frameSubmissions
-            );
+                );
 
             Volatile.Write(ref _latestFrame, frame);
             Interlocked.Increment(ref _createdFrameCount);
@@ -268,14 +268,14 @@ namespace TKingEngine.Modules.Renderer.Manager
 
         public void AttachMaterialResourceSetFactory(
             Func<IReadOnlyDictionary<string, TextureRenderData>, GraphicsResourceSet?> factory
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(factory);
 
             if (_materialResourceSetFactory is not null)
                 throw new InvalidOperationException(
                     "A material resource set factory is already attached."
-                );
+                    );
 
             _materialResourceSetFactory = factory;
         }
@@ -286,7 +286,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_shaderArtifactResolver is not null)
                 throw new InvalidOperationException(
                     "A shader artifact resolver is already attached."
-                );
+                    );
 
             _shaderArtifactResolver = resolver;
         }
@@ -297,7 +297,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_shaderArtifactIdResolver is not null)
                 throw new InvalidOperationException(
                     "A shader artifact identity resolver is already attached."
-                );
+                    );
 
             _shaderArtifactIdResolver = resolver;
         }
@@ -308,7 +308,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_vertexDebugSource is not null)
                 throw new InvalidOperationException(
                     "A vertex debug source is already attached."
-                );
+                    );
 
             _vertexDebugSource = source;
         }
@@ -319,7 +319,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_indexDebugSource is not null)
                 throw new InvalidOperationException(
                     "An index debug source is already attached."
-                );
+                    );
 
             _indexDebugSource = source;
         }
@@ -330,7 +330,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_textureStateSource is not null)
                 throw new InvalidOperationException(
                     "A texture state source is already attached."
-                );
+                    );
 
             _textureStateSource = source;
         }
@@ -342,7 +342,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_meshDataCapture is not null)
                 throw new InvalidOperationException(
                     "A mesh snapshot factory is already attached."
-                );
+                    );
 
             _meshDataCapture = capture;
         }
@@ -354,7 +354,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_meshBindingFactory is not null)
                 throw new InvalidOperationException(
                     "A mesh binding factory is already attached."
-                );
+                    );
 
             _meshBindingFactory = bindingFactory;
         }
@@ -366,7 +366,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             if (_textureDataCapture is not null)
                 throw new InvalidOperationException(
                     "A texture snapshot factory is already attached."
-                );
+                    );
 
             _textureDataCapture = capture;
         }
@@ -385,17 +385,17 @@ namespace TKingEngine.Modules.Renderer.Manager
                     LogCategory.Render,
                     nameof(RendererManager),
                     "First RenderManager frame observed."
-                );
+                    );
 
             IGraphicsManager graphics = this._graphics
                 ?? throw new InvalidOperationException(
                     "The renderer has no graphics manager."
-                );
+                    );
 
             if (_meshBindingFactory is null)
                 throw new InvalidOperationException(
                     "The renderer has no mesh binding factory."
-                );
+                    );
 
             RenderFrame? preparedFrame = Volatile.Read(ref _latestFrame);
             if (preparedFrame is null)
@@ -441,7 +441,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 if (submission.UpdateSequence != frame.UpdateSequence)
                     throw new InvalidOperationException(
                         $"Render submission identity mismatch. Expected {frame.UpdateSequence}, received {submission.UpdateSequence}."
-                    );
+                        );
 
                 GraphicsBufferBinding geometry = _meshBindingFactory(submission.Mesh);
                 GraphicsResourceSet? resources = null;
@@ -451,10 +451,10 @@ namespace TKingEngine.Modules.Renderer.Manager
                     resources = (_materialResourceSetFactory
                         ?? throw new InvalidOperationException(
                             "A material resource set factory is not attached."
-                        ))(submission.Textures)
+                            ))(submission.Textures)
                         ?? throw new InvalidOperationException(
                             "Material textures produced no graphics resource set."
-                        );
+                            );
                 }
 
                 _queue.Enqueue(
@@ -464,7 +464,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     resources,
                     submission.Pipeline,
                     submission.Model
-                );
+                    );
 
                 frameMeshes.Add(submission.Mesh);
             }
@@ -472,7 +472,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             var presenter = graphics.TryGetPresenter()
                 ?? throw new InvalidOperationException(
                     "The renderer has no graphics presenter."
-                );
+                    );
 
             using GraphicsCommandEncoder commands = graphics.CreateCommandEncoder();
 
@@ -514,7 +514,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                         renderObject,
                         renderMesh,
                         renderContext
-                    );
+                        );
                 }
 
                 // ═══ F10: one marker per index entry, resolved through the index buffer.
@@ -527,7 +527,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                         renderMesh,
                         renderContext,
                         renderMesh.IndexCount
-                    );
+                        );
                 }
             }
 
@@ -535,7 +535,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 frame,
                 graphics,
                 render
-            );
+                );
 
             // ═══ Explicitly end the render section so the encoder transitions from Recording
             // ═══ to Ready before Finish() is called below. The using declaration on render
@@ -571,7 +571,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 handoffLatencyMs,
                 totalVertexCount,
                 totalIndexCount
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -612,7 +612,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 nameof(RendererManager),
                 $"Renderer manager disposed | CreatedFrameCount={Volatile.Read(ref _createdFrameCount)} | " +
                 $"RetiredFrameCount={Volatile.Read(ref _retiredFrameCount)} | PendingFrameCount={_inFlightFrames.Count}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -630,12 +630,12 @@ namespace TKingEngine.Modules.Renderer.Manager
             Func<ITexture, TextureRenderData> captureTexture = _textureDataCapture
                 ?? throw new InvalidOperationException(
                     "A texture snapshot factory is not attached."
-                );
+                    );
 
             var renderTextures = new Dictionary<string, TextureRenderData>(
                 textures.Count,
                 StringComparer.Ordinal
-            );
+                );
             foreach ((string slot, ITexture texture) in textures)
             {
                 TextureRenderData captured = captureTexture(texture);
@@ -655,7 +655,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
                 ?? throw new InvalidOperationException(
                     "A shader artifact resolver is not attached."
-                );
+                    );
             CompiledShaderArtifact vertex = resolver(shaderPath, ShaderStage.Vertex);
             string fragmentPath = shaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
                 ? $"{shaderPath[..^5]}.frag"
@@ -669,7 +669,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                         new GraphicsResourceBindingKey(0, 0),
                         GraphicsResourceKind.CombinedImageSampler,
                         new[] { ShaderStage.Fragment }
-                    )
+                        )
                 }
                 : Array.Empty<GraphicsResourceBindingDescription>();
             var resources = new GraphicsResourceLayoutDescription(
@@ -680,14 +680,14 @@ namespace TKingEngine.Modules.Renderer.Manager
                         0,
                         208,
                         new HashSet<ShaderStage> { ShaderStage.Vertex }
-                    )
+                        )
                 },
                 logicalSet: 0
-            );
+                );
             var layout = new PipelineLayoutDescription(new[] { resources });
             string composition = $"sha256:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
                 System.Text.Encoding.UTF8.GetBytes($"{vertex.Id.Value}\0{fragment.Id.Value}")
-            )
+                )
             ).ToLowerInvariant()}";
 
             return new GraphicsPipelineContractDescription(
@@ -700,32 +700,32 @@ namespace TKingEngine.Modules.Renderer.Manager
                         vertex.Format,
                         vertex.Stage,
                         vertex.EntryPoint
-                    ),
+                        ),
                     new GraphicsShaderModuleDescription(
                         fragment.Id,
                         fragment.Format,
                         fragment.Stage,
                         fragment.EntryPoint
-                    )
+                        )
                 }
-            );
+                );
         }
 
         private GraphicsPipelineDescription CreateContractPipeline(
             IShaderProgram         program,
             IShaderProgramVariant? variant,
             bool                   hasTextures
-        )
+            )
         {
             Func<string, ShaderStage, CompiledShaderArtifact> resolver = _shaderArtifactResolver
                 ?? throw new InvalidOperationException(
                     "A shader artifact resolver is not attached."
-                );
+                    );
             if (!program.Stages.TryGetValue(ShaderStageKind.Vertex, out ShaderStageSource? vertexSource)
                 || !program.Stages.TryGetValue(ShaderStageKind.Fragment, out ShaderStageSource? fragmentSource))
                 throw new InvalidOperationException(
                     $"Graphics program '{program.Id}' requires vertex and fragment stages."
-                );
+                    );
 
             CompiledShaderArtifact vertex = ResolveArtifact(
                 program,
@@ -734,7 +734,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 vertexSource.Path,
                 ShaderStage.Vertex,
                 resolver
-            );
+                );
 
             CompiledShaderArtifact fragment = ResolveArtifact(
                 program,
@@ -743,13 +743,13 @@ namespace TKingEngine.Modules.Renderer.Manager
                 fragmentSource.Path,
                 ShaderStage.Fragment,
                 resolver
-            );
+                );
 
             GraphicsResourceBindingDescription[] bindings = hasTextures
                 ? new[] { new GraphicsResourceBindingDescription(
                     new GraphicsResourceBindingKey(0, 0), GraphicsResourceKind.CombinedImageSampler,
                     new[] { ShaderStage.Fragment }
-                ) }
+                    ) }
                 : Array.Empty<GraphicsResourceBindingDescription>();
             var resources = new GraphicsResourceLayoutDescription(
                 bindings,
@@ -757,9 +757,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                     0,
                     208,
                     new HashSet<ShaderStage> { ShaderStage.Vertex }
-                ) },
+                    ) },
                 logicalSet: 0
-            );
+                );
 
             var layout = new PipelineLayoutDescription(new[] { resources });
             string composition = $"program:{program.Id.Value}|variant:{program.Kind}|vertex:{vertex.Id}|fragment:{fragment.Id}";
@@ -774,16 +774,16 @@ namespace TKingEngine.Modules.Renderer.Manager
                         vertex.Format,
                         vertex.Stage,
                         vertexSource.EntryPoint
-                    ),
+                        ),
 
                     new GraphicsShaderModuleDescription(
                         fragment.Id,
                         fragment.Format,
                         fragment.Stage,
                         fragmentSource.EntryPoint
-                    )
+                        )
                 }
-            );
+                );
         }
 
         private CompiledShaderArtifact ResolveArtifact(
@@ -793,7 +793,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             string                                            path,
             ShaderStage                                       internalStage,
             Func<string, ShaderStage, CompiledShaderArtifact> pathResolver
-        )
+            )
         {
             string? artifactId = variant is IShaderRuntimeArtifactView runtimeVariant
                 && runtimeVariant.RuntimeArtifactIds.TryGetValue(stage, out string? variantArtifact)
@@ -806,7 +806,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 return _shaderArtifactIdResolver?.Invoke(new ShaderArtifactId(artifactId))
                     ?? throw new InvalidOperationException(
                         "A shader artifact identity resolver is not attached."
-                    );
+                        );
 
             return pathResolver(path, internalStage);
         }
@@ -815,7 +815,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             RenderFrame           frame,
             IGraphicsManager      graphics,
             GraphicsRenderEncoder render
-        )
+            )
         {
             OverlayFrameSnapshot? snapshot = _overlaySource?.CurrentFrame;
             if (snapshot is null || snapshot.Commands.Count == 0 || snapshot.Vertices.Length == 0)
@@ -824,7 +824,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             var device = graphics.TryGetDevice()
                 ?? throw new InvalidOperationException(
                     "The overlay renderer requires an initialized graphics device."
-                );
+                    );
 
             _overlayGpuResources ??= new OverlayGpuResources(_logger);
 
@@ -833,7 +833,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                 device,
                 snapshot,
                 frame.RenderFrameId
-            );
+                );
 
             GraphicsBlendedPipelineDescription pipeline = OverlayPipeline;
 
@@ -864,7 +864,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                             y,
                             checked((uint)(right - x)),
                             checked((uint)(bottom - y))
-                        ),
+                            ),
                         GraphicsIndexFormat.UInt16
                         )
                     )

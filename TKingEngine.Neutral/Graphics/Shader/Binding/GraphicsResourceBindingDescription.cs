@@ -104,7 +104,8 @@ public sealed record GraphicsResourceLayoutRequirement(
     int?  Alignment    = null,
     int?  ArrayStride  = null,
     int?  MatrixStride = null,
-    bool? RowMajor     = null);
+    bool? RowMajor     = null
+    );
 
 // ════════════════════════════════════════════════════════════════════════════════
 // PUSH CONSTANT REQUIREMENT

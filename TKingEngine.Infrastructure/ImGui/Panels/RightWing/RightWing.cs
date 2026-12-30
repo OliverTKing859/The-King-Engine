@@ -12,7 +12,7 @@ internal static class RightWing
         EngineDiagnosticsSnapshot snapshot,
         ImGuiConfig               config,
         float                     viewportWidth
-    )
+        )
     {
         DearImGui.SetNextWindowPos(new System.Numerics.Vector2(Math.Max(10, viewportWidth - 300), 10), ImGuiCond.Always);
         DearImGui.SetNextWindowSize(new System.Numerics.Vector2(280, 0), ImGuiCond.Always);

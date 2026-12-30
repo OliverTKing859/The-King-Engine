@@ -1,10 +1,10 @@
-using TKingEngine.Infrastructure.ShaderCompiler.Shaderc;
+using Xunit;
 
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 
-using Xunit;
+using TKingEngine.Infrastructure.ShaderCompiler.Shaderc;
 
 namespace TKingEngine.Tests.Modules.Shader.Compiler;
 
@@ -22,7 +22,8 @@ public sealed class ShaderCompilerContractTests
         Assert.DoesNotContain(ShaderStage.Compute, compiler.Capabilities.Stages);
         Assert.Contains(
             compiler.Capabilities.OutputFormats,
-            format => format.Value == "SPIR-V");
+            format => format.Value == "SPIR-V"
+            );
     }
 
     [Fact]
@@ -36,14 +37,16 @@ public sealed class ShaderCompilerContractTests
             source,
             ShaderStage.Vertex,
             "main",
-            new ShaderCompilationTarget("Vulkan", "SPIR-V"));
+            new ShaderCompilationTarget("Vulkan", "SPIR-V")
+            );
 
         var unsupportedStage = new ShaderCompilationRequest(
             new ShaderCompilationRequestId("request:compute"),
             source,
             ShaderStage.Compute,
             "main",
-            new ShaderCompilationTarget("Vulkan", "SPIR-V"));
+            new ShaderCompilationTarget("Vulkan", "SPIR-V")
+            );
 
         Assert.True(compiler.Capabilities.Assess(supported).IsSupported);
         ShaderCapabilityAssessment assessment = compiler.Capabilities.Assess(unsupportedStage);
@@ -60,7 +63,8 @@ public sealed class ShaderCompilerContractTests
             ShaderStage.Vertex,
             "main",
             new ShaderArtifactFormat("test-format"),
-            new byte[] { 1, 2, 3 });
+            new byte[] { 1, 2, 3 }
+            );
 
         ShaderCompilationResult success = ShaderCompilationResult.Success(artifact);
         Assert.True(success.Succeeded);
@@ -72,8 +76,10 @@ public sealed class ShaderCompilerContractTests
                 new ShaderCompilationDiagnostic(
                     ShaderCompilationDiagnosticSeverity.Error,
                     "invalid source",
-                    Code: "TEST")
-            });
+                    Code: "TEST"
+                    )
+            }
+            );
 
         Assert.False(failure.Succeeded);
         Assert.Null(failure.Artifact);
@@ -83,7 +89,9 @@ public sealed class ShaderCompilerContractTests
             new[]
             {
                 new ShaderCompilationDiagnostic(ShaderCompilationDiagnosticSeverity.Warning, "warning only")
-            }));
+            }
+            )
+        );
     }
 
     [Fact]
@@ -96,13 +104,15 @@ public sealed class ShaderCompilerContractTests
             "GLSL",
             "this is not valid GLSL",
             format: "GLSL",
-            declaredStage: ShaderStage.Vertex);
+            declaredStage: ShaderStage.Vertex
+            );
         var request = new ShaderCompilationRequest(
             new ShaderCompilationRequestId("request:invalid"),
             source,
             ShaderStage.Vertex,
             "main",
-            new ShaderCompilationTarget("Vulkan", "SPIR-V"));
+            new ShaderCompilationTarget("Vulkan", "SPIR-V")
+            );
 
         ShaderCompilationResult result = compiler.Compile(request);
 
@@ -110,7 +120,8 @@ public sealed class ShaderCompilerContractTests
         Assert.Null(result.Artifact);
         Assert.Contains(result.Diagnostics, diagnostic => diagnostic.Severity == ShaderCompilationDiagnosticSeverity.Error);
         Assert.All(result.Diagnostics, diagnostic =>
-            Assert.DoesNotContain("Silk.NET.Shaderc", diagnostic.Message));
+            Assert.DoesNotContain("Silk.NET.Shaderc", diagnostic.Message)
+        );
     }
 
     private static ShaderSourceUnit CreateSource(ShaderStage stage)
@@ -120,5 +131,6 @@ public sealed class ShaderCompilerContractTests
             "GLSL",
             "void main() { }",
             format: "GLSL",
-            declaredStage: stage);
+            declaredStage: stage
+            );
 }

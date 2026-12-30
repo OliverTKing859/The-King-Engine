@@ -45,7 +45,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             VkDeviceHandle        vkDevice,
             VulkanMemoryAllocator allocator,
             ulong                 size
-        )
+            )
         {
             _vkApi     = vkApi;
             _vkDevice  = vkDevice;
@@ -65,10 +65,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 ref createInfo,
                 null,
                 out VkBuffer buffer
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanStagingBuffer: Failed to create buffer."
-                );
+                    );
 
             Handle = buffer;
 
@@ -76,22 +76,22 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 vkDevice,
                 Handle,
                 out MemoryRequirements requirements
-            );
+                );
 
             _suballocation = allocator.Allocate(
                 in requirements,
                 MemoryPropertyFlags.HostVisibleBit | MemoryPropertyFlags.HostCoherentBit
-            );
+                );
 
             if (vkApi.BindBufferMemory(
                 vkDevice,
                 Handle,
                 _suballocation.Memory,
                 _suballocation.Offset
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanStagingBuffer: Failed to bind buffer memory."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -110,7 +110,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     _vkDevice,
                     Handle,
                     null
-                );
+                    );
                 Handle = default;
             }
 

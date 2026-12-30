@@ -76,7 +76,7 @@ namespace TKingEngine.Modules.Camera
                     _position,
                     _position + forward,
                     up
-                );
+                    );
             }
         }
 
@@ -87,7 +87,7 @@ namespace TKingEngine.Modules.Camera
                     _projection.AspectRatio,
                     _projection.NearPlane,
                     _projection.FarPlane
-                )
+                    )
                 : Mat4x4<float>.CreateOrthographic(
                     _projection.OrthographicLeft,
                     _projection.OrthographicRight,
@@ -95,7 +95,7 @@ namespace TKingEngine.Modules.Camera
                     _projection.OrthographicTop,
                     _projection.NearPlane,
                     _projection.FarPlane
-                );
+                    );
 
         public Mat4x4<float> ViewProjectionMatrix
             => ViewMatrix * ProjectionMatrix;
@@ -115,7 +115,7 @@ namespace TKingEngine.Modules.Camera
                     aspectRatio,
                     _projection.NearPlane,
                     _projection.FarPlane
-                );
+                    );
             }
         }
 
@@ -148,7 +148,7 @@ namespace TKingEngine.Modules.Camera
                 _pitchRadians + radians,
                 -MaxPitchRadians,
                 MaxPitchRadians
-            );
+                );
 
             UpdateRotation();
         }
@@ -197,6 +197,6 @@ namespace TKingEngine.Modules.Camera
                 _yawRadians,
                 _pitchRadians,
                 _allowRoll ? _rollRadians : 0f
-            );
+                );
     }
 }

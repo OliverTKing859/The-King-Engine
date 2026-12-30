@@ -19,6 +19,6 @@ internal static class VulkanShaderStageTranslation
                 nameof(stage),
                 stage,
                 "The shader stage is not supported by Vulkan translation."
-            )
+                )
         };
 }

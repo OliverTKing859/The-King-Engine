@@ -1,6 +1,6 @@
-using TKingEngine.Internal.Core.Overlay;
-
 using Xunit;
+
+using TKingEngine.Internal.Core.Overlay;
 
 namespace TKingEngine.Tests.Modules.Renderer;
 
@@ -58,7 +58,13 @@ public sealed class OverlayTextureRoutingTests
             IndexOffset:   0,
             VertexOffset:  0,
             Texture:       OverlayTextureHandle.FontAtlas,
-            ClipRect:      new OverlayClipRect(0, 0, 100, 100));
+            ClipRect:      new OverlayClipRect(
+                0,
+                0,
+                100,
+                100
+                )
+            );
 
         Assert.Equal(OverlayTextureHandle.FontAtlas, command.Texture);
     }
@@ -72,7 +78,13 @@ public sealed class OverlayTextureRoutingTests
             IndexOffset:   0,
             VertexOffset:  0,
             Texture:       customHandle,
-            ClipRect:      new OverlayClipRect(0, 0, 100, 100));
+            ClipRect:      new OverlayClipRect(
+                0,
+                0,
+                100,
+                100
+                )
+            );
 
         Assert.Equal(customHandle, command.Texture);
         Assert.NotEqual(OverlayTextureHandle.FontAtlas, command.Texture);
@@ -87,8 +99,30 @@ public sealed class OverlayTextureRoutingTests
     {
         var commands = new[]
         {
-            new OverlayDrawCommand(6,  0, 0, OverlayTextureHandle.FontAtlas, new OverlayClipRect(0, 0, 50, 50)),
-            new OverlayDrawCommand(6, 6, 0, new OverlayTextureHandle(99UL),   new OverlayClipRect(50, 0, 100, 50)),
+            new OverlayDrawCommand(
+                6,
+                0,
+                0,
+                OverlayTextureHandle.FontAtlas,
+                new OverlayClipRect(
+                    0,
+                    0,
+                    50,
+                    50
+                    )
+                ),
+            new OverlayDrawCommand(
+                6,
+                6,
+                0,
+                new OverlayTextureHandle(99UL),
+                new OverlayClipRect(
+                    50,
+                    0,
+                    100,
+                    50
+                    )
+                ),
         };
 
         var snapshot = new OverlayFrameSnapshot(
@@ -100,10 +134,11 @@ public sealed class OverlayTextureRoutingTests
             FontAtlasRgba:      Array.Empty<byte>(),
             FontAtlasWidth:     0,
             FontAtlasHeight:    0,
-            FontAtlasGeneration: 1);
+            FontAtlasGeneration: 1
+            );
 
         Assert.Equal(OverlayTextureHandle.FontAtlas, snapshot.Commands[0].Texture);
-        Assert.Equal(new OverlayTextureHandle(99UL),  snapshot.Commands[1].Texture);
+        Assert.Equal(new OverlayTextureHandle(99UL), snapshot.Commands[1].Texture);
     }
 
     [Fact]
@@ -116,7 +151,7 @@ public sealed class OverlayTextureRoutingTests
         bool isFontAtlas1 = fontAtlas == OverlayTextureHandle.FontAtlas;
         bool isFontAtlas2 = custom    == OverlayTextureHandle.FontAtlas;
 
-        Assert.True(isFontAtlas1,  "FontAtlas handle should identify as FontAtlas.");
+        Assert.True(isFontAtlas1, "FontAtlas handle should identify as FontAtlas.");
         Assert.False(isFontAtlas2, "Custom handle must not identify as FontAtlas.");
     }
 }

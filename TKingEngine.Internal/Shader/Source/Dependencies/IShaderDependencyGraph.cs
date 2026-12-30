@@ -13,5 +13,5 @@ public interface IShaderDependencyGraph
 
     IReadOnlyCollection<ShaderSourceUnitId> GetTransitiveDependencies(
         ShaderSourceUnitId root
-    );
+        );
 }

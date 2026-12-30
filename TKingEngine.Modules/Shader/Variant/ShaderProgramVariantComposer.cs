@@ -36,7 +36,7 @@ internal sealed class ShaderProgramVariantComposer
         IShaderProgramInterfaceValidator?       interfaceValidator = null,
         ShaderRuntimeStateStore?                runtimeState = null,
         ShaderProgramVariantDefinitionRegistry? definitions = null
-    )
+        )
     {
         _programs           = programs        ?? throw new ArgumentNullException(nameof(programs));
         _variants           = variants        ?? throw new ArgumentNullException(nameof(variants));
@@ -55,14 +55,14 @@ internal sealed class ShaderProgramVariantComposer
             definition,
             0,
             publish: true
-        );
+            );
 
     public ShaderProgramVariantCompositionResult ComposeCandidate(ShaderProgramVariantArtifactDefinition definition, long generation)
         => ComposeInternal(
             definition,
             generation,
             publish: false
-        );
+            );
 
     private ShaderProgramVariantCompositionResult ComposeInternal(
         ShaderProgramVariantArtifactDefinition definition,
@@ -78,12 +78,12 @@ internal sealed class ShaderProgramVariantComposer
                                definition.Program,
                                generation,
                                out program!
-                           )
+                               )
                             || _runtimeState.TryGetActiveProgram(
                                 definition.Program,
                                 out program!,
                                 out _
-                            )))
+                                )))
                           || _programs.TryGet(definition.Program, out program!);
         if (!hasProgram)
         {
@@ -131,7 +131,7 @@ internal sealed class ShaderProgramVariantComposer
             var artifactMap = definition.Assignments.ToDictionary(
                 assignment => assignment.Stage,
                 assignment => assignment.Artifact
-            );
+                );
             string validationFingerprint = string.Join(";", artifactMap.OrderBy(pair => pair.Key)
                 .Select(pair => $"{pair.Key}:{pair.Value}")
             );
@@ -141,13 +141,13 @@ internal sealed class ShaderProgramVariantComposer
                     definition.Label,
                     validationFingerprint,
                     artifactMap
-                )
+                    )
                 : new ComputeShaderProgram(
                     definition.Program,
                     definition.Label,
                     validationFingerprint,
                     artifactMap
-                );
+                    );
             ShaderProgramInterfaceValidationResult interfaceResult = _interfaceValidator.Validate(validationProgram);
             if (!interfaceResult.IsValid)
                 return ShaderProgramVariantCompositionResult.Failure(interfaceResult.Diagnostics.Select(static diagnostic =>
@@ -163,7 +163,7 @@ internal sealed class ShaderProgramVariantComposer
             fingerprint,
             definition.Assignments,
             definition.Label
-        );
+            );
         try
         {
             if (publish)
@@ -229,7 +229,7 @@ internal sealed class ShaderProgramVariantComposer
             stream,
             Encoding.UTF8,
             leaveOpen: true
-        ))
+            ))
         {
             writer.Write(program.Value);
             foreach (ShaderProgramVariantAssignment assignment in assignments.OrderBy(static value => value.Stage))

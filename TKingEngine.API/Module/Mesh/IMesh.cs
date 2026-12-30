@@ -23,14 +23,14 @@ namespace TKingEngine.API.Module.Mesh
             string               name,
             ReadOnlyMemory<byte> vertexData,
             ReadOnlyMemory<byte> indexData
-        );
+            );
 
         IMesh Create(
             string                     name,
             ReadOnlyMemory<byte>       vertexData,
             ReadOnlyMemory<byte>       indexData,
             params MeshVertexElement[] vertexElements
-        );
+            );
 
         IMesh? Get(string name);
 

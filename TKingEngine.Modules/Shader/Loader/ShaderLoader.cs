@@ -79,17 +79,17 @@ namespace TKingEngine.Modules.Shader.Loader
                 assetPath,
                 options:
                 null
-            );
+                );
 
         public IShader LoadConfigured(
             string                    assetPath,
             ShaderCompilationOptions? options
-        )
+            )
             => LoadConfigured(
                 assetPath,
                 "main",
                 options
-            );
+                );
 
         public IShader LoadConfigured(
             string                    assetPath,
@@ -106,7 +106,7 @@ namespace TKingEngine.Modules.Shader.Loader
                     entryPoint,
                     "main",
                     StringComparison.Ordinal
-                )
+                    )
                 && _registry.TryGetAsset(normalizedAssetPath, out IShader shader))
             {
                 return shader;
@@ -121,7 +121,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 variant: null,
                 variantConfiguration: null,
                 options
-            );
+                );
 
             _registry.PublishCompiled(binary);
 
@@ -129,19 +129,19 @@ namespace TKingEngine.Modules.Shader.Loader
                 normalizedAssetPath,
                 stage,
                 entryPoint
-            );
+                );
 
             _registry.Register(
                 normalizedAssetPath,
                 shaderAsset,
                 binary
-            );
+                );
 
             _logger.Info(
                 LogCategory.Render,
                 nameof(ShaderLoader),
                 $"Loaded shader asset '{normalizedAssetPath}' ({stage})."
-            );
+                );
 
             return new ShaderFacade(shaderAsset);
         }
@@ -151,14 +151,14 @@ namespace TKingEngine.Modules.Shader.Loader
             ShaderStage            stage,
             ShaderVariantId        variant,
             ShaderVariantDefineSet configuration
-        )
+            )
             => LoadVariant(
                 assetPath,
                 stage,
                 "main",
                 variant,
                 configuration
-            );
+                );
 
         public IShader LoadVariant(
             string                 assetPath,
@@ -180,7 +180,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 variant,
                 configuration,
                 options: null
-            );
+                );
 
             _registry.PublishCompiled(binary);
 
@@ -188,13 +188,13 @@ namespace TKingEngine.Modules.Shader.Loader
                 normalizedAssetPath,
                 stage,
                 entryPoint
-            );
+                );
 
             _registry.Register(
                 normalizedAssetPath,
                 shaderAsset,
                 binary
-            );
+                );
 
             return new ShaderFacade(shaderAsset);
         }
@@ -205,7 +205,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 assetPath,
                 CancellationToken.None,
                 static () => true
-            );
+                );
 
         public IShader Reload(
             string            assetPath,
@@ -244,25 +244,25 @@ namespace TKingEngine.Modules.Shader.Loader
                 throw new OperationCanceledException(
                     "The shader reload result was superseded before publication.",
                     cancellationToken
-                );
+                    );
 
             ShaderData shaderAsset = new(
                 normalizedAssetPath,
                 stage,
                 entryPoint
-            );
+                );
 
             _registry.Register(
                 normalizedAssetPath,
                 shaderAsset,
                 binary
-            );
+                );
 
             _logger.Info(
                 LogCategory.Render,
                 nameof(ShaderLoader),
                 $"Hot-reloaded shader '{normalizedAssetPath}' ({stage})."
-            );
+                );
 
             return new ShaderFacade(shaderAsset);
         }
@@ -298,7 +298,7 @@ namespace TKingEngine.Modules.Shader.Loader
                     normalizedAssetPath,
                     entryPoint,
                     "SPIR-V"
-                );
+                    );
             }
 
             string binaryAssetPath = ResolveBinaryAssetPath(normalizedAssetPath);
@@ -319,29 +319,29 @@ namespace TKingEngine.Modules.Shader.Loader
                     normalizedAssetPath,
                     entryPoint,
                     "SPIR-V"
-                );
+                    );
             }
 
             if (sourceFile is null)
                 throw new FileNotFoundException(
                     $"Shader source '{normalizedAssetPath}' was not found.",
                     normalizedAssetPath
-                );
+                    );
 
             ShaderSourceProcessingResult processing = _sourceProcessing.Process(
                 new ShaderSourceReference(normalizedAssetPath, ShaderSourceReferenceKind.Root)
-            );
+                );
 
             if (!processing.Succeeded)
             {
                 string diagnostics = string.Join(
                     Environment.NewLine,
                     processing.Diagnostics.Select(static diagnostic => diagnostic.Message)
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"Shader source processing failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}"
-                );
+                    );
             }
 
             _dependencyIndex?.Update(normalizedAssetPath, processing.Dependencies);
@@ -356,7 +356,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 variant,
                 options,
                 variantConfiguration
-            );
+                );
 
             ShaderCompilationResult result = _compilationService.Compile(request);
 
@@ -365,18 +365,18 @@ namespace TKingEngine.Modules.Shader.Loader
                 string diagnostics = string.Join(
                     Environment.NewLine,
                     result.Diagnostics.Select(static diagnostic => diagnostic.Message)
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"Shader compilation failed for '{normalizedAssetPath}'.{Environment.NewLine}{diagnostics}"
-                );
+                    );
             }
 
             ShaderArtifact artifact = _artifactManager.Publish(
                 request,
                 result,
                 processing
-            );
+                );
 
             // ═══ The current graphics bootstrap still consumes CompiledShaderArtifact.
             // ═══ Keep this adapter local while the graphics migration remains out of scope.
@@ -389,7 +389,7 @@ namespace TKingEngine.Modules.Shader.Loader
                 artifact.EntryPoint,
                 artifact.Format.Value,
                 artifact.Metadata
-            );
+                );
         }
     }
 }

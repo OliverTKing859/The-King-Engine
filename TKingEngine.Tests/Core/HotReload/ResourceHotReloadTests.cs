@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 
-using TKingEngine.Core.HotReload;
-
 using Xunit;
+
+using TKingEngine.Core.HotReload;
 
 namespace TKingEngine.Tests.Core.HotReload;
 
@@ -11,7 +11,8 @@ public sealed class ResourceHotReloadTests : IDisposable
     private readonly string _rootPath = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ResourceHotReload.Tests",
-        Guid.NewGuid().ToString("N"));
+        Guid.NewGuid().ToString("N")
+        );
 
     [Fact]
     public void WatcherReportsChangesWithoutKnowingResourceSemantics()
@@ -26,7 +27,8 @@ public sealed class ResourceHotReloadTests : IDisposable
             {
                 changes.Enqueue(change);
                 signal.Set();
-            });
+            }
+            );
 
         watcher.Start();
         File.WriteAllText(Path.Combine(_rootPath, "resource.data"), "value");
@@ -36,7 +38,8 @@ public sealed class ResourceHotReloadTests : IDisposable
             changes,
             change => change.Path == "resource.data"
                 && change.ChangeType is ResourceChangeType.Created
-                    or ResourceChangeType.Changed);
+                    or ResourceChangeType.Changed
+            );
     }
 
     [Fact]
@@ -54,14 +57,19 @@ public sealed class ResourceHotReloadTests : IDisposable
             },
             debounceWindow: TimeSpan.FromMilliseconds(20),
             retryDelay: TimeSpan.FromMilliseconds(5),
-            isAccessible: _ => true);
+            isAccessible: _ => true
+            );
 
         stabilizer.Observe(new ResourceChange(
             ResourceChangeType.Changed,
-            "resource.data"));
+            "resource.data"
+            )
+        );
         stabilizer.Observe(new ResourceChange(
             ResourceChangeType.Changed,
-            "resource.data"));
+            "resource.data"
+            )
+        );
 
         Assert.True(signal.Wait(TimeSpan.FromSeconds(5)));
         Assert.Single(stableChanges);
@@ -77,7 +85,8 @@ public sealed class ResourceHotReloadTests : IDisposable
         using var watcher = new ResourceWatcher(
             _rootPath,
             "*.*",
-            _ => Interlocked.Increment(ref notifications));
+            _ => Interlocked.Increment(ref notifications)
+            );
 
         watcher.Start();
         watcher.Stop();

@@ -33,25 +33,25 @@ namespace TKingEngine.Infrastructure.Image.Integration.StbImage
                 throw new ArgumentException(
                     "Encoded image data cannot be empty.",
                     nameof(encodedData)
-                );
+                    );
 
             ImageResult image = ImageResult.FromMemory(
                 encodedData.ToArray(),
                 ColorComponents.RedGreenBlueAlpha
-            );
+                );
 
             _context.Logger.Debug(
                 TKingEngine.API.Infrastructure.Logger.Category.LogCategory.Backend,
                 nameof(StbImageBackend),
                 $"Decoded image ({image.Width}x{image.Height})."
-            );
+                );
 
             return new DecodedImage(
                 checked((uint)image.Width),
                 checked((uint)image.Height),
                 ImagePixelFormat.Rgba8Unorm,
                 image.Data
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

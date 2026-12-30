@@ -6,14 +6,14 @@ public readonly record struct OverlayVertex(
     float U,
     float V,
     uint  Color
-);
+    );
 
 public readonly record struct OverlayClipRect(
     float Left,
     float Top,
     float Right,
     float Bottom
-);
+    );
 
 public readonly record struct OverlayDrawCommand(
     int                  ElementCount,
@@ -21,7 +21,7 @@ public readonly record struct OverlayDrawCommand(
     int                  VertexOffset,
     OverlayTextureHandle Texture,
     OverlayClipRect      ClipRect
-);
+    );
 
 /// <summary>
 ///     Immutable API-neutral overlay draw data transferred to the Graphics layer.
@@ -39,4 +39,4 @@ public sealed record OverlayFrameSnapshot(
     uint                              FontAtlasWidth,
     uint                              FontAtlasHeight,
     ulong                             FontAtlasGeneration
-);
+    );

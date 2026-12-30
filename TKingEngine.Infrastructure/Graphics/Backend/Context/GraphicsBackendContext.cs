@@ -13,7 +13,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Context
         public GraphicsBackendContext(
             PresentationDescription surface,
             GraphicsConfig          config
-        )
+            )
         {
             Surface = surface;
             Config  = config;

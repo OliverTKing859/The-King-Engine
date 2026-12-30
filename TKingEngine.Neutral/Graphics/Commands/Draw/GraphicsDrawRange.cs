@@ -14,5 +14,5 @@ namespace TKingEngine.Neutral.Graphics.Commands.Draw
         int                 VertexOffset,
         GraphicsScissor     Scissor,
         GraphicsIndexFormat IndexFormat
-    );
+        );
 }

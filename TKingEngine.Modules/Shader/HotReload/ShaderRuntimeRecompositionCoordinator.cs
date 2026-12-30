@@ -29,7 +29,7 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
         ShaderProgramDefinitionRegistry        programDefinitions,
         ShaderProgramVariantDefinitionRegistry variantDefinitions,
         ShaderRuntimeStateStore                runtime
-    )
+        )
     {
         _programs           = programs;
         _variants           = variants;
@@ -46,7 +46,7 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
         ShaderArtifactId previousArtifact,
         ShaderArtifactId currentArtifact,
         long             generation
-    )
+        )
     {
         ShaderStage stage = _stages.Resolve(shaderKey);
         var programs = new Dictionary<ShaderProgramDomainId, IShaderProgramDefinition>();
@@ -55,7 +55,7 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
                 definition,
                 stage,
                 currentArtifact
-            );
+                );
         foreach (IShaderProgramDefinition definition in _programDefinitions.FindByArtifact(currentArtifact))
             programs[definition.Id] = definition;
 
@@ -77,13 +77,13 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
                     definition,
                     stage,
                     currentArtifact
-                );
+                    );
         foreach (ShaderProgramVariantArtifactDefinition definition in _variantDefinitions.FindByArtifact(previousArtifact))
             variants[definition.Id] = ReplaceArtifact(
                 definition,
                 stage,
                 currentArtifact
-            );
+                );
 
         foreach (ShaderProgramVariantDomainId id in variants.Keys)
         {
@@ -101,7 +101,7 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
             true,
             programs,
             variants
-        );
+            );
     }
 
     public void Publish(ShaderRecompositionResult result)
@@ -113,7 +113,7 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
                 id,
                 out IComposedShaderProgram program,
                 out _
-            ))
+                ))
                 _runtime.RegisterProgramDependencies(id, program.Artifacts.Values);
         }
         foreach ((ShaderProgramVariantDomainId id, ShaderProgramVariantArtifactDefinition definition) in result.Variants)
@@ -149,7 +149,7 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
         IShaderProgramDefinition definition,
         ShaderStage              stage,
         ShaderArtifactId         artifact
-    )
+        )
     {
         IEnumerable<ShaderProgramArtifactReference> references = definition.Artifacts.Select(reference =>
             reference.Stage == stage ? new ShaderProgramArtifactReference(stage, artifact) : reference
@@ -160,26 +160,26 @@ internal sealed class ShaderRuntimeRecompositionCoordinator
                 definition.Id,
                 references,
                 definition.Label
-            )
+                )
             : new GraphicsShaderProgramArtifactDefinition(
                 definition.Id,
                 references,
                 definition.Label
-            );
+                );
     }
 
     private static ShaderProgramVariantArtifactDefinition ReplaceArtifact(
         ShaderProgramVariantArtifactDefinition definition,
         ShaderStage                            stage,
         ShaderArtifactId                       artifact
-    )
+        )
         => new(definition.Id, definition.Program,
             definition.Assignments.Select(assignment => assignment.Stage == stage
                 ? new ShaderProgramVariantAssignment(
                     stage,
                     assignment.Variant,
                     artifact
-                )
+                    )
                 : assignment
             ), definition.Label
         );

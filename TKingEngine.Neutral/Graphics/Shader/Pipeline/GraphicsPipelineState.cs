@@ -109,17 +109,17 @@ public sealed record GraphicsRasterizationState(
     GraphicsCullMode    CullMode    = GraphicsCullMode.Back,
     GraphicsFrontFace   FrontFace   = GraphicsFrontFace.CounterClockwise,
     GraphicsPolygonMode PolygonMode = GraphicsPolygonMode.Fill
-);
+    );
 
 // ════════════════════════════════════════════════════════════════════════════════
 // DEPTH STENCIL STATE
 // ════════════════════════════════════════════════════════════════════════════════
 public sealed record GraphicsDepthStencilState(
-    bool DepthTestEnabled                 = false,
-    bool DepthWriteEnabled                = false,
+    bool                     DepthTestEnabled                 = false,
+    bool                     DepthWriteEnabled                = false,
     GraphicsCompareOperation DepthCompare = GraphicsCompareOperation.Less,
-    bool StencilTestEnabled               = false
-);
+    bool                     StencilTestEnabled               = false
+    );
 
 // ════════════════════════════════════════════════════════════════════════════════
 // MULTISAMPLESTATE
@@ -144,21 +144,21 @@ public sealed record GraphicsBlendAttachmentState(
     GraphicsBlendFactor    DestinationAlpha = GraphicsBlendFactor.Zero,
     GraphicsBlendOperation AlphaOperation   = GraphicsBlendOperation.Add,
     GraphicsColorWriteMask WriteMask        = GraphicsColorWriteMask.All
-);
+    );
 
 // ════════════════════════════════════════════════════════════════════════════════
 // BLEND STATE
 // ════════════════════════════════════════════════════════════════════════════════
 public sealed class GraphicsBlendState
 {
+
+    public IReadOnlyList<GraphicsBlendAttachmentState> Attachments { get; }
     public GraphicsBlendState(IEnumerable<GraphicsBlendAttachmentState> attachments)
     {
         ArgumentNullException.ThrowIfNull(attachments);
 
         Attachments = attachments.ToArray();
     }
-
-    public IReadOnlyList<GraphicsBlendAttachmentState> Attachments { get; }
 }
 
 // ════════════════════════════════════════════════════════════════════════════════

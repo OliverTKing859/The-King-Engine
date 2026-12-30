@@ -64,11 +64,11 @@ namespace TKingEngine.Core.Services
                     LogCategory,
                     LogContext,
                     $"Service '{type.Name}' is not registered."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Service '{type.Name}' is not registered."
-                );
+                    );
             }
 
             return (TService)service;

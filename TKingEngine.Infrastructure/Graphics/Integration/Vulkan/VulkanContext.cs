@@ -197,20 +197,20 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _vkContext.Instance.Handle,
                 surface,
                 logger
-            );
+                );
 
             var deviceWrapper = new VulkanPhysicalLogicalDevice(
                 _vkContext.Api,
                 _vkContext.Instance.Handle,
                 surfaceResource.NativeSurface.Handle,
                 logger
-            );
+                );
 
             _device    = new VulkanGraphicsDevice(
                 _vkContext.Api,
                 deviceWrapper,
                 logger
-            );
+                );
             _presenter = new VulkanPresenter(
                 _vkContext.Api,
                 _vkContext.Instance.Handle,
@@ -218,7 +218,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 surfaceResource,
                 graphicsConfig,
                 logger
-            );
+                );
 
             _presenter.SwapchainManager.EnsureSwapchain();
 
@@ -229,12 +229,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     LogContext,
                     "Initial swapchain build succeeded " +
                     "but RenderPass handle is null. Engine state is inconsistent."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Initial swapchain build succeeded " +
                     "but RenderPass handle is null. Engine state is inconsistent."
-                );
+                    );
             }
 
             _vkVertexShader    = new VulkanShaderBinary(
@@ -242,13 +242,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _device.NativeDevice.LogicalDevice,
                 _vkVertexShaderArtifact,
                 logger
-            );
+                );
             _vkFragmentShader  = new VulkanShaderBinary(
                 _vkContext.Api,
                 _device.NativeDevice.LogicalDevice,
                 _vkFragmentShaderArtifact,
                 logger
-            );
+                );
             _descriptorManager = new VulkanDescriptorManager(_vkContext.Api, _device.NativeDevice.LogicalDevice);
 
             _vkGraphicsPipelines = new Dictionary<PipelineKey, VulkanGraphicsPipeline>();
@@ -268,10 +268,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                      pipeline,
                      polygonMode,
                      topology
-                 ),
+                     ),
                 _descriptorManager,
                 logger
-            );
+                );
 
             _presenter.AttachSubmissionHandler(Execute);
 
@@ -279,7 +279,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 LogCategory,
                 LogContext,
                 "VulkanCoreContext ready."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -381,7 +381,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 LogCategory,
                 LogContext,
                 "Disposing VulkanCoreContext..."
-            );
+                );
 
             // Block the CPU until all GPU work is complete before releasing resources.
             _device.WaitIdle();
@@ -413,7 +413,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 LogCategory,
                 LogContext,
                 "VulkanCoreContext disposed."
-            );
+                );
         }
 
         private VulkanGraphicsPipeline GetOrCreatePipeline(
@@ -422,7 +422,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             GraphicsPipelineDescription pipelineDescription,
             GraphicsPolygonMode         polygonMode = GraphicsPolygonMode.Fill,
             GraphicsPrimitiveTopology   topology = GraphicsPrimitiveTopology.TriangleList
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(pipelineDescription);
 
@@ -433,7 +433,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     contract,
                     polygonMode,
                     topology
-                );
+                    );
 
             string shaderPath;
             bool isBlendedPipeline;
@@ -450,22 +450,22 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 default:
                     throw new InvalidOperationException(
                         $"The Vulkan backend does not support pipeline descriptions of type '{pipelineDescription.GetType().Name}'."
-                    );
+                        );
             }
             if (string.IsNullOrWhiteSpace(shaderPath))
                 throw new InvalidOperationException(
                     "A shader path is required for a graphics pipeline."
-                );
+                    );
 
             bool isDebugPipeline = shaderPath.StartsWith(
                 "engine://shaders/debug/", StringComparison.OrdinalIgnoreCase
-            )
+                )
                 || shaderPath.StartsWith(
                 "engine://shaders/ddebug/", StringComparison.OrdinalIgnoreCase
                 );
             bool isUntexturedPipeline = shaderPath.StartsWith(
                 "engine://shaders/untextured/", StringComparison.OrdinalIgnoreCase
-            );
+                );
 
             if (!_hasPipelineRenderPass || _pipelineRenderPass.Handle != renderPass.Handle)
             {
@@ -489,11 +489,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             VulkanDescriptorManager descriptors = _descriptorManager
                 ?? throw new InvalidOperationException(
                     "Descriptor resources have already been released."
-                );
+                    );
 
             CompiledShaderArtifact vertexShader = shaderPath.Equals(
                  _vkVertexShaderArtifact.Name, StringComparison.OrdinalIgnoreCase
-            )
+                 )
                 ? _vkVertexShaderArtifact
                 : _shaderResolver(shaderPath, ShaderStage.Vertex);
             string fragmentPath = shaderPath.EndsWith(".vert", StringComparison.OrdinalIgnoreCase)
@@ -512,7 +512,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                         _device.NativeDevice.LogicalDevice,
                         vertexShader,
                         _logger
-                    );
+                        );
                 VulkanShaderBinary fragmentBinary = fragmentShader.Id == _vkFragmentShaderArtifact.Id
                     ? _vkFragmentShader
                     : ownedFragmentBinary = new VulkanShaderBinary(
@@ -520,7 +520,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                         _device.NativeDevice.LogicalDevice,
                         fragmentShader,
                         _logger
-                    );
+                        );
 
                 pipeline = new VulkanGraphicsPipeline(
                     _vkContext.Api,
@@ -538,7 +538,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     cullBack: !isDebugPipeline,
                     alphaBlend: isUntexturedPipeline,
                     topology: topology
-                );
+                    );
                 if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
                     RetirePipeline(previous);
                 _vkGraphicsPipelines.Add(key, pipeline);
@@ -571,13 +571,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             GraphicsPipelineContractDescription description,
             GraphicsPolygonMode                 polygonMode = GraphicsPolygonMode.Fill,
             GraphicsPrimitiveTopology           topology = GraphicsPrimitiveTopology.TriangleList
-        )
+            )
         {
             if (description.ShaderModules.Count != 2
                 || description.ShaderModules.Any(static module => module.Stage is not (ShaderStage.Vertex or ShaderStage.Fragment)))
                 throw new NotSupportedException(
                     "The current Vulkan graphics runtime supports contract pipelines with vertex and fragment stages only."
-                );
+                    );
 
             string identity = $"{description.ConfigurationFingerprint}|vertex:{vertexLayout.GetHashCode()}|renderpass:{renderPass.Handle}|pm:{(int)polygonMode}|top:{(int)topology}";
             PipelineKey key = new(vertexLayout, identity, description);
@@ -592,7 +592,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     _vkContext.Api,
                     _device.NativeDevice.LogicalDevice,
                     description.Layout
-                );
+                    );
                 _contractLayouts.Add(description.Layout.Fingerprint, nativeLayout);
                 createdLayout = true;
             }
@@ -613,14 +613,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     vertexDescription,
                     vertexArtifact,
                     _logger
-                );
+                    );
                 fragmentBinary = new VulkanShaderBinary(
                     _vkContext.Api,
                     _device.NativeDevice.LogicalDevice,
                     fragmentDescription,
                     fragmentArtifact,
                     _logger
-                );
+                    );
                 VulkanGraphicsPipeline pipeline = new(
                     _vkContext.Api,
                     _device.NativeDevice.LogicalDevice,
@@ -633,7 +633,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     vertexDescription.EntryPoint,
                     fragmentDescription.EntryPoint,
                     polygonMode: polygonMode
-                );
+                    );
                 if (_fallbackGraphicsPipelines.Remove(key, out VulkanGraphicsPipeline? previous))
                     RetirePipeline(previous);
                 _vkGraphicsPipelines.Add(key, pipeline);
@@ -705,13 +705,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _vkVertexShaderArtifact.Name,
                 vertexShaderPath,
                 StringComparison.OrdinalIgnoreCase
-            ))
+                ))
             {
                 _vkVertexShader.Dispose();
                 _vkVertexShaderArtifact = _shaderResolver(vertexShaderPath, ShaderStage.Vertex);
                 _vkVertexShader = new VulkanShaderBinary(
                     _vkContext.Api, _device.NativeDevice.LogicalDevice, _vkVertexShaderArtifact, _logger
-                );
+                    );
                 _logger.Info(LogCategory, LogContext,
                     $"Bootstrap vertex shader module updated: '{vertexShaderPath}'."
                 );
@@ -722,13 +722,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _vkFragmentShaderArtifact.Name,
                 fragmentPath,
                 StringComparison.OrdinalIgnoreCase
-            ))
+                ))
             {
                 _vkFragmentShader.Dispose();
                 _vkFragmentShaderArtifact = _shaderResolver(fragmentPath, ShaderStage.Fragment);
                 _vkFragmentShader = new VulkanShaderBinary(
                     _vkContext.Api, _device.NativeDevice.LogicalDevice, _vkFragmentShaderArtifact, _logger
-                );
+                    );
                 _logger.Info(LogCategory, LogContext,
                     $"Bootstrap fragment shader module updated: '{fragmentPath}'."
                 );
@@ -752,7 +752,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 pipelinePath,
                 vertexShaderPath,
                 StringComparison.OrdinalIgnoreCase
-            );
+                );
         }
 
         private void RetirePipeline(VulkanGraphicsPipeline pipeline)
@@ -779,14 +779,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             GraphicsVertexLayout        Layout,
             string                      Identity,
             GraphicsPipelineDescription Pipeline
-        )
+            )
         {
             public PipelineKey(
                 GraphicsVertexLayout        layout,
                 GraphicsPipelineDescription pipeline,
                 GraphicsPolygonMode         polygonMode,
                 GraphicsPrimitiveTopology   topology
-            )
+                )
                 : this(layout, $"{(pipeline.ToString() ?? pipeline.GetType().FullName ?? pipeline.GetType().Name)}|pm:{(int)polygonMode}|top:{(int)topology}", pipeline)
             {
             }

@@ -161,7 +161,7 @@ namespace TKingEngine.Modules.Input.Device
             if (_initialized)
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Device is already initialized."
-                );
+                    );
 
             if (_devices.Count == 0)
             {
@@ -169,7 +169,7 @@ namespace TKingEngine.Modules.Input.Device
                     LogCategory,
                     LogContext,
                     "No input devices configured. Input hardware is inactive."
-                );
+                    );
 
                 _initialized = true;
 
@@ -188,7 +188,7 @@ namespace TKingEngine.Modules.Input.Device
                 LogCategory,
                 LogContext,
                 $"{_devices.Count} input device(s) initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -241,7 +241,7 @@ namespace TKingEngine.Modules.Input.Device
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Devices cannot be attached after initialization."
-                );
+                    );
             }
 
             _devices = deviceCycle;
@@ -253,7 +253,7 @@ namespace TKingEngine.Modules.Input.Device
                 LogCategory,
                 LogContext,
                 $"{_devices.Count} input device(s) attached"
-            );
+                );
 
             if (_deltaControl is not null)
             {
@@ -261,7 +261,7 @@ namespace TKingEngine.Modules.Input.Device
                     LogCategory,
                     LogContext,
                     "Mouse delta control auto-attached"
-                );
+                    );
             }
 
             else
@@ -270,7 +270,7 @@ namespace TKingEngine.Modules.Input.Device
                     LogCategory,
                     LogContext,
                     "No mouse delta control found — mouse delta reset unavailable"
-                );
+                    );
             }
         }
 
@@ -302,7 +302,7 @@ namespace TKingEngine.Modules.Input.Device
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Delta control cannot be attached after initialization."
-                );
+                    );
             }
 
             _deltaControl = resetDelta;
@@ -313,7 +313,7 @@ namespace TKingEngine.Modules.Input.Device
                 resetDelta is not null
                     ? "Mouse delta control attached"
                     : "Mouse delta control not available — skipped"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -348,7 +348,7 @@ namespace TKingEngine.Modules.Input.Device
                 LogCategory,
                 LogContext,
                 $"InputDevice disposing: {_devices.Count} device(s)"
-            );
+                );
 
             for (int i = 0; i < _devices.Count; i++)
             {
@@ -364,7 +364,7 @@ namespace TKingEngine.Modules.Input.Device
                         LogContext,
                         "Input device dispose failed: ",
                         ex
-                    );
+                        );
                 }
             }
 
@@ -375,7 +375,7 @@ namespace TKingEngine.Modules.Input.Device
                 LogCategory,
                 LogContext,
                 "InputDevice disposed"
-            );
+                );
         }
     }
 }

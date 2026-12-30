@@ -1,13 +1,13 @@
 using System.Buffers.Binary;
 
-using TKingEngine.Infrastructure.ShaderCompiler.Reflection;
+using Xunit;
 
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Reflection.EntryPoints;
 using TKingEngine.Internal.Shader.Reflection.Results;
 using TKingEngine.Internal.Shader.Stage;
 
-using Xunit;
+using TKingEngine.Infrastructure.ShaderCompiler.Reflection;
 
 namespace TKingEngine.Tests.Modules.Shader.Reflection;
 
@@ -22,14 +22,16 @@ public sealed class SpirvReflectionTests
             ShaderStage.Vertex,
             "main",
             new ShaderArtifactFormat("SPIR-V"),
-            ToBytes(CreateMinimalVertexModule()));
+            ToBytes(CreateMinimalVertexModule())
+            );
 
         var reflector = new SpirvShaderReflector();
         ShaderReflectionResult result = reflector.Reflect(artifact);
 
         Assert.True(
             result.Status == ShaderReflectionStatus.Succeeded,
-            string.Join(" | ", result.Diagnostics.Select(diagnostic => diagnostic.Code + ":" + diagnostic.Message)));
+            string.Join(" | ", result.Diagnostics.Select(diagnostic => diagnostic.Code + ":" + diagnostic.Message))
+            );
         ShaderEntryPointReflection entry = Assert.Single(result.EntryPoints);
         Assert.Equal("v", entry.Name);
         Assert.Equal(ShaderStage.Vertex, entry.Stage);
@@ -46,7 +48,8 @@ public sealed class SpirvReflectionTests
             ShaderStage.Vertex,
             "main",
             new ShaderArtifactFormat("SPIR-V"),
-            new byte[] { 0, 0, 0, 0 });
+            new byte[] { 0, 0, 0, 0 }
+            );
 
         ShaderReflectionResult result = new SpirvShaderReflector().Reflect(artifact);
 
@@ -74,6 +77,7 @@ public sealed class SpirvReflectionTests
             Instruction(3, 5), 31, EncodeString("output"),
             Instruction(6, 15), 0, 20, EncodeString("v"), 30, 31
         };
+
         return words.ToArray();
     }
 
@@ -86,6 +90,7 @@ public sealed class SpirvReflectionTests
         uint word = 0;
         for (int index = 0; index < bytes.Length; index++)
             word |= (uint)bytes[index] << (index * 8);
+
         return word;
     }
 
@@ -95,6 +100,7 @@ public sealed class SpirvReflectionTests
         byte[] bytes = new byte[values.Length * 4];
         for (int index = 0; index < values.Length; index++)
             BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(index * 4, 4), values[index]);
+
         return bytes;
     }
 }

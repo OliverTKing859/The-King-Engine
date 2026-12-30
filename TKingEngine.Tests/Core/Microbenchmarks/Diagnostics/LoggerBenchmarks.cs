@@ -1,11 +1,11 @@
+using Xunit;
+using Xunit.Abstractions;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 
 using TKingEngine.Infrastructure.Logger;
-
-using Xunit;
-using Xunit.Abstractions;
 
 namespace TKingEngine.Tests.Core.Microbenchmarks.Diagnostics;
 
@@ -23,9 +23,6 @@ public sealed class LoggerBenchmarks
 
     public LoggerBenchmarks(ITestOutputHelper output) => _output = output;
 
-    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
-        => _output.WriteLine($"{label}: {profile}");
-
     // ════════════════════════════════════════════════════════════════════════════════
     // LOGGER ISENABLED LEVEL FILTER BENCHMARKS
     // ════════════════════════════════════════════════════════════════════════════════
@@ -38,7 +35,8 @@ public sealed class LoggerBenchmarks
         ILogger ilogger = logger;
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Trace));
+            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Trace)
+            );
 
         Report("[IsEnabled(Trace) MinLevel=Info — early exit]", profile);
     }
@@ -51,7 +49,8 @@ public sealed class LoggerBenchmarks
         ILogger ilogger = logger;
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace));
+            () => ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace)
+            );
 
         Report("[IsEnabled(Trace) MinLevel=Trace — full path]", profile);
     }
@@ -64,7 +63,8 @@ public sealed class LoggerBenchmarks
         ILogger ilogger = logger;
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Info));
+            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Info)
+            );
 
         Report("[IsEnabled(Info) MinLevel=Info — full path]", profile);
     }
@@ -80,7 +80,9 @@ public sealed class LoggerBenchmarks
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
             ilogger.Trace(LogCategory.Vulkan, "Renderer",
-                $"Presenting image. ImageIndex: {imageIndex}"));
+                $"Presenting image. ImageIndex: {imageIndex}"
+            )
+        );
 
         Report("[Trace $\"...\" handler, Trace disabled]", profile);
     }
@@ -98,7 +100,9 @@ public sealed class LoggerBenchmarks
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
             ilogger.Trace(LogCategory.Vulkan, "Renderer",
-                $"Presenting image. ImageIndex: {imageIndex}"));
+                $"Presenting image. ImageIndex: {imageIndex}"
+            )
+        );
 
         Report("[Trace $\"...\" handler, Trace enabled — full string build]", profile);
     }
@@ -116,7 +120,12 @@ public sealed class LoggerBenchmarks
         const string Message = "Engine loop tick.";
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
-            ilogger.Trace(LogCategory.Core, "EngineLoop", Message));
+            ilogger.Trace(
+                LogCategory.Core,
+                "EngineLoop",
+                Message
+                )
+        );
 
         Report("[Trace(string) direct call, enabled]", profile);
     }
@@ -129,7 +138,12 @@ public sealed class LoggerBenchmarks
         const string Message = "Engine loop tick.";
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
-            ilogger.Trace(LogCategory.Core, "EngineLoop", Message));
+            ilogger.Trace(
+                LogCategory.Core,
+                "EngineLoop",
+                Message
+                )
+        );
 
         Report("[Trace(string) direct call, disabled]", profile);
     }
@@ -140,14 +154,64 @@ public sealed class LoggerBenchmarks
 
     private sealed class NullLogger : LoggerBase
     {
-        public override void Trace(LogCategory c, string ctx, string m) { }
-        public override void Debug(LogCategory c, string ctx, string m) { }
-        public override void Info(LogCategory c,  string ctx, string m) { }
-        public override void Warn(LogCategory c,  string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m, Exception e) { }
-        public override void Fatal(LogCategory c, string ctx, string m) { }
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
     }
 
     /// <summary>
@@ -159,13 +223,50 @@ public sealed class LoggerBenchmarks
         // ═══ Volatile write prevents the assignment from being optimised away.
         private string? _last;
 
-        public override void Trace(LogCategory c, string ctx, string m) => _last = m;
-        public override void Debug(LogCategory c, string ctx, string m) => _last = m;
-        public override void Info(LogCategory c,  string ctx, string m) => _last = m;
-        public override void Warn(LogCategory c,  string ctx, string m) => _last = m;
-        public override void Error(LogCategory c, string ctx, string m) => _last = m;
-        public override void Error(LogCategory c, string ctx, string m, Exception e) => _last = m;
-        public override void Fatal(LogCategory c, string ctx, string m) => _last = m;
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) => _last = m;
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            ) => _last = m;
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            ) => _last = m;
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            ) => _last = m;
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            ) => _last = m;
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            ) => _last = m;
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            ) => _last = m;
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            ) => _last = m;
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            ) => _last = m;
     }
+
+    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
+        => _output.WriteLine($"{label}: {profile}");
 }

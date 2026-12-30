@@ -25,7 +25,7 @@ public sealed record ShaderCompilerIdentity(
     string           WrapperVersion,
     string?          NativeVersion = null,
     string?          BuildInformation = null
-)
+    )
 {
     public bool IsValid
         => Id.IsValid
@@ -38,32 +38,32 @@ public sealed record ShaderCompilerDescriptor(
     ShaderCompilerIdentity Identity,
     bool                   IsAvailable,
     string?                AvailabilityMessage = null
-);
+    );
 
 public sealed record ShaderLanguageCapability(
     string                Language,
     string?               Version = null,
     IReadOnlySet<string>? Profiles = null
-)
+    )
 {
     public bool Matches(string language, string? version)
         => string.Equals(
             Language,
             language,
             StringComparison.OrdinalIgnoreCase
-        )
+            )
            && (Version is null || string.Equals(
                Version,
                version,
                StringComparison.OrdinalIgnoreCase
-           ));
+               ));
 }
 
 public sealed record ShaderEntryPointCapability(
     bool SupportsExplicitEntryPoint,
     bool SupportsArbitraryNames,
     bool RequiresExplicitEntryPoint
-);
+    );
 
 public enum ShaderCompilerOptionKind
 {
@@ -80,7 +80,7 @@ public sealed record ShaderCompilerTargetCapability(
     IReadOnlySet<ShaderStage>              Stages,
     ShaderEntryPointCapability             EntryPoints,
     IReadOnlySet<ShaderCompilerOptionKind> Options
-)
+    )
 {
     public bool Matches(IShaderCompilationRequest request)
     {
@@ -89,7 +89,7 @@ public sealed record ShaderCompilerTargetCapability(
             Language,
             sourceUnit?.Language,
             StringComparison.OrdinalIgnoreCase
-        ))
+            ))
             return false;
 
         if (LanguageVersion is not null
@@ -97,24 +97,24 @@ public sealed record ShaderCompilerTargetCapability(
                 LanguageVersion,
                 sourceUnit!.LanguageVersion,
                 StringComparison.OrdinalIgnoreCase
-            ))
+                ))
             return false;
 
         if (!string.Equals(
             Target.Api,
             request.Target.Api,
             StringComparison.OrdinalIgnoreCase
-        )
+            )
             || !string.Equals(
                 Target.Format,
                 request.Target.Format,
                 StringComparison.OrdinalIgnoreCase
-            )
+                )
             || !string.Equals(
                 Target.Profile,
                 request.Target.Profile,
                 StringComparison.OrdinalIgnoreCase
-            ))
+                ))
             return false;
 
         return Stages.Contains(request.Stage);
@@ -143,7 +143,7 @@ public sealed class ShaderCompilerCapabilities
     public ShaderCompilerCapabilities(
         IEnumerable<ShaderLanguageCapability>       languages,
         IEnumerable<ShaderCompilerTargetCapability> targets
-    )
+        )
     {
         ArgumentNullException.ThrowIfNull(languages);
         ArgumentNullException.ThrowIfNull(targets);
@@ -173,7 +173,7 @@ public sealed class ShaderCompilerCapabilities
         if (!_languages.Any(language => language.Matches(
                 request.SourceUnit.Language,
                 request.SourceUnit.Format
-        )
+                )
         ))
         {
             issues.Add(new ShaderCapabilityIssue(
@@ -189,13 +189,13 @@ public sealed class ShaderCompilerCapabilities
                 target.Language,
                 request.SourceUnit.Language,
                 StringComparison.OrdinalIgnoreCase
-            )
+                )
                 && (target.LanguageVersion is null
                     || string.Equals(
                         target.LanguageVersion,
                         request.SourceUnit.LanguageVersion,
                         StringComparison.OrdinalIgnoreCase
-                    )
+                        )
                 )
             )
             .ToArray();
@@ -217,17 +217,17 @@ public sealed class ShaderCompilerCapabilities
                 target.Target.Api,
                 request.Target.Api,
                 StringComparison.OrdinalIgnoreCase
-            )
+                )
                 && string.Equals(
                     target.Target.Format,
                     request.Target.Format,
                     StringComparison.OrdinalIgnoreCase
-                )
+                    )
                 && string.Equals(
                     target.Target.Profile,
                     request.Target.Profile,
                     StringComparison.OrdinalIgnoreCase
-                )
+                    )
             )
             .ToArray();
 
@@ -308,7 +308,7 @@ public sealed class ShaderCompilerCapabilities
     private static void AddUnsupportedOption(
         ShaderCompilerOptionKind           option,
         ICollection<ShaderCapabilityIssue> issues
-    )
+        )
         => issues.Add(new ShaderCapabilityIssue(
             ShaderCapabilityIssueKind.UnsupportedOption,
             option.ToString(),
@@ -332,7 +332,7 @@ public sealed record ShaderCapabilityIssue(
     ShaderCapabilityIssueKind Kind,
     string                    Capability,
     string                    Message
-);
+    );
 
 public sealed class ShaderCapabilityAssessment
 {
@@ -374,7 +374,7 @@ public sealed record ShaderCompilationDiagnostic(
     string?                             Code = null,
     string?                             Context = null,
     ShaderDiagnosticOrigin              Origin = ShaderDiagnosticOrigin.Compiler
-);
+    );
 
 public enum ShaderDiagnosticOrigin
 {
@@ -414,19 +414,19 @@ public sealed class ShaderCompilationResult
         ShaderCompilerIdentity?                    compiler,
         IShaderArtifact?                           artifact,
         IReadOnlyList<ShaderCompilationDiagnostic> diagnostics
-    )
+        )
     {
         if (status == ShaderCompilationStatus.Succeeded && artifact is null)
             throw new ArgumentException(
                 "A successful compilation requires an artifact.",
                 nameof(artifact)
-            );
+                );
 
         if (status != ShaderCompilationStatus.Succeeded && artifact is not null)
             throw new ArgumentException(
                 "A failed compilation cannot contain an artifact.",
                 nameof(artifact)
-            );
+                );
 
         if (status is ShaderCompilationStatus.Failed
             or ShaderCompilationStatus.Invalid
@@ -436,7 +436,7 @@ public sealed class ShaderCompilationResult
                 throw new ArgumentException(
                     "A failed compilation requires an error diagnostic.",
                     nameof(diagnostics)
-                );
+                    );
         }
 
         Status      = status;
@@ -451,7 +451,7 @@ public sealed class ShaderCompilationResult
         IEnumerable<ShaderCompilationDiagnostic>? diagnostics = null,
         ShaderCompilationRequestId?               request = null,
         ShaderCompilerIdentity?                   compiler = null
-    )
+        )
     {
         ArgumentNullException.ThrowIfNull(artifact);
 
@@ -461,14 +461,14 @@ public sealed class ShaderCompilationResult
             compiler,
             artifact,
             (diagnostics ?? Enumerable.Empty<ShaderCompilationDiagnostic>()).ToArray()
-        );
+            );
     }
 
     public static ShaderCompilationResult Failure(
         IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId?              request = null,
         ShaderCompilerIdentity?                  compiler = null
-    )
+        )
     {
         ArgumentNullException.ThrowIfNull(diagnostics);
 
@@ -478,47 +478,47 @@ public sealed class ShaderCompilationResult
             compiler,
             null,
             diagnostics.ToArray()
-        );
+            );
     }
 
     public static ShaderCompilationResult Invalid(
         IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId?              request = null
-    )
+        )
         => CreateWithoutArtifact(
             ShaderCompilationStatus.Invalid,
             diagnostics,
             request,
             null
-        );
+            );
 
     public static ShaderCompilationResult Unsupported(
         IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId?              request = null
-    )
+        )
         => CreateWithoutArtifact(
             ShaderCompilationStatus.Unsupported,
             diagnostics,
             request,
             null
-        );
+            );
 
     public static ShaderCompilationResult Cancelled(
         IEnumerable<ShaderCompilationDiagnostic>? diagnostics = null,
         ShaderCompilationRequestId?               request = null,
         ShaderCompilerIdentity?                   compiler = null
-    )
+        )
         => CreateWithoutArtifact(
             ShaderCompilationStatus.Cancelled,
             diagnostics ?? Enumerable.Empty<ShaderCompilationDiagnostic>(),
             request,
             compiler
-        );
+            );
 
     public ShaderCompilationResult WithContext(
         ShaderCompilationRequestId request,
         ShaderCompilerIdentity?    compiler
-    )
+        )
         => new(Status, request, compiler, Artifact, Diagnostics);
 
     private static ShaderCompilationResult CreateWithoutArtifact(
@@ -526,7 +526,7 @@ public sealed class ShaderCompilationResult
         IEnumerable<ShaderCompilationDiagnostic> diagnostics,
         ShaderCompilationRequestId?              request,
         ShaderCompilerIdentity?                  compiler
-    )
+        )
         => new(status, request, compiler, null, diagnostics.ToArray());
 }
 
@@ -539,5 +539,5 @@ public interface IShaderCompiler
     ShaderCompilationResult Compile(
         IShaderCompilationRequest request,
         CancellationToken         cancellationToken = default
-    );
+        );
 }

@@ -151,7 +151,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     LogCategory,
                     LogContext,
                     "No gamepad detected (optional device)"
-                );
+                    );
 
                 return;
             }
@@ -160,7 +160,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 LogCategory,
                 LogContext,
                 $"Gamepad initialized: (backend attached)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -175,7 +175,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     LogCategory,
                     LogContext,
                 "Gamepad event registration skipped"
-                );
+                    );
 
                 return;
             }
@@ -190,7 +190,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 LogCategory,
                 LogContext,
                 "Gamepad events registered"
-            );
+                );
         }
 
         /// <inheritdoc/>
@@ -209,7 +209,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 LogCategory,
                 LogContext,
                 "Gamepad events unregistered"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -235,7 +235,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.LeftStickX,
                         (float)_lastLX
-                    );
+                        );
                 }
 
                 if (Math.Abs(sticks[0].Y - _lastLY) > 0.001)
@@ -244,7 +244,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.LeftStickY,
                         (float)_lastLY
-                    );
+                        );
                 }
 
                 if (Math.Abs(sticks[1].X - _lastRX) > 0.001)
@@ -253,7 +253,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.RightStickX,
                         (float)_lastRX
-                    );
+                        );
                 }
 
                 if (Math.Abs(sticks[1].Y - _lastRY) > 0.001)
@@ -262,7 +262,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.RightStickY,
                         (float)_lastRY
-                    );
+                        );
                 }
             }
 
@@ -293,14 +293,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     ref _leftTriggerPressed,
                     GamepadButton.LeftTrigger,
                     sink
-                );
+                    );
 
                 HandleTriggerButton(
                     right,
                     ref _rightTriggerPressed,
                     GamepadButton.RightTrigger,
                     sink
-                );
+                    );
             }
         }
 
@@ -333,12 +333,12 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
             if (current)
                 sink.OnGamepadButtonDown(
                     button
-                );
+                    );
 
             else
                 sink.OnGamepadButtonUp(
                     button
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

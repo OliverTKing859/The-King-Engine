@@ -1,9 +1,9 @@
+using Xunit;
+
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 
 using TKingEngine.Neutral.Graphics.Pipeline;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Pipeline;
 
@@ -13,18 +13,6 @@ namespace TKingEngine.Tests.Graphics.Pipeline;
 /// </summary>
 public sealed class GraphicsVertexLayoutTests
 {
-    // ════════════════════════════════════════════════════════════════════════════════
-    // HELPER METHODS
-    // ════════════════════════════════════════════════════════════════════════════════
-
-    private static MeshVertexElement Position2D(int offset = 0, uint location = 0)
-        => new("POSITION", 2, MeshVertexElementFormat.Float32, offset, location);
-
-    private static MeshVertexElement UV(int offset = 8, uint location = 1)
-        => new("UV", 2, MeshVertexElementFormat.Float32, offset, location);
-
-    private static MeshVertexElement Color(int offset = 16, uint location = 2)
-        => new("COLOR", 1, MeshVertexElementFormat.UInt32, offset, location);
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CONSTRUCTOR GUARD CONDITIONS
@@ -34,28 +22,32 @@ public sealed class GraphicsVertexLayoutTests
     public void Constructor_NullElements_Throws()
     {
         Assert.Throws<ArgumentNullException>(() =>
-            new GraphicsVertexLayout(null!, 16));
+            new GraphicsVertexLayout(null!, 16)
+        );
     }
 
     [Fact]
     public void Constructor_EmptyElements_Throws()
     {
         Assert.Throws<ArgumentException>(() =>
-            new GraphicsVertexLayout(Array.Empty<MeshVertexElement>(), 16));
+            new GraphicsVertexLayout(Array.Empty<MeshVertexElement>(), 16)
+        );
     }
 
     [Fact]
     public void Constructor_ZeroStride_Throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new GraphicsVertexLayout([Position2D()], 0));
+            new GraphicsVertexLayout([Position2D()], 0)
+        );
     }
 
     [Fact]
     public void Constructor_NegativeStride_Throws()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new GraphicsVertexLayout([Position2D()], -1));
+            new GraphicsVertexLayout([Position2D()], -1)
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -69,7 +61,8 @@ public sealed class GraphicsVertexLayoutTests
         // ═══ POSITION at offset 0 with 2×Float32 = 8 bytes → ends at byte 8.
         // ═══ Stride of 7 is insufficient.
         Assert.Throws<ArgumentException>(() =>
-            new GraphicsVertexLayout([Position2D(offset: 0)], stride: 7));
+            new GraphicsVertexLayout([Position2D(offset: 0)], stride: 7)
+        );
     }
 
     [Fact]
@@ -95,7 +88,8 @@ public sealed class GraphicsVertexLayoutTests
     {
         // ═══ UV at offset 8, size 8 → ends at 16; stride 15 is too small.
         Assert.Throws<ArgumentException>(() =>
-            new GraphicsVertexLayout([Position2D(0), UV(8)], stride: 15));
+            new GraphicsVertexLayout([Position2D(0), UV(8)], stride: 15)
+        );
     }
 
     [Fact]
@@ -170,7 +164,8 @@ public sealed class GraphicsVertexLayoutTests
         var perInstance = new GraphicsVertexLayout(
             [Position2D()],
             stride: 8,
-            inputRate: GraphicsVertexInputRate.Instance);
+            inputRate: GraphicsVertexInputRate.Instance
+            );
 
         Assert.Equal(GraphicsVertexInputRate.Vertex, perVertex.InputRate);
         Assert.NotEqual(perVertex, perInstance);
@@ -182,14 +177,28 @@ public sealed class GraphicsVertexLayoutTests
         var a = new GraphicsVertexLayout([Position2D(0)], stride: 8);
         // ═══ Same format but offset differs — different layout
         var b = new GraphicsVertexLayout(
-            [new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0)],
-            stride: 8);
+            [new MeshVertexElement(
+                "POSITION",
+                2,
+                MeshVertexElementFormat.Float32,
+                0,
+                0
+                )],
+            stride: 8
+            );
         Assert.Equal(a, b); // sanity: identical, should be equal
 
         var c = new GraphicsVertexLayout([Position2D(0, location: 0)], stride: 8);
         var d = new GraphicsVertexLayout(
-            [new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 1)],
-            stride: 8);
+            [new MeshVertexElement(
+                "POSITION",
+                2,
+                MeshVertexElementFormat.Float32,
+                0,
+                1
+                )],
+            stride: 8
+            );
         Assert.NotEqual(c, d); // different location
     }
 
@@ -252,7 +261,11 @@ public sealed class GraphicsVertexLayoutTests
         var layout = new GraphicsVertexLayout([Position2D(0), UV(8), Color(16)], stride: 20);
         layout.GetHashCode(); // warmup
 
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
         long before = GC.GetAllocatedBytesForCurrentThread();
 
         for (int i = 0; i < 1_000; i++)
@@ -314,20 +327,33 @@ public sealed class GraphicsVertexLayoutTests
     public void Constructor_UInt8Format_ValidatesCorrectSize()
     {
         // ═══ 4 components × UInt8 (1 byte) = 4 bytes
-        var el = new MeshVertexElement("COLOR", 4, MeshVertexElementFormat.UInt8, 0, 0);
+        var el = new MeshVertexElement(
+            "COLOR",
+            4,
+            MeshVertexElementFormat.UInt8,
+            0,
+            0
+            );
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
 
         // ═══ stride 3 is too small for 4 bytes
         Assert.Throws<ArgumentException>(() =>
-            new GraphicsVertexLayout([el], stride: 3));
+            new GraphicsVertexLayout([el], stride: 3)
+        );
     }
 
     [Fact]
     public void Constructor_Int8NormalizedFormat_ValidatesCorrectSize()
     {
         // ═══ 3 components × Int8Normalized (1 byte) = 3 bytes
-        var el = new MeshVertexElement("NORMAL", 3, MeshVertexElementFormat.Int8Normalized, 0, 0);
+        var el = new MeshVertexElement(
+            "NORMAL",
+            3,
+            MeshVertexElementFormat.Int8Normalized,
+            0,
+            0
+            );
         var ok = new GraphicsVertexLayout([el], stride: 3);
         Assert.Equal(3, ok.Stride);
     }
@@ -336,7 +362,13 @@ public sealed class GraphicsVertexLayoutTests
     public void Constructor_Float16Format_ValidatesCorrectSize()
     {
         // ═══ 2 components × Float16 (2 bytes) = 4 bytes
-        var el = new MeshVertexElement("UV", 2, MeshVertexElementFormat.Float16, 0, 0);
+        var el = new MeshVertexElement(
+            "UV",
+            2,
+            MeshVertexElementFormat.Float16,
+            0,
+            0
+            );
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
     }
@@ -345,7 +377,13 @@ public sealed class GraphicsVertexLayoutTests
     public void Constructor_UInt16NormalizedFormat_ValidatesCorrectSize()
     {
         // ═══ 2 components × UInt16Normalized (2 bytes) = 4 bytes
-        var el = new MeshVertexElement("UV", 2, MeshVertexElementFormat.UInt16Normalized, 0, 0);
+        var el = new MeshVertexElement(
+            "UV",
+            2,
+            MeshVertexElementFormat.UInt16Normalized,
+            0,
+            0
+            );
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
     }
@@ -354,7 +392,13 @@ public sealed class GraphicsVertexLayoutTests
     public void Constructor_Int32Format_ValidatesCorrectSize()
     {
         // ═══ 1 component × Int32 (4 bytes) = 4 bytes
-        var el = new MeshVertexElement("FLAGS", 1, MeshVertexElementFormat.Int32, 0, 0);
+        var el = new MeshVertexElement(
+            "FLAGS",
+            1,
+            MeshVertexElementFormat.Int32,
+            0,
+            0
+            );
         var ok = new GraphicsVertexLayout([el], stride: 4);
         Assert.Equal(4, ok.Stride);
     }
@@ -371,12 +415,43 @@ public sealed class GraphicsVertexLayoutTests
         // ═══ stride = 20 — all elements fit
         var layout = new GraphicsVertexLayout(
         [
-            new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32,  0, 0),
-            new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32,  8, 1),
-            new MeshVertexElement("Color",    1, MeshVertexElementFormat.UInt32,  16, 2)
-        ], 20);
+            new MeshVertexElement(
+                "Position",
+                2,
+                MeshVertexElementFormat.Float32,
+                0,
+                0
+                ),
+            new MeshVertexElement(
+                "UV",
+                2,
+                MeshVertexElementFormat.Float32,
+                8,
+                1
+                ),
+            new MeshVertexElement(
+                "Color",
+                1,
+                MeshVertexElementFormat.UInt32,
+                16,
+                2
+                )
+        ], 20
+        );
 
         Assert.Equal(20, layout.Stride);
         Assert.Equal(3, layout.Elements.Count);
     }
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
+
+    private static MeshVertexElement Position2D(int offset = 0, uint location = 0)
+        => new("POSITION", 2, MeshVertexElementFormat.Float32, offset, location);
+
+    private static MeshVertexElement UV(int offset = 8, uint location = 1)
+        => new("UV", 2, MeshVertexElementFormat.Float32, offset, location);
+
+    private static MeshVertexElement Color(int offset = 16, uint location = 2)
+        => new("COLOR", 1, MeshVertexElementFormat.UInt32, offset, location);
 }

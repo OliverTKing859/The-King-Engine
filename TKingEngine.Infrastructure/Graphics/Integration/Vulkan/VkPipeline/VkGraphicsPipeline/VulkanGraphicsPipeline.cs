@@ -138,7 +138,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 LogCategory,
                 LogContext,
                 "Creating Vulkan GraphicsPipeline..."
-            );
+                );
 
             CreatePipelineLayout(descriptorSetLayout);
 
@@ -149,13 +149,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 vertexLayout,
                 vertexEntryPoint,
                 fragmentEntryPoint
-            );
+                );
 
             logger.Info(
                 LogCategory,
                 LogContext,
                 "Vulkan GraphicsPipeline created successfully."
-            );
+                );
         }
 
         /// <summary>
@@ -177,7 +177,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
              bool                blendedPipeline = false,
              GraphicsPolygonMode polygonMode = GraphicsPolygonMode.Fill,
             bool                 alphaBlend = false
-        )
+            )
         {
             _vkApi              = vkApi;
             _vkDevice           = vkDevice;
@@ -200,7 +200,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 vertexLayout,
                 vertexEntryPoint,
                 fragmentEntryPoint
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -229,14 +229,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 _vkDevice,
                 Handle,
                 null
-            );
+                );
 
             if (_ownsPipelineLayout && Layout.Handle != 0)
                 _vkApi.DestroyPipelineLayout(
                 _vkDevice,
                 Layout,
                 null
-            );
+                );
 
             Handle = default;
             Layout = default;
@@ -245,7 +245,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 LogCategory,
                 LogContext,
                 "Graphics pipeline destroyed."
-            );
+                );
         }
 
         internal bool TryBeginRecordingUse()
@@ -288,7 +288,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 LogCategory,
                 LogContext,
                 "Creating pipeline layout."
-            );
+                );
 
             // Stack-allocate the push constant range; it is only referenced when
             // _blendedPipeline is false, within the same stack frame.
@@ -315,7 +315,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 &pipelineLayoutCreateInfo,
                 null,
                 out PipelineLayout pipelineLayout
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -323,11 +323,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                     LogCategory,
                     LogContext,
                     $"Pipeline layout creation failed: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Pipeline layout creation failed: {result}"
-                );
+                    );
             }
 
             Layout = pipelineLayout;
@@ -336,7 +336,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 LogCategory,
                 LogContext,
                 "Pipeline layout created."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -372,7 +372,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                 LogCategory,
                 LogContext,
                 "Creating graphics pipeline."
-            );
+                );
 
             ArgumentException.ThrowIfNullOrWhiteSpace(vertexEntryPoint);
             ArgumentException.ThrowIfNullOrWhiteSpace(fragmentEntryPoint);
@@ -535,11 +535,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                         LogCategory,
                         LogContext,
                         $"Graphics pipeline creation failed: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Graphics pipeline creation failed: {result}"
-                    );
+                        );
                 }
 
                 Handle = pipeline;
@@ -548,7 +548,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline.VkGr
                     LogCategory,
                     LogContext,
                     "Graphics pipeline created."
-                );
+                    );
             }
 
             SilkMarshal.Free((nint)vertexEntryPointPointer);

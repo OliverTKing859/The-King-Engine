@@ -53,7 +53,7 @@ namespace TKingEngine.Modules.Material
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
             Manager = new MaterialManager(_logger);
             Facade = new MaterialFacade(Manager);
         }
@@ -62,7 +62,7 @@ namespace TKingEngine.Modules.Material
             LogCategory,
             LogContext,
             "Configure skipped"
-        );
+            );
 
         public void Wire(IModuleContext modules, IServiceContext services)
         {
@@ -76,19 +76,19 @@ namespace TKingEngine.Modules.Material
             if (Manager is null)
                 throw new InvalidOperationException(
                     "The material manager was not built."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "The material facade was not built."
-                );
+                    );
         }
 
         public void Activate() => _logger.Debug(
             LogCategory,
             LogContext,
             "Activate skipped"
-        );
+            );
 
         public void Runtime(IRuntimeRegistry registry)
         {

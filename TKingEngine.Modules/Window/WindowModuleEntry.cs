@@ -27,5 +27,5 @@ public static class WindowModuleEntry
             logger,
             backendSettings,
             windowConfig
-        );
+            );
 }

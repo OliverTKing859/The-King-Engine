@@ -94,7 +94,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                     LogCategory,
                     LogContext,
                     $"Context '{handle.Name}' already registered"
-                );
+                    );
 
                 return;
             }
@@ -112,12 +112,12 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                         LogContext,
                         $"{LogCategory}:{LogContext} " +
                         $"Context '{handle.Name}' references unknown action map '{mapName}'."
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} " +
                         $"Context '{handle.Name}' references unknown action map '{mapName}'."
-                    );
+                        );
                 }
             }
 
@@ -129,7 +129,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                 LogCategory,
                 LogContext,
                 $"Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -144,7 +144,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                     LogCategory,
                     LogContext,
                     $"SetContext: context '{handle.Name}' not found"
-                );
+                    );
 
                 return;
             }
@@ -157,7 +157,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                 LogCategory,
                 LogContext,
                 $"Input context set to '{set.Name}'"
-            );
+                );
         }
     }
 }

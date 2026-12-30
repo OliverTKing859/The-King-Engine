@@ -34,14 +34,14 @@ public static class ConfigurationBootstrapLoader
             DeriveBootRoot(roots.EngineConfigurationRoot),
             DeriveBootRoot(roots.GameConfigurationRoot),
             logger
-        );
+            );
     }
 
     internal static IGameConfiguration Load(
         string?  engineBootRoot,
         string?  gameBootRoot,
         ILogger? logger = null
-    )
+        )
     {
         ConfigurationDocument? effective = null;
         if (engineBootRoot is not null && Directory.Exists(engineBootRoot))
@@ -50,7 +50,7 @@ public static class ConfigurationBootstrapLoader
                 effective,
                 "engine provider defaults",
                 logger
-            );
+                );
         else if (engineBootRoot is null)
                 logger?.Warn(LogCategory.Core, nameof(ConfigurationBootstrapLoader),
                 "No engine provider configuration was found. Built-in defaults will be used."
@@ -62,7 +62,7 @@ public static class ConfigurationBootstrapLoader
                 effective,
                 "game provider overrides",
                 logger
-            );
+                );
 
         return effective is null
             ? new ConfigurationData(new Dictionary<string, object?>())
@@ -77,7 +77,7 @@ public static class ConfigurationBootstrapLoader
         ConfigurationDocument? seed,
         string                 role,
         ILogger?               logger
-    )
+        )
     {
         var loader = new ConfigLoader();
         ConfigurationDocument? effective = seed;
@@ -85,13 +85,13 @@ public static class ConfigurationBootstrapLoader
             configRoot,
             "*.toml",
             SearchOption.AllDirectories
-        )
+            )
                      .OrderBy(static path => path, StringComparer.OrdinalIgnoreCase))
         {
             effective = ConfigurationDocumentMerger.Merge(
                 effective,
                 loader.Load(new ConfigurationSource(path))
-            );
+                );
             logger?.Info(LogCategory.Core, nameof(ConfigurationBootstrapLoader),
                 $"Loaded {role} configuration '{path}'."
             );
@@ -123,6 +123,6 @@ public static class ConfigurationBootstrapLoader
             ConfigurationArray array => array.Values.Select(ToObject).ToArray(),
             _ => throw new InvalidOperationException(
                 $"Unsupported provider configuration value '{value.GetType().FullName}'."
-            )
+                )
         };
 }

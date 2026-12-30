@@ -11,7 +11,7 @@ internal static class ShaderProgramIdentityCalculator
     public static string Calculate(
         ShaderProgramExecutionKind                               kind,
         IEnumerable<KeyValuePair<ShaderStage, ShaderArtifactId>> artifacts
-    )
+        )
     {
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(

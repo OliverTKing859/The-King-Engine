@@ -1,3 +1,5 @@
+using Xunit;
+
 using TKingEngine.API.Module.Window;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
@@ -6,8 +8,6 @@ using TKingEngine.Modules.Window.Mode.Registry;
 using TKingEngine.Modules.Window.Mode.Specification;
 using TKingEngine.Modules.Window.State;
 using TKingEngine.Modules.Window.Transition;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Window;
 
@@ -18,13 +18,15 @@ public sealed class WindowRuntimeApplyTests
     {
         var state = new WindowRuntimeState(
             new Vec2I<int>(1280, 720),
-            WindowMode.Windowed);
+            WindowMode.Windowed
+            );
         var driver = new RecordingDriver();
         var transition = new WindowTransition(
             state,
             new WindowBaseline(state.Size),
             WindowModeRegistry.Shared,
-            driver);
+            driver
+            );
 
         Assert.False(transition.Execute(WindowMode.Windowed));
         Assert.Equal(0, driver.ApplyCount);
@@ -36,13 +38,15 @@ public sealed class WindowRuntimeApplyTests
     {
         var state = new WindowRuntimeState(
             new Vec2I<int>(1280, 720),
-            WindowMode.Windowed);
+            WindowMode.Windowed
+            );
         var driver = new RecordingDriver();
         var transition = new WindowTransition(
             state,
             new WindowBaseline(state.Size),
             WindowModeRegistry.Shared,
-            driver);
+            driver
+            );
 
         Assert.True(transition.Execute(WindowMode.BorderlessWindowed));
         Assert.Equal(1, driver.ApplyCount);
@@ -54,7 +58,8 @@ public sealed class WindowRuntimeApplyTests
     {
         var state = new WindowRuntimeState(
             new Vec2I<int>(1280, 720),
-            WindowMode.Windowed);
+            WindowMode.Windowed
+            );
         var baseline = new WindowBaseline(state.Size);
         var driver = new RecordingDriver();
         var transition = new WindowTransition(
@@ -65,7 +70,9 @@ public sealed class WindowRuntimeApplyTests
             () => baseline.Capture(
                 new Vec2I<int>(173, 91),
                 new Vec2I<int>(1473, 811),
-                false));
+                false
+                )
+            );
 
         Assert.True(transition.Execute(WindowMode.Fullscreen));
         Assert.Equal(new Vec2I<int>(1473, 811), driver.LastRestoredBaselineSize);
@@ -81,16 +88,19 @@ public sealed class WindowRuntimeApplyTests
     {
         var state = new WindowRuntimeState(
             new Vec2I<int>(1280, 720),
-            WindowMode.Windowed);
+            WindowMode.Windowed
+            );
         var driver = new RecordingDriver { ThrowOnApply = true };
         var transition = new WindowTransition(
             state,
             new WindowBaseline(state.Size),
             WindowModeRegistry.Shared,
-            driver);
+            driver
+            );
 
         Assert.Throws<InvalidOperationException>(
-            () => transition.Execute(WindowMode.Fullscreen));
+            () => transition.Execute(WindowMode.Fullscreen)
+            );
         Assert.Equal(WindowMode.Windowed, driver.LastRestoredMode);
         Assert.Equal(WindowMode.Windowed, state.Mode);
     }
@@ -115,7 +125,9 @@ public sealed class WindowRuntimeApplyTests
         {
             ApplyCount++;
             if (ThrowOnApply)
-                throw new InvalidOperationException("apply failed");
+                throw new InvalidOperationException(
+                    "apply failed"
+                    );
         }
 
         public void Restore(WindowModeSpecification mode, WindowBaseline baseline)

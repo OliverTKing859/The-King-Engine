@@ -37,7 +37,7 @@ internal sealed class WindowPlatformCommandQueue
         ILogger                 logger,
         IEngineThreadingContext threading,
         int                     capacity = 128
-    )
+        )
     {
         this._logger    = logger    ?? throw new ArgumentNullException(nameof(logger));
         this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
@@ -209,7 +209,7 @@ internal sealed class WindowPlatformCommandQueue
                     nameof(WindowPlatformCommandQueue),
                     $"Platform command '{command.Kind}' failed.",
                     exception
-                );
+                    );
             }
         }
     }
@@ -290,7 +290,7 @@ internal sealed class WindowPlatformCommandQueue
                     nameof(command),
                     command.Kind,
                     "Unknown platform window command."
-                );
+                    );
         }
     }
 

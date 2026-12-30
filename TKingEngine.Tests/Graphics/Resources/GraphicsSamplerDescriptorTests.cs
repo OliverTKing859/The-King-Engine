@@ -1,8 +1,8 @@
+using Xunit;
+
 using TKingEngine.API.Module.Texture;
 
 using TKingEngine.Neutral.Graphics.Sampler;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Resources
 {
@@ -33,14 +33,16 @@ namespace TKingEngine.Tests.Graphics.Resources
         public void InvalidAnisotropy_IsRejected(float anisotropy)
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsSamplerDescriptor(TextureFilter.Linear, anisotropy));
+                () => new GraphicsSamplerDescriptor(TextureFilter.Linear, anisotropy)
+                );
         }
 
         [Fact]
         public void UnknownFilter_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsSamplerDescriptor((TextureFilter)999));
+                () => new GraphicsSamplerDescriptor((TextureFilter)999)
+                );
         }
 
         [Fact]
@@ -52,7 +54,8 @@ namespace TKingEngine.Tests.Graphics.Resources
                 TextureMipmapFilter.Linear,
                 maxMipLevel: 3,
                 anisotropy: 8,
-                addressU: TextureAddressMode.ClampToEdge);
+                addressU: TextureAddressMode.ClampToEdge
+                );
             GraphicsSamplerDescriptor descriptor = new(settings, 2, 4f);
 
             Assert.Equal(TextureFilter.Nearest, descriptor.Settings.MagnificationFilter);
@@ -71,7 +74,9 @@ namespace TKingEngine.Tests.Graphics.Resources
         public void InvalidAnisotropyFactor_IsRejected(float anisotropy)
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => new TextureSamplerSettings(
-                TextureFilter.Linear, TextureFilter.Linear, TextureMipmapFilter.Linear, anisotropy: anisotropy));
+                TextureFilter.Linear, TextureFilter.Linear, TextureMipmapFilter.Linear, anisotropy: anisotropy
+                )
+            );
         }
 
         [Fact]
@@ -79,7 +84,8 @@ namespace TKingEngine.Tests.Graphics.Resources
         {
             TextureSamplerSettings settings = new(
                 TextureFilter.Linear, TextureFilter.Linear, TextureMipmapFilter.Linear,
-                maxMipLevel: 16, anisotropy: 3.5f);
+                maxMipLevel: 16, anisotropy: 3.5f
+                );
 
             Assert.Equal(16, settings.MaxMipLevel);
             Assert.Equal(3.5f, settings.Anisotropy);

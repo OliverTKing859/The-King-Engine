@@ -41,5 +41,6 @@ namespace TKingEngine.API.Core.Game
 
     public readonly record struct RuntimeSettingsChangeResult(
         RuntimeSettingsChangeStatus Status,
-        string? Message = null);
+        string?                     Message = null
+        );
 }

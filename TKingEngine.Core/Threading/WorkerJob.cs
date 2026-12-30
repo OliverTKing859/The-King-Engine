@@ -20,7 +20,7 @@ internal sealed class WorkerJob : IDisposable, IEngineWorkerJob
         ulong                   id,
         ulong                   generation,
         CancellationTokenSource cancellation
-    )
+        )
     {
         Id                 = id;
         Generation         = generation;

@@ -1,3 +1,9 @@
+using Xunit;
+
+using TKingEngine.Internal.Core.Overlay;
+
+using TKingEngine.Modules.Renderer.Overlay;
+
 using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.Neutral.Graphics.Buffer;
 using TKingEngine.Neutral.Graphics.Commands.Encoder;
@@ -5,12 +11,6 @@ using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Image;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
-
-using TKingEngine.Internal.Core.Overlay;
-
-using TKingEngine.Modules.Renderer.Overlay;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Renderer
 {
@@ -30,12 +30,12 @@ namespace TKingEngine.Tests.Modules.Renderer
             public int WriteCallCount { get; private set; }
             public int LastWriteLength { get; private set; }
 
+            public override GraphicsBufferDescriptor Descriptor { get; }
+
             public TrackingBuffer(GraphicsBufferDescriptor descriptor)
             {
                 Descriptor = descriptor;
             }
-
-            public override GraphicsBufferDescriptor Descriptor { get; }
 
             public void RecordWrite(int length)
             {
@@ -61,6 +61,7 @@ namespace TKingEngine.Tests.Modules.Renderer
             {
                 var buf = new TrackingBuffer(descriptor);
                 CreatedBuffers.Add(buf);
+
                 return buf;
             }
 
@@ -90,8 +91,12 @@ namespace TKingEngine.Tests.Modules.Renderer
                 => throw new NotImplementedException();
             public override GraphicsTransferFence  CreateQueueFence()
                 => throw new NotImplementedException();
-            public override void WaitIdle() { }
-            public override void Dispose()  { }
+            public override void WaitIdle()
+            {
+            }
+            public override void Dispose()
+            {
+            }
         }
 
         private sealed class FakeLogger : TKingEngine.API.Infrastructure.Logger.ILogger
@@ -99,38 +104,82 @@ namespace TKingEngine.Tests.Modules.Renderer
             public TKingEngine.API.Infrastructure.Logger.Level.LogLevel MinimumLevel { get; set; } =
                 TKingEngine.API.Infrastructure.Logger.Level.LogLevel.Info;
             public bool IsEnableDebug { get; set; } = false;
-            public void Trace(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg) { }
-            public void Debug(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg) { }
-            public void Info(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg) { }
-            public void Warn(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg) { }
-            public void Error(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg) { }
-            public void Error(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg, Exception ex) { }
-            public void Fatal(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg) { }
-            public void Fatal(TKingEngine.API.Infrastructure.Logger.Category.LogCategory c, string ctx, string msg, Exception ex) { }
-            public void EnableCategory(string cat) { }
-            public void DisableCategory(string cat) { }
-            public void Enable(string cat, TKingEngine.API.Infrastructure.Logger.Level.LogLevel lvl) { }
-            public void Disable(string cat, TKingEngine.API.Infrastructure.Logger.Level.LogLevel lvl) { }
+            public void Trace(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg
+                )
+            {
+            }
+            public void Debug(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg
+                )
+            {
+            }
+            public void Info(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg
+                )
+            {
+            }
+            public void Warn(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg
+                )
+            {
+            }
+            public void Error(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg
+                )
+            {
+            }
+            public void Error(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg,
+                Exception                                                  ex
+                )
+            {
+            }
+            public void Fatal(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg
+                )
+            {
+            }
+            public void Fatal(
+                TKingEngine.API.Infrastructure.Logger.Category.LogCategory c,
+                string                                                     ctx,
+                string                                                     msg,
+                Exception                                                  ex
+                )
+            {
+            }
+            public void EnableCategory(string cat)
+            {
+            }
+            public void DisableCategory(string cat)
+            {
+            }
+            public void Enable(string cat, TKingEngine.API.Infrastructure.Logger.Level.LogLevel lvl)
+            {
+            }
+            public void Disable(string cat, TKingEngine.API.Infrastructure.Logger.Level.LogLevel lvl)
+            {
+            }
             public bool IsEnabled(TKingEngine.API.Infrastructure.Logger.Category.LogCategory category, TKingEngine.API.Infrastructure.Logger.Level.LogLevel level)
                 => MinimumLevel <= level && !(level == TKingEngine.API.Infrastructure.Logger.Level.LogLevel.Debug && !IsEnableDebug);
 
             public bool IsTraceEnabled(TKingEngine.API.Infrastructure.Logger.Category.LogCategory category) => IsEnabled(category, TKingEngine.API.Infrastructure.Logger.Level.LogLevel.Trace);
 
             public bool IsDebugEnabled(TKingEngine.API.Infrastructure.Logger.Category.LogCategory category) => IsEnabled(category, TKingEngine.API.Infrastructure.Logger.Level.LogLevel.Debug);
-        }
-
-        private static OverlayFrameSnapshot MakeSnapshot(int vertexCount = 4, int indexCount = 6)
-        {
-            var vertices = new OverlayVertex[vertexCount];
-            var indices  = new ushort[indexCount];
-            var commands = new[]
-            {
-                new OverlayDrawCommand(indexCount, 0, 0, OverlayTextureHandle.FontAtlas,
-                    new OverlayClipRect(0, 0, 100, 100))
-            };
-            return new OverlayFrameSnapshot(
-                100, 100, vertices, indices, commands,
-                Array.Empty<byte>(), 0, 0, 1);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -144,7 +193,11 @@ namespace TKingEngine.Tests.Modules.Renderer
             var device   = new TrackingDevice();
             var snapshot = MakeSnapshot();
 
-            resources.CreateFrameGeometry(device, snapshot, frameId: 1);
+            resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
 
             Assert.Equal(2, device.CreatedBuffers.Count);
         }
@@ -156,12 +209,20 @@ namespace TKingEngine.Tests.Modules.Renderer
             var device = new TrackingDevice();
             var snapshot = MakeSnapshot();
 
-            resources.CreateFrameGeometry(device, snapshot, frameId: 1);
+            resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
             int buffersAfterFirst = device.CreatedBuffers.Count;
 
             resources.RetireFrame(1);
 
-            resources.CreateFrameGeometry(device, snapshot, frameId: 2);
+            resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 2
+                );
             int buffersAfterSecond = device.CreatedBuffers.Count;
 
             // ═══ No new buffer creation because retired pair was pooled and reused.
@@ -175,9 +236,17 @@ namespace TKingEngine.Tests.Modules.Renderer
             var device = new TrackingDevice();
             var snapshot = MakeSnapshot(vertexCount: 4, indexCount: 6);
 
-            resources.CreateFrameGeometry(device, snapshot, frameId: 1);
+            resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
             resources.RetireFrame(1);
-            resources.CreateFrameGeometry(device, snapshot, frameId: 2);
+            resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 2
+                );
 
             // ═══ Two frames both write vertex and index data (2 writes each = 4 total).
             Assert.Equal(4, device.Writes.Count);
@@ -190,14 +259,22 @@ namespace TKingEngine.Tests.Modules.Renderer
             var device = new TrackingDevice();
 
             var smallSnapshot = MakeSnapshot(vertexCount: 2, indexCount: 3);
-            resources.CreateFrameGeometry(device, smallSnapshot, frameId: 1);
+            resources.CreateFrameGeometry(
+                device,
+                smallSnapshot,
+                frameId: 1
+                );
             int buffersAfterSmall = device.CreatedBuffers.Count;
 
             resources.RetireFrame(1);
 
             // ═══ Create a snapshot that is enormously larger to force capacity growth.
             var largeSnapshot = MakeSnapshot(vertexCount: 100_000, indexCount: 200_000);
-            resources.CreateFrameGeometry(device, largeSnapshot, frameId: 2);
+            resources.CreateFrameGeometry(
+                device,
+                largeSnapshot,
+                frameId: 2
+                );
 
             // ═══ Growth should allocate at least one new buffer (vertex, index, or both).
             Assert.True(device.CreatedBuffers.Count > buffersAfterSmall);
@@ -210,7 +287,11 @@ namespace TKingEngine.Tests.Modules.Renderer
             var resources = new OverlayGpuResources(new FakeLogger());
             var snapshot = MakeSnapshot();
 
-            resources.CreateFrameGeometry(device, snapshot, frameId: 1);
+            resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
 
             resources.Dispose();
 
@@ -225,7 +306,11 @@ namespace TKingEngine.Tests.Modules.Renderer
             var resources = new OverlayGpuResources(new FakeLogger());
             var snapshot = MakeSnapshot();
 
-            resources.CreateFrameGeometry(device, snapshot, frameId: 1);
+            resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
             resources.RetireFrame(1); // pair goes into pool
 
             resources.Dispose();
@@ -241,7 +326,11 @@ namespace TKingEngine.Tests.Modules.Renderer
             var device = new TrackingDevice();
             var snapshot = MakeSnapshot();
 
-            GraphicsBufferBinding binding = resources.CreateFrameGeometry(device, snapshot, frameId: 1);
+            GraphicsBufferBinding binding = resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
 
             Assert.NotNull(binding);
             Assert.NotNull(binding.VertexBuffer);
@@ -256,8 +345,16 @@ namespace TKingEngine.Tests.Modules.Renderer
             var snapshot = MakeSnapshot();
 
             // ═══ Two frames in flight simultaneously — each must have its own buffers.
-            var binding1 = resources.CreateFrameGeometry(device, snapshot, frameId: 1);
-            var binding2 = resources.CreateFrameGeometry(device, snapshot, frameId: 2);
+            var binding1 = resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
+            var binding2 = resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 2
+                );
 
             Assert.NotSame(binding1.VertexBuffer, binding2.VertexBuffer);
             Assert.NotSame(binding1.IndexBuffer, binding2.IndexBuffer);
@@ -278,11 +375,37 @@ namespace TKingEngine.Tests.Modules.Renderer
             var device   = new TrackingDevice();
             var snapshot = MakeSnapshot(vertexCount: 0, indexCount: 0);
 
-            var binding = resources.CreateFrameGeometry(device, snapshot, frameId: 1);
+            var binding = resources.CreateFrameGeometry(
+                device,
+                snapshot,
+                frameId: 1
+                );
 
             // ═══ Buffers are created with at least the initial capacity.
             Assert.NotNull(binding.VertexBuffer);
             Assert.NotNull(binding.IndexBuffer);
+        }
+
+        private static OverlayFrameSnapshot MakeSnapshot(int vertexCount = 4, int indexCount = 6)
+        {
+            var vertices = new OverlayVertex[vertexCount];
+            var indices  = new ushort[indexCount];
+            var commands = new[]
+            {
+                new OverlayDrawCommand(indexCount, 0, 0, OverlayTextureHandle.FontAtlas,
+                    new OverlayClipRect(
+                        0,
+                        0,
+                        100,
+                        100
+                        )
+                )
+            };
+
+            return new OverlayFrameSnapshot(
+                100, 100, vertices, indices, commands,
+                Array.Empty<byte>(), 0, 0, 1
+                );
         }
     }
 }

@@ -120,7 +120,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
                 LogCategory,
                 LogContext,
                 "KeyboardAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

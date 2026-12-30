@@ -11,7 +11,7 @@ internal sealed class RuntimeSettingsAdapter : IRuntimeSettings
     public RuntimeSettingsAdapter(
         Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow,
         Func<RuntimeSettingsChangeResult>                       persist
-    )
+        )
     {
         _updateWindow = updateWindow ?? throw new ArgumentNullException(nameof(updateWindow));
         _persist      = persist      ?? throw new ArgumentNullException(nameof(persist));

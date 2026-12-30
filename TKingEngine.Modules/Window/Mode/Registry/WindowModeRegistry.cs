@@ -40,7 +40,7 @@ namespace TKingEngine.Modules.Window.Mode.Registry
                 ? specification
                 : throw new NotSupportedException(
                     $"Window mode '{mode}' is not registered by the window engine."
-                );
+                    );
 
         public bool TryGet(WindowMode mode, out WindowModeSpecification? specification)
             => _specifications.TryGetValue(mode, out specification);

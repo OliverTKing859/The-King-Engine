@@ -120,7 +120,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Gamepad
                 LogCategory,
                 LogContext,
                 "GamepadAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

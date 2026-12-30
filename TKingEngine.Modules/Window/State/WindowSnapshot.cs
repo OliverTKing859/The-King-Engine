@@ -10,4 +10,4 @@ internal sealed record WindowSnapshot(
     WindowMode Mode,
     bool       IsFocused,
     bool       IsMinimized
-);
+    );

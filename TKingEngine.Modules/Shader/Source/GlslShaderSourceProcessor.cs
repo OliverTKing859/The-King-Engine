@@ -14,7 +14,7 @@ internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
     private static readonly Regex ReferencePattern = new(
         @"^\s*#\s*(?<kind>include|import)\s*[<""](?<path>[^>""]+)[>""]",
         RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant
-    );
+        );
 
     // ════════════════════════════════════════════════════════════════════════════════
     // PROPERTIES
@@ -50,10 +50,10 @@ internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
                         kind,
                         "import",
                         StringComparison.OrdinalIgnoreCase
-                    )
+                        )
                         ? ShaderSourceReferenceKind.Import
                         : ShaderSourceReferenceKind.Include
-                ),
+                    ),
                 line,
                 match.Index
                 )

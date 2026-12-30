@@ -65,13 +65,13 @@ namespace TKingEngine.Modules.Texture.Loader
                 ToTextureFormat(image.Format),
                 GetMaximumMipLevels(image.Width, image.Height),
                 image.PixelData
-            );
+                );
 
             _logger.Info(
                 LogCategory.Render,
                 nameof(TextureLoader),
                 $"Loaded texture asset '{normalizedAssetPath}' ({image.Width}x{image.Height})."
-            );
+                );
 
             return new TextureFacade(_textureManager, data);
         }
@@ -89,8 +89,8 @@ namespace TKingEngine.Modules.Texture.Loader
                     image.Width,
                     image.Height,
                     image.PixelData
-                )]
-            );
+                    )]
+                );
         }
 
         public ITexture Create(string name, TextureImageData image)
@@ -117,7 +117,7 @@ namespace TKingEngine.Modules.Texture.Loader
                 image.Format,
                 checked((uint)image.MipLevels.Count),
                 payload
-            );
+                );
 
             return new TextureFacade(_textureManager, data);
         }
@@ -133,7 +133,7 @@ namespace TKingEngine.Modules.Texture.Loader
                     nameof(format),
                     format,
                     "Unsupported decoded image format."
-                )
+                    )
             };
 
         private static uint GetMaximumMipLevels(uint width, uint height)

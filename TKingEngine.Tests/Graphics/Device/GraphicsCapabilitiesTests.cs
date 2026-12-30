@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Device;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Tests.Graphics.Device
 {
@@ -74,7 +74,7 @@ namespace TKingEngine.Tests.Graphics.Device
 
             var capabilities = new GraphicsCapabilities { Limits = limits, Features = features };
 
-            Assert.Equal(limits,   capabilities.Limits);
+            Assert.Equal(limits, capabilities.Limits);
             Assert.Equal(features, capabilities.Features);
         }
 

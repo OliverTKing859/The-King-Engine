@@ -21,7 +21,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             Vk                        vkApi,
             VkDeviceHandle            vkDevice,
             GraphicsSamplerDescriptor descriptor
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(device);
             this._vkApi    = vkApi;
@@ -33,14 +33,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 if (!device.Capabilities.Features.SamplerAnisotropy)
                     throw new NotSupportedException(
                         "Sampler anisotropy was requested but is not enabled on the graphics device."
-                    );
+                        );
 
                 if (descriptor.MaxAnisotropy > device.Capabilities.Limits.MaxSamplerAnisotropy)
                     throw new ArgumentOutOfRangeException(
                         nameof(descriptor),
                         $"Requested anisotropy {descriptor.MaxAnisotropy} exceeds the device limit " +
                         $"{device.Capabilities.Limits.MaxSamplerAnisotropy}."
-                    );
+                        );
             }
 
             SamplerCreateInfo createInfo = new()
@@ -63,10 +63,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 ref createInfo,
                 null,
                 out Sampler handle
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "Failed to create Vulkan sampler."
-                );
+                    );
 
             Handle = handle;
         }
@@ -81,7 +81,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                     _vkDevice,
                     Handle,
                     null
-                );
+                    );
             _isDisposed = true;
         }
 
@@ -94,7 +94,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                     nameof(filter),
                     filter,
                     "Unsupported texture filter."
-                )
+                    )
             };
 
         private static SamplerAddressMode ToVulkanAddressMode(TKingEngine.API.Module.Texture.TextureAddressMode mode)
@@ -108,7 +108,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                     nameof(mode),
                     mode,
                     "Unsupported texture address mode."
-                )
+                    )
             };
     }
 }

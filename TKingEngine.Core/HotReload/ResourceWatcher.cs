@@ -29,7 +29,7 @@ namespace TKingEngine.Core.HotReload
             string                 filter,
             Action<ResourceChange> changed,
             Action<Exception>?     error = null
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
             ArgumentException.ThrowIfNullOrWhiteSpace(filter);
@@ -91,21 +91,21 @@ namespace TKingEngine.Core.HotReload
             => Report(new ResourceChange(
                 ResourceChangeType.Created,
                 ToRelativePath(args.FullPath)
-            )
+                )
             );
 
         private void OnChanged(object sender, FileSystemEventArgs args)
             => Report(new ResourceChange(
                 ResourceChangeType.Changed,
                 ToRelativePath(args.FullPath)
-            )
+                )
             );
 
         private void OnDeleted(object sender, FileSystemEventArgs args)
             => Report(new ResourceChange(
                 ResourceChangeType.Deleted,
                 ToRelativePath(args.FullPath)
-            )
+                )
             );
 
         private void OnRenamed(object sender, RenamedEventArgs args)
@@ -113,7 +113,7 @@ namespace TKingEngine.Core.HotReload
                 ResourceChangeType.Renamed,
                 ToRelativePath(args.FullPath),
                 ToRelativePath(args.OldFullPath)
-            )
+                )
             );
 
         private void OnError(object sender, ErrorEventArgs args)
@@ -136,7 +136,7 @@ namespace TKingEngine.Core.HotReload
             return relative.Replace(
                 System.IO.Path.AltDirectorySeparatorChar,
                 System.IO.Path.DirectorySeparatorChar
-            );
+                );
         }
 
         private void ThrowIfDisposed()

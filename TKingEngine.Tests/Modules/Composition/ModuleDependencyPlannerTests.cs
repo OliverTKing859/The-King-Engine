@@ -1,12 +1,12 @@
-using TKingEngine.Composition.Module.Dependency;
+using Xunit;
 
 using TKingEngine.API.Core.Game;
+
+using TKingEngine.Composition.Module.Dependency;
 
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Services;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Composition;
 
@@ -17,7 +17,13 @@ public sealed class ModuleDependencyPlannerTests
     {
         IModule[] modules =
         [
-            new TestModule("Renderer", "Graphics", "Mesh", "Shader", "Texture"),
+            new TestModule(
+                "Renderer",
+                "Graphics",
+                "Mesh",
+                "Shader",
+                "Texture"
+                ),
             new TestModule("Graphics"),
             new TestModule("Mesh", "Graphics"),
             new TestModule("Time"),
@@ -41,9 +47,14 @@ public sealed class ModuleDependencyPlannerTests
     public void MissingPrerequisiteIsReportedBeforeLifecycleExecution()
     {
         InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
-            () => new ModuleDependencyPlanner().Plan([new TestModule("Renderer", "Graphics")]));
+            () => new ModuleDependencyPlanner().Plan([new TestModule("Renderer", "Graphics")])
+            );
 
-        Assert.Contains("unregistered module 'Graphics'", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "unregistered module 'Graphics'",
+            exception.Message,
+            StringComparison.Ordinal
+            );
     }
 
     [Fact]
@@ -54,9 +65,15 @@ public sealed class ModuleDependencyPlannerTests
             [
                 new TestModule("Graphics", "Renderer"),
                 new TestModule("Renderer", "Graphics")
-            ]));
+            ]
+            )
+            );
 
-        Assert.Contains("Graphics -> Renderer -> Graphics", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "Graphics -> Renderer -> Graphics",
+            exception.Message,
+            StringComparison.Ordinal
+            );
     }
 
     [Fact]
@@ -64,16 +81,23 @@ public sealed class ModuleDependencyPlannerTests
     {
         InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
             () => new ModuleDependencyPlanner().Plan(
-            [new TestModule("Graphics"), new TestModule("Graphics")]));
+            [new TestModule("Graphics"), new TestModule("Graphics")]
+            )
+            );
 
-        Assert.Contains("registered more than once", exception.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "registered more than once",
+            exception.Message,
+            StringComparison.Ordinal
+            );
     }
 
     [Fact]
     public void CapabilityPlanPreservesPrerequisiteOrdering()
     {
         IReadOnlyList<GameCapability> plan = new ModuleDependencyPlanner().Plan(
-            new GameRequirements([GameCapability.Renderer]));
+            new GameRequirements([GameCapability.Renderer])
+            );
 
         Assert.Equal(
             [
@@ -85,7 +109,8 @@ public sealed class ModuleDependencyPlannerTests
                 GameCapability.Shader,
                 GameCapability.Renderer
             ],
-            plan);
+            plan
+            );
     }
 
     private sealed class TestModule(string name, params string[] dependencies) : IModule
@@ -93,13 +118,29 @@ public sealed class ModuleDependencyPlannerTests
         public string Name { get; } = name;
         public IReadOnlyCollection<string> Dependencies { get; } = dependencies;
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
-        public void Build() { }
-        public void Configure() { }
-        public void Wire(IModuleContext modules, IServiceContext services) { }
-        public void Validate() { }
-        public void Activate() { }
-        public void Runtime(IRuntimeRegistry registry) { }
-        public void Shutdown() { }
-        public void Disposed() { }
+        public void Build()
+        {
+        }
+        public void Configure()
+        {
+        }
+        public void Wire(IModuleContext modules, IServiceContext services)
+        {
+        }
+        public void Validate()
+        {
+        }
+        public void Activate()
+        {
+        }
+        public void Runtime(IRuntimeRegistry registry)
+        {
+        }
+        public void Shutdown()
+        {
+        }
+        public void Disposed()
+        {
+        }
     }
 }

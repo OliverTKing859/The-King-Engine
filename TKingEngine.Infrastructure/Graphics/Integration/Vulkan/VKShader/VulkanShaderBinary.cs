@@ -59,7 +59,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader
             VkDeviceHandle         vkDevice,
             CompiledShaderArtifact shaderBinary,
             ILogger                logger
-        )
+            )
         {
             this._vkApi    = vkApi;
             this._vkDevice = vkDevice;
@@ -83,7 +83,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader
             GraphicsShaderModuleDescription description,
             CompiledShaderArtifact          shaderBinary,
             ILogger                         logger
-        )
+            )
             : this(vkApi, vkDevice, Validate(description, shaderBinary), logger)
         {
         }
@@ -104,43 +104,43 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader
                     _vkDevice,
                     Handle,
                     null
-                );
+                    );
         }
 
         private static CompiledShaderArtifact Validate(
             GraphicsShaderModuleDescription description,
             CompiledShaderArtifact          artifact
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(description);
             ArgumentNullException.ThrowIfNull(artifact);
             if (description.Artifact != artifact.Id)
                 throw new InvalidOperationException(
                     "The shader module description does not reference the supplied artifact."
-                );
+                    );
 
             if (description.Stage != artifact.Stage)
                 throw new InvalidOperationException(
                     "The shader module description stage does not match the supplied artifact."
-                );
+                    );
 
             if (!string.Equals(
                 description.EntryPoint,
                 artifact.EntryPoint,
                 StringComparison.Ordinal
-            ))
+                ))
                 throw new InvalidOperationException(
                     "The shader module description entry point does not match the supplied artifact."
-                );
+                    );
 
             if (!string.Equals(
                 description.Format.Value,
                 artifact.Format.Value,
                 StringComparison.OrdinalIgnoreCase
-            ))
+                ))
                 throw new InvalidOperationException(
                     "The shader module description format does not match the supplied artifact."
-                );
+                    );
 
             return artifact;
         }
@@ -156,16 +156,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader
             if (bytes.Length == 0 || bytes.Length % sizeof(uint) != 0)
                 throw new InvalidOperationException(
                     "Vulkan shader module bytecode must be non-empty and 32-bit word aligned."
-                );
+                    );
 
             if (!string.Equals(
                 shaderBinary.BinaryFormat,
                 "SPIR-V",
                 StringComparison.OrdinalIgnoreCase
-            ))
+                ))
                 throw new NotSupportedException(
                     $"The Vulkan backend only accepts SPIR-V shader artifacts, not '{shaderBinary.BinaryFormat}'."
-                );
+                    );
 
             fixed (byte* ptr = bytes)
             {
@@ -178,7 +178,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader
 
                 Result result = _vkApi.CreateShaderModule(
                     _vkDevice, &createInfo, null, out ShaderModule module
-                );
+                    );
 
                 if (result != Result.Success)
                 {
@@ -186,19 +186,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKShader
                         LogCategory,
                         LogContext,
                         $"vkCreateShaderModule failed for '{shaderBinary.Name}'. Result: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} vkCreateShaderModule failed " +
                         $"for '{shaderBinary.Name}'. Result: {result}"
-                    );
+                        );
                 }
 
                 _logger.Debug(
                     LogCategory,
                     LogContext,
                     $"VkShaderModule created: '{shaderBinary.Name}' [{shaderBinary.Stage}]"
-                );
+                    );
 
                 return module;
             }

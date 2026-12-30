@@ -151,7 +151,7 @@ namespace TKingEngine.Modules.Input.Registry
                     LogCategory,
                     LogContext,
                     $"Map '{name}' already exists."
-                );
+                    );
 
                 return existingMap;
             }
@@ -161,7 +161,7 @@ namespace TKingEngine.Modules.Input.Registry
                 priority,
                 _creationCounter++,
                 _logger
-            );
+                );
 
             _maps.Add(name, map);
 
@@ -171,7 +171,7 @@ namespace TKingEngine.Modules.Input.Registry
                 LogCategory,
                 LogContext,
                 $"Map '{name}' created with priority {priority}."
-            );
+                );
 
             return map;
         }
@@ -189,7 +189,7 @@ namespace TKingEngine.Modules.Input.Registry
 
             throw new KeyNotFoundException(
                 $"Input map '{name}' does not exist."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -207,7 +207,7 @@ namespace TKingEngine.Modules.Input.Registry
             return map.Register(
                 actionName,
                 actionType
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -251,7 +251,7 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddKey(keys);
         }
@@ -269,7 +269,7 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddMouse(buttons);
         }
@@ -287,7 +287,7 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddGamepad(buttons);
         }
@@ -305,7 +305,7 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddAxis(axis);
         }
@@ -347,7 +347,7 @@ namespace TKingEngine.Modules.Input.Registry
                 if (!_maps.ContainsKey(mapName))
                     throw new InvalidOperationException(
                         $"Cannot add unknown map '{mapName}' to input whitelist."
-                    );
+                        );
             }
 
             _mapWhitelist.Clear();
@@ -359,7 +359,7 @@ namespace TKingEngine.Modules.Input.Registry
                 LogCategory,
                 LogContext,
                 $"Input map whitelist updated: [{string.Join(", ", _mapWhitelist)}]"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -429,7 +429,7 @@ namespace TKingEngine.Modules.Input.Registry
                 LogCategory,
                 LogContext,
                 "All input maps cleared."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -449,17 +449,17 @@ namespace TKingEngine.Modules.Input.Registry
         private IInputAction GetRequiredAction(
             string mapName,
             string actionName
-        )
+            )
         {
             var action = GetAction(
                 mapName,
                 actionName
-            );
+                );
 
             if (action is null)
                 throw new InvalidOperationException(
                     $"Input action '{actionName}' does not exist in map '{mapName}'."
-                );
+                    );
 
             return action;
         }
@@ -489,9 +489,9 @@ namespace TKingEngine.Modules.Input.Registry
 
                     return a.CreationIndex.CompareTo(
                         b.CreationIndex
-                    );
+                        );
                 }
-            );
+                );
 
             _dirty = false;
         }

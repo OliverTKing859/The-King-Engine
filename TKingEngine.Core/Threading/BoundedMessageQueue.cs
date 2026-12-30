@@ -24,7 +24,7 @@ internal sealed class BoundedMessageQueue<T>
         ThreadRole              producerRole,
         ThreadRole              consumerRole,
         int                     capacity
-    )
+        )
     {
         ArgumentNullException.ThrowIfNull(threading);
 
@@ -38,13 +38,13 @@ internal sealed class BoundedMessageQueue<T>
             throw new ArgumentException(
                 "A directed message boundary must have distinct producer and consumer roles.",
                 nameof(consumerRole)
-            );
+                );
 
         if (capacity <= 0)
             throw new ArgumentOutOfRangeException(
                 nameof(capacity),
                 "Queue capacity must be positive."
-            );
+                );
 
         this._threading    = threading;
         this._producerRole = producerRole;

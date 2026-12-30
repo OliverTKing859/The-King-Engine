@@ -45,6 +45,7 @@
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Unique identifier name of the action map this handle belongs to.</summary>
         public string Map { get; }
+
         /// <summary>📄 Unique identifier name of the action within the map.</summary>
         public string Action { get; }
 

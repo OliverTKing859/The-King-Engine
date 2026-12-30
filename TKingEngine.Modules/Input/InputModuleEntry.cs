@@ -27,5 +27,5 @@ public static class InputModuleEntry
             logger,
             inputSettings,
             inputConfig
-        );
+            );
 }

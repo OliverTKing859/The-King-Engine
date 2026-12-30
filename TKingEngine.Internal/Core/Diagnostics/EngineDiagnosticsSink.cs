@@ -29,7 +29,7 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         double handoffLatencyMs,
         long   vertexCount = 0L,
         long   indexCount  = 0L
-    )
+        )
     {
         _store.PublishRender(new RenderDiagnostics(
             frameId, frameAgeMs,
@@ -37,7 +37,7 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
             executeTotalMs, queueDepth, inFlightFrames, vertexCount, indexCount, width, height,
             double.NaN, double.NaN, double.NaN,
             isRepeatedFrame, skippedGameFrames, handoffLatencyMs
-        )
+            )
         );
     }
 
@@ -46,7 +46,7 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         double tickIntervalMs,
         double waitDurationMs,
         double executeDurationMs
-    )
+        )
     {
         RenderDiagnostics previous = _store.Snapshot.Render;
         _store.PublishRender(previous with
@@ -67,13 +67,13 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         long   resizeSequence,
         double tickIntervalMs,
         double waitDurationMs
-    )
+        )
     {
         _store.PublishGame(new GameDiagnostics(
             updateSequence, deltaTime, updateDurationMs,
             inputSequence, inputAgeMs, resizeSequence,
             tickIntervalMs, waitDurationMs
-        )
+            )
         );
     }
 
@@ -87,13 +87,13 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
         long   resizeSequence,
         uint   width,
         uint   height
-    )
+        )
     {
         _store.PublishPlatform(new PlatformDiagnostics(
             updateCallbackSequence, updateIntervalMs, updateDurationMs,
             renderCallbackSequence, renderIntervalMs, renderDurationMs,
             resizeSequence, width, height
-        )
+            )
         );
     }
 }

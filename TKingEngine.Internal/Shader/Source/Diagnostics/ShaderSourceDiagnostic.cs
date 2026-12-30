@@ -10,4 +10,4 @@ public sealed record ShaderSourceDiagnostic(
     int?                           Line = null,
     int?                           Column = null,
     string?                        Code = null
-);
+    );

@@ -1,13 +1,13 @@
 using System.Reflection;
 
+using Xunit;
+
 using TKingEngine.Neutral.Graphics.Buffer;
 using TKingEngine.Neutral.Graphics.Commands.Encoder;
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Image;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Resources
 {
@@ -24,11 +24,11 @@ namespace TKingEngine.Tests.Graphics.Resources
         // ════════════════════════════════════════════════════════════════════════════════
         private sealed class StubImage : GraphicsImage
         {
-            public StubImage(GraphicsImageDescriptor descriptor) => Descriptor = descriptor;
 
             public override GraphicsImageDescriptor Descriptor { get; }
 
             public bool IsDisposed { get; private set; }
+            public StubImage(GraphicsImageDescriptor descriptor) => Descriptor = descriptor;
 
             public override void Dispose() => IsDisposed = true;
         }
@@ -47,9 +47,15 @@ namespace TKingEngine.Tests.Graphics.Resources
             public override GraphicsCommandEncoder CreateCommandEncoder()                          => throw new NotImplementedException();
             public override GraphicsTransferBatch  CreateTransferBatch()                           => throw new NotImplementedException();
             public override GraphicsTransferFence  CreateQueueFence()                              => throw new NotImplementedException();
-            public override void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)      { }
-            public override void WaitIdle() { }
-            public override void Dispose()  { }
+            public override void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)
+            {
+            }
+            public override void WaitIdle()
+            {
+            }
+            public override void Dispose()
+            {
+            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -59,7 +65,8 @@ namespace TKingEngine.Tests.Graphics.Resources
         public void GraphicsImage_DoesNotExposeADeviceProperty()
         {
             PropertyInfo? property = typeof(GraphicsImage).GetProperty(
-                "Device", BindingFlags.Public | BindingFlags.Instance);
+                "Device", BindingFlags.Public | BindingFlags.Instance
+                );
 
             Assert.Null(property);
         }
@@ -93,7 +100,13 @@ namespace TKingEngine.Tests.Graphics.Resources
         {
             using StubDevice device = new();
             var image = (StubImage)device.CreateImage(
-                new GraphicsImageDescriptor(8, 8, GraphicsImageFormat.Rgba8Unorm, 1));
+                new GraphicsImageDescriptor(
+                    8,
+                    8,
+                    GraphicsImageFormat.Rgba8Unorm,
+                    1
+                    )
+                );
 
             image.Dispose();
             image.Dispose();

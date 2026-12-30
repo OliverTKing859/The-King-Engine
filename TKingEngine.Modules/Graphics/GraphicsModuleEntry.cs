@@ -15,10 +15,10 @@ public static class GraphicsModuleEntry
         TKingEngine.API.Infrastructure.Logger.ILogger           logger,
         TKingEngine.Internal.Graphics.Settings.GraphicsSettings settings,
         TKingEngine.Internal.Graphics.Config.GraphicsConfig     config
-    )
+        )
         => new GraphicsModule(
             logger,
             settings,
             config
-        );
+            );
 }

@@ -41,7 +41,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Resolving window backend provider: '{settings.Provider}'"
-            );
+                );
 
             IWindowBackend backend = settings.Provider switch
             {
@@ -54,7 +54,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Window backend resolved: '{backend.GetType().Name}'"
-            );
+                );
 
             return backend;
         }
@@ -72,11 +72,11 @@ namespace TKingEngine.Infrastructure.Window.Backend.Resolver
                 LogCategory,
                 LogContext,
                 message
-            );
+                );
 
             throw new NotSupportedException(
                 $"{LogCategory}:{LogContext} {message}"
-            );
+                );
         }
     }
 }

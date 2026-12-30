@@ -76,6 +76,7 @@ namespace TKingEngine.Mathematics.Geometry
             {
                 Normal = Vec3F<T>.Zero;
                 D      = T.Zero;
+
                 return;
             }
 
@@ -121,14 +122,15 @@ namespace TKingEngine.Mathematics.Geometry
 
             if (cross.LengthSquared() <= MathConstants<T>.NormalizationEpsilonSquared)
                 throw new ArgumentException(
-                    "The three points must not be collinear.");
+                    "The three points must not be collinear."
+                    );
 
             Vec3F<T> normal = cross.Normalize();
 
             return new Plane<T>(
                 normal,
                 a
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -154,7 +156,7 @@ namespace TKingEngine.Mathematics.Geometry
             return new Plane<T>(
                 Normal * inverseLength,
                 D * inverseLength
-            );
+                );
         }
 
         /// <summary>
@@ -210,7 +212,7 @@ namespace TKingEngine.Mathematics.Geometry
             return ClassifyPoint(
                 point,
                 MathConstants<T>.GeometryEpsilon
-            );
+                );
         }
 
         /// <summary>🔄 Flips the plane's normal direction and negates the distance offset, producing a plane pointing in the opposite direction.</summary>
@@ -220,7 +222,7 @@ namespace TKingEngine.Mathematics.Geometry
             => new(
                 Normal.Negate(),
                 -D
-        );
+                );
 
         /// <summary>
         ///     🔍 Intersects a spatial ray against this plane.
@@ -292,7 +294,7 @@ namespace TKingEngine.Mathematics.Geometry
             => HashCode.Combine(
                 Normal,
                 D
-        );
+                );
 
         /// <inheritdoc/>
         public override string ToString()

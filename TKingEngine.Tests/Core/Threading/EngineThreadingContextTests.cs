@@ -1,8 +1,8 @@
-using TKingEngine.Core.Threading;
+using Xunit;
 
 using TKingEngine.Internal.Core.Threading;
 
-using Xunit;
+using TKingEngine.Core.Threading;
 
 namespace TKingEngine.Tests.Core.Threading;
 
@@ -51,15 +51,19 @@ public sealed class EngineThreadingContextTests
     public void PlatformAffinityRejectsWindowAccessFromAnotherOperatingSystemThread()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         ThreadAffinityException? exception = null;
         var thread = new Thread(() =>
         {
             exception = Assert.Throws<ThreadAffinityException>(
-                () => threading.RequireRoleOwnerThread(ThreadRole.Platform));
-        });
+                () => threading.RequireRoleOwnerThread(ThreadRole.Platform)
+                );
+        }
+        );
 
         thread.Start();
         thread.Join();
@@ -78,7 +82,8 @@ public sealed class EngineThreadingContextTests
         using (threading.EnterRole(ThreadRole.Game))
         {
             ThreadAffinityException exception = Assert.Throws<ThreadAffinityException>(
-                () => threading.RequireRole(ThreadRole.Render));
+                () => threading.RequireRole(ThreadRole.Render)
+                );
 
             Assert.Equal(ThreadRole.Render, exception.ExpectedRole);
             Assert.Equal(ThreadRole.Game, exception.ActualRole);
@@ -97,9 +102,11 @@ public sealed class EngineThreadingContextTests
             ThreadAffinityException? exception = null;
             var thread = new Thread(() =>
             {
-                exception = Assert.Throws<ThreadAffinityException>(
-                    () => threading.EnterRole(ThreadRole.Game));
-            });
+                    exception = Assert.Throws<ThreadAffinityException>(
+                    () => threading.EnterRole(ThreadRole.Game)
+                    );
+            }
+            );
 
             thread.Start();
             thread.Join();
@@ -137,9 +144,14 @@ public sealed class EngineThreadingContextTests
                 using (threading.EnterRole(ThreadRole.Worker))
                     threading.RequireRole(ThreadRole.Worker);
             }
+
             catch (Exception exception)
             {
-                Interlocked.CompareExchange(ref failure, exception, null);
+                Interlocked.CompareExchange(
+                    ref failure,
+                    exception,
+                    null
+                    );
             }
         }
     }
@@ -153,7 +165,8 @@ public sealed class EngineThreadingContextTests
         using (threading.EnterRole(ThreadRole.Game))
         {
             Assert.Throws<InvalidOperationException>(
-                () => threading.ReleaseRoleOwner(ThreadRole.Game));
+                () => threading.ReleaseRoleOwner(ThreadRole.Game)
+                );
         }
 
         threading.ReleaseRoleOwner(ThreadRole.Game);
@@ -166,11 +179,13 @@ public sealed class EngineThreadingContextTests
                 using (threading.EnterRole(ThreadRole.Game))
                     threading.RequireRole(ThreadRole.Game);
             }
+
             catch (Exception exception)
             {
                 failure = exception;
             }
-        });
+        }
+        );
 
         thread.Start();
         thread.Join();
@@ -208,7 +223,12 @@ public sealed class EngineThreadingContextTests
     {
         using var threading = new EngineThreadingContext();
         threading.Start();
-        var queue = new BoundedMessageQueue<string>(threading, ThreadRole.Game, ThreadRole.Render, capacity: 1);
+        var queue = new BoundedMessageQueue<string>(
+            threading,
+            ThreadRole.Game,
+            ThreadRole.Render,
+            capacity: 1
+            );
 
         using (threading.EnterRole(ThreadRole.Game))
         {
@@ -233,7 +253,12 @@ public sealed class EngineThreadingContextTests
     {
         using var threading = new EngineThreadingContext();
         threading.Start();
-        var queue = new BoundedMessageQueue<int>(threading, ThreadRole.Worker, ThreadRole.Game, capacity: 2);
+        var queue = new BoundedMessageQueue<int>(
+            threading,
+            ThreadRole.Worker,
+            ThreadRole.Game,
+            capacity: 2
+            );
 
         using (threading.EnterRole(ThreadRole.Worker))
             Assert.True(queue.TryWrite(42));
@@ -253,7 +278,12 @@ public sealed class EngineThreadingContextTests
     {
         using var threading = new EngineThreadingContext();
         threading.Start();
-        var queue = new BoundedMessageQueue<int>(threading, ThreadRole.Game, ThreadRole.Render, capacity: 1);
+        var queue = new BoundedMessageQueue<int>(
+            threading,
+            ThreadRole.Game,
+            ThreadRole.Render,
+            capacity: 1
+            );
 
         using (threading.EnterRole(ThreadRole.Game))
         {

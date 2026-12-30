@@ -13,4 +13,4 @@ public sealed record ShaderProgramInterfaceDiagnostic(
     string?                            EntryPoint = null,
     ShaderArtifactId?                  Artifact = null,
     string?                            ResourceName = null
-);
+    );

@@ -85,12 +85,12 @@ namespace TKingEngine.Modules.Camera.Facade
             float yawRadians,
             float pitchRadians,
             float rollRadians
-        )
+            )
             => ActiveCamera.SetEulerRotation(
                 yawRadians,
                 pitchRadians,
                 rollRadians
-            );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
@@ -99,6 +99,6 @@ namespace TKingEngine.Modules.Camera.Facade
             => _manager.ActiveCamera
                 ?? throw new InvalidOperationException(
                     "The camera manager has no active camera."
-                );
+                    );
     }
 }

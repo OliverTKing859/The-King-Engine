@@ -28,107 +28,107 @@ namespace TKingEngine.Infrastructure.Logger.Console
             LogCategory category,
             string      context,
             string      message
-        )
+            )
             => Log(
                 LogLevel.Trace,
                 category,
                 context,
                 message,
                 ConsoleColor.DarkGray
-            );
+                );
 
         public override void Debug(
             LogCategory category,
             string      context,
             string      message
-        )
+            )
             => Log(
                 LogLevel.Debug,
                 category,
                 context,
                 message,
                 ConsoleColor.Gray
-            );
+                );
 
         public override void Info(
             LogCategory category,
             string      context,
             string      message
-        )
+            )
             => Log(
                 LogLevel.Info,
                 category,
                 context,
                 message,
                 ConsoleColor.White
-            );
+                );
 
         public override void Warn(
             LogCategory category,
             string      context,
             string      message
-        )
+            )
             => Log(
                 LogLevel.Warn,
                 category,
                 context,
                 message,
                 ConsoleColor.Yellow
-            );
+                );
 
         public override void Error(
             LogCategory category,
             string      context,
             string      message
-        )
+            )
             => Log(
                 LogLevel.Error,
                 category,
                 context,
                 message,
                 ConsoleColor.Red
-            );
+                );
 
         public override void Error(
             LogCategory category,
             string      context,
             string      message,
             Exception   ex
-        )
+            )
             => Log(
                 LogLevel.Error,
                 category,
                 context,
                 $"{message}\n{ex}",
                 ConsoleColor.Red
-            );
+                );
 
         public override void Fatal(
             LogCategory category,
             string      context,
             string      message
-        )
+            )
             => Log(
                 LogLevel.Fatal,
                 category,
                 context,
                 message,
                 ConsoleColor.DarkRed
-            );
+                );
 
         public override void Fatal(
             LogCategory category,
             string      context,
             string      message,
             Exception   ex
-        )
+            )
             => Log(
                 LogLevel.Fatal,
                 category,
                 context,
                 $"{message}\n{ex}",
                 ConsoleColor.DarkRed
-            );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INTERNAL LOG DISPATCH
@@ -139,7 +139,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
             string       context,
             string       message,
             ConsoleColor color
-        )
+            )
         {
             if (!IsEnabled(category, level))
                 return;
@@ -148,7 +148,7 @@ namespace TKingEngine.Infrastructure.Logger.Console
             Output.Enqueue(
                 $"[{level.ToString().ToUpperInvariant()}][{finalCategory}] {message}",
                 color
-            );
+                );
         }
     }
 

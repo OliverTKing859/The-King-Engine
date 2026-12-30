@@ -80,7 +80,7 @@ namespace TKingEngine.Modules.Texture
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
             Manager = new TextureManager(_logger);
             Facade = new TextureFacade(Manager);
         }
@@ -91,7 +91,7 @@ namespace TKingEngine.Modules.Texture
                 LogCategory,
                 LogContext,
                 "Configuration skipped"
-            );
+                );
         }
 
         public void Wire(IModuleContext modules, IServiceContext services)
@@ -114,12 +114,12 @@ namespace TKingEngine.Modules.Texture
             if (Manager is null)
                 throw new InvalidOperationException(
                     "The texture manager was not built."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "The texture facade was not built."
-                );
+                    );
         }
 
         public void Activate()
@@ -129,7 +129,7 @@ namespace TKingEngine.Modules.Texture
                 LogCategory,
                 LogContext,
                 "Image service activated"
-            );
+                );
         }
 
         public void Runtime(IRuntimeRegistry registry)
@@ -162,7 +162,7 @@ namespace TKingEngine.Modules.Texture
 
         public GraphicsResourceSet? CreateResourceSet(
             IReadOnlyDictionary<string, TextureRenderData> textures
-        )
+            )
             => Manager.CreateResourceSet(textures);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -174,7 +174,7 @@ namespace TKingEngine.Modules.Texture
             registry.Register<ITexture>(path =>
                 (_textureLoader ?? throw new InvalidOperationException(
                     "The texture module has not completed Wire."
-                ))
+                    ))
                 .Load(path)
             );
         }
@@ -189,7 +189,7 @@ namespace TKingEngine.Modules.Texture
             => new TextureFacade(Manager, Manager.CreateLogical(
                 "tke:generated/debug_block", 2, 2, TextureFormat.Rgba8Unorm, 1,
                 new byte[] { 255, 0, 255, 255, 0, 0, 0, 255, 0, 0, 0, 255, 255, 0, 255, 255 }
-            )
+                )
             );
 
         public TextureSamplerCapabilities GetSamplerCapabilities()
@@ -201,7 +201,7 @@ namespace TKingEngine.Modules.Texture
         private IAssetLoader AssetLoader
             => _assetLoader ?? throw new InvalidOperationException(
                 "The texture module has not completed Wire."
-            );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
@@ -214,7 +214,7 @@ namespace TKingEngine.Modules.Texture
                 () => ImageService
                     ?? throw new InvalidOperationException(
                         "The image service is not active."
-                    )
-            );
+                        )
+                );
     }
 }

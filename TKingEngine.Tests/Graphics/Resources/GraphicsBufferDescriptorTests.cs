@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Buffer;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Buffer;
 
 namespace TKingEngine.Tests.Graphics.Resources
 {
@@ -11,7 +11,8 @@ namespace TKingEngine.Tests.Graphics.Resources
         {
             GraphicsBufferDescriptor descriptor = new(
                 128,
-                GraphicsBufferUsage.Storage | GraphicsBufferUsage.Indirect);
+                GraphicsBufferUsage.Storage | GraphicsBufferUsage.Indirect
+                );
 
             Assert.Equal(GraphicsBufferUsage.Storage | GraphicsBufferUsage.Indirect, descriptor.Usage);
         }
@@ -22,7 +23,8 @@ namespace TKingEngine.Tests.Graphics.Resources
             GraphicsBufferDescriptor descriptor = new(
                 128,
                 GraphicsBufferUsage.Storage,
-                GraphicsBufferCpuAccess.ReadWrite);
+                GraphicsBufferCpuAccess.ReadWrite
+                );
 
             Assert.True(descriptor.AllowsCpuRead);
             Assert.True(descriptor.AllowsCpuWrite);
@@ -42,21 +44,24 @@ namespace TKingEngine.Tests.Graphics.Resources
         public void ZeroSize_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsBufferDescriptor(0, GraphicsBufferUsage.Vertex));
+                () => new GraphicsBufferDescriptor(0, GraphicsBufferUsage.Vertex)
+                );
         }
 
         [Fact]
         public void EmptyUsage_IsRejected()
         {
             Assert.Throws<ArgumentException>(
-                () => new GraphicsBufferDescriptor(128, GraphicsBufferUsage.None));
+                () => new GraphicsBufferDescriptor(128, GraphicsBufferUsage.None)
+                );
         }
 
         [Fact]
         public void UnknownUsageBits_AreRejected()
         {
             Assert.Throws<ArgumentException>(
-                () => new GraphicsBufferDescriptor(128, (GraphicsBufferUsage)(1 << 20)));
+                () => new GraphicsBufferDescriptor(128, (GraphicsBufferUsage)(1 << 20))
+                );
         }
     }
 }

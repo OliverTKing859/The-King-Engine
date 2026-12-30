@@ -133,7 +133,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                 LogCategory,
                 LogContext,
                 $"Vulkan synchronization primitives created ({MaxFramesInFlight} frames in flight)."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -162,7 +162,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                 &vkFence,
                 true,
                 ulong.MaxValue
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -170,11 +170,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                     LogCategory,
                     LogContext,
                     $"vkWaitForFences failed. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Vulkan vkWaitForFences failed. Vulkan result: {result}"
-                );
+                    );
             }
         }
 
@@ -200,7 +200,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                 _vkDevice,
                 fenceCount: 1,
                 &vkFence
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -208,11 +208,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                     LogCategory,
                     LogContext,
                     $"vkResetFences failed. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Vulkan vkResetFences failed. Vulkan result: {result}"
-                );
+                    );
             }
         }
 
@@ -241,7 +241,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                         _vkDevice,
                         InFlightFences[i],
                         null
-                    );
+                        );
 
                 // ════════════════════════════════════════════════════════════════════════════════
                 // STEP 2 — DESTROY RENDER FINISHED SEMAPHORE
@@ -251,7 +251,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                         _vkDevice,
                         RenderFinishedSemaphores[i],
                         null
-                    );
+                        );
 
                 // ════════════════════════════════════════════════════════════════════════════════
                 // STEP 3 — DESTROY IMAGE AVAILABLE SEMAPHORE
@@ -261,7 +261,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                         _vkDevice,
                         ImageAvailableSemaphores[i],
                         null
-                    );
+                        );
             }
 
             _isDisposed = true;
@@ -270,7 +270,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                 LogCategory,
                 LogContext,
                 "Destroyed Vulkan synchronization primitives (Fence, RenderFinishedSemaphore, ImageAvailableSemaphore)."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -308,7 +308,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                 &semaphoreCreateInfo,
                 null,
                 &vkSemaphore
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -316,18 +316,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                     LogCategory,
                     LogContext,
                     $"Failed to create {role}[{index}]. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create {role}[{index}]. Vulkan result: {result}"
-                );
+                    );
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"VkSemaphore created | Role: {role} | Index: {index}"
-            );
+                );
 
             return vkSemaphore;
         }
@@ -383,7 +383,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                 &fenceCreateInfo,
                 null,
                 &vkFence
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -391,18 +391,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSynchronizati
                     LogCategory,
                     LogContext,
                     $"Failed to create {role}[{index}]. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create {role}[{index}]. Vulkan result: {result}"
-                );
+                    );
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"VkFence created | Role: {role} | Index: {index} | InitialState: Signaled"
-            );
+                );
 
             return vkFence;
         }

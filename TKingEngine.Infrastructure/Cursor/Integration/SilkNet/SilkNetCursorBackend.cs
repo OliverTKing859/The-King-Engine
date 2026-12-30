@@ -103,7 +103,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
                     LogCategory,
                     LogContext,
                     "No hardware mouse detected. Cursor commands will be ignored."
-                );
+                    );
             }
 
             else
@@ -112,7 +112,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
                     LogCategory,
                     LogContext,
                     $"SilkNetCursorDevice created (mouse: {_silkNetContext.Mouse.Name})"
-                );
+                    );
             }
 
             return _device;

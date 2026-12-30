@@ -228,7 +228,7 @@ namespace TKingEngine.Modules.Input.Facade
             string          mapName,
             string          actionName,
             InputActionType actionType
-        )
+            )
         {
             RequireGameThread();
             var map = _registry.GetMap(mapName);
@@ -237,7 +237,7 @@ namespace TKingEngine.Modules.Input.Facade
             {
                 throw new InvalidOperationException(
                     $"Input map '{mapName}' does not exist."
-                );
+                    );
             }
 
             map.Register(actionName, actionType);
@@ -246,7 +246,7 @@ namespace TKingEngine.Modules.Input.Facade
                 this,
                 mapName,
                 actionName
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -344,7 +344,7 @@ namespace TKingEngine.Modules.Input.Facade
             var action = _registry.GetAction(
                 handle.Map,
                 handle.Action
-            );
+                );
 
             _handleCache[handle] = action;
 

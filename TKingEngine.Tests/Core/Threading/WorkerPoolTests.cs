@@ -1,12 +1,12 @@
+using Xunit;
+
 using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Core.Threading;
 
 using TKingEngine.Infrastructure.Logger.Console;
-
-using TKingEngine.Internal.Core.Threading;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Core.Threading;
 
@@ -16,11 +16,18 @@ public sealed class WorkerPoolTests
     public void WorkerExecutesWorkAndDeliversResultToGameOwner()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         ILogger logger = new ConsoleLogger();
-        using var pool = new WorkerPool(threading, logger, workerCount: 2, resultCapacity: 4);
+        using var pool = new WorkerPool(
+            threading,
+            logger,
+            workerCount: 2,
+            resultCapacity: 4
+            );
         using (threading.EnterRole(ThreadRole.Platform))
             pool.Start();
 
@@ -29,12 +36,15 @@ public sealed class WorkerPoolTests
             Assert.NotNull(pool.Submit(
                 token =>
                 {
-                    threading.RequireRole(ThreadRole.Worker);
-                    Assert.StartsWith("TKE Worker ", Thread.CurrentThread.Name);
-                    token.ThrowIfCancellationRequested();
-                    return 42;
+                        threading.RequireRole(ThreadRole.Worker);
+                        Assert.StartsWith("TKE Worker ", Thread.CurrentThread.Name);
+                        token.ThrowIfCancellationRequested();
+
+                        return 42;
                 },
-                generation: 9));
+                generation: 9
+                )
+            );
         }
 
         WorkerResult result = default;
@@ -61,11 +71,17 @@ public sealed class WorkerPoolTests
     public void CancelledWorkProducesCancelledResult()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         ILogger logger = new ConsoleLogger();
-        using var pool = new WorkerPool(threading, logger, workerCount: 1);
+        using var pool = new WorkerPool(
+            threading,
+            logger,
+            workerCount: 1
+            );
         using (threading.EnterRole(ThreadRole.Platform))
             pool.Start();
         using var cancellation = new CancellationTokenSource();
@@ -75,12 +91,15 @@ public sealed class WorkerPoolTests
             Assert.NotNull(pool.Submit(
                 token =>
                 {
-                    token.ThrowIfCancellationRequested();
-                    token.WaitHandle.WaitOne();
-                    token.ThrowIfCancellationRequested();
-                    return 1;
+                        token.ThrowIfCancellationRequested();
+                        token.WaitHandle.WaitOne();
+                        token.ThrowIfCancellationRequested();
+
+                        return 1;
                 },
-                cancellationToken: cancellation.Token));
+                cancellationToken: cancellation.Token
+                )
+            );
         }
 
         cancellation.Cancel();
@@ -105,11 +124,18 @@ public sealed class WorkerPoolTests
     public void BoundedPoolCompletesBurstWithoutUnboundedQueueGrowth()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         ILogger logger = new ConsoleLogger();
-        using var pool = new WorkerPool(threading, logger, workerCount: 2, resultCapacity: 256);
+        using var pool = new WorkerPool(
+            threading,
+            logger,
+            workerCount: 2,
+            resultCapacity: 256
+            );
         using (threading.EnterRole(ThreadRole.Platform))
             pool.Start();
 

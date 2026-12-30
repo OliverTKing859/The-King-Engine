@@ -9,7 +9,7 @@ internal readonly record struct WorkerResult(
     WorkerWorkStatus Status,
     object?          Value,
     Exception?       Error
-) : IEngineWorkerResult
+    ) : IEngineWorkerResult
 {
     public bool IsCompleted => Status == WorkerWorkStatus.Completed;
     public bool IsFailed => Status == WorkerWorkStatus.Failed;

@@ -35,7 +35,7 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 throw new IOException(
                     $"Could not write TOML configuration '{document.Source.Path}'.",
                     exception
-                );
+                    );
             }
         }
 
@@ -48,7 +48,7 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 document,
                 destination,
                 this
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -72,7 +72,7 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 ConfigurationArray  array  => ConvertArray(array),
                 _ => throw new FormatException(
                     $"Unsupported configuration value '{value.GetType().FullName}'."
-                )
+                    )
             };
 
         private static TomlArray ConvertArray(ConfigurationArray array)
@@ -90,10 +90,10 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
             {
                 null     => throw new FormatException(
                     "TOML does not support null scalar values."
-                ),
+                    ),
                 TimeSpan => throw new FormatException(
                     "TOML does not support TimeSpan scalar values."
-                ),
+                    ),
                 _        => value
             };
     }

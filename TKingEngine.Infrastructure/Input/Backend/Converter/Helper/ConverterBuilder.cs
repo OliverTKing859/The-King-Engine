@@ -24,7 +24,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Converter.Helper
         /// </returns>
         internal static FrozenDictionary<TSource, TTarget> Build<TSource, TTarget>(
             IEnumerable<(TSource Key, TTarget Value)> mappings
-        )
+            )
             where TSource : notnull
         {
             var dictionary = new Dictionary<TSource, TTarget>();

@@ -103,7 +103,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
             _silkNetInputContext = new SilkNetInputContext(
                 _context.WindowInputContext,
                 _context.DeviceConfig
-            );
+                );
         }
 
         /// <inheritdoc/>
@@ -114,7 +114,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} {nameof(SilkNetInputBackend)}.{nameof(Initialize)}() " +
                     $"must be called before {nameof(GetDevices)}()."
-                );
+                    );
             }
 
             return _silkNetInputdeviceFactory.CreateDevices(_silkNetInputContext);

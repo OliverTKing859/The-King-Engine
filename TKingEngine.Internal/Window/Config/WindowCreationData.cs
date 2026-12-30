@@ -7,5 +7,5 @@ namespace TKingEngine.Internal.Window.Config
         string     Title,
         Vec2I<int> Size,
         bool       Resizable
-    );
+        );
 }

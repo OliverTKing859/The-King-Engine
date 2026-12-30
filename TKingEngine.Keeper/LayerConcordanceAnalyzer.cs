@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -39,7 +40,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         "Architecture.LayerBoundaries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor NamespaceConcordance = new(
         NamespaceConcordanceId,
@@ -48,7 +49,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         "Architecture.LayerBoundaries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly ImmutableArray<string> EngineAssemblyNames = ImmutableArray.Create(
         "TKingEngine.API",
@@ -62,7 +63,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         "TKingEngine.Mathematics",
         "TKingEngine.Modules",
         "TKingEngine.Root"
-    );
+        );
 
     /// <summary>
     ///     🔀 <i>Forbidden referenced engine assemblies per compiled engine assembly.</i>
@@ -89,7 +90,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 "TKingEngine.Modules",
                 "TKingEngine.Root",
                 "TKingEngine.Assets"
-            ),
+                ),
 
             ["TKingEngine.Neutral"]      = Forbid(
                 "TKingEngine.Composition",
@@ -98,7 +99,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 "TKingEngine.Modules",
                 "TKingEngine.Root",
                 "TKingEngine.Assets"
-            ),
+                ),
 
             // Composition ist die obere Modul-Integrationsgrenze: sie fügt Modules und Core
             // zusammen. Graphics (Neutral) wird ausschließlich über Modules integriert;
@@ -108,7 +109,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 "TKingEngine.Root",
                 "TKingEngine.Assets",
                 "TKingEngine.Neutral"
-            ),
+                ),
 
             ["TKingEngine.Infrastructure"]= Forbid(
                 "TKingEngine.Composition",
@@ -116,7 +117,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 "TKingEngine.Modules",
                 "TKingEngine.Root",
                 "TKingEngine.Assets"
-            ),
+                ),
 
             ["TKingEngine.Core"]          = Forbid(
                 "TKingEngine.Neutral",
@@ -124,21 +125,21 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 "TKingEngine.Modules",
                 "TKingEngine.Root",
                 "TKingEngine.Assets"
-            ),
+                ),
 
             ["TKingEngine.Modules"]       = Forbid(
                 "TKingEngine.Root",
                 "TKingEngine.Assets"
-            ),
+                ),
 
             ["TKingEngine.Root"]          = Forbid(
                 "TKingEngine.Core",
                 "TKingEngine.Neutral",
                 "TKingEngine.Modules",
                 "TKingEngine.Infrastructure"
-            )
+                )
         }
-    );
+        );
 
     /// <summary>
     ///     🏷️ <i>Reviewed namespace bridges and known drift ratchet.</i>
@@ -150,7 +151,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
         ImmutableDictionary.CreateRange(StringComparer.Ordinal, new Dictionary<string, ImmutableArray<string>>
         {
         }
-    );
+        );
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(LayerDependency, NamespaceConcordance);
@@ -195,7 +196,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.IsExpression,
                 SyntaxKind.TypeOfExpression,
                 SyntaxKind.Attribute
-            );
+                );
         }
 
         // 🏷️ TKE020: namespace ownership guard for declared types.
@@ -208,7 +209,7 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.EnumDeclaration,
             SyntaxKind.DelegateDeclaration
-        );
+            );
     }
 
     private static void AnalyzeLayerReference(
@@ -263,7 +264,8 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
 
         if (ApprovedNamespaceBridges.TryGetValue(assemblyName, out ImmutableArray<string> bridges)
             && bridges.Any(bridge =>
-                namespaceName == bridge || namespaceName.StartsWith(bridge + ".", StringComparison.Ordinal)))
+                namespaceName == bridge || namespaceName.StartsWith(bridge + ".", StringComparison.Ordinal)
+            ))
             return;
 
         context.ReportDiagnostic(Diagnostic.Create(

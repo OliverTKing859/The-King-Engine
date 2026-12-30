@@ -1,5 +1,6 @@
-using AssetPathParser = TKingEngine.Internal.Assets.AssetPathParser;
 using Xunit;
+
+using AssetPathParser = TKingEngine.Internal.Assets.AssetPathParser;
 
 namespace TKingEngine.Tests.Modules.Assets;
 
@@ -124,12 +125,12 @@ public sealed class AssetPathParserTests
     public void ToCacheKey_EngineMountVsGameMount_ProduceDistinctKeys()
     {
         string engineKey = AssetPathParser.ToCacheKey("engine", "shaders/shared.vert");
-        string gameKey   = AssetPathParser.ToCacheKey("game",   "shaders/shared.vert");
-        string legacyKey = AssetPathParser.ToCacheKey(null,     "shaders/shared.vert");
+        string gameKey   = AssetPathParser.ToCacheKey("game", "shaders/shared.vert");
+        string legacyKey = AssetPathParser.ToCacheKey(null, "shaders/shared.vert");
 
         Assert.NotEqual(engineKey, gameKey);
         Assert.NotEqual(engineKey, legacyKey);
-        Assert.NotEqual(gameKey,   legacyKey);
+        Assert.NotEqual(gameKey, legacyKey);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

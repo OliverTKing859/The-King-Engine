@@ -1,6 +1,6 @@
-using TKingEngine.Internal.Core.Diagnostics;
-
 using Xunit;
+
+using TKingEngine.Internal.Core.Diagnostics;
 
 namespace TKingEngine.Tests.Core.Diagnostics;
 
@@ -31,7 +31,8 @@ public sealed class EngineDiagnosticsSinkTests
             height: 1080,
             isRepeatedFrame: false,
             skippedGameFrames: 0,
-            handoffLatencyMs: double.NaN);
+            handoffLatencyMs: double.NaN
+            );
 
         RenderDiagnostics render = sink.Snapshot.Render;
         Assert.Equal(42, render.FrameId);
@@ -56,7 +57,8 @@ public sealed class EngineDiagnosticsSinkTests
             inputAgeMs: 0.5,
             resizeSequence: 1,
             tickIntervalMs: 16.6,
-            waitDurationMs: 14.1);
+            waitDurationMs: 14.1
+            );
 
         GameDiagnostics game = sink.Snapshot.Game;
         Assert.Equal(10, game.UpdateSequence);
@@ -79,7 +81,8 @@ public sealed class EngineDiagnosticsSinkTests
             renderDurationMs: 3.0,
             resizeSequence: 2,
             width: 800,
-            height: 600);
+            height: 600
+            );
 
         PlatformDiagnostics platform = sink.Snapshot.Platform;
         Assert.Equal(5, platform.UpdateCallbackSequence);
@@ -103,13 +106,15 @@ public sealed class EngineDiagnosticsSinkTests
             height: 720,
             isRepeatedFrame: false,
             skippedGameFrames: 0,
-            handoffLatencyMs: double.NaN);
+            handoffLatencyMs: double.NaN
+            );
 
         sink.PublishRenderSchedule(
             opportunitySequence: 100,
             tickIntervalMs: 16.0,
             waitDurationMs: 10.0,
-            executeDurationMs: 6.0);
+            executeDurationMs: 6.0
+            );
 
         RenderDiagnostics render = sink.Snapshot.Render;
         // ═══ Render fields from the first publish are preserved.
@@ -137,20 +142,50 @@ public sealed class EngineDiagnosticsSinkTests
         var t1 = Task.Run(() =>
         {
             for (int i = 0; i < iterations; i++)
-                sink.PublishRender(i, 0, 0, 0, 0, 0, 0, false, 0, double.NaN);
-        });
+                sink.PublishRender(
+                    i,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    false,
+                    0,
+                    double.NaN
+                    );
+        }
+        );
 
         var t2 = Task.Run(() =>
         {
             for (int i = 0; i < iterations; i++)
-                sink.PublishGame(i, 0, 0, 0, 0, 0, 0, 0);
-        });
+                sink.PublishGame(
+                    i,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                    );
+        }
+        );
 
         Task.WaitAll(t1, t2);
 
         // ═══ Snapshot is always coherent — no exceptions and fields in range.
         EngineDiagnosticsSnapshot snapshot = sink.Snapshot;
-        Assert.InRange(snapshot.Render.FrameId, 0, iterations - 1);
-        Assert.InRange(snapshot.Game.UpdateSequence, 0, iterations - 1);
+        Assert.InRange(
+            snapshot.Render.FrameId,
+            0,
+            iterations - 1
+            );
+        Assert.InRange(
+            snapshot.Game.UpdateSequence,
+            0,
+            iterations - 1
+            );
     }
 }

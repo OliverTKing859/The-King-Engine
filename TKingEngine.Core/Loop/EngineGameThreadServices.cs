@@ -29,20 +29,20 @@ internal sealed class EngineGameThreadServices : IEngineGameThreadServices
     public bool PostAction(Action action)
         => (_postAction ?? throw new InvalidOperationException(
             "The game-thread runtime is not bound."
-        ))(action);
+            ))(action);
 
     public bool PostWindowConfiguration(WindowSettingsChange change)
         => (_postWindowConfiguration ?? throw new InvalidOperationException(
             "The game-thread runtime is not bound."
-        ))(change);
+            ))(change);
 
     public bool PostInputEvent(PlatformInputEvent inputEvent)
         => (_postInputEvent ?? throw new InvalidOperationException(
             "The game-thread runtime is not bound."
-        ))(inputEvent);
+            ))(inputEvent);
 
     public void Wake()
         => (_wake ?? throw new InvalidOperationException(
             "The game-thread runtime is not bound."
-        ))();
+            ))();
 }

@@ -29,7 +29,7 @@ internal sealed class WindowConfigState
             throw new ArgumentException(
                 "Window title cannot be empty.",
                 nameof(title)
-            );
+                );
 
         if (width <= 0)
             throw new ArgumentOutOfRangeException(nameof(width));

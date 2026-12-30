@@ -79,8 +79,34 @@ public sealed class TkeFormattingFixerTests
         Assert.DoesNotContain(CodeArchitectureAnalyzer.ClosingParenthesisRuleId,
             await AnalyzeIdsAsync(fixedSource));
 
-        // ═══ The closing parenthesis stands at the structural column of the declaration.
-        Assert.Contains("\n    )\n", fixedSource, StringComparison.Ordinal);
+        // ═══ The closing parenthesis stands at the parameter column — one indent level
+        // ═══ inside the declaration's base indentation.
+        Assert.Contains("\n        )\n", fixedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task FixerMovesLeftIndentedClosingParenthesisToParameterColumn()
+    {
+        const string source = """
+            internal sealed class Sample
+            {
+                private void Calculate(
+                    int first,
+                    int second
+                )
+                {
+                }
+            }
+            """;
+
+        string fixedSource = await FixUntilStableAsync(source);
+
+        Assert.DoesNotContain(CodeArchitectureAnalyzer.ClosingParenthesisRuleId,
+            await AnalyzeIdsAsync(fixedSource));
+
+        // ═══ The closing parenthesis moves from the declaration's column to the
+        // ═══ parameter column (one indent level inside).
+        Assert.Contains("\n        )\n", fixedSource, StringComparison.Ordinal);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

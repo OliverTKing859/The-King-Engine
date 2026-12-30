@@ -1,10 +1,13 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Composition.Registration;
 using TKingEngine.Composition.Runtime.Registry;
+
 using TKingEngine.Core.Runtime;
 using TKingEngine.Core.Runtime.Contracts;
-using TKingEngine.Internal.Core.Threading;
 
 namespace TKingEngine.Composition.Runtime;
 
@@ -15,27 +18,28 @@ namespace TKingEngine.Composition.Runtime;
 /// </remarks>
 internal sealed class EngineRuntimeLifecycleBindings
 {
-    private readonly ILogger _logger;
+    private readonly ILogger                     _logger;
     private readonly IEngineOrchestratorContract _orchestrator;
-    private readonly IEngineLoopContract _loop;
-    private readonly IEngineThreadingContext _threading;
-    private readonly EngineModules _modules;
-    private readonly IEngineLoopWindowContract _window;
+    private readonly IEngineLoopContract         _loop;
+    private readonly IEngineThreadingContext     _threading;
+    private readonly EngineModules               _modules;
+    private readonly IEngineLoopWindowContract   _window;
 
     public EngineRuntimeLifecycleBindings(
-        ILogger logger,
+        ILogger                     logger,
         IEngineOrchestratorContract orchestrator,
-        IEngineLoopContract loop,
-        IEngineThreadingContext threading,
-        EngineModules modules,
-        IEngineLoopWindowContract window)
+        IEngineLoopContract         loop,
+        IEngineThreadingContext     threading,
+        EngineModules               modules,
+        IEngineLoopWindowContract   window
+        )
     {
-        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _logger       = logger       ?? throw new ArgumentNullException(nameof(logger));
         _orchestrator = orchestrator ?? throw new ArgumentNullException(nameof(orchestrator));
-        _loop = loop ?? throw new ArgumentNullException(nameof(loop));
-        _threading = threading ?? throw new ArgumentNullException(nameof(threading));
-        _modules = modules ?? throw new ArgumentNullException(nameof(modules));
-        _window = window ?? throw new ArgumentNullException(nameof(window));
+        _loop         = loop         ?? throw new ArgumentNullException(nameof(loop));
+        _threading    = threading    ?? throw new ArgumentNullException(nameof(threading));
+        _modules      = modules      ?? throw new ArgumentNullException(nameof(modules));
+        _window       = window       ?? throw new ArgumentNullException(nameof(window));
     }
 
     /// <summary>Installs callbacks used by the platform loop to enter and leave runtime phases.</summary>
@@ -49,7 +53,9 @@ internal sealed class EngineRuntimeLifecycleBindings
             if (Interlocked.Exchange(ref shutdownStarted, 1) != 0)
             {
                 _logger.Debug(LogCategory.Core, nameof(EngineRuntimeLifecycleBindings),
-                    "Shutdown request ignored because shutdown is already executing or complete.");
+                    "Shutdown request ignored because shutdown is already executing or complete."
+                );
+
                 return;
             }
 
@@ -78,6 +84,7 @@ internal sealed class EngineRuntimeLifecycleBindings
                 {
                     _threading.CompleteShutdown();
                 }
+
                 catch (Exception exception)
                 {
                     failures.Add(exception);
@@ -91,6 +98,7 @@ internal sealed class EngineRuntimeLifecycleBindings
                         _threading.AcknowledgeRuntimeStopped();
                         _orchestrator.AcknowledgeRuntimeShutdownComplete();
                     }
+
                     catch (Exception exception)
                     {
                         failures.Add(exception);
@@ -104,7 +112,10 @@ internal sealed class EngineRuntimeLifecycleBindings
 
             deferredShutdownFailure = failures.Count == 1
                 ? failures[0]
-                : new AggregateException("Runtime shutdown failed.", failures);
+                : new AggregateException(
+                    "Runtime shutdown failed.",
+                    failures
+                    );
 
             // A stop failure means the runtime completion boundary was not proven.
             // Throwing prevents module disposal from crossing that boundary.
@@ -116,9 +127,11 @@ internal sealed class EngineRuntimeLifecycleBindings
                 try
                 {
                     _logger.Info(LogCategory.Core, nameof(EngineRuntimeLifecycleBindings),
-                        $"Stopping {runtimeName} runtime.");
+                        $"Stopping {runtimeName} runtime."
+                    );
                     stop();
                 }
+
                 catch (Exception exception)
                 {
                     failures.Add(exception);
@@ -131,9 +144,11 @@ internal sealed class EngineRuntimeLifecycleBindings
                 try
                 {
                     _logger.Info(LogCategory.Core, nameof(EngineRuntimeLifecycleBindings),
-                        $"Starting {operation}.");
+                        $"Starting {operation}."
+                    );
                     action();
                 }
+
                 catch (Exception exception)
                 {
                     failures.Add(exception);
@@ -150,14 +165,16 @@ internal sealed class EngineRuntimeLifecycleBindings
             _window.Loaded -= loaded;
             _logger.Info(LogCategory.Core, nameof(EngineRuntimeLifecycleBindings),
                 $"Platform load entered | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} "
-                + $"| Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}");
+                + $"| Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
+            );
 
             using (_threading.EnterRole(ThreadRole.Platform))
             {
                 _loop.StartWorkerPool();
                 _orchestrator.RunActivatePhase();
                 _orchestrator.RunRuntimePhase(
-                    new RuntimeRegistry(EngineRuntimeFactory.Instance.CreateLoopRegistry(_loop.Lifecycle)));
+                    new RuntimeRegistry(EngineRuntimeFactory.Instance.CreateLoopRegistry(_loop.Lifecycle))
+                    );
                 _loop.StartRenderThread();
                 _loop.StartGameThread();
             }
@@ -175,22 +192,29 @@ internal sealed class EngineRuntimeLifecycleBindings
 
             if (failures.Count == 1)
                 throw failures[0];
+
             if (failures.Count > 1)
-                throw new AggregateException("Engine disposal failed.", failures);
+                throw new AggregateException(
+                    "Engine disposal failed.",
+                    failures
+                    );
 
             void CaptureDisposal(string operation, Action dispose)
             {
                 try
                 {
                     _logger.Info(LogCategory.Core, nameof(EngineRuntimeLifecycleBindings),
-                        $"Disposing {operation}.");
+                        $"Disposing {operation}."
+                    );
                     dispose();
                 }
+
                 catch (Exception exception)
                 {
                     failures.Add(exception);
                 }
             }
-        });
+        }
+        );
     }
 }

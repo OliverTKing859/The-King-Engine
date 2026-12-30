@@ -129,7 +129,7 @@ namespace TKingEngine.Modules.Shader.Facade
                     new ShaderProgramDomainId(definition.Id.Value),
                     references,
                     definition.Label
-                );
+                    );
 
                 ShaderProgramCompositionResult result = _programComposer!.Compose(internalDefinition);
                 if (!result.Succeeded || result.Program is null)
@@ -147,7 +147,7 @@ namespace TKingEngine.Modules.Shader.Facade
                     sources,
                     result.Program.CompositionFingerprint,
                     result.Program.Artifacts
-                );
+                    );
 
                 return ShaderRegistrationResult<IShaderProgram>.Success(view);
             }
@@ -179,9 +179,9 @@ namespace TKingEngine.Modules.Shader.Facade
                         "ComputeRuntimeUnavailable",
                         "Compute shader compilation and dispatch are not supported by the active runtime.",
                         ShaderStageKind.Compute
-                    )
+                        )
                 }
-            );
+                );
         }
 
         public bool TryGetProgram(ShaderProgramId id, out IShaderProgram program)
@@ -197,7 +197,7 @@ namespace TKingEngine.Modules.Shader.Facade
                 new ShaderProgramDomainId(id.Value),
                 out IComposedShaderProgram active,
                 out _
-            ))
+                ))
             {
                 program = CreateProgramView(id, null,
                     active.Kind == ShaderProgramExecutionKind.Compute
@@ -258,7 +258,7 @@ namespace TKingEngine.Modules.Shader.Facade
                         stageVariantId,
                         ShaderVariantTarget.ForSourceAsset(new ShaderSourceAssetId(source.Path)),
                         config
-                    );
+                        );
                     _variants!.Publish(variant);
 
                     assignments.Add(
@@ -273,7 +273,7 @@ namespace TKingEngine.Modules.Shader.Facade
                 var internalDefinition = new ShaderProgramVariantArtifactDefinition(
                     new ShaderProgramVariantDomainId(definition.VariantId.Value),
                     new ShaderProgramDomainId(definition.ProgramId.Value), assignments, definition.Label
-                );
+                    );
 
                 ShaderProgramVariantCompositionResult result = _variantComposer.Compose(internalDefinition);
                 if (!result.Succeeded || result.Variant is null)
@@ -364,7 +364,7 @@ namespace TKingEngine.Modules.Shader.Facade
                 var artifacts  =  active.Assignments.ToDictionary(
                     assignment => (ShaderStageKind)(int)assignment.Stage,
                     assignment => assignment.Artifact.Value
-                );
+                    );
 
                 view.UpdateRuntime(active.CompositionFingerprint, artifacts);
             }
@@ -432,7 +432,7 @@ namespace TKingEngine.Modules.Shader.Facade
                 configuration.GenerateDebugInfo,
                 configuration.WarningsAsErrors,
                 configuration.Defines
-            );
+                );
 
         private static ShaderStageKind ToPublicStage(ShaderStage stage) => (ShaderStageKind)(int)stage;
         private static IReadOnlyList<ShaderDiagnostic> Unsupported(string code)

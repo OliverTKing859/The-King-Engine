@@ -1,6 +1,6 @@
-using TKingEngine.Core.Module;
-
 using TKingEngine.API.Core.Game;
+
+using TKingEngine.Core.Module;
 
 namespace TKingEngine.Composition.Module.Dependency;
 
@@ -47,9 +47,14 @@ public sealed class ModuleDependencyPlanner
         {
             ArgumentNullException.ThrowIfNull(module);
             if (string.IsNullOrWhiteSpace(module.Name))
-                throw new InvalidOperationException("A module must declare a non-empty name.");
+                throw new InvalidOperationException(
+                    "A module must declare a non-empty name."
+                    );
+
             if (!byName.TryAdd(module.Name, module))
-                throw new InvalidOperationException($"Module name '{module.Name}' is registered more than once.");
+                throw new InvalidOperationException(
+                    $"Module name '{module.Name}' is registered more than once."
+                    );
         }
 
         var state = new Dictionary<string, VisitState>(StringComparer.Ordinal);
@@ -69,7 +74,9 @@ public sealed class ModuleDependencyPlanner
 
                 int cycleStart = path.IndexOf(module.Name);
                 string cycle = string.Join(" -> ", path.Skip(cycleStart).Append(module.Name));
-                throw new InvalidOperationException($"Circular module dependency detected: {cycle}.");
+                throw new InvalidOperationException(
+                    $"Circular module dependency detected: {cycle}."
+                    );
             }
 
             state[module.Name] = VisitState.Visiting;
@@ -77,10 +84,15 @@ public sealed class ModuleDependencyPlanner
             foreach (string dependency in module.Dependencies)
             {
                 if (string.IsNullOrWhiteSpace(dependency))
-                    throw new InvalidOperationException($"Module '{module.Name}' declares an empty dependency.");
+                    throw new InvalidOperationException(
+                        $"Module '{module.Name}' declares an empty dependency."
+                        );
+
                 if (!byName.TryGetValue(dependency, out IModule? prerequisite))
                     throw new InvalidOperationException(
-                        $"Module '{module.Name}' requires unregistered module '{dependency}'.");
+                        $"Module '{module.Name}' requires unregistered module '{dependency}'."
+                        );
+
                 Visit(prerequisite);
             }
 
@@ -112,7 +124,9 @@ public sealed class ModuleDependencyPlanner
 
                 int cycleStart = path.IndexOf(capability);
                 string cycle = string.Join(" -> ", path.Skip(cycleStart).Append(capability));
-                throw new InvalidOperationException($"Circular capability dependency detected: {cycle}.");
+                throw new InvalidOperationException(
+                    $"Circular capability dependency detected: {cycle}."
+                    );
             }
 
             state[capability] = VisitState.Visiting;

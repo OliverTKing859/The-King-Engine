@@ -38,13 +38,13 @@ namespace TKingEngine.Infrastructure.Graphics.Presentation.Targets
                 throw new ArgumentException(
                     "HWND must not be zero.",
                     nameof(hwnd)
-                );
+                    );
 
             if (hInstance == 0)
                 throw new ArgumentException(
                     "HINSTANCE must not be zero.",
                     nameof(hInstance)
-                );
+                    );
 
             Hwnd      = hwnd;
             HInstance = hInstance;

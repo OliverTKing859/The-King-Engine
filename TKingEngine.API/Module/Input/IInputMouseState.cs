@@ -10,6 +10,7 @@ namespace TKingEngine.API.Module.Input
     {
         /// <summary>🖱️ Gets the current mouse position.</summary>
         Vec2F<double> Position { get; }
+
         /// <summary>🖱️ Gets the current mouse movement delta.</summary>
         Vec2F<double> MouseDelta { get; }
     }

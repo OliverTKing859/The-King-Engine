@@ -28,7 +28,7 @@ namespace TKingEngine.Modules.Mesh.Manager
             MeshData        mesh,
             GraphicsBuffer  vertexBuffer,
             GraphicsBuffer? indexBuffer
-        )
+            )
         {
             Mesh         = mesh         ?? throw new ArgumentNullException(nameof(mesh));
             VertexBuffer = vertexBuffer ?? throw new ArgumentNullException(nameof(vertexBuffer));
@@ -38,7 +38,7 @@ namespace TKingEngine.Modules.Mesh.Manager
                 mesh,
                 vertexBuffer,
                 indexBuffer
-            );
+                );
         }
 
         public void Dispose()
@@ -55,14 +55,14 @@ namespace TKingEngine.Modules.Mesh.Manager
             MeshData        mesh,
             GraphicsBuffer  vertexBuffer,
             GraphicsBuffer? indexBuffer
-        )
+            )
             => new(
                 vertexBuffer,
                 indexBuffer,
                 new GraphicsVertexLayout(
                     mesh.LayoutDefinition.Elements,
                     mesh.LayoutDefinition.Stride
-                )
-            );
+                    )
+                );
     }
 }

@@ -1,12 +1,12 @@
+using Xunit;
+
+using TKingEngine.Internal.Composition;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Module.Context;
 using TKingEngine.Core.Module.Lifecycle;
 using TKingEngine.Core.Module.Registry;
 using TKingEngine.Core.Services;
-
-using TKingEngine.Internal.Composition;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Core.Module;
 
@@ -40,7 +40,8 @@ public sealed class ModuleContextTests
 
         var rendererContext = new ModuleContext(registry, new RendererModule());
         Assert.Throws<InvalidOperationException>(() =>
-            rendererContext.GetContract<IWindowModuleContract>());
+            rendererContext.GetContract<IWindowModuleContract>()
+        );
     }
 
     [Fact]
@@ -61,14 +62,30 @@ public sealed class ModuleContextTests
         public string Name => "Window";
         public IReadOnlyCollection<string> Dependencies => [];
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
-        public void Build() { }
-        public void Configure() { }
-        public void Wire(IModuleContext modules, IServiceContext services) { }
-        public void Validate() { }
-        public void Activate() { }
-        public void Runtime(IRuntimeRegistry registry) { }
-        public void Shutdown() { }
-        public void Disposed() { }
+        public void Build()
+        {
+        }
+        public void Configure()
+        {
+        }
+        public void Wire(IModuleContext modules, IServiceContext services)
+        {
+        }
+        public void Validate()
+        {
+        }
+        public void Activate()
+        {
+        }
+        public void Runtime(IRuntimeRegistry registry)
+        {
+        }
+        public void Shutdown()
+        {
+        }
+        public void Disposed()
+        {
+        }
     }
 
     private sealed class InputModule : IModule
@@ -76,14 +93,30 @@ public sealed class ModuleContextTests
         public string Name => "Input";
         public IReadOnlyCollection<string> Dependencies => ["Window"];
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
-        public void Build() { }
-        public void Configure() { }
-        public void Wire(IModuleContext modules, IServiceContext services) { }
-        public void Validate() { }
-        public void Activate() { }
-        public void Runtime(IRuntimeRegistry registry) { }
-        public void Shutdown() { }
-        public void Disposed() { }
+        public void Build()
+        {
+        }
+        public void Configure()
+        {
+        }
+        public void Wire(IModuleContext modules, IServiceContext services)
+        {
+        }
+        public void Validate()
+        {
+        }
+        public void Activate()
+        {
+        }
+        public void Runtime(IRuntimeRegistry registry)
+        {
+        }
+        public void Shutdown()
+        {
+        }
+        public void Disposed()
+        {
+        }
     }
 
     private sealed class RendererModule : IModule
@@ -91,14 +124,30 @@ public sealed class ModuleContextTests
         public string Name => "Renderer";
         public IReadOnlyCollection<string> Dependencies => [];
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
-        public void Build() { }
-        public void Configure() { }
-        public void Wire(IModuleContext modules, IServiceContext services) { }
-        public void Validate() { }
-        public void Activate() { }
-        public void Runtime(IRuntimeRegistry registry) { }
-        public void Shutdown() { }
-        public void Disposed() { }
+        public void Build()
+        {
+        }
+        public void Configure()
+        {
+        }
+        public void Wire(IModuleContext modules, IServiceContext services)
+        {
+        }
+        public void Validate()
+        {
+        }
+        public void Activate()
+        {
+        }
+        public void Runtime(IRuntimeRegistry registry)
+        {
+        }
+        public void Shutdown()
+        {
+        }
+        public void Disposed()
+        {
+        }
     }
 
     private sealed class MissingModule : IModule
@@ -106,14 +155,30 @@ public sealed class ModuleContextTests
         public string Name => "Missing";
         public IReadOnlyCollection<string> Dependencies => [];
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
-        public void Build() { }
-        public void Configure() { }
-        public void Wire(IModuleContext modules, IServiceContext services) { }
-        public void Validate() { }
-        public void Activate() { }
-        public void Runtime(IRuntimeRegistry registry) { }
-        public void Shutdown() { }
-        public void Disposed() { }
+        public void Build()
+        {
+        }
+        public void Configure()
+        {
+        }
+        public void Wire(IModuleContext modules, IServiceContext services)
+        {
+        }
+        public void Validate()
+        {
+        }
+        public void Activate()
+        {
+        }
+        public void Runtime(IRuntimeRegistry registry)
+        {
+        }
+        public void Shutdown()
+        {
+        }
+        public void Disposed()
+        {
+        }
     }
 
     private sealed class DuplicateNamedModule : IModule
@@ -121,13 +186,29 @@ public sealed class ModuleContextTests
         public string Name => "Window";
         public IReadOnlyCollection<string> Dependencies => [];
         public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
-        public void Build() { }
-        public void Configure() { }
-        public void Wire(IModuleContext modules, IServiceContext services) { }
-        public void Validate() { }
-        public void Activate() { }
-        public void Runtime(IRuntimeRegistry registry) { }
-        public void Shutdown() { }
-        public void Disposed() { }
+        public void Build()
+        {
+        }
+        public void Configure()
+        {
+        }
+        public void Wire(IModuleContext modules, IServiceContext services)
+        {
+        }
+        public void Validate()
+        {
+        }
+        public void Activate()
+        {
+        }
+        public void Runtime(IRuntimeRegistry registry)
+        {
+        }
+        public void Shutdown()
+        {
+        }
+        public void Disposed()
+        {
+        }
     }
 }

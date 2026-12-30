@@ -16,7 +16,7 @@ internal sealed class TextureSamplerPreparation : ITextureSamplerPreparationStat
             ref _state,
             1,
             0
-        );
+            );
 
     public void Fail(string error)
     {
@@ -26,6 +26,6 @@ internal sealed class TextureSamplerPreparation : ITextureSamplerPreparationStat
             ref _state,
             2,
             0
-        );
+            );
     }
 }

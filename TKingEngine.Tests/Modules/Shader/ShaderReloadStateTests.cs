@@ -1,11 +1,11 @@
+using Xunit;
+
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source.Dependencies;
 using TKingEngine.Internal.Shader.Source.References;
 
 using TKingEngine.Modules.Shader.HotReload;
 using TKingEngine.Modules.Shader.Source;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader;
 
@@ -20,7 +20,8 @@ public sealed class ShaderReloadStateTests
 
         Assert.Equal(
             new[] { "shaders/a.vert", "shaders/b.vert" },
-            index.FindAffectedRoots("shared/common.glsl"));
+            index.FindAffectedRoots("shared/common.glsl")
+            );
 
         index.Update("shaders/a.vert", Graph("shaders/a.vert", "shared/other.glsl"));
 
@@ -51,7 +52,9 @@ public sealed class ShaderReloadStateTests
             root,
             "GLSL",
             null,
-            ShaderDependencyResolutionStatus.Resolved));
+            ShaderDependencyResolutionStatus.Resolved
+            )
+        );
         foreach (string dependency in dependencies)
         {
             var dependencyId = new ShaderSourceUnitId($"unit:{dependency}");
@@ -61,15 +64,20 @@ public sealed class ShaderReloadStateTests
                 dependency,
                 "GLSL",
                 null,
-                ShaderDependencyResolutionStatus.Resolved));
+                ShaderDependencyResolutionStatus.Resolved
+                )
+            );
             graph.AddEdge(new ShaderSourceDependencyEdge(
                 rootId,
                 dependencyId,
                 new ShaderSourceReference(dependency, ShaderSourceReferenceKind.Include),
                 null,
                 null,
-                ShaderDependencyResolutionStatus.Resolved));
+                ShaderDependencyResolutionStatus.Resolved
+                )
+            );
         }
+
         return graph;
     }
 }

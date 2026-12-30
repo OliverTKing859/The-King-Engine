@@ -5,4 +5,4 @@ public sealed record ShaderSourceReferenceOccurrence(
     ShaderSourceReference Reference,
     int?                  Line,
     int?                  Column
-);
+    );

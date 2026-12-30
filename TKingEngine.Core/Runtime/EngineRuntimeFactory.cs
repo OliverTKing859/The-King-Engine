@@ -43,12 +43,12 @@ public sealed class EngineRuntimeFactory : IEngineRuntimeFactory
         IEngineThreadingContext threading,
         ILogger                 logger,
         int                     workerCount
-    )
+        )
         => new WorkerPool(
             (EngineThreadingContext)threading,
             logger,
             workerCount
-        );
+            );
 
     public IEngineDiagnosticsSink CreateDiagnosticsSink()
         => new EngineDiagnosticsSink();
@@ -72,7 +72,7 @@ public sealed class EngineRuntimeFactory : IEngineRuntimeFactory
                 data.EngineTime,
                 data.EngineTime,
                 data.EngineTime
-            ),
+                ),
             data.TimeUpdater,
             (IEngineLoopWindow?)data.Window,
             data.WindowId,
@@ -80,7 +80,7 @@ public sealed class EngineRuntimeFactory : IEngineRuntimeFactory
             (WorkerPool)data.WorkerPool,
             data.Logger,
             data.Diagnostics
-        );
+            );
 
     public IGameLifecycleAdapterContract CreateGameAdapter(IGame game, IGameContext context)
         => new GameLifecycleAdapter(game, context);
@@ -88,7 +88,7 @@ public sealed class EngineRuntimeFactory : IEngineRuntimeFactory
     public IRuntimeSettings CreateRuntimeSettingsAdapter(
         Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow,
         Func<RuntimeSettingsChangeResult>                       persist
-    )
+        )
         => new RuntimeSettingsAdapter(updateWindow, persist);
 
     public IEngineLoopRegistry CreateLoopRegistry(IEngineLoopLifecycleContract lifecycle)

@@ -36,8 +36,40 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
     {
         /// <summary>📦 The X Component - Immutable horizontal component value.</summary>
         public readonly T X;
+
         /// <summary>📦 The Y Component - Immutable vertical component value.</summary>
         public readonly T Y;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // STATIC CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
+        public static Vec2I<T> Zero
+            => new(
+                T.Zero,
+                T.Zero
+                );
+
+        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
+        public static Vec2I<T> One
+            => new(
+                T.One,
+                T.One
+                );
+
+        /// <summary>🧭 Gets a unit vector pointing along the positive X-axis.</summary>
+        public static Vec2I<T> UnitX
+            => new(
+                T.One,
+                T.Zero
+                );
+
+        /// <summary>🧭 Gets a unit vector pointing along the positive Y-axis.</summary>
+        public static Vec2I<T> UnitY
+            => new(
+                T.Zero,
+                T.One
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -58,37 +90,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
-        public static Vec2I<T> Zero
-            => new(
-                T.Zero,
-                T.Zero
-        );
-
-        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
-        public static Vec2I<T> One
-            => new(
-                T.One,
-                T.One
-        );
-
-        /// <summary>🧭 Gets a unit vector pointing along the positive X-axis.</summary>
-        public static Vec2I<T> UnitX
-            => new(
-                T.One,
-                T.Zero
-        );
-
-        /// <summary>🧭 Gets a unit vector pointing along the positive Y-axis.</summary>
-        public static Vec2I<T> UnitY
-            => new(
-                T.Zero,
-                T.One
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CORE ALGEBRA
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Calculates the component-wise addition of this vector and another instance.</summary>
@@ -99,7 +100,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                 X + other.X,
                 Y + other.Y
-        );
+                );
 
         /// <summary>🔄 Calculates the component-wise subtraction of another vector instance from this vector.</summary>
         /// <param name="other">📦 <i>The second vector operand to subtract.</i></param>
@@ -109,7 +110,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                X - other.X,
                Y - other.Y
-        );
+               );
 
         /// <summary>🔄 Scales both vector components uniformly by a scalar factor.</summary>
         /// <param name="scalar">📦 <i>The scalar value to multiply components by.</i></param>
@@ -119,7 +120,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                 X * scalar,
                 Y * scalar
-        );
+                );
 
         /// <summary>🔄 Inverts the sign of both vector components.</summary>
         /// <returns>🔄 <i>A new vector with negated component values.</i></returns>
@@ -128,7 +129,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                 -X,
                 -Y
-        );
+                );
 
         /// <summary>🔄 Converts each component value to its absolute magnitude.</summary>
         /// <returns>🔄 <i>A new vector containing absolute component values.</i></returns>
@@ -137,7 +138,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                 T.Abs(X),
                 T.Abs(Y)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PRODUCTS
@@ -170,9 +171,17 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             Vec2I<T> max
             )
             => new(
-                T.Clamp(X, min.X, max.X),
-                T.Clamp(Y, min.Y, max.Y)
-        );
+                T.Clamp(
+                    X,
+                    min.X,
+                    max.X
+                    ),
+                T.Clamp(
+                    Y,
+                    min.Y,
+                    max.Y
+                    )
+                );
 
         /// <summary>🔄 Determines the component-wise minimum values across two vector instances.</summary>
         /// <param name="a">📦 <i>First vector instance.</i></param>
@@ -186,7 +195,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                 T.Min(a.X, b.X),
                 T.Min(a.Y, b.Y)
-        );
+                );
 
         /// <summary>🔄 Determines the component-wise maximum values across two vector instances.</summary>
         /// <param name="a">📦 <i>First vector instance.</i></param>
@@ -200,7 +209,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                 T.Max(a.X, b.X),
                 T.Max(a.Y, b.Y)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
@@ -259,7 +268,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             => new(
                 a.X / scalar,
                 a.Y / scalar
-        );
+                );
 
         /// <summary>🚩 Evaluates component-wise equality between two vector instances.</summary>
         /// <param name="a">📦 <i>First vector to compare.</i></param>

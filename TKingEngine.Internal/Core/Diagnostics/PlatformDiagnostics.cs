@@ -11,9 +11,9 @@ public readonly record struct PlatformDiagnostics(
     long   ResizeSequence,
     uint   Width,
     uint   Height
-)
+    )
 {
     public static PlatformDiagnostics Empty => new(
         0, double.NaN, double.NaN, 0, double.NaN, double.NaN, 0, 0, 0
-    );
+        );
 }

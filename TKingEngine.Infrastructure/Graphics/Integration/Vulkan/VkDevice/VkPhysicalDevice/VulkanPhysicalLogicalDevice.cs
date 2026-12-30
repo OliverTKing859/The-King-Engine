@@ -129,7 +129,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
             SelectPhysicalDevice(
                 vkInstance,
                 surfaceKHR
-            );
+                );
 
             CreateLogicalDevice(surfaceKHR);
 
@@ -137,7 +137,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 LogCategory,
                 LogContext,
                 "VulkanDeviceContext initialized."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -154,7 +154,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 LogCategory,
                 LogContext,
                 "DeviceWaitIdle completed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -174,7 +174,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
             _vkApi.DestroyDevice(
                 LogicalDevice,
                 null
-            );
+                );
 
             LogicalDevice  = default;
             GraphicsQueue  = default;
@@ -187,7 +187,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 LogCategory,
                 LogContext,
                 "VulkanDeviceContext disposed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -212,7 +212,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 instance,
                 ref deviceCount,
                 null
-            );
+                );
 
             if (deviceCount == 0)
             {
@@ -220,11 +220,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                     LogCategory,
                     LogContext,
                     "No Vulkan-capable GPU found."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} No Vulkan-capable GPU found."
-                );
+                    );
             }
 
             var devices = new PhysicalDevice[deviceCount];
@@ -234,7 +234,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                     instance,
                     ref deviceCount,
                     pDevices
-                );
+                    );
 
             if (!_vkApi.TryGetInstanceExtension<KhrSurface>(
                 instance,
@@ -245,11 +245,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                     LogCategory,
                     LogContext,
                     "VK_KHR_surface extension not available."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_surface extension not available."
-                );
+                    );
             }
 
             for (int i = 0; i < devices.Length; i++)
@@ -284,7 +284,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                         $"Selected GPU: {DeviceName} | " +
                          "Graphics family: {graphicsFamily} | " + 
                          "Present family: {presentFamily}"
-                    );
+                        );
 
                     return;
                 }
@@ -294,11 +294,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 LogCategory,
                 LogContext,
                 "No suitable GPU with required queue families found."
-            );
+                );
 
             throw new InvalidOperationException(
                 $"{LogCategory}:{LogContext} No suitable GPU with required queue families found."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -330,7 +330,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 vkDevice,
                 ref familyCount,
                 null
-            );
+                );
 
             var families = new QueueFamilyProperties[
                 familyCount
@@ -342,7 +342,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                     vkDevice,
                     ref familyCount,
                     pFamilies
-                );
+                    );
 
                 for (uint i = 0; i < familyCount; i++)
                 {
@@ -359,7 +359,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                             i,
                             vkSurface,
                             out var presentSupport
-                        );
+                            );
 
                         if (presentSupport == Vk.True)
                         {
@@ -457,11 +457,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                             LogCategory,
                             LogContext,
                             "Failed to create logical Vulkan device."
-                        );
+                            );
 
                             throw new InvalidOperationException(
                             $"{LogCategory}:{LogContext} Failed to create logical Vulkan device."
-                        );
+                            );
                         }
 
                     // ═══ Logical device is owned by this context and used for all GPU operations
@@ -477,7 +477,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 VulkanExtensions.FreePointerArray(
                     deviceExtensions,
                     VulkanExtensions.DeviceExtensions.Length
-                );
+                    );
             }
 
             // ═══ Retrieve graphics queue handle from logical device
@@ -486,7 +486,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 GraphicsFamily,
                 0,
                 out var graphicQueue
-            );
+                );
 
             // ═══ Retrieve presentation queue handle from logical device
             _vkApi.GetDeviceQueue(
@@ -494,7 +494,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 PresentFamily,
                 0,
                 out var presentQueue
-            );
+                );
 
             GraphicsQueue = graphicQueue;
             PresentQueue  = presentQueue;
@@ -503,7 +503,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkPhys
                 LogCategory,
                 LogContext,
                 "Logical device and queues created."
-            );
+                );
         }
     }
 }

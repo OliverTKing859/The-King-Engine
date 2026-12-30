@@ -199,7 +199,7 @@ namespace TKingEngine.Modules.Window
             ILogger               logger,
             WindowBackendSettings backendSettings,
             EngineWindowConfig    windowConfig
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(backendSettings);
@@ -213,7 +213,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "WindowModule constructed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -236,7 +236,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Build skipped"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -253,7 +253,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Configuration preparation deferred to Wire"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -283,7 +283,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
             Configuration = new WindowConfigurationService(
@@ -291,7 +291,7 @@ namespace TKingEngine.Modules.Window
                 () => configuration.Configuration,
                 _windowConfig,
                 configuration.PersistSection
-            );
+                );
             _windowConfig = Configuration.Prepare();
 
             var backendServices = services.Get<IWindowBackendServices>();
@@ -303,7 +303,7 @@ namespace TKingEngine.Modules.Window
 
             Registry = new WindowRegistry(_ => throw new InvalidOperationException(
                 "Window creation must use WindowInstanceFactory."
-            )
+                )
             );
             Manager = new WindowManager(Registry);
             InstanceFactory = new WindowInstanceFactory(
@@ -331,7 +331,7 @@ namespace TKingEngine.Modules.Window
 
             Configuration.BindTransition(
                 mode => Registry.Get(WindowId).Transition.Execute(mode)
-            );
+                );
             _platformCommands.BindWindowModeHandler(mode =>
             {
                 long sequence = Interlocked.Increment(ref _modeCallbackSequence);
@@ -356,7 +356,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Wire completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -377,28 +377,28 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Validate window module"
-            );
+                );
             if (Registry is null || Registry.Windows.Count == 0)
                 throw new InvalidOperationException(
                     "Window manager has no initialized window instances."
-                );
+                    );
 
             var window = Registry.Get(WindowId);
 
             if (window.Context is null)
                 throw new InvalidOperationException(
                     "Window context is not initialized."
-                );
+                    );
 
             if (window.Facade is null)
                 throw new InvalidOperationException(
                     "Window facade is not initialized."
-                );
+                    );
 
             if (window.Window is null)
                 throw new InvalidOperationException(
                     "Window instance is not initialized."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -417,7 +417,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Activate skipped (window already initialized in Wire phase)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -440,7 +440,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Runtime skipped"
-            );
+                );
         }
 
         public IWindowInputContext GetInputContext()
@@ -502,7 +502,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             _platformCommands?.StopAccepting();
 
@@ -519,7 +519,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
     }
 }

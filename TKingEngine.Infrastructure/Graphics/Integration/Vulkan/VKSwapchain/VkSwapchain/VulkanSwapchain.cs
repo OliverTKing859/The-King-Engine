@@ -155,7 +155,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Building Vulkan swapchain."
-            );
+                );
 
             CreateSwapchain(buildInfo);
             RetrieveSwapchainImages();
@@ -167,7 +167,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Built | Extent: {Extent.Width}x{Extent.Height} | Format: {ImageFormat}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -193,7 +193,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Destroying Vulkan swapchain resources."
-            );
+                );
 
             DestroyFrameBuffer();
             DestroyRenderPass();
@@ -205,7 +205,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Vulkan swapchain destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -253,13 +253,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         _vkDevice,
                         ImageViews[i],
                         null
-                    );
+                        );
 
                     _logger.Trace(
                         LogCategory,
                         LogContext,
                         $"ImageView [{i}] destroyed."
-                    );
+                        );
                 }
             }
 
@@ -269,7 +269,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "All image views destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -296,7 +296,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Destroyed Swapchain Handle"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -311,7 +311,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Creating native Vulkan swapchain."
-            );
+                );
 
             // ═══ Select preferred surface format
             SurfaceFormatKHR selectedFormat = ChooseSurfaceFormat(info.Formats);
@@ -324,7 +324,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Selected present mode: {selectedPresentMode}"
-            );
+                );
 
             // ═══ Resolve swapchain extent
             SurfaceCapabilitiesKHR caps = info.Capabilities;
@@ -343,14 +343,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         info.FallbackWidth,
                         caps.MinImageExtent.Width,
                         caps.MaxImageExtent.Width
-                    ),
+                        ),
 
                     Math.Clamp(
                         info.FallbackHeight,
                         caps.MinImageExtent.Height,
                         caps.MaxImageExtent.Height
-                    )
-                );
+                        )
+                    );
             }
 
             Extent = extent;
@@ -359,7 +359,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Resolved extent: {extent.Width}x{extent.Height}"
-            );
+                );
 
             // ═══ Prefer one additional image beyond minimum
             uint imageCount = caps.MinImageCount + 1;
@@ -424,7 +424,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     &createInfoKHR,
                     null,
                     out _handle
-                );
+                    );
 
                 if (result != Result.Success)
                 {
@@ -432,11 +432,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         LogCategory,
                         LogContext,
                         $"Swapchain creation failed: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Swapchain creation failed: {result}"
-                    );
+                        );
                 }
             }
 
@@ -574,7 +574,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Retrieving swapchain images."
-            );
+                );
 
             // ═══ First query retrieves image count
             uint imageCount = 0;
@@ -592,11 +592,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     $"Failed to query swapchain image count: {countResult}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to query swapchain image count: {countResult}"
-                );
+                    );
             }
 
             if (imageCount == 0)
@@ -605,11 +605,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Swapchain returned zero images."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Swapchain returned zero images."
-                );
+                    );
             }
 
             // ═══ Allocate managed image array
@@ -631,11 +631,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         LogCategory,
                         LogContext,
                         $"Failed to retrieve swapchain images: {retrieveResult}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to retrieve swapchain images: {retrieveResult}"
-                    );
+                        );
                 }
             }
 
@@ -643,7 +643,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC SWAPCHAIN IMAGES | ActualImageCount={Images.Length}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -657,7 +657,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Creating swapchain image views."
-            );
+                );
 
             ImageViews = new ImageView[Images.Length];
 
@@ -710,11 +710,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         LogCategory,
                         LogContext,
                         $"Failed to create image view [{i}]: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to create image view [{i}]: {result}"
-                    );
+                        );
                 }
 
                 ImageViews[i] = imageView;
@@ -723,14 +723,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     $"Image view [{i}] created."
-                );
+                    );
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Created {ImageViews.Length} image views."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -744,13 +744,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 _vkDevice,
                 ImageFormat,
                 _logger
-            );
+                );
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Render pass create."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -766,13 +766,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 ImageViews,
                 Extent,
                 _logger
-            );
+                );
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Framebuffers created."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

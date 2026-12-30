@@ -16,7 +16,7 @@ public sealed class EngineIgniter : IEngineStartup
         => new EngineIgniter().Start(
             game,
             gameConfig ?? new GameConfig()
-        );
+            );
 
     /// <summary>Composes and runs the supplied game until the platform requests shutdown.</summary>
     public void Start(IGame game, GameConfig gameConfig)

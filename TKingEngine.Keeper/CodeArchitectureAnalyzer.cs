@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -41,7 +42,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
     private const string Category = "Architecture.CodeStructure";
 
-    // ═══ TKE046 — engine layer order (spec: "TKE.API - TKE.Root", each layer its own
+    // ═══ TKE046 — engine layer order (spec: "TKE. API - TKE. Root", each layer its own
     // ═══ group). Unknown TKingEngine projects fall behind all known layers (order 95).
     private static readonly Dictionary<string, int> EngineLayerOrder = new(StringComparer.Ordinal)
     {
@@ -63,7 +64,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor ClosingParenthesis = new(
         ClosingParenthesisRuleId,
@@ -72,7 +73,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor ParameterAlignment = new(
         ParameterAlignmentRuleId,
@@ -81,7 +82,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor FieldAlignment = new(
         FieldAlignmentRuleId,
@@ -90,7 +91,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor AssignmentAlignment = new(
         AssignmentAlignmentRuleId,
@@ -99,7 +100,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor ConsecutiveBlankLines = new(
         BlankLineRuleId,
@@ -108,7 +109,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor GuardClauseSeparation = new(
         GuardClauseSeparationRuleId,
@@ -117,7 +118,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor GroupingSeparation = new(
         GroupingSeparationRuleId,
@@ -126,7 +127,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor ArgumentListIntegrity = new(
         ArgumentListIntegrityRuleId,
@@ -135,7 +136,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor ExceptionFormatting = new(
         ExceptionFormattingRuleId,
@@ -144,7 +145,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor ReturnSpacing = new(
         ReturnSpacingRuleId,
@@ -153,7 +154,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor MultilineThreshold = new(
         MultilineThresholdRuleId,
@@ -162,7 +163,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor CommaSpacing = new(
         CommaSpacingRuleId,
@@ -171,7 +172,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor SentenceSpacing = new(
         SentenceSpacingRuleId,
@@ -180,7 +181,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor Indentation = new(
         IndentationRuleId,
@@ -189,7 +190,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor BlockBraces = new(
         BlockBraceRuleId,
@@ -198,7 +199,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor UsingOrder = new(
         UsingOrderRuleId,
@@ -207,7 +208,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor MultilineBaseList = new(
         MultilineBaseListRuleId,
@@ -216,7 +217,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor BlankLineBeforeDocComment = new(
         BlankLineBeforeDocCommentRuleId,
@@ -225,7 +226,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor NestedTypeSeparation = new(
         NestedTypeSeparationRuleId,
@@ -234,7 +235,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         Category,
         DiagnosticSeverity.Warning,
         isEnabledByDefault: true
-    );
+        );
 
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(
@@ -258,7 +259,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             MultilineBaseList,
             BlankLineBeforeDocComment,
             NestedTypeSeparation
-        );
+            );
 
     // ════════════════════════════════════════════════════════════════════════════════
     // INITIALIZE
@@ -271,7 +272,8 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(
             AnalyzeMemberOrder,
             SyntaxKind.ClassDeclaration,
-            SyntaxKind.StructDeclaration);
+            SyntaxKind.StructDeclaration
+            );
 
         context.RegisterSyntaxNodeAction(AnalyzeParameterList, SyntaxKind.ParameterList);
         context.RegisterSyntaxNodeAction(AnalyzeArgumentList, SyntaxKind.ArgumentList);
@@ -279,7 +281,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         context.RegisterSyntaxNodeAction(AnalyzeConstructorAssignments, SyntaxKind.ConstructorDeclaration);
         context.RegisterSyntaxNodeAction(AnalyzeConsecutiveBlankLines, SyntaxKind.Block);
         context.RegisterSyntaxNodeAction(AnalyzeGuardClauseSeparation, SyntaxKind.IfStatement);
-        context.RegisterSyntaxNodeAction(AnalyzeGroupingSeparation, SyntaxKind.IfStatement, SyntaxKind.TryStatement);
+        context.RegisterSyntaxNodeAction(
+            AnalyzeGroupingSeparation,
+            SyntaxKind.IfStatement,
+            SyntaxKind.TryStatement
+            );
         context.RegisterSyntaxNodeAction(AnalyzeArgumentListIntegrity, SyntaxKind.ArgumentList);
         context.RegisterSyntaxNodeAction(AnalyzeExceptionFormatting, SyntaxKind.ObjectCreationExpression);
         context.RegisterSyntaxNodeAction(AnalyzeReturnSpacing, SyntaxKind.ReturnStatement);
@@ -287,33 +293,140 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             AnalyzeMultilineThreshold,
             SyntaxKind.InvocationExpression,
             SyntaxKind.ObjectCreationExpression,
-            SyntaxKind.ParameterList);
+            SyntaxKind.ParameterList
+            );
         context.RegisterSyntaxTreeAction(AnalyzeCommaSpacing);
         context.RegisterSyntaxTreeAction(AnalyzeSentenceSpacing);
         context.RegisterSyntaxNodeAction(AnalyzeStatementIndentation, SyntaxKind.Block);
         context.RegisterSyntaxNodeAction(AnalyzeBlockBraces, SyntaxKind.Block);
-        context.RegisterSyntaxNodeAction(AnalyzeUsingOrder, SyntaxKind.CompilationUnit, SyntaxKind.NamespaceDeclaration);
+        context.RegisterSyntaxNodeAction(
+            AnalyzeUsingOrder,
+            SyntaxKind.CompilationUnit,
+            SyntaxKind.NamespaceDeclaration
+            );
         context.RegisterSyntaxNodeAction(
             AnalyzeMultilineBaseList,
             SyntaxKind.ClassDeclaration,
             SyntaxKind.StructDeclaration,
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.RecordDeclaration,
-            SyntaxKind.RecordStructDeclaration);
+            SyntaxKind.RecordStructDeclaration
+            );
         context.RegisterSyntaxNodeAction(
             AnalyzeBlankLineBeforeDocComment,
             SyntaxKind.ClassDeclaration,
             SyntaxKind.StructDeclaration,
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.RecordDeclaration,
-            SyntaxKind.RecordStructDeclaration);
+            SyntaxKind.RecordStructDeclaration
+            );
         context.RegisterSyntaxNodeAction(
             AnalyzeNestedTypeSeparation,
             SyntaxKind.ClassDeclaration,
             SyntaxKind.StructDeclaration,
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.RecordDeclaration,
-            SyntaxKind.RecordStructDeclaration);
+            SyntaxKind.RecordStructDeclaration
+            );
+    }
+
+    /// <summary>
+    ///     Computes the column a statement's first token must occupy so the indentation
+    ///     matches the syntactic nesting depth. Shared with the code fixer.
+    /// </summary>
+    /// <param name="statement">A statement inside a block.</param>
+    /// <returns>The expected column, or <see langword="null"/> when it cannot be determined.</returns>
+    public static int? ComputeExpectedIndentation(StatementSyntax statement)
+    {
+        // ═══ A statement that is not inside a block is a control-flow body (for
+        // ═══ example the return inside "if (x) return y;"). It sits one indentation
+        // ═══ level below the statement that hosts its container.
+        if (statement.Parent is not BlockSyntax)
+        {
+            SyntaxNode? host = statement.Parent;
+
+            // ═══ An else body aligns with its if statement; the else clause itself
+            // ═══ does not add a level.
+            if (host is ElseClauseSyntax elseClause)
+                host = elseClause.Parent;
+
+            if (host is StatementSyntax hostStatement)
+            {
+                int? hostColumn = ComputeExpectedIndentation(hostStatement);
+
+                return hostColumn is int column ? column + 4 : null;
+            }
+
+            return null;
+        }
+
+        BlockSyntax block = (BlockSyntax)statement.Parent;
+        string text = block.SyntaxTree.ToString();
+
+        // ═══ Lambda and anonymous method bodies are not owned by the enclosing
+        // ═══ declaration: GetOwnerBaseColumn resolves their brace-relative base.
+        int? ownerColumn = GetOwnerBaseColumn(block);
+        if (ownerColumn is null)
+            return null;
+
+        return ownerColumn.Value + 4 * (1 + GetControlFlowLevel(statement));
+    }
+
+    /// <summary>
+    ///     Returns the column at which a block's braces must stand, or <see langword="null"/>
+    ///     when the block's brace placement is not managed (for example lambda bodies).
+    ///     Shared with the code fixer.
+    /// </summary>
+    /// <param name="block">The block to inspect.</param>
+    /// <returns>The owning construct's column, or <see langword="null"/>.</returns>
+    public static int? GetBraceOwnerColumn(BlockSyntax block)
+    {
+        if (block.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
+            return null;
+
+        SyntaxNode? owner = GetBraceOwner(block);
+
+        return owner is null ? null : GetFirstTokenColumn(owner);
+    }
+
+    /// <summary>
+    ///     Classifies a using directive into its TKE046 group: order band, group
+    ///     identity and sort key. Shared with the code fixer.
+    /// </summary>
+    /// <param name="directive">The using directive to classify.</param>
+    /// <returns>The order band, group name and sort key.</returns>
+    public static (int Order, string Group, string Key) ClassifyUsingDirective(UsingDirectiveSyntax directive)
+    {
+        string target = directive.Name?.ToString() ?? string.Empty;
+
+        // ═══ Aliases form their own group at the end of the block, sorted by alias name.
+        NameEqualsSyntax? aliasEquals = directive.ChildNodes().OfType<NameEqualsSyntax>().FirstOrDefault();
+
+        if (aliasEquals is not null)
+            return (100, "aliases", aliasEquals.Name.ToString());
+
+        if (target.StartsWith("System", StringComparison.Ordinal))
+            return (0, "system", target);
+
+        if (target.StartsWith("TKingEngine.", StringComparison.Ordinal))
+        {
+            string[] segments = target.Split('.', 3);
+            string projectName = segments.Length > 1 ? segments[1] : string.Empty;
+
+            int order = EngineLayerOrder.TryGetValue(projectName, out int layerOrder)
+                ? layerOrder
+                : 95;
+
+            return (order, $"engine:{projectName}", target);
+        }
+
+        if (target == "Microsoft" || target.StartsWith("Microsoft.", StringComparison.Ordinal))
+            return (1, "microsoft", target);
+
+        // ═══ Third-party: each root namespace forms its own group.
+        string root = target.Split('.')[0];
+
+        return (2, $"thirdparty:{root}", target);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -347,7 +460,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     member.GetLocation(),
                     memberName,
                     CategoryName(category),
-                    highestName));
+                    highestName
+                    )
+                );
             }
 
             if (category > highestCategory)
@@ -480,14 +595,23 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         ParameterListSyntax list = (ParameterListSyntax)context.Node;
         SyntaxTree tree = list.SyntaxTree;
 
-        if (!IsMultiLine(tree, list.OpenParenToken, list.CloseParenToken))
+        if (!IsMultiLine(
+            tree,
+            list.OpenParenToken,
+            list.CloseParenToken
+            ))
             return;
 
         int? firstParameterPosition = list.Parameters.Count > 0
             ? list.Parameters[0].GetFirstToken().SpanStart
             : null;
 
-        AnalyzeClosingParenthesis(context, tree, list.CloseParenToken, firstParameterPosition);
+        AnalyzeClosingParenthesis(
+            context,
+            tree,
+            list.CloseParenToken,
+            firstParameterPosition
+            );
 
         if (list.Parameters.Count < 2)
             return;
@@ -513,12 +637,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             {
                 expectedColumn = column;
             }
+
             else if (column != expectedColumn.Value)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     ParameterAlignment,
                     parameter.Identifier.GetLocation(),
-                    parameter.Identifier.Text));
+                    parameter.Identifier.Text
+                    )
+                );
 
                 return;
             }
@@ -530,21 +657,31 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         ArgumentListSyntax list = (ArgumentListSyntax)context.Node;
         SyntaxTree tree = list.SyntaxTree;
 
-        if (!IsMultiLine(tree, list.OpenParenToken, list.CloseParenToken))
+        if (!IsMultiLine(
+            tree,
+            list.OpenParenToken,
+            list.CloseParenToken
+            ))
             return;
 
         int? firstArgumentPosition = list.Arguments.Count > 0
             ? list.Arguments[0].GetFirstToken().SpanStart
             : null;
 
-        AnalyzeClosingParenthesis(context, tree, list.CloseParenToken, firstArgumentPosition);
+        AnalyzeClosingParenthesis(
+            context,
+            tree,
+            list.CloseParenToken,
+            firstArgumentPosition
+            );
     }
 
     private static void AnalyzeClosingParenthesis(
         SyntaxNodeAnalysisContext context,
-        SyntaxTree tree,
-        SyntaxToken closeParen,
-        int? firstItemPosition)
+        SyntaxTree                tree,
+        SyntaxToken               closeParen,
+        int?                      firstItemPosition
+        )
     {
         // The closing parenthesis must be the first non-whitespace character on its line.
         string text = tree.ToString();
@@ -555,26 +692,38 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         if (!string.IsNullOrWhiteSpace(beforeParenthesis))
         {
             context.ReportDiagnostic(Diagnostic.Create(ClosingParenthesis, closeParen.GetLocation()));
+
             return;
         }
 
-        // Alignment: the closing parenthesis stands on its own line, either aligned with
-        // the first parameter/argument, indented four spaces (one indent level) to its
-        // left, or at the structural column of the line that opens the list (spec 2.8).
+        // Alignment: the closing parenthesis stands on its own line. Its column is the
+        // first parameter/argument's column when that item occupies its own line (the
+        // common multiline list — the parenthesis then sits one indent level inside the
+        // opening declaration's base indentation); otherwise — e.g. a nested call whose
+        // argument list opens mid-line — at the structural column of the line that opens
+        // the list. Exactly one column is correct; the rule is deterministic.
         if (firstItemPosition is int position)
         {
-            int firstColumn = GetColumn(text, position);
-            int alignedColumn = firstColumn;
-            int leftColumn = firstColumn > 4 ? firstColumn - 4 : 0;
             int closeColumn = GetColumn(text, closeStart);
-
+            int firstColumn = GetColumn(text, position);
             int structuralColumn = FirstNonWhitespaceColumn(text, GetOpenParenPosition(closeParen));
 
-            if (closeColumn != alignedColumn && closeColumn != leftColumn && closeColumn != structuralColumn)
+            int expectedColumn = IsPositionOnOwnLine(text, position)
+                ? firstColumn
+                : structuralColumn;
+
+            if (closeColumn != expectedColumn)
             {
                 context.ReportDiagnostic(Diagnostic.Create(ClosingParenthesis, closeParen.GetLocation()));
             }
         }
+    }
+
+    private static bool IsPositionOnOwnLine(string text, int position)
+    {
+        int lineStart = GetLineStart(text, position);
+
+        return string.IsNullOrWhiteSpace(text[lineStart..position]);
     }
 
     private static int GetOpenParenPosition(SyntaxToken closeParen)
@@ -598,10 +747,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         return index - lineStart;
     }
 
-    private static bool IsMultiLine(SyntaxTree tree, SyntaxToken openParen, SyntaxToken closeParen)
+    private static bool IsMultiLine(
+        SyntaxTree  tree,
+        SyntaxToken openParen,
+        SyntaxToken closeParen
+        )
     {
         var openLine = tree.GetLineSpan(openParen.Span).StartLinePosition;
         var closeLine = tree.GetLineSpan(closeParen.Span).StartLinePosition;
+
         return openLine.Line != closeLine.Line;
     }
 
@@ -637,14 +791,20 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         SyntaxToken lastTypeToken = baseList.Types[^1].GetLastToken();
         SyntaxToken firstTypeToken = baseList.Types[0].GetFirstToken();
 
-        if (IsMultiLine(context.Node.SyntaxTree, firstTypeToken, lastTypeToken))
+        if (IsMultiLine(
+            context.Node.SyntaxTree,
+            firstTypeToken,
+            lastTypeToken
+            ))
             return;
 
         context.ReportDiagnostic(Diagnostic.Create(
             MultilineBaseList,
             baseList.GetLocation(),
             declarationName,
-            baseList.Types.Count));
+            baseList.Types.Count
+            )
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -699,7 +859,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
             context.ReportDiagnostic(Diagnostic.Create(
                 BlankLineBeforeDocComment,
-                current.GetLocation()));
+                current.GetLocation()
+                )
+            );
         }
     }
 
@@ -740,7 +902,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                 NestedTypeSeparation,
                 member.GetLocation(),
                 nestedName,
-                outerName));
+                outerName
+                )
+            );
         }
     }
 
@@ -820,7 +984,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                 context.ReportDiagnostic(Diagnostic.Create(
                     FieldAlignment,
                     declarator.Identifier.GetLocation(),
-                    declarator.Identifier.Text));
+                    declarator.Identifier.Text
+                    )
+                );
             }
         }
     }
@@ -881,7 +1047,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     context.ReportDiagnostic(Diagnostic.Create(
                         AssignmentAlignment,
                         assignment.OperatorToken.GetLocation(),
-                        GetAssignmentTargetName(assignment.Left)));
+                        GetAssignmentTargetName(assignment.Left)
+                        )
+                    );
                 }
             }
 
@@ -904,7 +1072,8 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                 operatorEntries.Add((
                     assignment,
                     binary.OperatorToken,
-                    GetColumn(text, binary.OperatorToken.SpanStart)));
+                    GetColumn(text, binary.OperatorToken.SpanStart))
+                );
             }
 
             if (operatorEntries.Count >= 2)
@@ -918,7 +1087,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                         context.ReportDiagnostic(Diagnostic.Create(
                             AssignmentAlignment,
                             binaryOperator.GetLocation(),
-                            GetAssignmentTargetName(target.Left)));
+                            GetAssignmentTargetName(target.Left)
+                            )
+                        );
                     }
                 }
             }
@@ -960,9 +1131,12 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                 {
                     context.ReportDiagnostic(Diagnostic.Create(
                         ConsecutiveBlankLines,
-                        Location.Create(tree, TextSpan.FromBounds(offset, offset + lineText.Length))));
+                        Location.Create(tree, TextSpan.FromBounds(offset, offset + lineText.Length))
+                        )
+                    );
                 }
             }
+
             else
             {
                 blankRun = 0;
@@ -997,7 +1171,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         {
             context.ReportDiagnostic(Diagnostic.Create(
                 GuardClauseSeparation,
-                next.GetFirstToken().GetLocation()));
+                next.GetFirstToken().GetLocation()
+                )
+            );
         }
     }
 
@@ -1046,7 +1222,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                 GroupingSeparation,
                 elseToken.GetLocation(),
                 "if block",
-                elseToken.Text));
+                elseToken.Text
+                )
+            );
         }
     }
 
@@ -1064,7 +1242,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     GroupingSeparation,
                     catchToken.GetLocation(),
                     previousLabel,
-                    "catch"));
+                    "catch"
+                    )
+                );
             }
 
             previous = catchClause;
@@ -1080,7 +1260,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     GroupingSeparation,
                     finallyToken.GetLocation(),
                     previousLabel,
-                    "finally"));
+                    "finally"
+                    )
+                );
             }
         }
     }
@@ -1098,7 +1280,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         ArgumentListSyntax list = (ArgumentListSyntax)context.Node;
         SyntaxTree tree = list.SyntaxTree;
 
-        if (!IsMultiLine(tree, list.OpenParenToken, list.CloseParenToken))
+        if (!IsMultiLine(
+            tree,
+            list.OpenParenToken,
+            list.CloseParenToken
+            ))
             return;
 
         SeparatedSyntaxList<ArgumentSyntax> arguments = list.Arguments;
@@ -1122,7 +1308,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             context.ReportDiagnostic(Diagnostic.Create(
                 ArgumentListIntegrity,
                 next.GetFirstToken().GetLocation(),
-                GetArgumentLabel(previous)));
+                GetArgumentLabel(previous)
+                )
+            );
         }
     }
 
@@ -1141,6 +1329,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                 if (consecutive >= 2)
                     return true;
             }
+
             else if (!trivia.IsKind(SyntaxKind.WhitespaceTrivia))
             {
                 consecutive = 0;
@@ -1197,6 +1386,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                 || argument.Expression.IsKind(SyntaxKind.InterpolatedStringExpression))
             {
                 context.ReportDiagnostic(Diagnostic.Create(ExceptionFormatting, creation.GetLocation()));
+
                 return;
             }
         }
@@ -1225,7 +1415,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
         context.ReportDiagnostic(Diagnostic.Create(
             ReturnSpacing,
-            returnStatement.GetFirstToken().GetLocation()));
+            returnStatement.GetFirstToken().GetLocation()
+            )
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -1246,7 +1438,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
                 if (invocation.ArgumentList is null
                     || invocation.ArgumentList.Arguments.Count < 3
-                    || IsMultiLine(tree, invocation.ArgumentList.OpenParenToken, invocation.ArgumentList.CloseParenToken))
+                    || IsMultiLine(
+                        tree,
+                        invocation.ArgumentList.OpenParenToken,
+                        invocation.ArgumentList.CloseParenToken
+                        ))
                 {
                     return;
                 }
@@ -1255,7 +1451,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     MultilineThreshold,
                     invocation.GetLocation(),
                     invocation.Expression.ToString(),
-                    invocation.ArgumentList.Arguments.Count));
+                    invocation.ArgumentList.Arguments.Count
+                    )
+                );
 
                 return;
 
@@ -1265,7 +1463,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
 
                 if (creation.ArgumentList is null
                     || creation.ArgumentList.Arguments.Count < 3
-                    || IsMultiLine(tree, creation.ArgumentList.OpenParenToken, creation.ArgumentList.CloseParenToken))
+                    || IsMultiLine(
+                        tree,
+                        creation.ArgumentList.OpenParenToken,
+                        creation.ArgumentList.CloseParenToken
+                        ))
                 {
                     return;
                 }
@@ -1274,7 +1476,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     MultilineThreshold,
                     creation.GetLocation(),
                     creation.Type.ToString(),
-                    creation.ArgumentList.Arguments.Count));
+                    creation.ArgumentList.Arguments.Count
+                    )
+                );
 
                 return;
 
@@ -1287,7 +1491,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     return;
 
                 if (parameterList.Parameters.Count < 3
-                    || IsMultiLine(tree, parameterList.OpenParenToken, parameterList.CloseParenToken))
+                    || IsMultiLine(
+                        tree,
+                        parameterList.OpenParenToken,
+                        parameterList.CloseParenToken
+                        ))
                 {
                     return;
                 }
@@ -1296,7 +1504,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     MultilineThreshold,
                     parameterList.GetLocation(),
                     DescribeParameterOwner(parameterList.Parent),
-                    parameterList.Parameters.Count));
+                    parameterList.Parameters.Count
+                    )
+                );
 
                 return;
         }
@@ -1460,7 +1670,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     int absolute = triviaStart + i;
                     context.ReportDiagnostic(Diagnostic.Create(
                         SentenceSpacing,
-                        Location.Create(tree, TextSpan.FromBounds(absolute, absolute + 1))));
+                        Location.Create(tree, TextSpan.FromBounds(absolute, absolute + 1))
+                        )
+                    );
 
                     break;
                 }
@@ -1520,7 +1732,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     firstToken.GetLocation(),
                     statement.GetType().Name.Replace("StatementSyntax", string.Empty),
                     actual,
-                    expected.Value));
+                    expected.Value
+                    )
+                );
             }
         }
     }
@@ -1645,47 +1859,6 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         _ => null
     };
 
-    /// <summary>
-    ///     Computes the column a statement's first token must occupy so the indentation
-    ///     matches the syntactic nesting depth. Shared with the code fixer.
-    /// </summary>
-    /// <param name="statement">A statement inside a block.</param>
-    /// <returns>The expected column, or <see langword="null"/> when it cannot be determined.</returns>
-    public static int? ComputeExpectedIndentation(StatementSyntax statement)
-    {
-        // ═══ A statement that is not inside a block is a control-flow body (for
-        // ═══ example the return inside "if (x) return y;"). It sits one indentation
-        // ═══ level below the statement that hosts its container.
-        if (statement.Parent is not BlockSyntax)
-        {
-            SyntaxNode? host = statement.Parent;
-
-            // ═══ An else body aligns with its if statement; the else clause itself
-            // ═══ does not add a level.
-            if (host is ElseClauseSyntax elseClause)
-                host = elseClause.Parent;
-
-            if (host is StatementSyntax hostStatement)
-            {
-                int? hostColumn = ComputeExpectedIndentation(hostStatement);
-                return hostColumn is int column ? column + 4 : null;
-            }
-
-            return null;
-        }
-
-        BlockSyntax block = (BlockSyntax)statement.Parent;
-        string text = block.SyntaxTree.ToString();
-
-        // ═══ Lambda and anonymous method bodies are not owned by the enclosing
-        // ═══ declaration: GetOwnerBaseColumn resolves their brace-relative base.
-        int? ownerColumn = GetOwnerBaseColumn(block);
-        if (ownerColumn is null)
-            return null;
-
-        return ownerColumn.Value + 4 * (1 + GetControlFlowLevel(statement));
-    }
-
     // Resolves the structural owner (type, method, accessor, local function) of a block.
     // A lambda body uses its own opening brace as base: statements nest one level
     // inside it, and anything deeper inside the lambda nests below that base.
@@ -1765,6 +1938,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     private static int GetFirstTokenColumn(SyntaxNode node)
     {
         string text = node.SyntaxTree.ToString();
+
         return GetColumn(text, node.GetFirstToken().SpanStart);
     }
 
@@ -1792,16 +1966,29 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         SyntaxTree tree = block.SyntaxTree;
         int ownerColumn = GetFirstTokenColumn(owner);
 
-        AnalyzeBraceLinePlacement(context, tree, text, block.OpenBraceToken, ownerColumn);
-        AnalyzeBraceLinePlacement(context, tree, text, block.CloseBraceToken, ownerColumn);
+        AnalyzeBraceLinePlacement(
+            context,
+            tree,
+            text,
+            block.OpenBraceToken,
+            ownerColumn
+            );
+        AnalyzeBraceLinePlacement(
+            context,
+            tree,
+            text,
+            block.CloseBraceToken,
+            ownerColumn
+            );
     }
 
     private static void AnalyzeBraceLinePlacement(
         SyntaxNodeAnalysisContext context,
-        SyntaxTree tree,
-        string text,
-        SyntaxToken brace,
-        int ownerColumn)
+        SyntaxTree                tree,
+        string                    text,
+        SyntaxToken               brace,
+        int                       ownerColumn
+        )
     {
         int braceLine = tree.GetLineSpan(brace.Span).StartLinePosition.Line;
         int lineStart = GetLineStart(text, brace.SpanStart);
@@ -1842,23 +2029,6 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             return elseIfStatement.Parent;
 
         return owner;
-    }
-
-    /// <summary>
-    ///     Returns the column at which a block's braces must stand, or <see langword="null"/>
-    ///     when the block's brace placement is not managed (for example lambda bodies).
-    ///     Shared with the code fixer.
-    /// </summary>
-    /// <param name="block">The block to inspect.</param>
-    /// <returns>The owning construct's column, or <see langword="null"/>.</returns>
-    public static int? GetBraceOwnerColumn(BlockSyntax block)
-    {
-        if (block.Parent is LambdaExpressionSyntax or AnonymousMethodExpressionSyntax)
-            return null;
-
-        SyntaxNode? owner = GetBraceOwner(block);
-
-        return owner is null ? null : GetFirstTokenColumn(owner);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -1903,7 +2073,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     UsingOrder,
                     directive.GetLocation(),
                     directive.ToString(),
-                    "it belongs to a group that must come before an earlier group"));
+                    "it belongs to a group that must come before an earlier group"
+                    )
+                );
             }
 
             if (lastKeyPerGroup.TryGetValue((order, group), out string? previousKey)
@@ -1913,7 +2085,9 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     UsingOrder,
                     directive.GetLocation(),
                     directive.ToString(),
-                    "it breaks the alphabetical order of its group"));
+                    "it breaks the alphabetical order of its group"
+                    )
+                );
             }
 
             lastKeyPerGroup[(order, group)] = key;
@@ -1935,64 +2109,33 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
                     UsingOrder,
                     classified[i].Directive.GetLocation(),
                     classified[i].Directive.ToString(),
-                    "it continues its group but a blank line separates it from the previous directive"));
+                    "it continues its group but a blank line separates it from the previous directive"
+                    )
+                );
             }
+
             else if (!sameGroup && lineGap == 1)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     UsingOrder,
                     classified[i].Directive.GetLocation(),
                     classified[i].Directive.ToString(),
-                    "it starts a new group but no blank line separates the two groups"));
+                    "it starts a new group but no blank line separates the two groups"
+                    )
+                );
             }
+
             else if (!sameGroup && lineGap > 2)
             {
                 context.ReportDiagnostic(Diagnostic.Create(
                     UsingOrder,
                     classified[i].Directive.GetLocation(),
                     classified[i].Directive.ToString(),
-                    "it starts a new group but more than one blank line separates the groups"));
+                    "it starts a new group but more than one blank line separates the groups"
+                    )
+                );
             }
         }
-    }
-
-    /// <summary>
-    ///     Classifies a using directive into its TKE046 group: order band, group
-    ///     identity and sort key. Shared with the code fixer.
-    /// </summary>
-    /// <param name="directive">The using directive to classify.</param>
-    /// <returns>The order band, group name and sort key.</returns>
-    public static (int Order, string Group, string Key) ClassifyUsingDirective(UsingDirectiveSyntax directive)
-    {
-        string target = directive.Name?.ToString() ?? string.Empty;
-
-        // ═══ Aliases form their own group at the end of the block, sorted by alias name.
-        NameEqualsSyntax? aliasEquals = directive.ChildNodes().OfType<NameEqualsSyntax>().FirstOrDefault();
-
-        if (aliasEquals is not null)
-            return (100, "aliases", aliasEquals.Name.ToString());
-
-        if (target.StartsWith("System", StringComparison.Ordinal))
-            return (0, "system", target);
-
-        if (target.StartsWith("TKingEngine.", StringComparison.Ordinal))
-        {
-            string[] segments = target.Split('.', 3);
-            string projectName = segments.Length > 1 ? segments[1] : string.Empty;
-
-            int order = EngineLayerOrder.TryGetValue(projectName, out int layerOrder)
-                ? layerOrder
-                : 95;
-
-            return (order, $"engine:{projectName}", target);
-        }
-
-        if (target == "Microsoft" || target.StartsWith("Microsoft.", StringComparison.Ordinal))
-            return (1, "microsoft", target);
-
-        // ═══ Third-party: each root namespace forms its own group.
-        string root = target.Split('.')[0];
-        return (2, $"thirdparty:{root}", target);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -2002,6 +2145,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     {
         int previousEndLine = previous.SyntaxTree.GetLineSpan(previous.Span).EndLinePosition.Line;
         int nextStartLine = next.SyntaxTree.GetLineSpan(next.Span).StartLinePosition.Line;
+
         return nextStartLine - previousEndLine >= 2;
     }
 
@@ -2009,6 +2153,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     {
         int previousEndLine = previous.SyntaxTree.GetLineSpan(previous.Span).EndLinePosition.Line;
         int nextStartLine = previous.SyntaxTree.GetLineSpan(nextToken.Span).StartLinePosition.Line;
+
         return nextStartLine - previousEndLine >= 2;
     }
 
@@ -2018,6 +2163,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             return 0;
 
         int lineBreak = text.LastIndexOf('\n', position - 1);
+
         return lineBreak + 1;
     }
 

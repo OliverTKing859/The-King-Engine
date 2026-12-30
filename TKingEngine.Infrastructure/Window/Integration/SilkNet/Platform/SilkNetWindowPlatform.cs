@@ -37,7 +37,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Platform
             if (Window.Native is not { } native)
                 throw new InvalidOperationException(
                     "The native window is not initialized."
-                );
+                    );
 
             return new SilkNetNativeWindowHandle(native);
         }
@@ -64,7 +64,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Platform
             if (Window.Monitor is not { } monitor)
                 throw new InvalidOperationException(
                     "No monitor is associated with the native window."
-                );
+                    );
 
             Window.Position = monitor.Bounds.Origin;
             Window.Size     = monitor.Bounds.Size;
@@ -81,7 +81,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Platform
             Window.Position = new Silk.NET.Maths.Vector2D<int>(
                 bounds.Origin.X + (bounds.Size.X - size.X) / 2,
                 bounds.Origin.Y + (bounds.Size.Y - size.Y) / 2
-            );
+                );
 
             return true;
         }

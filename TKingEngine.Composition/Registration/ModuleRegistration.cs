@@ -61,7 +61,7 @@ internal sealed class ModuleRegistration
         ConfigurationRoots             configRoots,
         ConfigurationProviderSelection bootstrapConfig,
         GameConfig                     gameConfig
-    )
+        )
     {
         _logger          = logger          ?? throw new ArgumentNullException(nameof(logger));
         _configRoots     = configRoots     ?? throw new ArgumentNullException(nameof(configRoots));
@@ -79,19 +79,19 @@ internal sealed class ModuleRegistration
             _logger,
             _bootstrapConfig.WindowProvider,
             new EngineWindowConfig { Title = _gameConfig.WindowTitle }
-        );
+            );
         IModule input = InputModuleEntry.Create(
             _logger,
             _bootstrapConfig.InputProvider,
             new EngineInputConfig()
-        );
+            );
         IModule cursor = CursorModuleEntry.Create(_logger, _bootstrapConfig.CursorProvider);
         IModule shader = ShaderModuleEntry.Create(_logger);
         IModule graphics = GraphicsModuleEntry.Create(
             _logger,
             _bootstrapConfig.GraphicsGpuApi,
             new EngineGraphicsConfig()
-        );
+            );
         IModule assets = AssetsModuleEntry.Create(_logger);
         IModule mesh = MeshModuleEntry.Create(_logger);
         IModule texture = TextureModuleEntry.Create(_logger);
@@ -116,7 +116,7 @@ internal sealed class ModuleRegistration
             (ICameraContract)camera,
             (IRendererContract)renderer,
             (IUIContract)ui
-        );
+            );
 
         IModule[] moduleGraph =
         [
@@ -137,7 +137,7 @@ internal sealed class ModuleRegistration
 }
 
 internal sealed record EngineModules(
-    IConfigurationContracts       Configuration,
+    IConfigurationContracts      Configuration,
     ITimeContract                Time,
     IWindowPlatformContract      Window,
     IWindowConfigurationContract WindowConfiguration,
@@ -152,4 +152,4 @@ internal sealed record EngineModules(
     ICameraContract              Camera,
     IRendererContract            Renderer,
     IUIContract                  UI
-);
+    );

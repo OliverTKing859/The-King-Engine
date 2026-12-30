@@ -33,7 +33,7 @@ namespace TKingEngine.Modules.Material.Domain
                 throw new ArgumentException(
                     "Material name cannot be null or whitespace.",
                     nameof(name)
-                );
+                    );
 
             Name   = name;
             Shader = shader ?? throw new ArgumentNullException(nameof(shader));
@@ -49,7 +49,7 @@ namespace TKingEngine.Modules.Material.Domain
                 throw new ArgumentException(
                     "Material name cannot be null or whitespace.",
                     nameof(name)
-                );
+                    );
 
             Name    = name;
             Program = program     ?? throw new ArgumentNullException(nameof(program));
@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Material.Domain
                 throw new ArgumentException(
                     "Material name cannot be null or whitespace.",
                     nameof(name)
-                );
+                    );
 
             Name    = name;
             Variant = variant     ?? throw new ArgumentNullException(nameof(variant));
@@ -94,21 +94,21 @@ namespace TKingEngine.Modules.Material.Domain
             string        slot,
             ITexture      texture,
             TextureFilter filter
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
             SetTexture(
                 slot,
                 texture,
                 TextureSamplerSettings.FromLegacyFilter(filter)
-            );
+                );
         }
 
         public void SetTexture(
             string                 slot,
             ITexture               texture,
             TextureSamplerSettings settings
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(slot);
             ArgumentNullException.ThrowIfNull(texture);

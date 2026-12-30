@@ -55,5 +55,5 @@ namespace TKingEngine.Modules.Renderer.Queue
         GraphicsResourceSet?        Resources,
         GraphicsPipelineDescription Pipeline,
         Mat4x4<float>               Model
-    );
+        );
 }

@@ -36,7 +36,7 @@ namespace TKingEngine.Modules.Renderer.Facade
                 mesh,
                 material,
                 Mat4x4<float>.Identity
-            );
+                );
 
         public void Submit(
             IMesh         mesh,
@@ -51,7 +51,7 @@ namespace TKingEngine.Modules.Renderer.Facade
                 mesh,
                 material,
                 model
-            );
+                );
         }
     }
 }

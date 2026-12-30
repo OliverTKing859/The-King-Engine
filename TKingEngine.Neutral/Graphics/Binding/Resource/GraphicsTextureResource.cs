@@ -7,5 +7,5 @@ namespace TKingEngine.Neutral.Graphics.Binding.Resource
         GraphicsImage     Image,
         GraphicsImageView ImageView,
         GraphicsSampler   Sampler
-    );
+        );
 }

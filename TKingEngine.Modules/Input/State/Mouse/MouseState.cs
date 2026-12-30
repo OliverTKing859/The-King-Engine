@@ -80,7 +80,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
                 LogCategory,
                 LogContext,
                 "MouseState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

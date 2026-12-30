@@ -49,7 +49,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             Vk                          vkApi,
             VulkanPhysicalLogicalDevice nativeDevice,
             ILogger                     logger
-        )
+            )
         {
             _vkApi  = vkApi;
             _logger = logger;
@@ -61,14 +61,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 nativeDevice.LogicalDevice,
                 nativeDevice.GraphicsFamily,
                 logger
-            );
+                );
 
             CommandBuffer = new VulkanCommandBuffer(
                 vkApi,
                 nativeDevice.LogicalDevice,
                 CommandPool.Handle,
                 logger
-            );
+                );
 
             CommandRecorder = new VulkanCommandRecorder(vkApi, logger);
 
@@ -77,7 +77,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 nativeDevice.LogicalDevice,
                 nativeDevice.PhysicalDevice,
                 logger
-            );
+                );
 
             TransferCommandPool = new VulkanCommandPool(
                 vkApi,
@@ -85,7 +85,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 nativeDevice.GraphicsFamily,
                 logger,
                 CommandPoolCreateFlags.TransientBit | CommandPoolCreateFlags.ResetCommandBufferBit
-            );
+                );
 
             Adapter = new GraphicsAdapter
             {
@@ -116,7 +116,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 MemoryAllocator,
                 descriptor,
                 _logger
-            );
+                );
 
         public override GraphicsImage CreateImage(GraphicsImageDescriptor descriptor)
             => new VulkanImage(
@@ -126,7 +126,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 MemoryAllocator,
                 descriptor,
                 _logger
-            );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RESOURCE CREATION — CONVENIENCE (WITH DATA)
@@ -134,7 +134,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         public override GraphicsBuffer CreateBuffer(
             GraphicsBufferDescriptor descriptor,
             ReadOnlySpan<byte>       data
-        )
+            )
         {
             if (VulkanBuffer.UsesHostVisibleMemory(descriptor))
             {
@@ -142,7 +142,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 return new VulkanBuffer(
                     _vkApi, NativeDevice.LogicalDevice,
                     MemoryAllocator, descriptor, data, _logger
-                );
+                    );
             }
 
             // Device-local: allocate, then perform a synchronous staged transfer.
@@ -155,7 +155,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         public override GraphicsImage CreateImage(
             GraphicsImageDescriptor descriptor,
             ReadOnlySpan<byte>      data
-        )
+            )
         {
             // The upload funnel validates that data matches the described image.
             // A rejected request must not leave an allocated image behind.
@@ -180,14 +180,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
         public override GraphicsImageView CreateImageView(
             GraphicsImage               image,
             GraphicsImageViewDescriptor descriptor
-        )
+            )
             => new VulkanImageView(
                 this,
                 _vkApi,
                 NativeDevice.LogicalDevice,
                 image,
                 descriptor
-            );
+                );
 
         public override GraphicsSampler CreateSampler(GraphicsSamplerDescriptor descriptor)
             => new VulkanSampler(
@@ -195,7 +195,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _vkApi,
                 NativeDevice.LogicalDevice,
                 descriptor
-            );
+                );
 
         public override GraphicsCommandEncoder CreateCommandEncoder()
             => new RecordingGraphicsCommandEncoder(this);
@@ -211,30 +211,30 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 NativeDevice.GraphicsQueue,
                 TransferCommandPool.Handle,
                 MemoryAllocator
-            );
+                );
 
         public override unsafe void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)
         {
             if (buffer is not VulkanBuffer vkBuffer)
                 throw new InvalidOperationException(
                     "WriteBuffer: buffer must be a VulkanBuffer."
-                );
+                    );
 
             if (!vkBuffer.AllowsCpuWrite)
                 throw new InvalidOperationException(
                     $"WriteBuffer: buffer with usage {vkBuffer.Descriptor.Usage} does not allow CPU writes."
-                );
+                    );
 
             if (vkBuffer.MappedPointer is null)
                 throw new InvalidOperationException(
                     "WriteBuffer: backend did not provide a writable mapping."
-                );
+                    );
 
             if ((ulong)data.Length > vkBuffer.SizeInBytes)
                 throw new ArgumentException(
                     $"WriteBuffer: data length ({data.Length}) exceeds buffer size ({vkBuffer.SizeInBytes}).",
                     nameof(data)
-                );
+                    );
 
             if (data.IsEmpty)
                 return;
@@ -245,7 +245,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                     vkBuffer.MappedPointer,
                     (long)vkBuffer.SizeInBytes,
                     data.Length
-                );
+                    );
         }
 
         public override unsafe GraphicsTransferFence CreateQueueFence()
@@ -256,10 +256,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 ref fenceInfo,
                 null,
                 out Fence fence
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanGraphicsDevice: Failed to create queue fence."
-                );
+                    );
 
             // Submit a no-op to the graphics queue so the fence signals after all prior work.
             SubmitInfo submit = new() { SType = StructureType.SubmitInfo };
@@ -268,7 +268,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 1,
                 ref submit,
                 fence
-            );
+                );
 
             return new VulkanTransferFence(
                 _vkApi,
@@ -277,7 +277,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 commandBuffer: default,
                 commandPool:   default,
                 stagingBuffers: VulkanTransferFence.EmptyStagingBuffers
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

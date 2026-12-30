@@ -23,7 +23,7 @@ internal sealed class ImGuiContext : IDisposable
         float width,
         float height,
         float deltaSeconds
-    )
+        )
     {
         RequireOwnerThread();
         ObjectDisposedException.ThrowIf(_disposed, this);
@@ -32,7 +32,7 @@ internal sealed class ImGuiContext : IDisposable
         io.DisplaySize = new System.Numerics.Vector2(
             float.IsFinite(width) && width > 0 ? width : 1,
             float.IsFinite(height) && height > 0 ? height : 1
-        );
+            );
         io.DeltaTime = float.IsFinite(deltaSeconds) && deltaSeconds > 0
             ? deltaSeconds
             : 1f / 60f;
@@ -60,12 +60,12 @@ internal sealed class ImGuiContext : IDisposable
             out int width,
             out int height,
             out int bytesPerPixel
-        );
+            );
 
         if (pixels == IntPtr.Zero || width <= 0 || height <= 0 || bytesPerPixel != 4)
             throw new InvalidOperationException(
                 "Dear ImGui returned an invalid RGBA font atlas."
-            );
+                );
 
         byte[] data = new byte[checked(width * height * bytesPerPixel)];
         System.Runtime.InteropServices.Marshal.Copy(
@@ -73,7 +73,7 @@ internal sealed class ImGuiContext : IDisposable
             data,
             0,
             data.Length
-        );
+            );
 
         return (data, checked((uint)width), checked((uint)height));
     }
@@ -112,12 +112,12 @@ internal sealed class ImGuiContext : IDisposable
             out int width,
             out int height,
             out _
-        );
+            );
 
         if (width <= 0 || height <= 0)
             throw new InvalidOperationException(
                 "Dear ImGui built an empty font atlas."
-            );
+                );
     }
 
     private void RequireOwnerThread()
@@ -125,6 +125,6 @@ internal sealed class ImGuiContext : IDisposable
         if (Environment.CurrentManagedThreadId != _ownerThreadId)
             throw new InvalidOperationException(
                 "ImGui must be used from its owning render thread."
-            );
+                );
     }
 }

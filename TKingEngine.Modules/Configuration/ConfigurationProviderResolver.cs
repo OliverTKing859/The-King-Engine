@@ -77,7 +77,7 @@ public static class ConfigurationProviderResolver
             input,
             cursor,
             graphics
-        );
+            );
 
         logger?.Info(
             LogCategory.Core,
@@ -86,14 +86,14 @@ public static class ConfigurationProviderResolver
             + $"Input: {input.Provider}, "
             + $"Cursor: {cursor.Provider}, "
             + $"GraphicsGpuApi: {graphics.Provider}."
-        );
+            );
 
         return new ConfigurationProviderSelection(
             window,
             input,
             cursor,
             graphics
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -106,7 +106,7 @@ public static class ConfigurationProviderResolver
             config,
             "Window",
             ProviderKey
-        ) ?? SilkNet;
+            ) ?? SilkNet;
 
         return provider switch
         {
@@ -116,7 +116,7 @@ public static class ConfigurationProviderResolver
                 ProviderKey,
                 provider,
                 KnownWindowProviders
-            )
+                )
         };
     }
 
@@ -126,7 +126,7 @@ public static class ConfigurationProviderResolver
             config,
             "Input",
             ProviderKey
-        ) ?? SilkNet;
+            ) ?? SilkNet;
 
         return provider switch
         {
@@ -136,7 +136,7 @@ public static class ConfigurationProviderResolver
                 ProviderKey,
                 provider,
                 KnownInputProviders
-            )
+                )
         };
     }
 
@@ -146,7 +146,7 @@ public static class ConfigurationProviderResolver
             config,
             "Cursor",
             ProviderKey
-        ) ?? SilkNet;
+            ) ?? SilkNet;
 
         return provider switch
         {
@@ -156,7 +156,7 @@ public static class ConfigurationProviderResolver
                 ProviderKey,
                 provider,
                 KnownCursorProviders
-            )
+                )
         };
     }
 
@@ -166,7 +166,7 @@ public static class ConfigurationProviderResolver
             config,
             "Graphics",
             GpuApiKey
-        ) ?? Vulkan;
+            ) ?? Vulkan;
 
         return gpuApi switch
         {
@@ -176,13 +176,13 @@ public static class ConfigurationProviderResolver
                 $"Bootstrap configuration requested {gpuApi} as the graphics GPU API, "
                 + "but DirectX12 is not yet implemented in this build. "
                 + $"Available GPU APIs: {string.Join(", ", KnownGraphicsGpuApis)}."
-            ),
+                ),
             _ => throw MakeUnsupportedException(
                 "Graphics",
                 GpuApiKey,
                 gpuApi,
                 KnownGraphicsGpuApis
-            )
+                )
         };
     }
 
@@ -195,7 +195,7 @@ public static class ConfigurationProviderResolver
         InputSettings         input,
         CursorSettings        cursor,
         GraphicsSettings      graphics
-    )
+        )
     {
         // ═══ Windowing, input, and cursor are provided by the same wrapper library.
         // ═══ Mixing providers from different wrappers is not currently supported.
@@ -203,17 +203,17 @@ public static class ConfigurationProviderResolver
             window.Provider,
             SilkNet,
             StringComparison.OrdinalIgnoreCase
-        );
+            );
         bool silkInput  = string.Equals(
             input.Provider,
             SilkNet,
             StringComparison.OrdinalIgnoreCase
-        );
+            );
         bool silkCursor = string.Equals(
             cursor.Provider,
             SilkNet,
             StringComparison.OrdinalIgnoreCase
-        );
+            );
 
         if (silkWindow != silkInput || silkWindow != silkCursor)
         {
@@ -222,7 +222,7 @@ public static class ConfigurationProviderResolver
                 + $"Got: Window={window.Provider}, Input={input.Provider}, "
                 + $"Cursor={cursor.Provider}. "
                 + "Use the same provider for all three (e.g. all 'SilkNet')."
-            );
+                );
         }
 
         // ═══ No cross-provider GPU API restrictions currently apply.
@@ -237,13 +237,13 @@ public static class ConfigurationProviderResolver
         IGameConfiguration config,
         string             section,
         string             key
-    )
+        )
     {
         config.TryGet(
             section,
             key,
             out string? value
-        );
+            );
 
         return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     }
@@ -253,9 +253,9 @@ public static class ConfigurationProviderResolver
         string   key,
         string   value,
         string[] known
-    )
+        )
         => new(
             $"Bootstrap configuration '[{section}] {key} = \"{value}\"' is not supported. "
             + $"Available values: {string.Join(", ", known)}."
-        );
+            );
 }

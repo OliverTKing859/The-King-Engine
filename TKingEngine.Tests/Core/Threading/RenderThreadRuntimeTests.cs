@@ -1,17 +1,17 @@
 using System.Collections.Concurrent;
 
+using Xunit;
+
 using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Loop;
 using TKingEngine.Core.Threading;
 
 using TKingEngine.Infrastructure.Logger.Console;
-
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
-using TKingEngine.Internal.Core.Threading;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Core.Threading;
 
@@ -21,7 +21,9 @@ public sealed class RenderThreadRuntimeTests
     public void RenderWorkAndRenderDisposalRunOnPhysicalRenderRole()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         ILogger logger = new ConsoleLogger();
@@ -30,9 +32,18 @@ public sealed class RenderThreadRuntimeTests
         lifecycle.RegisterRenderInitializable(new RecordingRenderInitializer(threading));
         using var rendered = new ManualResetEventSlim();
         var observations = new ConcurrentQueue<(string Phase, ThreadRole Role, int ThreadId)>();
-        lifecycle.RegisterRender(new RecordingRenderable(threading, observations, rendered));
+        lifecycle.RegisterRender(new RecordingRenderable(
+            threading,
+            observations,
+            rendered
+            )
+        );
 
-        var runtime = new RenderThreadRuntime(threading, lifecycle, logger);
+        var runtime = new RenderThreadRuntime(
+            threading,
+            lifecycle,
+            logger
+            );
         using var presentationApplied = new ManualResetEventSlim();
         int renderThreadId = 0;
         int disposedThreadId = 0;
@@ -45,12 +56,14 @@ public sealed class RenderThreadRuntimeTests
             Assert.Equal((ulong)7, change.Generation);
             Interlocked.Increment(ref presentationCount);
             presentationApplied.Set();
-        });
+        }
+        );
         runtime.Configure(() =>
         {
             threading.RequireRole(ThreadRole.Render);
             disposedThreadId = Environment.CurrentManagedThreadId;
-        });
+        }
+        );
 
         try
         {
@@ -61,11 +74,17 @@ public sealed class RenderThreadRuntimeTests
                 Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostPresentationChange(new RenderPresentationChange(
                     new(1280, 720),
                     false,
-                    7)));
+                    7
+                    )
+                )
+                );
                 Assert.Equal(RenderMessageWriteResult.Accepted, runtime.PostPresentationChange(new RenderPresentationChange(
                     new(640, 480),
                     false,
-                    6)));
+                    6
+                    )
+                )
+                );
             }
 
             Assert.True(presentationApplied.Wait(TimeSpan.FromSeconds(5)));
@@ -73,10 +92,12 @@ public sealed class RenderThreadRuntimeTests
             renderThreadId = observations.First().ThreadId;
             Assert.All(observations, observation =>
             {
-                Assert.Equal(ThreadRole.Render, observation.Role);
-                Assert.Equal(renderThreadId, observation.ThreadId);
-            });
+                    Assert.Equal(ThreadRole.Render, observation.Role);
+                    Assert.Equal(renderThreadId, observation.ThreadId);
+            }
+            );
         }
+
         finally
         {
             threading.BeginShutdown();
@@ -98,9 +119,10 @@ public sealed class RenderThreadRuntimeTests
     }
 
     private sealed class RecordingRenderable(
-        IEngineThreadingContext threading,
+        IEngineThreadingContext                                        threading,
         ConcurrentQueue<(string Phase, ThreadRole Role, int ThreadId)> observations,
-        ManualResetEventSlim rendered) : IRenderable
+        ManualResetEventSlim                                           rendered
+        ) : IRenderable
     {
         public void Render()
         {

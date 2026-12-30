@@ -33,7 +33,7 @@ internal sealed class ShaderReloadGenerationStore : IDisposable
                 state.Value,
                 state.Cancellation.Token,
                 this
-            );
+                );
         }
     }
 

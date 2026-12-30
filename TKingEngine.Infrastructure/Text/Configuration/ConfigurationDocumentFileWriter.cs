@@ -32,7 +32,7 @@ public sealed class ConfigurationDocumentFileWriter
                 FileMode.Create,
                 FileAccess.Write,
                 FileShare.None
-            )
+                )
                 )
             {
                 writer.Write(document, stream);
@@ -42,7 +42,7 @@ public sealed class ConfigurationDocumentFileWriter
                 temporaryPath,
                 destination.Path,
                 true
-            );
+                );
         }
 
         catch (FormatException)
@@ -63,7 +63,7 @@ public sealed class ConfigurationDocumentFileWriter
             throw new IOException(
                 $"Could not write configuration '{destination.Path}'.",
                 exception
-            );
+                );
         }
     }
 

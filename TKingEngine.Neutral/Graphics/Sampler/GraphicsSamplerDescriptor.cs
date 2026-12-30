@@ -50,7 +50,7 @@ namespace TKingEngine.Neutral.Graphics.Sampler
                 throw new ArgumentOutOfRangeException(
                     nameof(maxAnisotropy),
                     "Maximum anisotropy must be finite and at least 1.0."
-                );
+                    );
 
             Settings      = settings;
             MaxMipLevel   = maxMipLevel;

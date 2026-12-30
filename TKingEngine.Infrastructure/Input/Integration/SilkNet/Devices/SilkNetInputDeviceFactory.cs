@@ -124,14 +124,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                     new SilkNetKeyboardDevice(
                         context.Native,
                         _logger
-                    )
-                );
+                        )
+                    );
 
                 _logger.Debug(
                     LogCategory,
                     LogContext,
                     "Keyboard device created"
-                );
+                    );
             }
 
             if (context.Config.EnableMouse)
@@ -140,14 +140,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                     new SilkNetMouseDevice(
                         context.Native,
                         _logger
-                    )
-                );
+                        )
+                    );
 
                 _logger.Debug(
                     LogCategory,
                     LogContext,
                     "Mouse device created"
-                );
+                    );
             }
 
             if (context.Config.EnableGamepad)
@@ -156,14 +156,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                     new SilkNetGamepadDevice(
                         context.Native,
                         _logger
-                    )
-                );
+                        )
+                    );
 
                 _logger.Debug(
                     LogCategory,
                     LogContext,
                     "Gamepad device created"
-                );
+                    );
             }
 
             return devices;

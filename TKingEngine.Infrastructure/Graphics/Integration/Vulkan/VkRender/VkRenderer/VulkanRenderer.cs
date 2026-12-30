@@ -233,7 +233,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "Renderer initialized successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════════════
@@ -262,7 +262,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
             VulkanDescriptorManager descriptorManager = _descriptorManager
                 ?? throw new InvalidOperationException(
                     "The Vulkan descriptor manager is no longer attached to the renderer."
-                );
+                    );
             long executeStart = Stopwatch.GetTimestamp();
             int diagnosticSlot = _currentFrame;
             // Guard all LogDiagnosticTiming call sites once so that $"..." stage
@@ -275,7 +275,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 submission.FrameId,
                 $"FenceWait slot={_currentFrame}",
                 fenceStart
-            );
+                );
             if (_submittedFrameIds[_currentFrame] is ulong completedFrameId)
             {
                 _frameCompleted?.Invoke(completedFrameId);
@@ -288,13 +288,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 submission.FrameId,
                 "DescriptorReset",
                 descriptorResetStart
-            );
+                );
 
             if (!TryResolveActiveFrame(
                 out VulkanSwapchain? activeSwapchain,
                 out VulkanRenderPass? activeRenderPass,
                 out VulkanFrameBuffer? activeFrameBuffer
-            ))
+                ))
             {
                 _frameCompleted?.Invoke(submission.FrameId);
 
@@ -308,7 +308,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "STEP 1 | Waiting for in-flight fence — blocking until previous frame completes."
-            );
+                );
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — ACQUIRE NEXT SWAPCHAIN IMAGE
@@ -317,7 +317,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "STEP 2 | Acquiring next swapchain image."
-            );
+                );
 
             // ═══ Capture the semaphore handle into a local variable so its
             // ═══ address can be passed via an unmanaged pointer to the Vulkan API.
@@ -333,20 +333,20 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 // ═══ No fence on the acquire side — semaphore synchronization is used instead
                 default,
                 &imageIndex
-            );
+                );
             if (traceEnabled)
                 LogDiagnosticTiming(
                 submission.FrameId,
                 $"Acquire slot={diagnosticSlot}",
                 acquireStart
-            );
+                );
             _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC ACQUIRE | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
                 $"ImageIndex={imageIndex} | Result={acquireResult} | " +
                 $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
-            );
+                );
 
             if (acquireResult == Result.Timeout)
             {
@@ -354,7 +354,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     LogCategory,
                     LogContext,
                     $"STEP 2 | Swapchain image acquisition timed out. Skipping frame {submission.FrameId}."
-                );
+                    );
                 _frameCompleted?.Invoke(submission.FrameId);
 
                 return;
@@ -366,7 +366,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     activeSwapchain.Extent.Width,
                     activeSwapchain.Extent.Height,
                     "AcquireOutOfDate"
-                );
+                    );
 
                 _logger.Warn(
                     LogCategory,
@@ -374,7 +374,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     $"STEP 2 | vkAcquireNextImageKHR returned VK_ERROR_OUT_OF_DATE_KHR. " +
                     $"Swapchain is no longer compatible. Skipping frame — swapchain will be " +
                     $"recreated on next frame entry."
-                );
+                    );
 
                 _frameCompleted?.Invoke(submission.FrameId);
 
@@ -389,14 +389,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     LogCategory,
                     LogContext,
                     $"STEP 2 | vkAcquireNextImageKHR failed. Vulkan result: {acquireResult}."
-                );
+                    );
 
                 _frameCompleted?.Invoke(submission.FrameId);
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Vulkan vkAcquireNextImageKHR failed. " +
                     $"Vulkan result: {acquireResult}"
-                );
+                    );
             }
 
             if (acquireSuboptimal)
@@ -406,14 +406,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     LogContext,
                     "STEP 2 | vkAcquireNextImageKHR returned VK_SUBOPTIMAL_KHR. " +
                     "Rendering the acquired image before recreating the swapchain."
-                );
+                    );
             }
 
             _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"STEP 2 | Swapchain image acquired successfully. ImageIndex: {imageIndex}"
-            );
+                );
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 3 — RESET THE IN-FLIGHT FENCE
@@ -422,7 +422,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "STEP 3 | Resetting in-flight fence."
-            );
+                );
 
             _vkSynchronization.ResetFrameFence(_currentFrame);
 
@@ -433,7 +433,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "STEP 4 | Resetting command buffer."
-            );
+                );
 
             long recordingStart = Stopwatch.GetTimestamp();
             _vkCommandBuffer.Reset(_currentFrame);
@@ -445,7 +445,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "STEP 5 | Beginning command buffer recording."
-            );
+                );
 
             _vkCommandBuffer.Begin(_currentFrame);
 
@@ -458,7 +458,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 $"STEP 6 | Recording render pass. " +
                 $"Extent: {activeSwapchain.Extent.Width}×{activeSwapchain.Extent.Height} | " +
                 $"FramebufferIndex: {imageIndex}"
-            );
+                );
 
             // ═══ RGBA clear colour — solid opaque black.
             // ═══ Only the colour attachment (index 0) is cleared at this stage.
@@ -488,17 +488,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 frameBufferHandle,
                 swapchainExtent,
                 clearValue
-            );
+                );
 
             _vkCommandRecorder.SetViewport(
                 commandBufferHandle,
                 swapchainExtent
-            );
+                );
 
             _vkCommandRecorder.SetScissor(
                 commandBufferHandle,
                 swapchainExtent
-            );
+                );
 
             // Regular scene draws execute first (opaque geometry before transparent),
             // then scissored draws (UI overlays, particles) follow in submission order.
@@ -509,12 +509,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 VulkanBuffer vertexBuffer = binding.VertexBuffer as VulkanBuffer
                     ?? throw new InvalidOperationException(
                         "The draw command vertex buffer is not a Vulkan buffer."
-                    );
+                        );
 
                 VulkanGraphicsPipeline pipeline = _pipelineResolver(
                     binding.VertexLayout, renderPassHandle, drawCommand.Pipeline,
                     drawCommand.PolygonMode, drawCommand.Topology
-                );
+                    );
                 _vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
                 VulkanTransformPushConstants transforms = new(
                     ToGpuMatrix(drawCommand.Model),
@@ -522,12 +522,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     ToGpuMatrix(drawCommand.Projection),
                     swapchainExtent.Width,
                     swapchainExtent.Height
-                );
+                    );
                 _vkCommandRecorder.PushConstants(
                     commandBufferHandle,
                     pipeline.Layout,
                     MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(ref transforms, 1))
-                );
+                    );
                 if (drawCommand.Resources is not null)
                 {
                     _vkCommandRecorder.BindDescriptorSet(
@@ -538,7 +538,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                             drawCommand.Resources,
                             pipeline.ContractDescriptorSetLayout ?? descriptorManager.Layout
                             )
-                    );
+                        );
                 }
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
 
@@ -549,7 +549,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                         commandBufferHandle,
                         drawCommand.VertexCount,
                         drawCommand.InstanceCount
-                    );
+                        );
                 }
 
                 else if (binding.IndexBuffer is VulkanBuffer indexBuffer && drawCommand.IndexCount > 0)
@@ -571,12 +571,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 VulkanBuffer vertexBuffer = binding.VertexBuffer as VulkanBuffer
                     ?? throw new InvalidOperationException(
                         "The scissored draw command vertex buffer is not a Vulkan buffer."
-                    );
+                        );
 
                 VulkanGraphicsPipeline pipeline = _pipelineResolver(
                     binding.VertexLayout, renderPassHandle, drawCommand.Pipeline,
                     GraphicsPolygonMode.Fill, GraphicsPrimitiveTopology.TriangleList
-                );
+                    );
                 _vkCommandRecorder.BindPipeline(commandBufferHandle, pipeline);
 
                 if (drawCommand.Resources is not null)
@@ -589,7 +589,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                             drawCommand.Resources,
                             pipeline.ContractDescriptorSetLayout ?? descriptorManager.Layout
                             )
-                    );
+                        );
                 }
 
                 _vkCommandRecorder.BindVertexBuffer(commandBufferHandle, vertexBuffer);
@@ -635,7 +635,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "STEP 7 | Ending command buffer recording."
-            );
+                );
 
             _vkCommandBuffer.End(_currentFrame);
             if (traceEnabled)
@@ -643,7 +643,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 submission.FrameId,
                 $"Recording slot={diagnosticSlot}",
                 recordingStart
-            );
+                );
 
             // ════════════════════════════════════════════════════════════════════════════════════
             // STEP 8 — SUBMIT COMMAND BUFFER TO THE GRAPHICS QUEUE
@@ -652,7 +652,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 "STEP 8 | Submitting command buffer to graphics queue."
-            );
+                );
 
             // ═══ Capture semaphore and fence handles into locals so that their
             // ═══ managed addresses are stable across the fixed pointer expressions.
@@ -690,7 +690,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 submitCount: 1,
                 &submitInfo,
                 inFlightFence
-            );
+                );
 
             if (submitResult != Result.Success)
             {
@@ -699,11 +699,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     LogContext,
                     $"STEP 8 | vkQueueSubmit failed. Vulkan result: {submitResult}. " +
                     $"This is an unrecoverable rendering error."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Vulkan vkQueueSubmit failed. Vulkan result: {submitResult}"
-                );
+                    );
             }
 
             if (traceEnabled)
@@ -711,13 +711,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 submission.FrameId,
                 $"QueueSubmit slot={_currentFrame}",
                 submitStart
-            );
+                );
 
             _logger.Trace(
                 LogCategory,
                 LogContext,
                 "STEP 8 | Command buffer submitted to graphics queue successfully."
-            );
+                );
             _submittedFrameIds[diagnosticSlot] = submission.FrameId;
 
             // ════════════════════════════════════════════════════════════════════════════════════
@@ -727,7 +727,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogCategory,
                 LogContext,
                 $"STEP 9 | Presenting image to presentation queue. ImageIndex: {imageIndex}"
-            );
+                );
 
             // ═══ Capture the swapchain handle and renderFinishedSemaphore into
             // ═══ locals for stable pointer addressing.
@@ -759,14 +759,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 submission.FrameId,
                 $"Present slot={_currentFrame}",
                 presentStart
-            );
+                );
             _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC PRESENT | Timestamp={Stopwatch.GetTimestamp()} | FrameId={submission.FrameId} | Slot={diagnosticSlot} | " +
                 $"ImageIndex={imageIndex} | Result={presentResult} | " +
                 $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
-            );
+                );
 
             bool presentOutOfDate = presentResult == Result.ErrorOutOfDateKhr;
             bool presentSuboptimal = presentResult == Result.SuboptimalKhr;
@@ -777,12 +777,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     LogCategory,
                     LogContext,
                     $"STEP 9 | vkQueuePresentKHR failed. Vulkan result: {presentResult}."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Vulkan vkQueuePresentKHR failed. " +
                     $"Vulkan result: {presentResult}"
-                );
+                    );
             }
 
             if (acquireSuboptimal || presentOutOfDate || presentSuboptimal)
@@ -798,7 +798,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     activeSwapchain.Extent.Width,
                     activeSwapchain.Extent.Height,
                     triggerSource
-                );
+                    );
             }
 
             _currentFrame = (_currentFrame + 1) % VulkanSynchronization.MaxFramesInFlight;
@@ -811,7 +811,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     "STEP 9 | vkQueuePresentKHR returned VK_ERROR_OUT_OF_DATE_KHR. " +
                     "Swapchain is no longer compatible after presentation. " +
                     "Swapchain will be recreated on next frame entry."
-                );
+                    );
 
                 return;
             }
@@ -824,7 +824,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     "STEP 9 | vkQueuePresentKHR returned VK_SUBOPTIMAL_KHR. " +
                     "Presentation succeeded but swapchain is suboptimal. " +
                     "Swapchain will be recreated on next frame entry."
-                );
+                    );
 
                 return;
             }
@@ -838,13 +838,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 $"STEP 10 | Frame completed successfully. " +
                 $"ImageIndex: {imageIndex} | " +
                 $"Extent: {swapchainExtent.Width}×{swapchainExtent.Height}"
-            );
+                );
             if (traceEnabled)
                 LogDiagnosticTiming(
                 submission.FrameId,
                 $"ExecuteTotal slot={diagnosticSlot}",
                 executeStart
-            );
+                );
         }
 
         public void BindFrameCompletionHandler(Action<ulong> handler)
@@ -853,7 +853,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
             if (_frameCompleted is not null)
                 throw new InvalidOperationException(
                     "A frame completion handler is already bound."
-                );
+                    );
 
             _frameCompleted = handler;
         }
@@ -872,7 +872,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
             ulong  frameId,
             string stage,
             long   start
-        )
+            )
         {
             double milliseconds = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             _logger.Trace(
@@ -880,7 +880,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 LogContext,
                 $"DIAGNOSTIC FRAME TIMING | FrameId={frameId} | Stage={stage} | DurationMs={milliseconds:F3} | " +
                 $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
-            );
+                );
         }
 
         private static Mat4x4 ToGpuMatrix(Mat4x4<float> matrix)
@@ -889,13 +889,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                 float.CreateChecked(matrix.M21), float.CreateChecked(matrix.M22), float.CreateChecked(matrix.M23), float.CreateChecked(matrix.M24),
                 float.CreateChecked(matrix.M31), float.CreateChecked(matrix.M32), float.CreateChecked(matrix.M33), float.CreateChecked(matrix.M34),
                 float.CreateChecked(matrix.M41), float.CreateChecked(matrix.M42), float.CreateChecked(matrix.M43), float.CreateChecked(matrix.M44)
-            );
+                );
 
         private bool TryResolveActiveFrame(
             [NotNullWhen(true)] out VulkanSwapchain? activeSwapchain,
             [NotNullWhen(true)] out VulkanRenderPass? activeRenderPass,
             [NotNullWhen(true)] out VulkanFrameBuffer? activeFrameBuffer
-        )
+            )
         {
             if (!_vkSwapchainManager.EnsureSwapchain())
             {
@@ -903,7 +903,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
                     LogCategory,
                     LogContext,
                     "Submission execution skipped — swapchain not ready (window minimized or swapchain invalid)."
-                );
+                    );
 
                 activeSwapchain = null;
                 activeRenderPass = null;
@@ -915,17 +915,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkRender.VkRend
             activeSwapchain = _vkSwapchainManager.Swapchain
                 ?? throw new InvalidOperationException(
                     "EnsureSwapchain() returned true but Swapchain is null. This indicates an internal engine state inconsistency."
-                );
+                    );
 
             activeRenderPass = activeSwapchain.RenderPass
                 ?? throw new InvalidOperationException(
                     "EnsureSwapchain() returned true but RenderPass is null. This indicates an internal engine state inconsistency."
-                );
+                    );
 
             activeFrameBuffer = activeSwapchain.FrameBuffer
                 ?? throw new InvalidOperationException(
                     "EnsureSwapchain() returned true but FrameBuffer is null. This indicates an internal engine state inconsistency."
-                );
+                    );
 
             return true;
         }

@@ -10,4 +10,4 @@ public sealed record ShaderSourceDependencyNode(
     string                           Language,
     string?                          Provenance,
     ShaderDependencyResolutionStatus Status
-);
+    );

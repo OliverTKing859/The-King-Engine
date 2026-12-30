@@ -77,7 +77,7 @@ internal sealed class ShaderArtifactManager
             request.Variant,
             dependencies,
             variantConfigurationFingerprint: request.VariantConfiguration?.Fingerprint
-        );
+            );
 
         var artifact = new ShaderArtifact(
             new ShaderArtifactId(identity),
@@ -87,7 +87,7 @@ internal sealed class ShaderArtifactManager
             result.Artifact.Format,
             result.Artifact.Data,
             metadata
-        );
+            );
 
         _registry.Publish(artifact);
 

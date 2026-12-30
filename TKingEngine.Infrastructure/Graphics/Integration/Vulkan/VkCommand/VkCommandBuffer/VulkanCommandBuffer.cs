@@ -108,7 +108,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Vulkan command buffer allocated successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -127,7 +127,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Cannot begin recording: command buffer is already in the recording state."
-                );
+                    );
             }
 
             // ════════════════════════════════════════════════════════════════════════════════
@@ -144,7 +144,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             Result result = _vkApi.BeginCommandBuffer(
                 Handles[frameIndex],
                 &commandBufferBeginInfo
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -152,11 +152,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                     LogCategory,
                     LogContext,
                     $"Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
+                    );
             }
 
             _isRecording = true;
@@ -165,7 +165,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 $"Command buffer [{frameIndex}] recording started."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -184,12 +184,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Cannot end recording: command buffer is not currently in the recording state."
-                );
+                    );
             }
 
             Result result = _vkApi.EndCommandBuffer(
                 Handles[frameIndex]
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -197,11 +197,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                     LogCategory,
                     LogContext,
                     $"Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
+                    );
             }
 
             _isRecording = false;
@@ -210,7 +210,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 $"Command buffer [{frameIndex}] recording ended."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -229,13 +229,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Cannot reset command buffer while it is in the recording state. Call End() first."
-                );
+                    );
             }
 
             Result result = _vkApi.ResetCommandBuffer(
                 Handles[frameIndex],
                 CommandBufferResetFlags.None
-            );
+                );
             
             if (result != Result.Success)
             {
@@ -243,18 +243,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                     LogCategory,
                     LogContext,
                     $"Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
+                    );
             }
 
             _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"Command buffer [{frameIndex}] reset."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -278,7 +278,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                         _commandPool,
                         (uint)Handles.Length,
                         pBuffers
-                    );
+                        );
                 }
 
                 // ═══ Reset handle to zero so callers can detect the invalid state
@@ -292,7 +292,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Freed Vulkan command buffer."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -334,11 +334,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                         LogCategory,
                         LogContext,
                         $"Failed to allocate command buffer. Vulkan result: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to allocate Vulkan command buffer. Vulkan result: {result}"
-                    );
+                        );
                 }
             }
 
@@ -346,7 +346,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "VkCommandBuffer allocated | Count: {VulkanSynchronization.MaxFramesInFlight} | Level: Primary"
-            );
+                );
         }
     }
 }

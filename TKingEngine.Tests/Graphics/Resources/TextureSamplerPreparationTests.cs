@@ -1,6 +1,6 @@
-using TKingEngine.Modules.Texture.Manager;
-
 using Xunit;
+
+using TKingEngine.Modules.Texture.Manager;
 
 namespace TKingEngine.Tests.Graphics.Resources;
 

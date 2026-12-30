@@ -35,13 +35,13 @@ namespace TKingEngine.Internal.Configuration
                 Values,
                 section,
                 out object? sectionValue
-            )
+                )
                 || sectionValue is not IReadOnlyDictionary<string, object?> sectionValues
                 || !TryGetValue(
                     sectionValues,
                     key,
                     out object? rawValue
-                )
+                    )
                 || rawValue is null)
 
                 return false;
@@ -59,7 +59,7 @@ namespace TKingEngine.Internal.Configuration
                     rawValue,
                     typeof(T),
                     CultureInfo.InvariantCulture
-                );
+                    );
 
                 return true;
             }
@@ -88,7 +88,7 @@ namespace TKingEngine.Internal.Configuration
                     entry.Key,
                     key,
                     StringComparison.OrdinalIgnoreCase
-                )
+                    )
                     )
                 {
                     value = entry.Value;

@@ -1,8 +1,8 @@
+using Xunit;
+
 using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Domain;
 
@@ -28,13 +28,15 @@ public sealed class ShaderDomainContractTests
             new ShaderSourceAssetId("game://shaders/test.vert"),
             "game://shaders/test.vert",
             sourceLanguage: "GLSL",
-            provenance: "game");
+            provenance: "game"
+            );
 
         var unit = new ShaderSourceUnit(
             new ShaderSourceUnitId("unit:test:1"),
             asset.Id,
             "GLSL",
-            "void main() { }");
+            "void main() { }"
+            );
 
         Assert.Equal(asset.Id, unit.SourceAsset);
         Assert.Equal("void main() { }", unit.Content);
@@ -49,7 +51,12 @@ public sealed class ShaderDomainContractTests
             new ShaderSourceUnitId("unit:test"),
             ShaderStage.Compute,
             "main",
-            new ShaderCompilationTarget("generic-gpu", "generic-binary", "profile-1"));
+            new ShaderCompilationTarget(
+                "generic-gpu",
+                "generic-binary",
+                "profile-1"
+                )
+            );
 
         Assert.Equal(ShaderStage.Compute, request.Stage);
         Assert.Equal("main", request.EntryPoint);
@@ -68,7 +75,8 @@ public sealed class ShaderDomainContractTests
             ShaderStage.Vertex,
             "main",
             new ShaderArtifactFormat("generic-binary"),
-            bytes);
+            bytes
+            );
 
         bytes[0] = 99;
 
@@ -86,14 +94,16 @@ public sealed class ShaderDomainContractTests
             new byte[] { 1, 2, 3, 4 },
             "test.frag",
             "main",
-            "legacy-format");
+            "legacy-format"
+            );
 
         Assert.True(artifact.Id.IsValid);
         Assert.Null(artifact.Request);
         Assert.Equal("legacy-format", artifact.Format.Value);
         Assert.Equal(artifact.Data, artifact is CompiledShaderArtifact compiled
             ? compiled.Bytecode
-            : default);
+            : default
+        );
     }
 
     [Fact]
@@ -102,14 +112,17 @@ public sealed class ShaderDomainContractTests
         var program = new ComposedShaderProgram(
             new ShaderProgramDomainId("program:compute"),
             ShaderProgramExecutionKind.Compute,
-            "compute program");
+            "compute program"
+            );
         var variant = new ShaderVariant(
             new ShaderVariantId("variant:default"),
             ShaderVariantTarget.ForProgram(program.Id),
-            new Dictionary<string, string> { ["MODE"] = "DEFAULT" });
+            new Dictionary<string, string> { ["MODE"] = "DEFAULT" }
+            );
         var pipeline = new ShaderPipeline(
             new ShaderPipelineId("pipeline:compute"),
-            program.Id);
+            program.Id
+            );
 
         Assert.Equal(ShaderProgramExecutionKind.Compute, program.Kind);
         Assert.Equal(program.Id, variant.Target.Program);
@@ -122,14 +135,20 @@ public sealed class ShaderDomainContractTests
     {
         Assert.Throws<ArgumentException>(() => new ShaderSourceAsset(
             default,
-            "game://shaders/test.vert"));
+            "game://shaders/test.vert"
+            )
+        );
 
         Assert.Throws<ArgumentException>(() => new ComposedShaderProgram(
             default,
-            ShaderProgramExecutionKind.Graphics));
+            ShaderProgramExecutionKind.Graphics
+            )
+        );
 
         Assert.Throws<ArgumentException>(() => new ShaderPipeline(
             new ShaderPipelineId("pipeline:test"),
-            default));
+            default
+            )
+        );
     }
 }

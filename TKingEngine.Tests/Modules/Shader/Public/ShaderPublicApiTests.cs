@@ -1,9 +1,9 @@
+using Xunit;
+
 using TKingEngine.API.Module.Shader;
 
 using TKingEngine.Modules.Shader.Facade.View.Runtime;
 using TKingEngine.Modules.Shader.Facade.View.Variant;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Public;
 
@@ -15,7 +15,8 @@ public sealed class ShaderPublicApiTests
         var definition = new GraphicsShaderProgramDefinition(
             new ShaderProgramId("game:cube"),
             new ShaderStageSource("shaders/cube.vert"),
-            new ShaderStageSource("shaders/cube.frag"));
+            new ShaderStageSource("shaders/cube.frag")
+            );
 
         IShaderProgram program = new ShaderProgramView(
             definition.Id,
@@ -25,13 +26,15 @@ public sealed class ShaderPublicApiTests
             {
                 [ShaderStageKind.Vertex] = definition.Vertex,
                 [ShaderStageKind.Fragment] = definition.Fragment
-            });
+            }
+            );
 
         Assert.Equal("game:cube", program.Id.Value);
         Assert.Equal("shaders/cube.vert", program.Stages[ShaderStageKind.Vertex].Path);
         Assert.Equal("shaders/cube.frag", program.Stages[ShaderStageKind.Fragment].Path);
         Assert.DoesNotContain(program.GetType().Assembly.GetReferencedAssemblies(),
-            assembly => assembly.Name is "Silk.NET.Vulkan" or "Silk.NET.Shaderc");
+            assembly => assembly.Name is "Silk.NET.Vulkan" or "Silk.NET.Shaderc"
+        );
     }
 
     [Fact]
@@ -41,14 +44,17 @@ public sealed class ShaderPublicApiTests
             new ShaderProgramId("game:cube"),
             ShaderProgramKind.Graphics,
             null,
-            new Dictionary<ShaderStageKind, ShaderStageSource>());
+            new Dictionary<ShaderStageKind, ShaderStageSource>()
+            );
         var configuration = new ShaderVariantConfiguration(
-            new Dictionary<string, string> { ["USE_ALBEDO"] = "1" });
+            new Dictionary<string, string> { ["USE_ALBEDO"] = "1" }
+            );
         IShaderProgramVariant variant = new ShaderProgramVariantView(
             program,
             new ShaderProgramVariantId("game:cube:textured"),
             configuration,
-            "Textured");
+            "Textured"
+            );
 
         Assert.Same(program, variant.Program);
         Assert.Equal("1", variant.Configuration.Values["USE_ALBEDO"]);

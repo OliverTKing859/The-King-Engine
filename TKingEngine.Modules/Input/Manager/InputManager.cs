@@ -165,7 +165,7 @@ namespace TKingEngine.Modules.Input.Manager
             if (this._threading is not null)
                 throw new InvalidOperationException(
                     "Input threading context is already bound."
-                );
+                    );
 
             this._threading = threading;
         }
@@ -177,7 +177,7 @@ namespace TKingEngine.Modules.Input.Manager
             if (_postPlatformInputEvent is not null)
                 throw new InvalidOperationException(
                     "Platform input dispatcher is already bound."
-                );
+                    );
 
             _postPlatformInputEvent = postEvent;
         }
@@ -229,7 +229,7 @@ namespace TKingEngine.Modules.Input.Manager
                         nameof(inputEvent),
                         inputEvent.Kind,
                         "Unknown platform input event."
-                    );
+                        );
             }
         }
 
@@ -322,7 +322,7 @@ namespace TKingEngine.Modules.Input.Manager
                 LogCategory,
                 LogContext,
                 "InputManager disposed"
-            );
+                );
         }
     }
 }

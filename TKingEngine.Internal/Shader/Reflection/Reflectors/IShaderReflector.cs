@@ -11,5 +11,5 @@ public interface IShaderReflector
     ShaderReflectionResult Reflect(
         IShaderArtifact   artifact,
         CancellationToken cancellationToken = default
-    );
+        );
 }

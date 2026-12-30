@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+
 using TKingEngine.Neutral.Graphics.Shader.Binding;
 
 namespace TKingEngine.Neutral.Graphics.Shader.Pipeline;
@@ -42,15 +43,15 @@ public sealed class PipelineLayoutDescription
             );
 
         for (int left  = 0; left < PushConstants.Count;         left++)
-        for (int right = left + 1; right < PushConstants.Count; right++)
-        {
-            int leftEnd  = checked(PushConstants[left].Offset  + PushConstants[left].Size);
-            int rightEnd = checked(PushConstants[right].Offset + PushConstants[right].Size);
+            for (int right = left + 1; right < PushConstants.Count; right++)
+            {
+                int leftEnd  = checked(PushConstants[left].Offset  + PushConstants[left].Size);
+                int rightEnd = checked(PushConstants[right].Offset + PushConstants[right].Size);
 
-            if (PushConstants[left].Offset < rightEnd && PushConstants[right].Offset < leftEnd)
-                throw new ArgumentException("Pipeline push-constant ranges must not overlap.", nameof(pushConstants)
-                );
-        }
+                if (PushConstants[left].Offset < rightEnd && PushConstants[right].Offset < leftEnd)
+                    throw new ArgumentException("Pipeline push-constant ranges must not overlap.", nameof(pushConstants)
+                    );
+            }
 
         Fingerprint = CalculateFingerprint(ResourceLayouts, PushConstants);
     }
@@ -61,7 +62,8 @@ public sealed class PipelineLayoutDescription
     // ════════════════════════════════════════════════════════════════════════════════
     private static string CalculateFingerprint(
         IReadOnlyList<GraphicsResourceLayoutDescription> layouts,
-        IReadOnlyList<GraphicsPushConstantRequirement> pushConstants)
+        IReadOnlyList<GraphicsPushConstantRequirement>   pushConstants
+        )
     {
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(

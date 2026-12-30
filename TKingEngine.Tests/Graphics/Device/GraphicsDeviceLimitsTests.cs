@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Device;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Tests.Graphics.Device
 {
@@ -115,12 +115,12 @@ namespace TKingEngine.Tests.Graphics.Device
                 MaxSamplerAnisotropy  = 16f
             };
 
-            Assert.Equal(32768u,     limits.MaxTextureDimension2D);
-            Assert.Equal(4096u,      limits.MaxTextureDimension3D);
-            Assert.Equal(65536u,     limits.MaxUniformBufferRange);
+            Assert.Equal(32768u, limits.MaxTextureDimension2D);
+            Assert.Equal(4096u, limits.MaxTextureDimension3D);
+            Assert.Equal(65536u, limits.MaxUniformBufferRange);
             Assert.Equal(134217728u, limits.MaxStorageBufferRange);
-            Assert.Equal(4,          limits.MaxColorSamples);
-            Assert.Equal(16f,        limits.MaxSamplerAnisotropy);
+            Assert.Equal(4, limits.MaxColorSamples);
+            Assert.Equal(16f, limits.MaxSamplerAnisotropy);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

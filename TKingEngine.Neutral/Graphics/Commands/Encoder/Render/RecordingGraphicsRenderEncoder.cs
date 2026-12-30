@@ -10,7 +10,7 @@ namespace TKingEngine.Neutral.Graphics.Commands.Encoder.Render
         private readonly List<GraphicsDrawCommand>          _draws;
         private readonly List<GraphicsScissoredDrawCommand> _scissoredDraws;
         private readonly Action                             _onDisposed;
-        private bool _isDisposed;
+        private          bool                               _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -41,7 +41,10 @@ namespace TKingEngine.Neutral.Graphics.Commands.Encoder.Render
             ObjectDisposedException.ThrowIf(_isDisposed, this);
 
             if (command.VertexCount == 0 && command.IndexCount == 0)
-                throw new ArgumentException("A draw command must contain vertices or indices.", nameof(command));
+                throw new ArgumentException(
+                    "A draw command must contain vertices or indices.",
+                    nameof(command)
+                    );
 
             _draws.Add(command);
         }
@@ -51,7 +54,10 @@ namespace TKingEngine.Neutral.Graphics.Commands.Encoder.Render
             ObjectDisposedException.ThrowIf(_isDisposed, this);
 
             if (command.Range.ElementCount == 0)
-                throw new ArgumentException("A scissored draw command must contain indices.", nameof(command));
+                throw new ArgumentException(
+                    "A scissored draw command must contain indices.",
+                    nameof(command)
+                    );
 
             _scissoredDraws.Add(command);
         }

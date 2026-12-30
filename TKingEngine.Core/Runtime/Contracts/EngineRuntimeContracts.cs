@@ -76,11 +76,11 @@ public interface IEngineLoopContract
         Action<PlatformInputEvent>   applyInputEvent,
         Action<WindowSettingsChange> applyWindowSettings,
         Action                       processGameBoundary
-    );
+        );
     void ConfigureRenderThread(
         Action<RenderPresentationChange> applyPresentationChange,
         Action                           disposeRenderResources
-    );
+        );
     void ConfigureRenderRate(double hz);
     bool PostGameAction(Action action);
     bool PostWindowConfiguration(WindowSettingsChange change);
@@ -112,7 +112,7 @@ public sealed record EngineLoopCreationData(
     IEngineWorkerPool          WorkerPool,
     ILogger                    Logger,
     IEngineDiagnosticsSink?    Diagnostics
-);
+    );
 
 /// <summary>
 ///     Core-owned runtime creation factory consumed by Composition.
@@ -131,7 +131,7 @@ public interface IEngineRuntimeFactory
         IEngineThreadingContext threading,
         ILogger                 logger,
         int                     workerCount
-    );
+        );
     IEngineDiagnosticsSink CreateDiagnosticsSink();
     IEngineGameThreadServices CreateGameThreadServices();
     IEngineOrchestratorContract CreateOrchestrator(ILogger logger);
@@ -142,6 +142,6 @@ public interface IEngineRuntimeFactory
     IRuntimeSettings CreateRuntimeSettingsAdapter(
         Func<WindowSettingsChange, RuntimeSettingsChangeResult> updateWindow,
         Func<RuntimeSettingsChangeResult>                       persist
-    );
+        );
     IEngineLoopRegistry CreateLoopRegistry(IEngineLoopLifecycleContract lifecycle);
 }

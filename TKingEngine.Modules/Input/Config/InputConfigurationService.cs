@@ -52,19 +52,19 @@ internal sealed class InputConfigurationService
                 "Input",
                 "EnableKeyboard",
                 out bool configuredKeyboard
-            ))
+                ))
                 keyboard = configuredKeyboard;
             if (configuration.TryGet(
                 "Input",
                 "EnableMouse",
                 out bool configuredMouse
-            ))
+                ))
                 mouse = configuredMouse;
             if (configuration.TryGet(
                 "Input",
                 "EnableGamepad",
                 out bool configuredGamepad
-            ))
+                ))
                 gamepad = configuredGamepad;
         }
 
@@ -72,7 +72,7 @@ internal sealed class InputConfigurationService
             keyboard,
             mouse,
             gamepad
-        );
+            );
 
         return new InputConfig
         {

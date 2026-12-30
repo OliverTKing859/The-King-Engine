@@ -49,7 +49,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
                 throw new InvalidOperationException(
                     $"{nameof(SilkNetCursorContext)} requires a " +
                     $"{nameof(SilkNetWindowInputContext)}."
-                );
+                    );
             }
 
             Mouse = silkContext.Native.Mice.Count > 0

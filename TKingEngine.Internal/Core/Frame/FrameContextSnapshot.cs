@@ -12,7 +12,7 @@ public sealed record FrameContextSnapshot(
     Mat4x4<float> View,
     Mat4x4<float> Projection,
     Mat4x4<float> ViewProjection
-)
+    )
 {
     public long DiagnosticUpdateSequence { get; init; }
     public long DiagnosticInputSequence { get; init; }
@@ -47,7 +47,7 @@ public sealed record FrameContextSnapshot(
             frame.View,
             frame.Projection,
             frame.ViewProjection
-        )
+            )
         {
             DiagnosticUpdateSequence = frame.DiagnosticUpdateSequence,
             DiagnosticInputSequence = frame.DiagnosticInputSequence,

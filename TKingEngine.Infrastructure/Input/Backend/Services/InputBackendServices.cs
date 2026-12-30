@@ -55,7 +55,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
             var inputContext = new InputBackendContext(
                 windowInputContext,
                 deviceConfig
-            );
+                );
 
             // ═══ Create backend resolver bound to the execution context
             return new InputBackendResolver(logger, inputContext);

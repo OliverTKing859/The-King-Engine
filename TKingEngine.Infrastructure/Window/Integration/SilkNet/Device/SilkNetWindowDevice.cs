@@ -220,7 +220,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.Device
         {
             return _inputContext ?? throw new InvalidOperationException(
                 "Input is unavailable before window load."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

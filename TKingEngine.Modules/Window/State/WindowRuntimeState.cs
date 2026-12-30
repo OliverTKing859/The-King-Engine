@@ -49,7 +49,7 @@ namespace TKingEngine.Modules.Window.State
             Vec2I<int> size,
             WindowMode mode,
             bool       resizable
-        )
+            )
         {
             Position = position;
             Size = size;

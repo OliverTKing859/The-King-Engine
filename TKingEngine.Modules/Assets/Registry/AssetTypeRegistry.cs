@@ -25,7 +25,7 @@ namespace TKingEngine.Modules.Assets.Registry
 
             throw new NotSupportedException(
                 $"Assets of type '{typeof(T).FullName}' are not supported by the current asset pipeline."
-            );
+                );
         }
     }
 }

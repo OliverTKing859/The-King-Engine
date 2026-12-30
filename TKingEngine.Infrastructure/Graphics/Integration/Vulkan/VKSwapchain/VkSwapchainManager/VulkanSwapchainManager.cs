@@ -187,11 +187,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "VK_KHR_swapchain extension not available."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_swapchain extension not available."
-                );
+                    );
             }
 
             // ═══ Acquire VK_KHR_surface instance extension
@@ -201,11 +201,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "VK_KHR_surface extension not available."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_surface extension not available."
-                );
+                    );
             }
 
             _khrSurface = khrSurfaceExt;
@@ -217,7 +217,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Vulkan Swapchain created successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -263,13 +263,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 width,
                 height,
                 "Unknown"
-            );
+                );
 
         public void OnSwapchainInvalidated(
             uint   width,
             uint   height,
             string triggerSource
-        )
+            )
         {
             long sequence = Interlocked.Increment(ref _invalidationSequence);
             long timestamp = Stopwatch.GetTimestamp();
@@ -288,7 +288,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
                     $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
                     $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=true | Rebuild deferred."
-                );
+                    );
 
                 return;
             }
@@ -309,7 +309,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     $"DIAGNOSTIC SWAPCHAIN SUBOPTIMAL | Timestamp={timestamp} | Sequence={sequence} | " +
                     $"TriggerSource={triggerSource} | Width={width} | Height={height} | " +
                     "Swapchain remains usable; recreation deferred until an extent change or OUT_OF_DATE."
-                );
+                    );
 
                 return;
             }
@@ -330,7 +330,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
                 $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
                 $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=false"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -356,7 +356,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Vulkan Swapchain destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -412,7 +412,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Recreating swapchain: {_pendingWidth}×{_pendingHeight}"
-            );
+                );
 
             // ═══ Wait until all GPU operations are finished
             _vkApi.DeviceWaitIdle(_vkDevice);
@@ -443,7 +443,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Destroyed old swapchain handle."
-                );
+                    );
             }
 
             _logger.Info(LogCategory, LogContext,
@@ -466,14 +466,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Creating swapchain resource."
-            );
+                );
 
             VulkanSwapchain swapchain = new(
                 _vkApi,
                 _vkDevice,
                 _khrSwapchain,
                 _logger
-            );
+                );
 
             swapchain.Build(buildInfo);
 
@@ -481,7 +481,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Swapchain resource created."
-            );
+                );
 
             return swapchain;
         }
@@ -505,13 +505,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Querying swapchain surface capabilities."
-            );
+                );
 
             Result capResult = _khrSurface.GetPhysicalDeviceSurfaceCapabilities(
                 _vkPhysicalDevice,
                 _vkSurface,
                 out SurfaceCapabilitiesKHR caps
-            );
+                );
 
             if (capResult != Result.Success)
             {
@@ -519,11 +519,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     $"Surface capability query failed: {capResult}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to query surface capabilities: {capResult}"
-                );
+                    );
             }
 
             // ═══ Query surface formats
@@ -542,11 +542,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Surface returned zero formats."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} No Vulkan surface formats available."
-                );
+                    );
             }
 
             SurfaceFormatKHR[] formats = new SurfaceFormatKHR[formatCount];
@@ -573,11 +573,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Surface returned zero present modes."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} No Vulkan present modes available."
-                );
+                    );
             }
 
             PresentModeKHR[] presentModes = new PresentModeKHR[modeCount];
@@ -594,7 +594,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Queried {formatCount} formats and {modeCount} present modes."
-            );
+                );
 
             return new SwapchainBuildInfo
             {

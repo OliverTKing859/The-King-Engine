@@ -14,12 +14,18 @@ public sealed class GraphicsResourceLayoutDescription
     public string Fingerprint { get; }
 
     // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE BINDING DESCRIPTION 1
+    // ════════════════════════════════════════════════════════════════════════════════
+    public IReadOnlyList<GraphicsResourceBindingDescription> Bindings { get; }
+    public IReadOnlyList<GraphicsPushConstantRequirement> PushConstants { get; }
+
+    // ════════════════════════════════════════════════════════════════════════════════
     // RESOURCE LAYOUT DESCRIPTION
     // ════════════════════════════════════════════════════════════════════════════════
     public GraphicsResourceLayoutDescription(
         IEnumerable<GraphicsResourceBindingDescription> bindings,
         IEnumerable<GraphicsPushConstantRequirement>?   pushConstants = null,
-        int? logicalSet = null
+        int?                                            logicalSet = null
         )
     {
         ArgumentNullException.ThrowIfNull(bindings);
@@ -44,7 +50,7 @@ public sealed class GraphicsResourceLayoutDescription
             LogicalSet = null;
         else
             LogicalSet    = logicalSet ?? Bindings.Select(static binding => (int?)binding.Key.LogicalSet).FirstOrDefault();
-            PushConstants = (pushConstants ?? Enumerable.Empty<GraphicsPushConstantRequirement>()).ToArray();
+        PushConstants = (pushConstants ?? Enumerable.Empty<GraphicsPushConstantRequirement>()).ToArray();
 
         if (PushConstants.Any(static range => !range.IsValid))
             throw new ArgumentException("The resource layout contains an invalid push-constant range.", nameof(pushConstants)
@@ -58,14 +64,8 @@ public sealed class GraphicsResourceLayoutDescription
             LogicalSet,
             Bindings,
             PushConstants
-        );
+            );
     }
-
-    // ════════════════════════════════════════════════════════════════════════════════
-    // RESOURCE BINDING DESCRIPTION 1
-    // ════════════════════════════════════════════════════════════════════════════════
-    public IReadOnlyList<GraphicsResourceBindingDescription> Bindings { get; }
-    public IReadOnlyList<GraphicsPushConstantRequirement> PushConstants { get; }
 
     // ════════════════════════════════════════════════════════════════════════════════
     // RESOURCE BINDING DESCRIPTION 2
@@ -82,12 +82,13 @@ public sealed class GraphicsResourceLayoutDescription
             || value.Access                != first.Access
             || value.ArrayCount            != first.ArrayCount
             || value.RuntimeArray          != first.RuntimeArray
-            || value.Layout                != first.Layout))
+            || value.Layout                != first.Layout
+        ))
         {
             throw new ArgumentException(
                 $"Resource binding '{first.Key.LogicalSet}:{first.Key.Binding}' has incompatible requirements.",
                 nameof(group)
-            );
+                );
         }
 
         return new GraphicsResourceBindingDescription(
@@ -98,20 +99,20 @@ public sealed class GraphicsResourceLayoutDescription
             first.ArrayCount,
             first.RuntimeArray,
             first.Layout
-        );
+            );
     }
 
     private static bool HasOverlappingPushConstants(IReadOnlyList<GraphicsPushConstantRequirement> ranges)
     {
         for (int left  = 0; left < ranges.Count;            left++)
-        for (int right =    left + 1; right < ranges.Count; right++)
-        {
-            int leftEnd  = ranges[left].Offset  + ranges[left].Size;
-            int rightEnd = ranges[right].Offset + ranges[right].Size;
+            for (int right =    left + 1; right < ranges.Count; right++)
+            {
+                int leftEnd  = ranges[left].Offset  + ranges[left].Size;
+                int rightEnd = ranges[right].Offset + ranges[right].Size;
 
-            if (ranges[left].Offset < rightEnd && ranges[right].Offset < leftEnd)
-                return true;
-        }
+                if (ranges[left].Offset < rightEnd && ranges[right].Offset < leftEnd)
+                    return true;
+            }
 
         return false;
     }

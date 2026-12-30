@@ -2,13 +2,13 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
+using Xunit;
+
 using TKingEngine.API.Core.Game;
 
 using TKingEngine.Core.Module;
 
 using TKingEngine.Modules.Configuration;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Architecture;
 
@@ -21,30 +21,36 @@ public sealed class KeeperArchitectureTests
         Assembly api = typeof(IGame).Assembly;
         Type[] moduleTypes = modules.GetTypes()
             .Where(type => type.IsClass && !type.IsAbstract
-                && type.GetInterfaces().Any(iface => iface == typeof(IModule)))
+                && type.GetInterfaces().Any(iface => iface == typeof(IModule))
+            )
             .ToArray();
 
         Assert.NotEmpty(moduleTypes);
 
         Type[] facadeTypes = modules.GetTypes()
             .Where(type => type.IsClass && !type.IsAbstract && IsFacadeNamespace(type.Namespace)
-                && type.GetInterfaces().Any(iface => iface.Assembly == api && iface.IsPublic))
+                && type.GetInterfaces().Any(iface => iface.Assembly == api && iface.IsPublic)
+            )
             .ToArray();
 
         foreach (Type module in moduleTypes)
         {
             PropertyInfo? manager = module.GetProperty("Manager",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+            );
             Assert.True(manager is not null,
-                $"Module {module.FullName} must own its manager property.");
+                $"Module {module.FullName} must own its manager property."
+            );
             Assert.True(manager!.PropertyType.Assembly == modules
                 || manager.PropertyType.Assembly.GetName().Name == "TKingEngine.Composition",
-                $"Manager for {module.FullName} must use a module-owned type or its internal manager contract.");
+                $"Manager for {module.FullName} must use a module-owned type or its internal manager contract."
+            );
 
             string moduleNamespace = GetFacadeSearchNamespace(module);
             Assert.Contains(facadeTypes, facade =>
                 facade.Namespace is not null
-                && facade.Namespace.StartsWith(moduleNamespace + ".", StringComparison.Ordinal));
+                && facade.Namespace.StartsWith(moduleNamespace + ".", StringComparison.Ordinal)
+            );
         }
     }
 
@@ -54,7 +60,8 @@ public sealed class KeeperArchitectureTests
         Assembly modules = typeof(ConfigModule).Assembly;
         string[] moduleNames = modules.GetTypes()
             .Where(type => type.IsClass && !type.IsAbstract
-                && type.GetInterfaces().Any(iface => iface == typeof(IModule)))
+                && type.GetInterfaces().Any(iface => iface == typeof(IModule))
+            )
             .Select(type => type.Name switch
             {
                 "UIModule" => "UserInterface",
@@ -62,7 +69,8 @@ public sealed class KeeperArchitectureTests
                 _ when type.Name.EndsWith("Module", StringComparison.Ordinal)
                     => type.Name[..^"Module".Length],
                 _ => type.Name
-            })
+            }
+            )
             .ToArray();
         var knownProviders = new HashSet<string>(moduleNames, StringComparer.Ordinal)
         {
@@ -80,20 +88,22 @@ public sealed class KeeperArchitectureTests
 
         foreach (Type contract in serviceAssemblies.SelectMany(assembly => assembly.GetTypes())
                      .Where(type => type.IsInterface))
-        foreach (CustomAttributeData policy in contract.GetCustomAttributesData()
+            foreach (CustomAttributeData policy in contract.GetCustomAttributesData()
                      .Where(attribute => attribute.AttributeType.FullName == policyName))
-        {
-            string provider = Assert.IsType<string>(policy.ConstructorArguments[0].Value);
-            Assert.Contains(provider, knownProviders);
-            var consumerValues = policy.ConstructorArguments[1].Value as IReadOnlyCollection<CustomAttributeTypedArgument>;
-            string[] consumers = consumerValues?
+            {
+                string provider = Assert.IsType<string>(policy.ConstructorArguments[0].Value);
+                Assert.Contains(provider, knownProviders);
+                var consumerValues = policy.ConstructorArguments[1].Value as IReadOnlyCollection<CustomAttributeTypedArgument>;
+                string[] consumers = consumerValues?
                 .Select(value => Assert.IsType<string>(value.Value))
                 .ToArray() ?? [];
-            Assert.All(consumers, consumer =>
+                Assert.All(consumers, consumer =>
                 Assert.True(consumer == "Composition" || moduleNames.Contains(consumer, StringComparer.Ordinal),
-                    $"Consumer '{consumer}' must name a module or Composition."));
-            Assert.Equal(consumers.Length, consumers.Distinct(StringComparer.Ordinal).Count());
-        }
+                    $"Consumer '{consumer}' must name a module or Composition."
+                )
+                );
+                Assert.Equal(consumers.Length, consumers.Distinct(StringComparer.Ordinal).Count());
+            }
     }
 
     [Fact]
@@ -105,9 +115,12 @@ public sealed class KeeperArchitectureTests
             .Where(type => type.IsClass && IsFacadeNamespace(type.Namespace)
                 && type.GetInterfaces().Any(iface => iface.Assembly == api && iface.IsPublic)
                 && type.GetInterfaces().Any(iface => iface == typeof(IDisposable)
-                    || iface.FullName == "System.IAsyncDisposable")
+                    || iface.FullName == "System.IAsyncDisposable"
+                )
                 && !type.GetCustomAttributesData().Any(attribute =>
-                    attribute.AttributeType.FullName == "TKingEngine.Internal.Composition.EngineOwnedResourceAttribute"))
+                    attribute.AttributeType.FullName == "TKingEngine.Internal.Composition.EngineOwnedResourceAttribute"
+                )
+            )
             .ToArray();
 
         Assert.Empty(violations);
@@ -121,7 +134,8 @@ public sealed class KeeperArchitectureTests
 
         Type[] violations = modules.GetTypes()
             .Where(type => type.IsClass && !IsFacadeNamespace(type.Namespace)
-                && type.GetInterfaces().Any(iface => iface.Assembly == api && iface.IsPublic))
+                && type.GetInterfaces().Any(iface => iface.Assembly == api && iface.IsPublic)
+            )
             .ToArray();
 
         Assert.Empty(violations);
@@ -155,9 +169,14 @@ public sealed class KeeperArchitectureTests
             "xunit.runner.visualstudio"
         ];
 
-        foreach (string projectFile in Directory.EnumerateFiles(root, "*.csproj", SearchOption.AllDirectories)
+        foreach (string projectFile in Directory.EnumerateFiles(
+            root,
+            "*.csproj",
+            SearchOption.AllDirectories
+            )
                      .Where(path => !path.Contains("\\bin\\", StringComparison.OrdinalIgnoreCase)
-                         && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)))
+                         && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)
+                     ))
         {
             string projectName = Path.GetFileNameWithoutExtension(projectFile);
             if (projectName is "TKingEngine.Infrastructure" or "TKingEngine.Tests")
@@ -171,7 +190,12 @@ public sealed class KeeperArchitectureTests
                 .ToArray();
 
             Assert.All(packageReferences, package =>
-                Assert.Contains(package, allowedNonInfrastructurePackages, StringComparer.OrdinalIgnoreCase));
+                Assert.Contains(
+                    package,
+                    allowedNonInfrastructurePackages,
+                    StringComparer.OrdinalIgnoreCase
+                    )
+            );
         }
     }
 
@@ -179,14 +203,21 @@ public sealed class KeeperArchitectureTests
     public void PublicApiPackageCarriesKeeperAsABuildTimeAnalyzer()
     {
         string root = FindRepositoryRoot();
-        XDocument project = XDocument.Load(Path.Combine(root, "TKingEngine.API", "TKingEngine.API.csproj"));
+        XDocument project = XDocument.Load(Path.Combine(
+            root,
+            "TKingEngine.API",
+            "TKingEngine.API.csproj"
+            )
+        );
         XElement reference = Assert.Single(project.Descendants("ProjectReference"),
-            element => Path.GetFileNameWithoutExtension((string?)element.Attribute("Include")) == "TKingEngine.Keeper");
+            element => Path.GetFileNameWithoutExtension((string?)element.Attribute("Include")) == "TKingEngine.Keeper"
+        );
         Assert.Equal("Analyzer", (string?)reference.Attribute("OutputItemType"));
         Assert.Equal("false", (string?)reference.Attribute("ReferenceOutputAssembly"));
 
         XElement analyzerPackageFile = Assert.Single(project.Descendants("None"),
-            element => ((string?)element.Attribute("PackagePath"))?.StartsWith("analyzers/dotnet/cs/", StringComparison.Ordinal) == true);
+            element => ((string?)element.Attribute("PackagePath"))?.StartsWith("analyzers/dotnet/cs/", StringComparison.Ordinal) == true
+        );
         Assert.Equal("true", (string?)analyzerPackageFile.Attribute("Pack"));
     }
 
@@ -194,7 +225,7 @@ public sealed class KeeperArchitectureTests
     public void InternalsVisibleToIsRestrictedToTestsAndKeeper()
     {
         // ═══ Binding IVT rule (R4/R5): InternalsVisibleTo is permitted exclusively for
-        // ═══ TKingEngine.Tests and TKingEngine.Keeper. The core layers must not receive
+        // ═══ TKingEngine. Tests and TKingEngine.Keeper. The core layers must not receive
         // ═══ mutual IVT grants.
         var permittedFriends = new HashSet<string>(StringComparer.Ordinal)
         {
@@ -218,17 +249,30 @@ public sealed class KeeperArchitectureTests
 
             Assert.All(friends, friend =>
                 Assert.True(permittedFriends.Contains(friend),
-                    $"{assemblyName} grants InternalsVisibleTo to '{friend}'; only TKingEngine.Tests and TKingEngine.Keeper are permitted."));
+                    $"{assemblyName} grants InternalsVisibleTo to '{friend}'; only TKingEngine.Tests and TKingEngine.Keeper are permitted."
+                )
+            );
             Assert.Equal(friends.Length, friends.Distinct(StringComparer.Ordinal).Count());
         }
 
         string root = FindRepositoryRoot();
-        foreach (string projectFile in Directory.EnumerateFiles(root, "TKingEngine.*.csproj", SearchOption.AllDirectories)
+        foreach (string projectFile in Directory.EnumerateFiles(
+            root,
+            "TKingEngine.*.csproj",
+            SearchOption.AllDirectories
+            )
                      .Where(path => !path.Contains("\\bin\\", StringComparison.OrdinalIgnoreCase)
-                         && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)))
+                         && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)
+                     ))
         {
             string assemblyName = Path.GetFileNameWithoutExtension(projectFile);
-            string assemblyPath = Path.Combine(Path.GetDirectoryName(projectFile)!, "bin", "Debug", "net10.0", assemblyName + ".dll");
+            string assemblyPath = Path.Combine(
+                Path.GetDirectoryName(projectFile)!,
+                "bin",
+                "Debug",
+                "net10.0",
+                assemblyName + ".dll"
+                );
             if (!File.Exists(assemblyPath))
                 continue;
 
@@ -239,7 +283,9 @@ public sealed class KeeperArchitectureTests
 
             Assert.All(friends, friend =>
                 Assert.True(permittedFriends.Contains(friend),
-                    $"{assemblyName} grants InternalsVisibleTo to '{friend}'; only TKingEngine.Tests and TKingEngine.Keeper are permitted."));
+                    $"{assemblyName} grants InternalsVisibleTo to '{friend}'; only TKingEngine.Tests and TKingEngine.Keeper are permitted."
+                )
+            );
             Assert.Equal(friends.Length, friends.Distinct(StringComparer.Ordinal).Count());
         }
     }
@@ -255,16 +301,28 @@ public sealed class KeeperArchitectureTests
         Assert.NotEmpty(backendServiceContracts);
         Assert.All(backendServiceContracts, contract =>
         {
-            Assert.StartsWith("TKingEngine.Infrastructure.", contract.Namespace, StringComparison.Ordinal);
+            Assert.StartsWith(
+                "TKingEngine.Infrastructure.",
+                contract.Namespace,
+                StringComparison.Ordinal
+                );
             Assert.True(contract.GetMethods().Any(method =>
-                method.Name.StartsWith("Create", StringComparison.Ordinal)),
-                $"{contract.FullName} must expose an integration factory, not a concrete external library type.");
-        });
+                method.Name.StartsWith("Create", StringComparison.Ordinal)
+            ),
+                $"{contract.FullName} must expose an integration factory, not a concrete external library type."
+            );
+        }
+        );
 
         string root = FindRepositoryRoot();
-        foreach (string projectFile in Directory.EnumerateFiles(root, "*.csproj", SearchOption.AllDirectories)
+        foreach (string projectFile in Directory.EnumerateFiles(
+            root,
+            "*.csproj",
+            SearchOption.AllDirectories
+            )
                      .Where(path => !path.Contains("\\bin\\", StringComparison.OrdinalIgnoreCase)
-                         && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)))
+                         && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)
+                     ))
         {
             string projectName = Path.GetFileNameWithoutExtension(projectFile);
             string[] externalPackages = XDocument.Load(projectFile)
@@ -273,7 +331,8 @@ public sealed class KeeperArchitectureTests
                 .Where(static include => !string.IsNullOrWhiteSpace(include))
                 .Cast<string>()
                 .Where(package => package.StartsWith("Silk.NET", StringComparison.OrdinalIgnoreCase)
-                    || package is "ImGui.NET" or "StbImageSharp" or "Tomlyn")
+                    || package is "ImGui.NET" or "StbImageSharp" or "Tomlyn"
+                )
                 .ToArray();
 
             if (projectName != "TKingEngine.Infrastructure")
@@ -299,8 +358,10 @@ public sealed class KeeperArchitectureTests
         string[] violations = engineAssemblies
             .SelectMany(assembly => assembly.GetTypes()
                 .Where(type => type.Namespace?.Contains(".Integration.", StringComparison.Ordinal) == true
-                    && assembly.GetName().Name != "TKingEngine.Infrastructure")
-                .Select(type => $"{assembly.GetName().Name}: {type.FullName}"))
+                    && assembly.GetName().Name != "TKingEngine.Infrastructure"
+                )
+                .Select(type => $"{assembly.GetName().Name}: {type.FullName}")
+            )
             .ToArray();
 
         Assert.Empty(violations);
@@ -319,10 +380,15 @@ public sealed class KeeperArchitectureTests
 
     private static HashSet<string> GetProjectDependencyClosure(string root, string projectName)
     {
-        string initial = Path.Combine(root, projectName, projectName + ".csproj");
+        string initial = Path.Combine(
+            root,
+            projectName,
+            projectName + ".csproj"
+            );
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var result = new HashSet<string>(StringComparer.Ordinal);
         Visit(initial);
+
         return result;
 
         void Visit(string projectFile)
@@ -352,6 +418,8 @@ public sealed class KeeperArchitectureTests
             if (File.Exists(Path.Combine(directory.FullName, "The-King-Engine.sln")))
                 return directory.FullName;
 
-        throw new DirectoryNotFoundException("Could not locate The-King-Engine.sln from the test output directory.");
+        throw new DirectoryNotFoundException(
+            "Could not locate The-King-Engine.sln from the test output directory."
+            );
     }
 }

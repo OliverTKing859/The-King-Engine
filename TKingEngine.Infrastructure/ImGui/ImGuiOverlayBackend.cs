@@ -33,7 +33,7 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
         if (_frameOpen)
             throw new InvalidOperationException(
                 "An overlay frame is already open."
-            );
+                );
 
         _context ??= new ImGuiContext();
         _config.Enabled = options.Enabled;
@@ -51,7 +51,7 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
             snapshot.Render.Width,
             snapshot.Render.Height,
             (float)snapshot.Game.DeltaTime
-        );
+            );
         _frameOpen = true;
         try
         {
@@ -62,7 +62,7 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
                     snapshot,
                     _config,
                     snapshot.Render.Width
-                );
+                    );
         }
 
         finally
@@ -121,7 +121,7 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
                     vertex.NativePtr->uv.X,
                     vertex.NativePtr->uv.Y,
                     vertex.NativePtr->col
-                )
+                    )
                 );
             }
 
@@ -144,8 +144,8 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
                         clip.Y,
                         clip.Z,
                         clip.W
+                        )
                     )
-                )
                 );
             }
         }
@@ -166,6 +166,6 @@ internal sealed class ImGuiOverlayBackend : IOverlayBackend
             _fontAtlasWidth,
             _fontAtlasHeight,
             _fontAtlasGeneration
-        );
+            );
     }
 }

@@ -8,5 +8,5 @@ public interface IShaderSourceResolver
     ShaderSourceResolution Resolve(
         ShaderSourceReference          reference,
         ShaderSourceResolutionContext? context = null
-    );
+        );
 }

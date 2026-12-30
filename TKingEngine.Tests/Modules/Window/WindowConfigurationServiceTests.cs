@@ -21,11 +21,11 @@ public sealed class WindowConfigurationServiceTests
         var service = CreateService(
             _ => true,
             (_, _) => persisted = true
-        );
+            );
 
         RuntimeSettingsChangeResult result = service.ApplyRuntimeSettings(
             new WindowSettingsChange { Mode = WindowMode.Fullscreen }
-        );
+            );
 
         Assert.Equal(RuntimeSettingsChangeStatus.Applied, result.Status);
         Assert.Equal(WindowMode.Fullscreen, service.State.Mode);
@@ -39,13 +39,13 @@ public sealed class WindowConfigurationServiceTests
         var service = CreateService(
             _ => throw new InvalidOperationException(
                 "apply failed"
-            ),
+                ),
             (_, _) => persisted = true
-        );
+            );
 
         RuntimeSettingsChangeResult result = service.ApplyRuntimeSettings(
             new WindowSettingsChange { Mode = WindowMode.Fullscreen }
-        );
+            );
 
         Assert.Equal(RuntimeSettingsChangeStatus.Failed, result.Status);
         Assert.Equal(WindowMode.Windowed, service.State.Mode);
@@ -59,12 +59,12 @@ public sealed class WindowConfigurationServiceTests
             _ => true,
             (_, _) => throw new IOException(
                 "write failed"
-            )
-        );
+                )
+            );
 
         RuntimeSettingsChangeResult result = service.ApplyRuntimeSettings(
             new WindowSettingsChange { Mode = WindowMode.Fullscreen }
-        );
+            );
 
         Assert.Equal(RuntimeSettingsChangeStatus.PersistenceFailed, result.Status);
         Assert.Equal(WindowMode.Fullscreen, service.State.Mode);
@@ -76,14 +76,14 @@ public sealed class WindowConfigurationServiceTests
     public void StartupConfigurationPreparesAndAppliesConfiguredWindowMode(
         string     modeName,
         WindowMode expectedMode
-    )
+        )
     {
         WindowMode? appliedMode = null;
         var service = new WindowConfigurationService(
             new ConsoleLogger(),
             () => new TestConfiguration(modeName),
             new EngineWindowConfig()
-        );
+            );
 
         service.Prepare();
         service.BindTransition(mode =>
@@ -103,14 +103,14 @@ public sealed class WindowConfigurationServiceTests
     private static WindowConfigurationService CreateService(
         Func<WindowMode, bool>                               apply,
         Action<string, IReadOnlyDictionary<string, object?>> persist
-    )
+        )
     {
         var service = new WindowConfigurationService(
             new ConsoleLogger(),
             () => new EmptyConfiguration(),
             new EngineWindowConfig(),
             persist
-        );
+            );
         service.BindTransition(apply);
         service.Prepare();
 
@@ -158,7 +158,7 @@ public sealed class WindowConfigurationServiceTests
             string section,
             string key,
             out T  value
-        )
+            )
         {
             if (section == "Window" && key == "Mode" && typeof(T) == typeof(string))
             {

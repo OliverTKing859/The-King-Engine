@@ -1,8 +1,8 @@
 using Silk.NET.Vulkan;
 
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
-
 using Xunit;
+
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkImage;
 
 using TKingEngine.Neutral.Graphics.Image;
 
@@ -33,7 +33,8 @@ namespace TKingEngine.Tests.Graphics.Integration.Vulkan
         [Fact]
         public void UnknownFormat_IsRejectedInsteadOfFallingBackToADefault()
             => Assert.Throws<ArgumentOutOfRangeException>(
-                () => VulkanImage.ToVulkanFormat((GraphicsImageFormat)7));
+                () => VulkanImage.ToVulkanFormat((GraphicsImageFormat)7)
+                );
 
         [Fact]
         public void ImageAndImageViewShareOneFormatDefinition()
@@ -42,7 +43,13 @@ namespace TKingEngine.Tests.Graphics.Integration.Vulkan
             // ═══ translation, so they cannot drift apart.
             Format fromImage = VulkanImage.ToVulkanFormat(GraphicsImageFormat.Rgba8Unorm);
             Format fromView  = VulkanImage.ToVulkanFormat(
-                new GraphicsImageDescriptor(8, 8, GraphicsImageFormat.Rgba8Unorm, 1).Format);
+                new GraphicsImageDescriptor(
+                    8,
+                    8,
+                    GraphicsImageFormat.Rgba8Unorm,
+                    1
+                    ).Format
+                );
 
             Assert.Equal(fromImage, fromView);
         }

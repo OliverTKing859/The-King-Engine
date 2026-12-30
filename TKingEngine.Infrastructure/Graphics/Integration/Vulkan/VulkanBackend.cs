@@ -80,7 +80,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             GraphicsConfig          graphicsConfig,
             VulkanSettings          settings,
             ILogger                 logger
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(graphicsConfig);
             ArgumentNullException.ThrowIfNull(settings);
@@ -106,7 +106,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             Func<string,
             ShaderStage,
             CompiledShaderArtifact> resolver
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(resolver);
 
@@ -136,7 +136,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             if (_pendingVert is null || _pendingFrag is null || _shaderResolver is null || _artifactResolver is null)
                 throw new InvalidOperationException(
                     "Shader artifacts and both shader resolvers must be attached before Initialize."
-                );
+                    );
 
             _vkCoreContext =
                 new VulkanContext(
@@ -148,7 +148,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 _pendingFrag,
                  _shaderResolver,
                  _artifactResolver
-            );
+                );
         }
 
         public GraphicsDevice? TryGetDevice()

@@ -20,5 +20,5 @@ public static class CursorModuleEntry
             logger,
             cursorSettings,
             engineConfiguration
-        );
+            );
 }

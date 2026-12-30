@@ -7,7 +7,7 @@ public readonly record struct RenderPresentationChange(
     Vec2I<int> Extent,
     bool       IsMinimized,
     ulong      Generation
-)
+    )
 {
     public long DiagnosticResizeCallbackSequence { get; init; }
     public long DiagnosticMessageSequence { get; init; }

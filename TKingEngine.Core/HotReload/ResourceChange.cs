@@ -5,5 +5,5 @@ namespace TKingEngine.Core.HotReload
         ResourceChangeType ChangeType,
         string             Path,
         string?            PreviousPath = null
-    );
+        );
 }

@@ -120,7 +120,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Mouse
                 LogCategory,
                 LogContext,
                 "MouseAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

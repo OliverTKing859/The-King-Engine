@@ -28,19 +28,34 @@ namespace TKingEngine.Neutral.Graphics.Buffer
             )
         {
             if (sizeInBytes == 0)
-                throw new ArgumentOutOfRangeException(nameof(sizeInBytes), "Graphics buffer size must be greater than zero.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(sizeInBytes),
+                    "Graphics buffer size must be greater than zero."
+                    );
 
             if (usage == GraphicsBufferUsage.None || (usage & ~KnownUsage) != 0)
-                throw new ArgumentException("Graphics buffer usage contains no usage or unknown usage flags.", nameof(usage));
+                throw new ArgumentException(
+                    "Graphics buffer usage contains no usage or unknown usage flags.",
+                    nameof(usage)
+                    );
 
             if (!Enum.IsDefined(cpuAccess))
-                throw new ArgumentOutOfRangeException(nameof(cpuAccess), "Unknown CPU access value.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(cpuAccess),
+                    "Unknown CPU access value."
+                    );
 
             if (!Enum.IsDefined(updateMode))
-                throw new ArgumentOutOfRangeException(nameof(updateMode), "Unknown update mode value.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(updateMode),
+                    "Unknown update mode value."
+                    );
 
             if (!Enum.IsDefined(memoryPreference))
-                throw new ArgumentOutOfRangeException(nameof(memoryPreference), "Unknown memory preference value.");
+                throw new ArgumentOutOfRangeException(
+                    nameof(memoryPreference),
+                    "Unknown memory preference value."
+                    );
 
             SizeInBytes      = sizeInBytes;
             Usage            = usage;

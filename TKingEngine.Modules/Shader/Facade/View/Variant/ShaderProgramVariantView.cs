@@ -34,7 +34,7 @@ internal sealed class ShaderProgramVariantView : IShaderProgramVariant, IShaderR
         string?                                       label,
         IReadOnlyDictionary<ShaderStageKind, string>? artifactIds = null,
         string?                                       compositionFingerprint = null
-    )
+        )
     {
         Program                = program;
         Id                     = id;
@@ -43,7 +43,7 @@ internal sealed class ShaderProgramVariantView : IShaderProgramVariant, IShaderR
         CompositionFingerprint = compositionFingerprint ?? string.Empty;
         RuntimeArtifactIds     = new ReadOnlyDictionary<ShaderStageKind, string>(
             new Dictionary<ShaderStageKind, string>(artifactIds ?? new Dictionary<ShaderStageKind, string>())
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -54,12 +54,12 @@ internal sealed class ShaderProgramVariantView : IShaderProgramVariant, IShaderR
         IReadOnlyDictionary<ShaderStageKind, string> artifactIds,
         ShaderResourceStatus                         status = ShaderResourceStatus.Active,
         ShaderDiagnostics?                           diagnostics = null
-    )
+        )
     {
         CompositionFingerprint = fingerprint;
         RuntimeArtifactIds = new ReadOnlyDictionary<ShaderStageKind, string>(
             new Dictionary<ShaderStageKind, string>(artifactIds)
-        );
+            );
         Status = status;
         Diagnostics = diagnostics ?? ShaderDiagnostics.Empty;
     }

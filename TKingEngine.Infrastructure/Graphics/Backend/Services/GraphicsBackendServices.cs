@@ -56,7 +56,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Services
             var graphicsContext = new GraphicsBackendContext(
                 surface,
                 config
-            );
+                );
 
             // ═══ Create the backend resolver bound to the execution context
             return new GraphicsBackendResolver(logger, graphicsContext);

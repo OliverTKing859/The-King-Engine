@@ -28,7 +28,7 @@ internal sealed class GraphicsConfigurationService
     public GraphicsConfigurationService(
         Func<IConfig>  configurationProvider,
         GraphicsConfig defaults
-    )
+        )
     {
         this._configurationProvider = configurationProvider
             ?? throw new ArgumentNullException(nameof(configurationProvider));
@@ -44,7 +44,7 @@ internal sealed class GraphicsConfigurationService
 
         if (_configurationProvider().TryGet<IGameConfiguration>(
                 out IGameConfiguration? configuration
-        )
+                )
             && configuration is not null)
             if (configuration.TryGet(
                 "Graphics",

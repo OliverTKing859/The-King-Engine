@@ -74,7 +74,7 @@ namespace TKingEngine.Modules.Input.State.Axis
                 LogCategory,
                 LogContext,
                 "AxisState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -105,7 +105,7 @@ namespace TKingEngine.Modules.Input.State.Axis
                     LogCategory,
                     LogContext,
                     $"Invalid gamepad axis index: {index}"
-                );
+                    );
 
                 return; // ═══ safety guard against invalid enum values
             }

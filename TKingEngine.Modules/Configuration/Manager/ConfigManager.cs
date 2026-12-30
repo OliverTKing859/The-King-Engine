@@ -43,7 +43,7 @@ namespace TKingEngine.Modules.Configuration.Manager
 
             throw new KeyNotFoundException(
                 $"Configuration type '{typeof(TConfig).FullName}' is not registered."
-            );
+                );
         }
 
         public bool Update<TConfig>(TConfig configuration)

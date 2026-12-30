@@ -17,6 +17,7 @@ internal static class CompositionCleanup
         {
             runtime.Orchestrator.RollbackComposition();
         }
+
         catch (Exception exception)
         {
             cleanupFailures.Add(exception);
@@ -26,6 +27,7 @@ internal static class CompositionCleanup
         {
             runtime.WorkerPool.Dispose();
         }
+
         catch (Exception exception)
         {
             cleanupFailures.Add(exception);
@@ -35,6 +37,7 @@ internal static class CompositionCleanup
         {
             runtime.Threading.Dispose();
         }
+
         catch (Exception exception)
         {
             cleanupFailures.Add(exception);
@@ -44,6 +47,9 @@ internal static class CompositionCleanup
             System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(buildFailure).Throw();
 
         cleanupFailures.Insert(0, buildFailure);
-        throw new AggregateException("Engine composition failed and rollback cleanup reported errors.", cleanupFailures);
+        throw new AggregateException(
+            "Engine composition failed and rollback cleanup reported errors.",
+            cleanupFailures
+            );
     }
 }

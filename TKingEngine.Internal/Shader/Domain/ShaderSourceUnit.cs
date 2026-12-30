@@ -68,13 +68,13 @@ public sealed class ShaderSourceUnit : IShaderSourceUnit
             throw new ArgumentException(
                 "The source-unit identity is invalid.",
                 nameof(id)
-            );
+                );
 
         if (!sourceAsset.IsValid)
             throw new ArgumentException(
                 "The source-asset identity is invalid.",
                 nameof(sourceAsset)
-            );
+                );
 
         Id              = id;
         SourceAsset     = sourceAsset;

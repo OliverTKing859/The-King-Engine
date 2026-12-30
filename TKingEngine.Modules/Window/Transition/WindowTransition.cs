@@ -42,7 +42,7 @@ namespace TKingEngine.Modules.Window.Transition
             IWindowTransitionDriver     driver,
             Action?                     captureBaseline = null,
             Action<WindowRuntimeState>? committed = null
-        )
+            )
         {
             this._runtimeState    = runtimeState ?? throw new ArgumentNullException(nameof(runtimeState));
             this._baseline        = baseline     ?? throw new ArgumentNullException(nameof(baseline));
@@ -75,7 +75,7 @@ namespace TKingEngine.Modules.Window.Transition
             if (_isExecuting)
                 throw new InvalidOperationException(
                     "A window mode transition is already executing for this window."
-                );
+                    );
 
             _isExecuting = true;
 
@@ -110,7 +110,7 @@ namespace TKingEngine.Modules.Window.Transition
                     throw new InvalidOperationException(
                         "The window mode transition failed and its previous state could not be restored.",
                         new AggregateException(transitionFailure, restoreFailure)
-                    );
+                        );
                 }
 
                 throw;

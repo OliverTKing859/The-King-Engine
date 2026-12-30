@@ -75,7 +75,7 @@ internal sealed class ShaderCompilationService : IShaderCompilationService
                     },
 
                 request.Id
-            );
+                );
         }
 
         catch (Exception exception)
@@ -92,7 +92,7 @@ internal sealed class ShaderCompilationService : IShaderCompilationService
                     },
 
                 request.Id
-            );
+                );
         }
     }
 }

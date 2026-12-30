@@ -39,7 +39,7 @@ public sealed class ShaderSourceAsset : IShaderSourceAsset
             throw new ArgumentException(
                 "The source-asset identity is invalid.",
                 nameof(id)
-            );
+                );
 
         Id             = id;
         LogicalPath    = logicalPath;

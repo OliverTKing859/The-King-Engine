@@ -1,11 +1,11 @@
+using Xunit;
+
 using TKingEngine.Neutral.Graphics.Buffer;
 using TKingEngine.Neutral.Graphics.Commands.Encoder;
 using TKingEngine.Neutral.Graphics.Device;
 using TKingEngine.Neutral.Graphics.Image;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Transfer
 {
@@ -33,9 +33,15 @@ namespace TKingEngine.Tests.Graphics.Transfer
             public override GraphicsCommandEncoder CreateCommandEncoder()                         => throw new NotImplementedException();
             public override GraphicsTransferBatch  CreateTransferBatch()                         => new StubTransferBatch(this);
             public override GraphicsTransferFence  CreateQueueFence()                            => new StubAlreadySignalledFence();
-            public override void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)    { }
-            public override void WaitIdle() { }
-            public override void Dispose()  { }
+            public override void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)
+            {
+            }
+            public override void WaitIdle()
+            {
+            }
+            public override void Dispose()
+            {
+            }
         }
 
         private sealed class StubAlreadySignalledFence : GraphicsTransferFence
@@ -43,23 +49,31 @@ namespace TKingEngine.Tests.Graphics.Transfer
             private bool _disposed;
 
             public override bool IsComplete => true;
-            public override void Wait()     { }
-            public override void Dispose()  { _disposed = true; }
 
             public bool IsDisposed => _disposed;
+            public override void Wait()
+            {
+            }
+            public override void Dispose()
+            {
+                _disposed = true;
+            }
         }
 
         private sealed class StubTransferBatch : GraphicsTransferBatch
         {
             private readonly List<(string Kind, int Size)> _operations = new();
-            private bool _submitted;
-            private bool _disposed;
-
-            public StubTransferBatch(GraphicsDevice device) => Device = device;
+            private          bool                          _submitted;
+            private          bool                          _disposed;
 
             public override GraphicsDevice Device { get; }
 
             public IReadOnlyList<(string Kind, int Size)> RecordedOperations => _operations;
+
+            public bool IsSubmitted => _submitted;
+            public bool IsDisposed  => _disposed;
+
+            public StubTransferBatch(GraphicsDevice device) => Device = device;
 
             public override void UploadBuffer(GraphicsBuffer destination, ReadOnlySpan<byte> data)
             {
@@ -77,6 +91,7 @@ namespace TKingEngine.Tests.Graphics.Transfer
             {
                 ThrowIfSubmittedOrDisposed();
                 _submitted = true;
+
                 return new StubAlreadySignalledFence();
             }
 
@@ -86,14 +101,13 @@ namespace TKingEngine.Tests.Graphics.Transfer
                 _operations.Clear();
             }
 
-            public bool IsSubmitted => _submitted;
-            public bool IsDisposed  => _disposed;
-
             private void ThrowIfSubmittedOrDisposed()
             {
                 ObjectDisposedException.ThrowIf(_disposed, this);
                 if (_submitted)
-                    throw new InvalidOperationException("Batch already submitted.");
+                    throw new InvalidOperationException(
+                        "Batch already submitted."
+                        );
             }
         }
 
@@ -130,7 +144,9 @@ namespace TKingEngine.Tests.Graphics.Transfer
         {
             using var device = new StubDevice();
             var batch = (StubTransferBatch)device.CreateTransferBatch();
-            using (batch.Submit()) { }
+            using (batch.Submit())
+            {
+            }
 
             Assert.Throws<InvalidOperationException>(() => batch.Submit());
         }
@@ -161,10 +177,13 @@ namespace TKingEngine.Tests.Graphics.Transfer
         {
             using var device = new StubDevice();
             var batch = (StubTransferBatch)device.CreateTransferBatch();
-            using (batch.Submit()) { }
+            using (batch.Submit())
+            {
+            }
 
             Assert.Throws<InvalidOperationException>(
-                () => batch.UploadBuffer(null!, ReadOnlySpan<byte>.Empty));
+                () => batch.UploadBuffer(null!, ReadOnlySpan<byte>.Empty)
+                );
         }
 
         [Fact]
@@ -172,10 +191,13 @@ namespace TKingEngine.Tests.Graphics.Transfer
         {
             using var device = new StubDevice();
             var batch = (StubTransferBatch)device.CreateTransferBatch();
-            using (batch.Submit()) { }
+            using (batch.Submit())
+            {
+            }
 
             Assert.Throws<InvalidOperationException>(
-                () => batch.UploadImage(null!, ReadOnlySpan<byte>.Empty));
+                () => batch.UploadImage(null!, ReadOnlySpan<byte>.Empty)
+                );
         }
 
         [Fact]
@@ -186,7 +208,8 @@ namespace TKingEngine.Tests.Graphics.Transfer
             batch.Dispose();
 
             Assert.Throws<ObjectDisposedException>(
-                () => batch.UploadBuffer(null!, ReadOnlySpan<byte>.Empty));
+                () => batch.UploadBuffer(null!, ReadOnlySpan<byte>.Empty)
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

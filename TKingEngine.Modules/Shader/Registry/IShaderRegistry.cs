@@ -16,7 +16,7 @@ namespace TKingEngine.Modules.Shader.Registry
             string                 assetPath,
             ShaderData             shaderAsset,
             CompiledShaderArtifact shaderBinary
-        );
+            );
         void Publish(ShaderArtifact artifact);
         void PublishCompiled(CompiledShaderArtifact artifact);
         bool TryGet(ShaderArtifactId id, out ShaderArtifact artifact);

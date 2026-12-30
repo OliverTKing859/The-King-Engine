@@ -1,7 +1,7 @@
-using TKingEngine.Internal.Core.Diagnostics;
-
 using Xunit;
 using Xunit.Abstractions;
+
+using TKingEngine.Internal.Core.Diagnostics;
 
 namespace TKingEngine.Tests.Core.Microbenchmarks.Diagnostics;
 
@@ -19,9 +19,6 @@ public sealed class DiagnosticsStoreBenchmarks
 
     public DiagnosticsStoreBenchmarks(ITestOutputHelper output) => _output = output;
 
-    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
-        => _output.WriteLine($"{label}: {profile}");
-
     // ════════════════════════════════════════════════════════════════════════════════
     // DIAGNOSTICS STORE PUBLISH BENCHMARKS
     // ════════════════════════════════════════════════════════════════════════════════
@@ -31,10 +28,28 @@ public sealed class DiagnosticsStoreBenchmarks
     public void Bench_DiagnosticsStore_PublishRender()
     {
         var store = new EngineDiagnosticsStore();
-        var diag  = new RenderDiagnostics(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1920, 1080, 0, 0, 0);
+        var diag  = new RenderDiagnostics(
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1920,
+            1080,
+            0,
+            0,
+            0
+            );
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => store.PublishRender(diag));
+            () => store.PublishRender(diag)
+            );
 
         Report("[DiagnosticsStore.PublishRender]", profile);
     }
@@ -43,10 +58,20 @@ public sealed class DiagnosticsStoreBenchmarks
     public void Bench_DiagnosticsStore_PublishGame()
     {
         var store = new EngineDiagnosticsStore();
-        var diag  = new GameDiagnostics(1, 0.016, 1.0, 1, 0.5, 0, 16.6, 14.0);
+        var diag  = new GameDiagnostics(
+            1,
+            0.016,
+            1.0,
+            1,
+            0.5,
+            0,
+            16.6,
+            14.0
+            );
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => store.PublishGame(diag));
+            () => store.PublishGame(diag)
+            );
 
         Report("[DiagnosticsStore.PublishGame]", profile);
     }
@@ -55,10 +80,21 @@ public sealed class DiagnosticsStoreBenchmarks
     public void Bench_DiagnosticsStore_PublishPlatform()
     {
         var store = new EngineDiagnosticsStore();
-        var diag  = new PlatformDiagnostics(1, 16.0, 1.0, 1, 16.0, 3.0, 0, 1920, 1080);
+        var diag  = new PlatformDiagnostics(
+            1,
+            16.0,
+            1.0,
+            1,
+            16.0,
+            3.0,
+            0,
+            1920,
+            1080
+            );
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => store.PublishPlatform(diag));
+            () => store.PublishPlatform(diag)
+            );
 
         Report("[DiagnosticsStore.PublishPlatform]", profile);
     }
@@ -74,7 +110,19 @@ public sealed class DiagnosticsStoreBenchmarks
         var sink = new EngineDiagnosticsSink();
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN));
+            () => sink.PublishRender(
+                1,
+                0,
+                16.0,
+                0,
+                0,
+                1920,
+                1080,
+                false,
+                0,
+                double.NaN
+                )
+            );
 
         Report("[DiagnosticsSink.PublishRender]", profile);
     }
@@ -85,7 +133,17 @@ public sealed class DiagnosticsStoreBenchmarks
         var sink = new EngineDiagnosticsSink();
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => sink.PublishGame(1, 0.016, 1.0, 1, 0.5, 0, 16.6, 14.0));
+            () => sink.PublishGame(
+                1,
+                0.016,
+                1.0,
+                1,
+                0.5,
+                0,
+                16.6,
+                14.0
+                )
+            );
 
         Report("[DiagnosticsSink.PublishGame]", profile);
     }
@@ -96,7 +154,18 @@ public sealed class DiagnosticsStoreBenchmarks
         var sink = new EngineDiagnosticsSink();
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => sink.PublishPlatform(1, 16.0, 1.0, 1, 16.0, 3.0, 0, 1920, 1080));
+            () => sink.PublishPlatform(
+                1,
+                16.0,
+                1.0,
+                1,
+                16.0,
+                3.0,
+                0,
+                1920,
+                1080
+                )
+            );
 
         Report("[DiagnosticsSink.PublishPlatform]", profile);
     }
@@ -106,10 +175,27 @@ public sealed class DiagnosticsStoreBenchmarks
     {
         // ═══ Prime the sink so PublishRenderSchedule has an existing snapshot to merge.
         var sink = new EngineDiagnosticsSink();
-        sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN);
+        sink.PublishRender(
+            1,
+            0,
+            16.0,
+            0,
+            0,
+            1920,
+            1080,
+            false,
+            0,
+            double.NaN
+            );
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => sink.PublishRenderSchedule(1, 16.6, 14.0, 2.0));
+            () => sink.PublishRenderSchedule(
+                1,
+                16.6,
+                14.0,
+                2.0
+                )
+            );
 
         Report("[DiagnosticsSink.PublishRenderSchedule]", profile);
     }
@@ -119,13 +205,29 @@ public sealed class DiagnosticsStoreBenchmarks
     [Fact]
     public void Bench_DiagnosticsSink_SnapshotRead()
     {
-        // ═══ Measures the Volatile.Read path consumed by the UI / overlay.
+        // ═══ Measures the Volatile. Read path consumed by the UI / overlay.
         var sink = new EngineDiagnosticsSink();
-        sink.PublishRender(1, 0, 16.0, 0, 0, 1920, 1080, false, 0, double.NaN);
+        sink.PublishRender(
+            1,
+            0,
+            16.0,
+            0,
+            0,
+            1920,
+            1080,
+            false,
+            0,
+            double.NaN
+            );
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => { var _ = sink.Snapshot; });
+            () => {
+                      var _ = sink.Snapshot; }
+            );
 
         Report("[DiagnosticsSink.Snapshot (Volatile.Read)]", profile);
     }
+
+    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
+        => _output.WriteLine($"{label}: {profile}");
 }

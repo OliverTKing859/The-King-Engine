@@ -53,7 +53,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             VulkanMemoryAllocator   allocator,
             GraphicsImageDescriptor descriptor,
             ILogger                 logger
-        )
+            )
         {
             _vkApi          = vkApi;
             _physicalDevice = physicalDevice;
@@ -66,7 +66,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 throw new ArgumentException(
                     "Graphics image descriptor is invalid.",
                     nameof(descriptor)
-                );
+                    );
 
             Descriptor = descriptor;
             Allocate();
@@ -87,7 +87,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 GraphicsImageFormat.Rgba8Unorm => Format.R8G8B8A8Unorm,
                 _ => throw new ArgumentOutOfRangeException(
                     nameof(format), format, "Unsupported graphics image format for Vulkan."
-                )
+                    )
             };
 
         internal void ValidateMipGenerationSupport()
@@ -97,7 +97,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 _physicalDevice,
                 nativeFormat,
                 out FormatProperties properties
-            );
+                );
 
             FormatFeatureFlags required =
                 FormatFeatureFlags.BlitSrcBit
@@ -107,7 +107,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             if ((properties.OptimalTilingFeatures & required) != required)
                 throw new NotSupportedException(
                     $"Vulkan image format {nativeFormat} does not support filtered mipmap generation."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -126,7 +126,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                     _vkDevice,
                     Handle,
                     null
-                );
+                    );
                 Handle = default;
             }
 
@@ -147,7 +147,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                     Descriptor.Width,
                     Descriptor.Height,
                     1
-                ),
+                    ),
                 MipLevels     = Descriptor.MipLevels,
                 ArrayLayers   = 1,
                 Samples       = SampleCountFlags.Count1Bit,
@@ -164,10 +164,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 ref createInfo,
                 null,
                 out VkImageHandle image
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanImage: Failed to create Vulkan image."
-                );
+                    );
 
             Handle = image;
 
@@ -175,19 +175,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                 _vkDevice,
                 Handle,
                 out MemoryRequirements requirements
-            );
+                );
 
             _suballocation = _allocator.Allocate(
                 in requirements,
                 MemoryPropertyFlags.DeviceLocalBit
-            );
+                );
 
             if (_vkApi.BindImageMemory(
                     _vkDevice, Handle, _suballocation.Memory, _suballocation.Offset
-            ) != Result.Success)
+                    ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanImage: Failed to bind image memory."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -199,7 +199,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             // but retained to avoid breaking any future diagnostic tooling.
             throw new NotSupportedException(
                 "VulkanImage: Use VulkanMemoryAllocator for memory type selection."
-            );
+                );
         }
     }
 }

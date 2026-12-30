@@ -115,7 +115,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                 LogCategory,
                 LogContext,
                 $"Framebuffers created | Count: {Framebuffers.Length}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -142,7 +142,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                         _vkDevice,
                         Framebuffers[i],
                         null
-                    );
+                        );
                 }
             }
 
@@ -154,7 +154,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                 LogCategory,
                 LogContext,
                 "Framebuffers destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -176,11 +176,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                     LogCategory,
                     LogContext,
                     "Framebuffer creation failed: imageViews is null or empty."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} ImageViews array is null or empty."
-                );
+                    );
             }
 
             Framebuffers = new Framebuffer[imageViews.Length];
@@ -214,18 +214,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                             LogCategory,
                             LogContext,
                             $"vkCreateFramebuffer failed for image view [{i}] with result: {result}"
-                        );
+                            );
 
                         throw new InvalidOperationException(
                             $"{LogCategory}:{LogContext} VULKAN:Framebuffer — vkCreateFramebuffer failed for image view [{i}]. "
-                        );
+                            );
                     }
 
                     _logger.Trace(
                         LogCategory,
                         LogContext,
                         $"Framebuffer [{i}] created"
-                    );
+                        );
                 }
             }
         }

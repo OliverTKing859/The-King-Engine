@@ -70,7 +70,7 @@ internal sealed class UIModule :
             LogCategory,
             LogContext,
             "Build started"
-        );
+            );
         var manager = new UIManager();
         Manager = manager;
         Facade  = new UIFacade(manager);
@@ -78,7 +78,7 @@ internal sealed class UIModule :
             LogCategory,
             LogContext,
             "Build completed"
-        );
+            );
     }
 
     public void Configure()
@@ -98,12 +98,12 @@ internal sealed class UIModule :
         if (Manager is null)
             throw new InvalidOperationException(
                 "UI manager is not initialized."
-            );
+                );
 
         if (Facade is null)
             throw new InvalidOperationException(
                 "UI facade is not initialized."
-            );
+                );
     }
 
     public void Activate()
@@ -127,7 +127,7 @@ internal sealed class UIModule :
             LogCategory,
             LogContext,
             "Dispose started"
-        );
+            );
         Manager?.DisposeRenderResources();
         Manager = null!;
         Facade  = null!;
@@ -135,7 +135,7 @@ internal sealed class UIModule :
             LogCategory,
             LogContext,
             "Dispose completed"
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

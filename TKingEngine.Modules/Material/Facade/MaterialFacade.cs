@@ -61,18 +61,18 @@ namespace TKingEngine.Modules.Material.Facade
                 slot,
                 texture,
                 filter
-            );
+                );
 
         public void SetTexture(
             string                 slot,
             ITexture               texture,
             TextureSamplerSettings settings
-        )
+            )
             => RequireData().SetTexture(
                 slot,
                 texture,
                 settings
-            );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL LIFECYCLE MANAGEMENT
@@ -100,7 +100,7 @@ namespace TKingEngine.Modules.Material.Facade
 
             return _data ?? throw new InvalidOperationException(
                 "This material facade is a manager facade and not a material resource."
-            );
+                );
         }
     }
 }

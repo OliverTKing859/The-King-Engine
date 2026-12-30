@@ -1,5 +1,7 @@
-using TKingEngine.API.Module.Config;
+using Xunit;
+
 using TKingEngine.API.Core.Game;
+using TKingEngine.API.Module.Config;
 
 using TKingEngine.Core.Services;
 
@@ -7,9 +9,6 @@ using TKingEngine.Modules.Configuration;
 using TKingEngine.Modules.Configuration.Facade;
 using TKingEngine.Modules.Configuration.Manager;
 using TKingEngine.Modules.Configuration.Registry;
-
-using Xunit;
-
 using TKingEngine.Modules.Configuration.State;
 
 namespace TKingEngine.Tests.Modules.Configuration;
@@ -37,7 +36,8 @@ public sealed class ConfigModuleTests
         registry.Register(new TestConfig(1));
 
         Assert.Throws<InvalidOperationException>(
-            () => registry.Register(new TestConfig(2)));
+            () => registry.Register(new TestConfig(2))
+            );
     }
 
     [Fact]
@@ -83,7 +83,8 @@ public sealed class ConfigModuleTests
         state.TransitionTo(ConfigModuleStatus.Active);
 
         Assert.Throws<InvalidOperationException>(
-            () => state.TransitionTo(ConfigModuleStatus.Configured));
+            () => state.TransitionTo(ConfigModuleStatus.Configured)
+            );
     }
 
     [Fact]
@@ -112,7 +113,9 @@ public sealed class ConfigModuleTests
 
         Assert.True(
             publicConfiguration.TryGet<IGameConfiguration>(
-                out IGameConfiguration? actual));
+                out IGameConfiguration? actual
+                )
+            );
         Assert.Same(gameConfiguration, actual);
     }
 
@@ -150,7 +153,8 @@ public sealed class ConfigModuleTests
         Assert.Throws<InvalidOperationException>(module.Configure);
         Assert.Equal(ConfigModuleStatus.Built, module.State.Status);
         Assert.Throws<InvalidOperationException>(
-            () => module.Wire(new EmptyServiceContext()));
+            () => module.Wire(new EmptyServiceContext())
+            );
     }
 
     [Fact]
@@ -159,18 +163,25 @@ public sealed class ConfigModuleTests
         string root = Path.Combine(
             Path.GetTempPath(),
             "TKingEngine.ConfigModule.Tests",
-            Guid.NewGuid().ToString("N"));
-        string settings = Path.Combine(root, "Config", "Settings");
+            Guid.NewGuid().ToString("N")
+            );
+        string settings = Path.Combine(
+            root,
+            "Config",
+            "Settings"
+            );
         Directory.CreateDirectory(settings);
 
         try
         {
             File.WriteAllText(
                 Path.Combine(settings, "EngineSettingsOverride.toml"),
-                "[Window]\nTitle = \"Engine\"\nWidth = 1280\n");
+                "[Window]\nTitle = \"Engine\"\nWidth = 1280\n"
+                );
             File.WriteAllText(
                 Path.Combine(settings, "GameSettings.toml"),
-                "[Window]\nTitle = \"Game\"\n");
+                "[Window]\nTitle = \"Game\"\n"
+                );
 
             var module = new ConfigModule(new ConfigurationRoots(null, root));
             module.Build();
@@ -178,13 +189,26 @@ public sealed class ConfigModuleTests
 
             Assert.True(
                 module.Configuration.TryGet<IGameConfiguration>(
-                    out IGameConfiguration? configuration));
-            Assert.True(configuration!.TryGet("Window", "Title", out string? title));
+                    out IGameConfiguration? configuration
+                    )
+                );
+            Assert.True(configuration!.TryGet(
+                "Window",
+                "Title",
+                out string? title
+                )
+            );
             Assert.Equal("Game", title);
-            Assert.True(configuration.TryGet("Window", "Width", out long width));
+            Assert.True(configuration.TryGet(
+                "Window",
+                "Width",
+                out long width
+                )
+            );
             Assert.Equal(1280L, width);
             Assert.Equal(ConfigModuleStatus.Configured, module.State.Status);
         }
+
         finally
         {
             if (Directory.Exists(root))
@@ -198,8 +222,13 @@ public sealed class ConfigModuleTests
         string root = Path.Combine(
             Path.GetTempPath(),
             "TKingEngine.ConfigModule.Persistence.Tests",
-            Guid.NewGuid().ToString("N"));
-        string settings = Path.Combine(root, "Config", "Settings");
+            Guid.NewGuid().ToString("N")
+            );
+        string settings = Path.Combine(
+            root,
+            "Config",
+            "Settings"
+            );
         Directory.CreateDirectory(settings);
         string file = Path.Combine(settings, "EngineSettingsOverride.toml");
 
@@ -207,19 +236,22 @@ public sealed class ConfigModuleTests
         {
             File.WriteAllText(
                 file,
-                "[window]\nmode = \"Windowed\"\nwidth = 1280\n");
+                "[window]\nmode = \"Windowed\"\nwidth = 1280\n"
+                );
 
             var module = new ConfigModule(new ConfigurationRoots(null, root));
             module.Build();
             module.Configure();
             module.ConfigurationService.PersistSection(
                 "Window",
-                new Dictionary<string, object?> { ["mode"] = "Fullscreen" });
+                new Dictionary<string, object?> { ["mode"] = "Fullscreen" }
+                );
 
             string text = File.ReadAllText(file);
             Assert.Contains("Fullscreen", text);
             Assert.Contains("1280", text);
         }
+
         finally
         {
             if (Directory.Exists(root))
@@ -234,9 +266,14 @@ public sealed class ConfigModuleTests
         public IReadOnlyDictionary<string, object?> Values { get; }
             = new Dictionary<string, object?>();
 
-        public bool TryGet<T>(string section, string key, out T value)
+        public bool TryGet<T>(
+            string section,
+            string key,
+            out T  value
+            )
         {
             value = default!;
+
             return false;
         }
     }
@@ -249,6 +286,7 @@ public sealed class ConfigModuleTests
         public bool TryGet<TService>(out TService? service) where TService : class
         {
             service = null;
+
             return false;
         }
 

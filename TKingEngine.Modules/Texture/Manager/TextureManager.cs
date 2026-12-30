@@ -68,7 +68,7 @@ namespace TKingEngine.Modules.Texture.Manager
             if (this._deviceAccessor is not null)
                 throw new InvalidOperationException(
                     "A texture device accessor is already attached."
-                );
+                    );
 
             this._deviceAccessor = deviceAccessor;
         }
@@ -80,7 +80,7 @@ namespace TKingEngine.Modules.Texture.Manager
             if (this._threading is not null)
                 throw new InvalidOperationException(
                     "Texture threading context is already bound."
-                );
+                    );
 
             this._threading = threading;
         }
@@ -120,13 +120,13 @@ namespace TKingEngine.Modules.Texture.Manager
                 format,
                 mipLevels,
                 data
-            );
+                );
 
             _logger.Info(
                 LogCategory,
                 LogContext,
                 $"Texture '{name}' created."
-            );
+                );
 
             return texture;
         }
@@ -147,7 +147,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 throw new ArgumentException(
                     "Texture name cannot be null or whitespace.",
                     nameof(name)
-                );
+                    );
 
             if (_textures.TryGetValue(name, out TextureData? existing))
                 return existing;
@@ -159,7 +159,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 format,
                 mipLevels,
                 data
-            );
+                );
 
             _textures.Add(name, texture);
 
@@ -174,7 +174,7 @@ namespace TKingEngine.Modules.Texture.Manager
             if (!_textures.TryGetValue(texture.Name, out TextureData? data))
                 throw new InvalidOperationException(
                     $"Texture '{texture.Name}' is not registered with this manager."
-                );
+                    );
 
             return new TextureRenderData(data, TextureSamplerSettings.FromLegacyFilter(data.Filter));
         }
@@ -194,7 +194,7 @@ namespace TKingEngine.Modules.Texture.Manager
             if (!_textures.TryGetValue(name, out TextureData? texture))
                 throw new KeyNotFoundException(
                     $"Texture '{name}' is not registered."
-                );
+                    );
 
             if (texture.Filter == filter)
                 return;
@@ -207,12 +207,12 @@ namespace TKingEngine.Modules.Texture.Manager
             GraphicsDevice device = _graphicsDevice
                 ?? throw new InvalidOperationException(
                     "Texture sampler capabilities are unavailable before graphics initialization."
-                );
+                    );
 
             return new TextureSamplerCapabilities(
                 device.Capabilities.Features.SamplerAnisotropy,
                 device.Capabilities.Limits.MaxSamplerAnisotropy
-            );
+                );
         }
 
         public ITextureSamplerPreparationState PrepareSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
@@ -226,7 +226,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 throw new ArgumentException(
                     "Sampler profiles cannot contain null values.",
                     nameof(profiles)
-                );
+                    );
 
             TextureSamplerPreparation ticket = new();
             if (snapshot.Length == 0)
@@ -243,7 +243,7 @@ namespace TKingEngine.Modules.Texture.Manager
 
         public GraphicsResourceSet? CreateResourceSet(
             IReadOnlyDictionary<string, TextureRenderData> textureReferences
-        )
+            )
         {
             _threading?.RequireRole(ThreadRole.Render);
             ArgumentNullException.ThrowIfNull(textureReferences);
@@ -254,7 +254,7 @@ namespace TKingEngine.Modules.Texture.Manager
             GraphicsDevice device = _graphicsDevice
                 ?? throw new InvalidOperationException(
                     "The texture graphics device is not initialized."
-                );
+                    );
 
             ProcessPendingSamplerPreparations(device);
 
@@ -277,7 +277,7 @@ namespace TKingEngine.Modules.Texture.Manager
 
                 resourcesBySlot.Add(slot, resource.AsGraphicsResource(
                     GetOrCreateSampler(device, textureSnapshot.Settings)
-                )
+                    )
                 );
             }
 
@@ -332,7 +332,7 @@ namespace TKingEngine.Modules.Texture.Manager
                 LogCategory,
                 LogContext,
                 "Texture manager disposed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -346,7 +346,7 @@ namespace TKingEngine.Modules.Texture.Manager
                     nameof(format),
                     format,
                     "Unsupported texture format."
-                )
+                    )
             };
 
         private GraphicsSampler GetOrCreateSampler(
@@ -413,13 +413,13 @@ namespace TKingEngine.Modules.Texture.Manager
                 settings.AddressU,
                 settings.AddressV,
                 settings.AddressW
-            );
+                );
 
             return new GraphicsSamplerDescriptor(
                 effectiveSettings,
                 maxMipLevel,
                 Math.Max(1f, effectiveAnisotropy)
-            );
+                );
         }
 
         private static float ResolveAnisotropy(float requested, GraphicsDevice device)
@@ -441,9 +441,9 @@ namespace TKingEngine.Modules.Texture.Manager
                     texture.Height,
                     ToGraphicsFormat(texture.Format),
                     texture.MipLevels
-                ),
+                    ),
                 texture.Data.Span
-            );
+                );
 
             GraphicsImageView view  = _graphicsDevice.CreateImageView(image, new GraphicsImageViewDescriptor());
             _resources.Add(texture, new TextureGpuResource(image, view));

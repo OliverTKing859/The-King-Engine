@@ -22,6 +22,6 @@ namespace TKingEngine.API.Module.Renderer
             IMesh         mesh,
             IMaterial     material,
             Mat4x4<float> model
-        );
+            );
     }
 }

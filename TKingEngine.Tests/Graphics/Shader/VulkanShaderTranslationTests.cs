@@ -1,19 +1,18 @@
 using Silk.NET.Vulkan;
 
-using TKingEngine.Neutral.Graphics.Shader.Binding;
+using Xunit;
+
+using TKingEngine.API.Module.Mesh.Element;
+using TKingEngine.API.Module.Mesh.Element.Format;
+
+using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
 
-using TKingEngine.Internal.Shader.Stage;
-
-using TKingEngine.API.Module.Mesh.Element;
-using TKingEngine.API.Module.Mesh.Element.Format;
-
 using TKingEngine.Neutral.Graphics.Pipeline;
-
-using Xunit;
+using TKingEngine.Neutral.Graphics.Shader.Binding;
 
 namespace TKingEngine.Tests.Graphics.Shader;
 
@@ -29,7 +28,8 @@ public sealed class VulkanShaderTranslationTests
     [InlineData(GraphicsResourceKind.InputAttachment, DescriptorType.InputAttachment)]
     public void ResourceKinds_MapToVulkanDescriptorTypes(
         GraphicsResourceKind kind,
-        DescriptorType expected)
+        DescriptorType       expected
+        )
     {
         Assert.Equal(expected, VulkanDescriptorTranslation.ToDescriptorType(kind, GraphicsResourceAccess.Read));
     }
@@ -41,7 +41,9 @@ public sealed class VulkanShaderTranslationTests
             DescriptorType.StorageTexelBuffer,
             VulkanDescriptorTranslation.ToDescriptorType(
                 GraphicsResourceKind.TexelBuffer,
-                GraphicsResourceAccess.Read | GraphicsResourceAccess.Write));
+                GraphicsResourceAccess.Read | GraphicsResourceAccess.Write
+                )
+            );
     }
 
     [Fact]
@@ -49,10 +51,14 @@ public sealed class VulkanShaderTranslationTests
     {
         Assert.Throws<NotSupportedException>(() => VulkanDescriptorTranslation.ToDescriptorType(
             GraphicsResourceKind.Opaque,
-            GraphicsResourceAccess.Read));
+            GraphicsResourceAccess.Read
+            )
+        );
         Assert.Throws<NotSupportedException>(() => VulkanDescriptorTranslation.ToDescriptorType(
             GraphicsResourceKind.AccelerationStructure,
-            GraphicsResourceAccess.Read));
+            GraphicsResourceAccess.Read
+            )
+        );
     }
 
     [Fact]
@@ -62,7 +68,8 @@ public sealed class VulkanShaderTranslationTests
             new GraphicsResourceBindingKey(0, 2),
             GraphicsResourceKind.StorageBuffer,
             new[] { ShaderStage.Compute },
-            runtimeArray: true);
+            runtimeArray: true
+            );
 
         Assert.Throws<NotSupportedException>(() => VulkanDescriptorTranslation.ToBinding(description));
     }
@@ -79,9 +86,16 @@ public sealed class VulkanShaderTranslationTests
     public void PerInstanceVertexLayout_UsesVulkanInstanceInputRate()
     {
         var layout = new GraphicsVertexLayout(
-            new[] { new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0, 0) },
+            new[] { new MeshVertexElement(
+                "POSITION",
+                3,
+                MeshVertexElementFormat.Float32,
+                0,
+                0
+                ) },
             stride: 12,
-            inputRate: GraphicsVertexInputRate.Instance);
+            inputRate: GraphicsVertexInputRate.Instance
+            );
 
         Assert.Equal(VertexInputRate.Instance, VulkanVertexDescription.GetBindingDescription(layout).InputRate);
     }
@@ -90,8 +104,15 @@ public sealed class VulkanShaderTranslationTests
     public void DefaultVertexLayout_UsesVulkanVertexInputRate()
     {
         var layout = new GraphicsVertexLayout(
-            new[] { new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0, 0) },
-            stride: 12);
+            new[] { new MeshVertexElement(
+                "POSITION",
+                3,
+                MeshVertexElementFormat.Float32,
+                0,
+                0
+                ) },
+            stride: 12
+            );
 
         Assert.Equal(VertexInputRate.Vertex, VulkanVertexDescription.GetBindingDescription(layout).InputRate);
     }

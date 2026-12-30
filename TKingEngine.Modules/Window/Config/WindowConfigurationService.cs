@@ -40,7 +40,7 @@ internal sealed class WindowConfigurationService
         Func<IConfig>                                         configurationProvider,
         EngineWindowConfig                                    defaults,
         Action<string, IReadOnlyDictionary<string, object?>>? persist = null
-    )
+        )
     {
         this._logger                = logger   ?? throw new ArgumentNullException(nameof(logger));
         this._configurationProvider = configurationProvider
@@ -147,7 +147,7 @@ internal sealed class WindowConfigurationService
             if (_applyMode is null)
                 throw new InvalidOperationException(
                     "The window transition has not been wired."
-                );
+                    );
 
             // ═══ The configuration is desired state. The transition owns the
             // ═══ runtime apply and commits its runtime state only on success.
@@ -155,13 +155,13 @@ internal sealed class WindowConfigurationService
             if (!applied && State.Mode != WindowMode.Windowed)
                 throw new InvalidOperationException(
                     $"The window mode '{State.Mode}' could not be applied."
-                );
+                    );
 
             _logger.Info(
                 LogCategory.Window,
                 nameof(WindowConfigurationService),
                 $"Initial window configuration applied: mode={State.Mode}."
-            );
+                );
         }
 
         catch (Exception exception)
@@ -171,7 +171,7 @@ internal sealed class WindowConfigurationService
                 nameof(WindowConfigurationService),
                 "Failed to apply window configuration.",
                 exception
-            );
+                );
             throw;
         }
     }
@@ -265,7 +265,7 @@ internal sealed class WindowConfigurationService
                 request.Height ?? State.Height,
                 request.Resizable ?? State.Resizable,
                 request.Mode ?? State.Mode
-            );
+                );
 
             if (_applyMode is null)
                 return false;
@@ -409,7 +409,7 @@ internal sealed class WindowConfigurationService
             State.Height,
             State.Resizable,
             mode
-        );
+            );
         if (shouldPersist)
             _persist?.Invoke("Window", new Dictionary<string, object?> { ["Mode"] = mode.ToString() });
 

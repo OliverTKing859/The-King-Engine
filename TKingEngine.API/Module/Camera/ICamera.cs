@@ -60,6 +60,6 @@ namespace TKingEngine.API.Module.Camera
             float yawRadians,
             float pitchRadians,
             float rollRadians
-        );
+            );
     }
 }

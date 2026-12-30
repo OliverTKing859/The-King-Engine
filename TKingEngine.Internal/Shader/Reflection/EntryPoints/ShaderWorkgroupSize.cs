@@ -9,4 +9,4 @@ public sealed record ShaderWorkgroupSize(
     int?                          Z,
     ShaderInformationAvailability Availability,
     IReadOnlyList<int>?           SpecializationConstantIds = null
-);
+    );

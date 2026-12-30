@@ -67,7 +67,7 @@ namespace TKingEngine.Modules.Input.State.Gamepad
                 LogCategory,
                 LogContext,
                 "GamepadState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

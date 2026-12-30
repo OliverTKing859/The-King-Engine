@@ -24,7 +24,7 @@ namespace TKingEngine.Modules.Shader.Stage
                 ".comp" => ShaderStage.Compute,
                 _ => throw new NotSupportedException(
                     $"Shader asset path '{assetPath}' uses an unsupported shader stage extension."
-                )
+                    )
             };
 
             static string ResolveStageExtension(string path)

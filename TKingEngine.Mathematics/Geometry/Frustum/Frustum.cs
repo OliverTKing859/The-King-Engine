@@ -38,16 +38,39 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
     {
         /// <summary>📦 The Left Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Left;
+
         /// <summary>📦 The Right Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Right;
+
         /// <summary>📦 The Bottom Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Bottom;
+
         /// <summary>📦 The Top Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Top;
+
         /// <summary>📦 The Near Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Near;
+
         /// <summary>📦 The Far Clipping Plane - Boundary plane definition.</summary>
         public readonly Plane<T> Far;
+
+        /// <summary>
+        ///     🧭 Gets the clipping plane associated with the specified frustum plane index key.
+        /// </summary>
+        /// <param name="plane">📦 <i>The target frustum plane index key to query.</i></param>
+        /// <returns>📦 <i>The corresponding boundary plane definition.</i></returns>
+        public Plane<T> this[FrustumPlane plane]
+            => plane switch
+        {
+            FrustumPlane.Left   => Left,
+            FrustumPlane.Right  => Right,
+            FrustumPlane.Bottom => Bottom,
+            FrustumPlane.Top    => Top,
+            FrustumPlane.Near   => Near,
+            FrustumPlane.Far    => Far,
+
+            _ => throw new ArgumentOutOfRangeException(nameof(plane))
+        };
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -79,24 +102,6 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
             Far    = far;
         }
 
-        /// <summary>
-        ///     🧭 Gets the clipping plane associated with the specified frustum plane index key.
-        /// </summary>
-        /// <param name="plane">📦 <i>The target frustum plane index key to query.</i></param>
-        /// <returns>📦 <i>The corresponding boundary plane definition.</i></returns>
-        public Plane<T> this[FrustumPlane plane]
-            => plane switch
-        {
-            FrustumPlane.Left   => Left,
-            FrustumPlane.Right  => Right,
-            FrustumPlane.Bottom => Bottom,
-            FrustumPlane.Top    => Top,
-            FrustumPlane.Near   => Near,
-            FrustumPlane.Far    => Far,
-
-            _ => throw new ArgumentOutOfRangeException(nameof(plane))
-        };
-
         // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
         // ════════════════════════════════════════════════════════════════════════════════
@@ -116,7 +121,8 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 new Vec3F<T>(
                     vp.M11 + vp.M14,
                     vp.M21 + vp.M24,
-                    vp.M31 + vp.M34),
+                    vp.M31 + vp.M34
+                    ),
                     vp.M41 + vp.M44
                 ).Normalize();
 
@@ -124,7 +130,8 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 new Vec3F<T>(
                     vp.M14 - vp.M11,
                     vp.M24 - vp.M21,
-                    vp.M34 - vp.M31),
+                    vp.M34 - vp.M31
+                    ),
                     vp.M44 - vp.M41
                 ).Normalize();
 
@@ -132,7 +139,8 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 new Vec3F<T>(
                     vp.M12 + vp.M14,
                     vp.M22 + vp.M24,
-                    vp.M32 + vp.M34),
+                    vp.M32 + vp.M34
+                    ),
                     vp.M42 + vp.M44
                 ).Normalize();
 
@@ -140,7 +148,8 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 new Vec3F<T>(
                     vp.M14 - vp.M12,
                     vp.M24 - vp.M22,
-                    vp.M34 - vp.M32),
+                    vp.M34 - vp.M32
+                    ),
                     vp.M44 - vp.M42
                 ).Normalize();
 
@@ -148,7 +157,8 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 new Vec3F<T>(
                     vp.M13,
                     vp.M23,
-                    vp.M33),
+                    vp.M33
+                    ),
                     vp.M43
                 ).Normalize();
 
@@ -156,7 +166,8 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 new Vec3F<T>(
                     vp.M14 - vp.M13,
                     vp.M24 - vp.M23,
-                    vp.M34 - vp.M33),
+                    vp.M34 - vp.M33
+                    ),
                     vp.M44 - vp.M43
                 ).Normalize();
 
@@ -167,7 +178,7 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 top,
                 near,
                 far
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -199,31 +210,12 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public bool Intersects(Aabb<T> box)
         {
-            return IsInFrontOfOrIntersecting(Left,   box)
-                && IsInFrontOfOrIntersecting(Right,  box)
+            return IsInFrontOfOrIntersecting(Left, box)
+                && IsInFrontOfOrIntersecting(Right, box)
                 && IsInFrontOfOrIntersecting(Bottom, box)
-                && IsInFrontOfOrIntersecting(Top,    box)
-                && IsInFrontOfOrIntersecting(Near,   box)
-                && IsInFrontOfOrIntersecting(Far,    box);
-        }
-
-        /// <summary>⚙️ Tests whether the farthest corner vertex of an axis-aligned bounding box lies on the positive side of a specified clipping plane.</summary>
-        /// <param name="plane">📦 <i>The clipping plane boundary.</i></param>
-        /// <param name="box">📦 <i>The target bounding box.</i></param>
-        /// <returns>🚩 <i>True if the positive vertex lies in front of or touches the plane; otherwise false.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static bool IsInFrontOfOrIntersecting(
-            Plane<T> plane,
-            Aabb<T>  box
-            )
-        {
-            Vec3F<T> positiveVertex = new(
-                plane.Normal.X >= T.Zero ? box.Max.X : box.Min.X,
-                plane.Normal.Y >= T.Zero ? box.Max.Y : box.Min.Y,
-                plane.Normal.Z >= T.Zero ? box.Max.Z : box.Min.Z
-            );
-
-            return plane.DistanceToPoint(positiveVertex) >= -MathConstants<T>.GeometryEpsilon;
+                && IsInFrontOfOrIntersecting(Top, box)
+                && IsInFrontOfOrIntersecting(Near, box)
+                && IsInFrontOfOrIntersecting(Far, box);
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -244,7 +236,7 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
         /// <returns>🚩 <i>True if any corresponding plane differs; otherwise false.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool operator
-            != (Frustum<T> a,Frustum<T> b)
+            != (Frustum<T> a, Frustum<T> b)
             => !a.Equals(b);
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -276,10 +268,29 @@ namespace TKingEngine.Mathematics.Geometry.Frustum
                 Top,
                 Near,
                 Far
-        );
+                );
 
         /// <inheritdoc/>
         public override string ToString()
             => $"Left: {Left}, Right: {Right}, Bottom: {Bottom}, Top: {Top}, Near: {Near}, Far: {Far}";
+
+        /// <summary>⚙️ Tests whether the farthest corner vertex of an axis-aligned bounding box lies on the positive side of a specified clipping plane.</summary>
+        /// <param name="plane">📦 <i>The clipping plane boundary.</i></param>
+        /// <param name="box">📦 <i>The target bounding box.</i></param>
+        /// <returns>🚩 <i>True if the positive vertex lies in front of or touches the plane; otherwise false.</i></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static bool IsInFrontOfOrIntersecting(
+            Plane<T> plane,
+            Aabb<T>  box
+            )
+        {
+            Vec3F<T> positiveVertex = new(
+                plane.Normal.X >= T.Zero ? box.Max.X : box.Min.X,
+                plane.Normal.Y >= T.Zero ? box.Max.Y : box.Min.Y,
+                plane.Normal.Z >= T.Zero ? box.Max.Z : box.Min.Z
+                );
+
+            return plane.DistanceToPoint(positiveVertex) >= -MathConstants<T>.GeometryEpsilon;
+        }
     }
 }

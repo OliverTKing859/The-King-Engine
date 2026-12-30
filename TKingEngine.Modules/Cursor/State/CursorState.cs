@@ -158,7 +158,7 @@ namespace TKingEngine.Modules.Cursor.State
                     LogCategory,
                     LogContext,
                     $"Cursor mode request '{cursorMode}' was rejected by the platform boundary."
-                );
+                    );
 
                 return;
             }
@@ -175,7 +175,7 @@ namespace TKingEngine.Modules.Cursor.State
                 LogCategory,
                 LogContext,
                 $"Cursor mode set to '{cursorMode}'"
-            );
+                );
         }
 
         public void ApplyPlatformMode(CursorMode cursorMode)
@@ -218,12 +218,12 @@ namespace TKingEngine.Modules.Cursor.State
                 pos.X,
                 0,
                 size.X
-            );
+                );
             var clampedY = Math.Clamp(
                 pos.Y,
                 0,
                 size.Y
-            );
+                );
 
             // ═══ Only teleport when cursor is actually outside window bounds
             if (clampedX != pos.X || clampedY != pos.Y)

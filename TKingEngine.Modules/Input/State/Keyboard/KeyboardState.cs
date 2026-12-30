@@ -76,7 +76,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
                 LogCategory,
                 LogContext,
                 "KeyboardState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

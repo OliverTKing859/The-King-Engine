@@ -28,7 +28,7 @@ internal sealed class ShaderVariantRegistry : IShaderVariantRegistry
         if (!variant.Target.IsValid || !variant.ConfigurationFingerprint.StartsWith("sha256:", StringComparison.Ordinal))
             throw new InvalidOperationException(
                 "Only valid shader variants can be published."
-            );
+                );
 
         lock (_lock)
         {
@@ -38,11 +38,11 @@ internal sealed class ShaderVariantRegistry : IShaderVariantRegistry
                     existing.ConfigurationFingerprint,
                     variant.ConfigurationFingerprint,
                     StringComparison.Ordinal
-                )
+                    )
                     || existing.Target != variant.Target)
                     throw new InvalidOperationException(
                         $"Variant identity '{variant.Id}' is already registered with another configuration."
-                    );
+                        );
 
                 return;
             }

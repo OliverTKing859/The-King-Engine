@@ -86,7 +86,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                 LogCategory,
                 LogContext,
                 "Vulkan Instance created successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -104,7 +104,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
             _vkApi.DestroyInstance(
                 Handle,
                 null
-            );
+                );
 
             Handle = default;
 
@@ -114,7 +114,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                 LogCategory,
                 LogContext,
                 "Vulkan Instance destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -179,11 +179,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                         LogCategory,
                         LogContext,
                         $"Failed to create Vulkan instance. Result: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to create Vulkan instance: {result}"
-                    );
+                        );
                 }
 
                 Handle = instance;
@@ -192,7 +192,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                     LogCategory,
                     LogContext,
                     $"VkInstance created | ValidationLayers: {validationSupported}"
-                );
+                    );
             }
 
             finally
@@ -203,14 +203,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                 VulkanExtensions.FreePointerArray(
                     extensionPtr,
                     VulkanExtensions.InstanceExtensions.Length
-                );
+                    );
 
                 if (validatePtr != null)
                 {
                     VulkanExtensions.FreePointerArray(
                         validatePtr,
                         VulkanValidationLayers.Enabled.Length
-                    );
+                        );
                 }
             }
         }
@@ -221,7 +221,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                 throw new ArgumentOutOfRangeException(
                     nameof(settings),
                     "The Vulkan API version must be 1.0 or newer."
-                );
+                    );
 
             return ((uint)settings.VulkanMajorVersion << 22)
                 | ((uint)settings.VulkanMinorVersion << 12);

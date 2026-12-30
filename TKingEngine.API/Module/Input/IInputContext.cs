@@ -19,6 +19,7 @@ namespace TKingEngine.API.Module.Input
         /// <param name="handle">🧭 <i>Handle uniquely identifying the input map set.</i></param>
         /// <param name="mapNames">🗺️ <i>Names of the action maps associated with the map set.</i></param>
         void RegisterMapSet(InputMapSetHandle handle, params string[] mapNames);
+
         /// <summary>
         ///     🧭 Activates the input map set identified by the specified handle.
         /// </summary>

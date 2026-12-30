@@ -39,6 +39,6 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
             IWindowContext      windowContext,
             IMouseDeltaControl  deltaControl,
             ILogger             logger
-        );
+            );
     }
 }

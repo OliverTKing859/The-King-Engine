@@ -1,9 +1,9 @@
-using TKingEngine.Core.Threading;
+using Xunit;
+using Xunit.Abstractions;
 
 using TKingEngine.Internal.Core.Threading;
 
-using Xunit;
-using Xunit.Abstractions;
+using TKingEngine.Core.Threading;
 
 namespace TKingEngine.Tests.Core.Microbenchmarks.Threading;
 
@@ -16,22 +16,21 @@ namespace TKingEngine.Tests.Core.Microbenchmarks.Threading;
 [Collection("Microbenchmarks")]
 public sealed class EnterRoleBenchmarks : IDisposable
 {
-    private readonly ITestOutputHelper _output;
+    private readonly ITestOutputHelper      _output;
     private readonly EngineThreadingContext _threading;
 
     public EnterRoleBenchmarks(ITestOutputHelper output)
     {
-        _output = output;
+        _output    = output;
         _threading = new EngineThreadingContext();
         _threading.Start();
         // ═══ Establish Platform affinity on this thread before benchmarking.
-        using (_threading.EnterRole(ThreadRole.Platform)) { }
+        using (_threading.EnterRole(ThreadRole.Platform))
+        {
+        }
     }
 
     public void Dispose() => _threading.Dispose();
-
-    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
-        => _output.WriteLine($"{label}: {profile}");
 
     // ════════════════════════════════════════════════════════════════════════════════
     // NON-NESTED ROLE SCOPES BENCHMARKS
@@ -42,12 +41,15 @@ public sealed class EnterRoleBenchmarks : IDisposable
     public void Bench_EnterRole_Platform_Dispose()
     {
         // ═══ Prime: establish Platform owner on this thread.
-        using (_threading.EnterRole(ThreadRole.Platform)) { }
+        using (_threading.EnterRole(ThreadRole.Platform))
+        {
+        }
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
         {
             using IDisposable scope = _threading.EnterRole(ThreadRole.Platform);
-        });
+        }
+        );
 
         Report("[EnterRole(Platform) + Dispose — non-nested]", profile);
     }
@@ -55,12 +57,15 @@ public sealed class EnterRoleBenchmarks : IDisposable
     [Fact]
     public void Bench_EnterRole_Game_Dispose()
     {
-        using (_threading.EnterRole(ThreadRole.Game)) { }
+        using (_threading.EnterRole(ThreadRole.Game))
+        {
+        }
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
         {
             using IDisposable scope = _threading.EnterRole(ThreadRole.Game);
-        });
+        }
+        );
 
         Report("[EnterRole(Game) + Dispose — non-nested]", profile);
     }
@@ -70,14 +75,19 @@ public sealed class EnterRoleBenchmarks : IDisposable
     [Fact]
     public void Bench_EnterRole_Nested_Platform_Game()
     {
-        using (_threading.EnterRole(ThreadRole.Platform)) { }
-        using (_threading.EnterRole(ThreadRole.Game)) { }
+        using (_threading.EnterRole(ThreadRole.Platform))
+        {
+        }
+        using (_threading.EnterRole(ThreadRole.Game))
+        {
+        }
 
         var profile = MicrobenchmarkHelper.MeasureProfile(() =>
         {
             using IDisposable outer = _threading.EnterRole(ThreadRole.Platform);
             using IDisposable inner = _threading.EnterRole(ThreadRole.Game);
-        });
+        }
+        );
 
         Report("[EnterRole(Platform) → EnterRole(Game) nested]", profile);
     }
@@ -93,7 +103,8 @@ public sealed class EnterRoleBenchmarks : IDisposable
         using IDisposable scope = _threading.EnterRole(ThreadRole.Platform);
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => _threading.RequireRole(ThreadRole.Platform));
+            () => _threading.RequireRole(ThreadRole.Platform)
+            );
 
         Report("[RequireRole(Platform) — role active, success path]", profile);
     }
@@ -104,7 +115,8 @@ public sealed class EnterRoleBenchmarks : IDisposable
         using IDisposable scope = _threading.EnterRole(ThreadRole.Game);
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => _threading.RequireRole(ThreadRole.Game));
+            () => _threading.RequireRole(ThreadRole.Game)
+            );
 
         Report("[RequireRole(Game) — role active, success path]", profile);
     }
@@ -115,10 +127,13 @@ public sealed class EnterRoleBenchmarks : IDisposable
     public void Bench_IsRoleOwnerThread_Platform_WhenOwner()
     {
         // ═══ Establishes Platform ownership.
-        using (_threading.EnterRole(ThreadRole.Platform)) { }
+        using (_threading.EnterRole(ThreadRole.Platform))
+        {
+        }
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => _threading.IsRoleOwnerThread(ThreadRole.Platform));
+            () => _threading.IsRoleOwnerThread(ThreadRole.Platform)
+            );
 
         Report("[IsRoleOwnerThread(Platform) — current thread is owner]", profile);
     }
@@ -132,7 +147,9 @@ public sealed class EnterRoleBenchmarks : IDisposable
     public void Bench_CurrentRole_WhenNoRoleActive()
     {
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => { var _ = _threading.CurrentRole; });
+            () => {
+                      var _ = _threading.CurrentRole; }
+            );
 
         Report("[CurrentRole property — no role active (Unknown)]", profile);
     }
@@ -143,8 +160,13 @@ public sealed class EnterRoleBenchmarks : IDisposable
         using IDisposable scope = _threading.EnterRole(ThreadRole.Platform);
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => { var _ = _threading.CurrentRole; });
+            () => {
+                      var _ = _threading.CurrentRole; }
+            );
 
         Report("[CurrentRole property — Platform role active]", profile);
     }
+
+    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
+        => _output.WriteLine($"{label}: {profile}");
 }

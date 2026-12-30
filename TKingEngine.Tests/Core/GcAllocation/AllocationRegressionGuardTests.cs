@@ -1,19 +1,19 @@
+using Xunit;
+using Xunit.Abstractions;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
-
-using TKingEngine.Core.Threading;
 
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 
+using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
 
 using TKingEngine.Modules.Renderer.Submission;
-
-using Xunit;
-using Xunit.Abstractions;
 
 namespace TKingEngine.Tests.Core.GcAllocation;
 
@@ -56,11 +56,53 @@ public sealed class AllocationRegressionGuardTests
         long bytes = publishMethod switch
         {
             "PublishRender"   => AllocationMeasurementHelper.MeasureBytesPerCall(
-                () => store.PublishRender(new RenderDiagnostics(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))),
+                () => store.PublishRender(new RenderDiagnostics(
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                    )
+                )
+                ),
             "PublishGame"     => AllocationMeasurementHelper.MeasureBytesPerCall(
-                () => store.PublishGame(new GameDiagnostics(1, 0, 0, 0, 0, 0, 0, 0))),
+                () => store.PublishGame(new GameDiagnostics(
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                    )
+                )
+                ),
             "PublishPlatform" => AllocationMeasurementHelper.MeasureBytesPerCall(
-                () => store.PublishPlatform(new PlatformDiagnostics(1, 0, 0, 0, 0, 0, 0, 0, 0))),
+                () => store.PublishPlatform(new PlatformDiagnostics(
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                    )
+                )
+                ),
             _ => throw new ArgumentOutOfRangeException(nameof(publishMethod))
         };
 
@@ -68,7 +110,8 @@ public sealed class AllocationRegressionGuardTests
         Assert.True(bytes <= BudgetBytes,
             $"DiagnosticsStore.{publishMethod} allocated {bytes} bytes/call, " +
             $"exceeding regression budget of {BudgetBytes} bytes. " +
-            $"Check EngineDiagnosticsStore for re-introduced Func<> closures.");
+            $"Check EngineDiagnosticsStore for re-introduced Func<> closures."
+        );
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
@@ -87,7 +130,8 @@ public sealed class AllocationRegressionGuardTests
         ILogger ilogger = logger;
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Trace));
+            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Trace)
+            );
 
         _output.WriteLine($"[IsEnabled(Trace) w/ MinLevel=Info] {bytes} bytes/call");
         Assert.Equal(0, bytes);
@@ -104,7 +148,8 @@ public sealed class AllocationRegressionGuardTests
         ILogger ilogger = logger;
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace));
+            () => ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace)
+            );
 
         _output.WriteLine($"[IsEnabled(Trace) w/ MinLevel=Trace] {bytes} bytes/call");
         Assert.Equal(0, bytes);
@@ -120,7 +165,12 @@ public sealed class AllocationRegressionGuardTests
         uint imageIndex = 5;
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
-            ilogger.Trace(LogCategory.Vulkan, "ctx", $"Presenting image. ImageIndex: {imageIndex}"));
+            ilogger.Trace(
+                LogCategory.Vulkan,
+                "ctx",
+                $"Presenting image. ImageIndex: {imageIndex}"
+                )
+        );
 
         _output.WriteLine($"[Single handler Trace, disabled] {bytes} bytes/call");
         Assert.Equal(0, bytes);
@@ -141,12 +191,15 @@ public sealed class AllocationRegressionGuardTests
         bool traceEnabled = ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace);
         void LogTiming(string stage)
             => ilogger.Trace(LogCategory.Vulkan, "Renderer",
-                $"DIAGNOSTIC FRAME TIMING | Stage={stage}");
+                $"DIAGNOSTIC FRAME TIMING | Stage={stage}"
+            );
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
-            if (traceEnabled) LogTiming($"FenceWait slot={currentFrame}");
-        });
+            if (traceEnabled)
+                LogTiming($"FenceWait slot={currentFrame}");
+        }
+        );
 
         _output.WriteLine($"[Guarded LogDiagnosticTiming, disabled] {bytes} bytes/call");
         Assert.Equal(0, bytes);
@@ -165,17 +218,21 @@ public sealed class AllocationRegressionGuardTests
     {
         using var threading = new EngineThreadingContext();
         threading.Start();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             using IDisposable scope = threading.EnterRole(ThreadRole.Platform);
-        });
+        }
+        );
 
         _output.WriteLine($"[EnterRole(Platform)] {bytes} bytes/call");
         Assert.True(bytes <= AllocationBudgets.EnterRole,
             $"EnterRole allocated {bytes} bytes/call (budget ≤{AllocationBudgets.EnterRole}). " +
-            "If this grew due to new fields on RoleFrame/RoleScope, update AllocationBudgets.EnterRole.");
+            "If this grew due to new fields on RoleFrame/RoleScope, update AllocationBudgets.EnterRole."
+        );
     }
 
     // ═══ FrameContextSnapshot — documented intentional allocation.
@@ -195,12 +252,14 @@ public sealed class AllocationRegressionGuardTests
         };
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => FrameContextSnapshot.Capture(frame));
+            () => FrameContextSnapshot.Capture(frame)
+            );
 
         _output.WriteLine($"[FrameContextSnapshot.Capture] {bytes} bytes/call");
         Assert.True(bytes <= AllocationBudgets.FrameContextSnapshotCapture,
             $"FrameContextSnapshot.Capture allocated {bytes} bytes/call (budget ≤{AllocationBudgets.FrameContextSnapshotCapture}). " +
-            "If this grew due to new fields added to FrameContext, update AllocationBudgets.FrameContextSnapshotCapture.");
+            "If this grew due to new fields added to FrameContext, update AllocationBudgets.FrameContextSnapshotCapture."
+        );
     }
 
     // ═══ RenderFrame — intentional allocation, ReadOnlyCollection regression guard.
@@ -215,21 +274,25 @@ public sealed class AllocationRegressionGuardTests
     public void RenderFrame_New_WithinBudget_NoReadOnlyCollectionWrapper()
     {
         var snapshot = FrameContextSnapshot.Capture(new FrameContext
-            { UpdateSequence = 1, DeltaTime = 0.016, Width = 1920, Height = 1080 });
+            { UpdateSequence = 1, DeltaTime = 0.016, Width = 1920, Height = 1080 }
+        );
         var submissions = Array.Empty<RenderSubmission>(); // T[] implements IReadOnlyList<T>
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             _ = new RenderFrame(snapshot, submissions);
-        });
+        }
+        );
 
         _output.WriteLine(
-            $"[new RenderFrame()] {bytes} bytes/call (budget ≤{AllocationBudgets.RenderFrameConstruction})");
+            $"[new RenderFrame()] {bytes} bytes/call (budget ≤{AllocationBudgets.RenderFrameConstruction})"
+            );
         Assert.True(bytes <= AllocationBudgets.RenderFrameConstruction,
             $"RenderFrame constructor allocated {bytes} bytes/call " +
             $"(budget ≤{AllocationBudgets.RenderFrameConstruction}). " +
             "If RenderFrame grew due to new fields, update AllocationBudgets.RenderFrameConstruction. " +
-            "If the increase is unexpected, check for a re-introduced ReadOnlyCollection wrapper in PrepareFrame.");
+            "If the increase is unexpected, check for a re-introduced ReadOnlyCollection wrapper in PrepareFrame."
+        );
     }
 
     // ══════════════════════════════════════════════════════════════════════════════════
@@ -238,14 +301,64 @@ public sealed class AllocationRegressionGuardTests
 
     private sealed class NullLoggerBase : LoggerBase
     {
-        public override void Trace(LogCategory c, string ctx, string m) { }
-        public override void Debug(LogCategory c, string ctx, string m) { }
-        public override void Info(LogCategory c,  string ctx, string m) { }
-        public override void Warn(LogCategory c,  string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m, Exception e) { }
-        public override void Fatal(LogCategory c, string ctx, string m) { }
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
     }
 
     private sealed class TestDiagnosticsStore

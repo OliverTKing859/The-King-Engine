@@ -46,14 +46,14 @@ internal sealed class ShaderProgramComposer
             definition,
             0,
             publish: true
-        );
+            );
 
     public ShaderProgramCompositionResult ComposeCandidate(IShaderProgramDefinition definition, long generation)
         => ComposeInternal(
             definition,
             generation,
             publish: false
-        );
+            );
 
     private ShaderProgramCompositionResult ComposeInternal(
         IShaderProgramDefinition definition,
@@ -69,25 +69,25 @@ internal sealed class ShaderProgramComposer
             definition,
             diagnostics,
             resolved
-        );
+            );
         if (definition.Kind == ShaderProgramExecutionKind.Graphics)
             ValidateGraphics(
                 definition,
                 diagnostics,
                 resolved
-            );
+                );
         else if (definition.Kind == ShaderProgramExecutionKind.Compute)
                 ValidateCompute(
                 definition,
                 diagnostics,
                 resolved
-            );
+                );
         else
             Add(
                 diagnostics,
                 "InvalidProgramKind",
                 "The shader program kind is invalid."
-            );
+                );
 
         if (diagnostics.Count > 0)
             return ShaderProgramCompositionResult.Failure(diagnostics);
@@ -95,7 +95,7 @@ internal sealed class ShaderProgramComposer
         var artifactMap = resolved.ToDictionary(
             pair => pair.Key,
             pair => pair.Value.Id
-        );
+            );
         string fingerprint = ShaderProgramIdentityCalculator.Calculate(definition.Kind, artifactMap);
         IComposedShaderProgram program = definition.Kind == ShaderProgramExecutionKind.Graphics
             ? new GraphicsShaderProgram(
@@ -103,13 +103,13 @@ internal sealed class ShaderProgramComposer
                 definition.Label,
                 fingerprint,
                 artifactMap
-            )
+                )
             : new ComputeShaderProgram(
                 definition.Id,
                 definition.Label,
                 fingerprint,
                 artifactMap
-            );
+                );
 
         if (_interfaceValidator is not null)
         {
@@ -156,7 +156,7 @@ internal sealed class ShaderProgramComposer
                 program.Id,
                 program,
                 generation
-            ))
+                ))
                 return ShaderProgramCompositionResult.Failure(new[]
                 {
                     new ShaderProgramDiagnostic(
@@ -208,7 +208,7 @@ internal sealed class ShaderProgramComposer
                     "The program contains an invalid artifact reference.",
                     reference.Stage,
                     reference.Artifact
-                );
+                    );
 
                 continue;
             }
@@ -221,7 +221,7 @@ internal sealed class ShaderProgramComposer
                     $"Stage '{reference.Stage}' is assigned more than once.",
                     reference.Stage,
                     reference.Artifact
-                );
+                    );
 
                 continue;
             }
@@ -234,7 +234,7 @@ internal sealed class ShaderProgramComposer
                     $"Artifact '{reference.Artifact}' was not found.",
                     reference.Stage,
                     reference.Artifact
-                );
+                    );
                 resolved.Remove(reference.Stage);
 
                 continue;
@@ -248,7 +248,7 @@ internal sealed class ShaderProgramComposer
                     $"Artifact '{reference.Artifact}' has stage '{artifact.Stage}', not '{reference.Stage}'.",
                     reference.Stage,
                     reference.Artifact
-                );
+                    );
                 resolved.Remove(reference.Stage);
 
                 continue;
@@ -262,7 +262,7 @@ internal sealed class ShaderProgramComposer
                     $"Artifact '{reference.Artifact}' has no valid entry point.",
                     reference.Stage,
                     reference.Artifact
-                );
+                    );
                 resolved.Remove(reference.Stage);
 
                 continue;
@@ -276,7 +276,7 @@ internal sealed class ShaderProgramComposer
         IShaderProgramDefinition                         definition,
         ICollection<ShaderProgramDiagnostic>             diagnostics,
         IReadOnlyDictionary<ShaderStage, ShaderArtifact> resolved
-    )
+        )
     {
         if (resolved.ContainsKey(ShaderStage.Compute))
             Add(
@@ -284,21 +284,21 @@ internal sealed class ShaderProgramComposer
                 "ComputeStageInGraphicsProgram",
                 "A graphics program cannot contain a compute stage.",
                 ShaderStage.Compute
-            );
+                );
         if (!resolved.ContainsKey(ShaderStage.Vertex))
             Add(
                 diagnostics,
                 "MissingVertexStage",
                 "A graphics program requires a vertex stage.",
                 ShaderStage.Vertex
-            );
+                );
         if (!resolved.ContainsKey(ShaderStage.Fragment))
             Add(
                 diagnostics,
                 "MissingFragmentStage",
                 "A graphics program requires a fragment stage.",
                 ShaderStage.Fragment
-            );
+                );
 
         bool hasControl = resolved.ContainsKey(ShaderStage.TessellationControl);
         bool hasEvaluation = resolved.ContainsKey(ShaderStage.TessellationEvaluation);
@@ -307,14 +307,14 @@ internal sealed class ShaderProgramComposer
                 diagnostics,
                 "IncompleteTessellation",
                 "Tessellation control and evaluation stages must be provided together."
-            );
+                );
     }
 
     private static void ValidateCompute(
         IShaderProgramDefinition                         definition,
         ICollection<ShaderProgramDiagnostic>             diagnostics,
         IReadOnlyDictionary<ShaderStage, ShaderArtifact> resolved
-    )
+        )
     {
         if (definition.Artifacts.Count != 1 || !resolved.ContainsKey(ShaderStage.Compute))
             Add(
@@ -322,7 +322,7 @@ internal sealed class ShaderProgramComposer
                 "InvalidComputeComposition",
                 "A compute program requires exactly one compute artifact.",
                 ShaderStage.Compute
-            );
+                );
 
         foreach (ShaderStage stage in resolved.Keys)
         {
@@ -332,7 +332,7 @@ internal sealed class ShaderProgramComposer
                     "GraphicsStageInComputeProgram",
                     $"Stage '{stage}' is not valid in a compute program.",
                     stage
-                );
+                    );
         }
     }
 
@@ -342,9 +342,9 @@ internal sealed class ShaderProgramComposer
         string                               message,
         ShaderStage?                         stage = null,
         ShaderArtifactId?                    artifact = null
-    )
+        )
         => diagnostics.Add(new ShaderProgramDiagnostic(
             ShaderProgramDiagnosticSeverity.Error, code, message, stage, artifact
-        )
+            )
         );
 }

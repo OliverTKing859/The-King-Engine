@@ -1,3 +1,7 @@
+using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Modules.Graphics.Contracts;
+
 using TKingEngine.Neutral.Graphics.Buffer;
 using TKingEngine.Neutral.Graphics.Commands;
 using TKingEngine.Neutral.Graphics.Commands.Encoder;
@@ -8,10 +12,6 @@ using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
-
-using TKingEngine.Internal.Core.Threading;
-
-using TKingEngine.Modules.Graphics.Contracts;
 
 namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 
@@ -27,12 +27,14 @@ namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 /// </remarks>
 internal sealed class StubGraphicsManager : IGraphicsManager
 {
+    private          Action<ulong>? _completionHandler;
+    private readonly StubDevice     _device    = new();
+    private readonly StubPresenter  _presenter = new();
     public bool RequiresRenderDisposal => false;
-    private Action<ulong>? _completionHandler;
-    private readonly StubDevice    _device    = new();
-    private readonly StubPresenter _presenter = new();
 
-    public void BindThreadingContext(IEngineThreadingContext threading) { }
+    public void BindThreadingContext(IEngineThreadingContext threading)
+    {
+    }
     public void BindFrameCompletionHandler(Action<ulong> handler) => _completionHandler = handler;
 
     public GraphicsDevice?    TryGetDevice()    => null;      // overlay disabled
@@ -42,11 +44,21 @@ internal sealed class StubGraphicsManager : IGraphicsManager
     public void Submit(GraphicsSubmission submission)
         => _completionHandler?.Invoke(submission.FrameId); // immediate retirement
 
-    public void Initialize()   { }
-    public void Dispose()      { }
-    public void ReleaseResourceBindings()   { }
-    public void Resize(GraphicsExtent2D extent) { }
-    public void RequestPipelineInvalidation(string vertexShaderLogicalPath) { }
+    public void Initialize()
+    {
+    }
+    public void Dispose()
+    {
+    }
+    public void ReleaseResourceBindings()
+    {
+    }
+    public void Resize(GraphicsExtent2D extent)
+    {
+    }
+    public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
+    {
+    }
 
     // ═══ Nested stubs
 
@@ -66,8 +78,12 @@ internal sealed class StubGraphicsManager : IGraphicsManager
         public override GraphicsTransferBatch  CreateTransferBatch()                       => throw new NotImplementedException();
         public override GraphicsTransferFence  CreateQueueFence()                          => throw new NotImplementedException();
         public override void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)   => throw new NotImplementedException();
-        public override void WaitIdle() { }
-        public override void Dispose()  { }
+        public override void WaitIdle()
+        {
+        }
+        public override void Dispose()
+        {
+        }
     }
 
     private sealed class StubPresenter : GraphicsPresenter
@@ -75,8 +91,14 @@ internal sealed class StubGraphicsManager : IGraphicsManager
         public override GraphicsDevice   Device  => throw new NotImplementedException();
         public override GraphicsSurface  Surface => throw new NotImplementedException();
         public override GraphicsExtent2D Extent  => new(0, 0);
-        public override void Resize(GraphicsExtent2D extent) { }
-        public override void Present(GraphicsSubmission submission) { }
-        public override void Dispose() { }
+        public override void Resize(GraphicsExtent2D extent)
+        {
+        }
+        public override void Present(GraphicsSubmission submission)
+        {
+        }
+        public override void Dispose()
+        {
+        }
     }
 }

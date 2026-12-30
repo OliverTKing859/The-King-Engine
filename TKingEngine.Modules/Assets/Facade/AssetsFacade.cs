@@ -72,7 +72,7 @@ namespace TKingEngine.Modules.Assets.Facade
                     path,
                     false,
                     null
-                );
+                    );
             }
 
             catch (FileNotFoundException e)
@@ -82,7 +82,7 @@ namespace TKingEngine.Modules.Assets.Facade
                     path,
                     true,
                     e.Message
-                );
+                    );
             }
         }
     }

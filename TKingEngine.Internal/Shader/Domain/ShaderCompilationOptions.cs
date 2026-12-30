@@ -35,7 +35,7 @@ public sealed class ShaderCompilationOptions
         bool                                 generateDebugInfo = false,
         bool                                 warningsAsErrors = false,
         IReadOnlyDictionary<string, string>? defines = null
-    )
+        )
     {
         Optimization      = optimization;
         GenerateDebugInfo = generateDebugInfo;
@@ -44,7 +44,7 @@ public sealed class ShaderCompilationOptions
             new Dictionary<string, string>(
                 defines ?? new Dictionary<string, string>(),
                 StringComparer.Ordinal
-            )
-        );
+                )
+            );
     }
 }

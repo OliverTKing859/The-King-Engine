@@ -1,7 +1,7 @@
-using TKingEngine.Internal.Core.Frame;
-
 using Xunit;
 using Xunit.Abstractions;
+
+using TKingEngine.Internal.Core.Frame;
 
 namespace TKingEngine.Tests.Core.Microbenchmarks.FrameContext;
 
@@ -18,9 +18,6 @@ public sealed class FrameContextBenchmarks
 
     public FrameContextBenchmarks(ITestOutputHelper output) => _output = output;
 
-    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
-        => _output.WriteLine($"{label}: {profile}");
-
     // ═══ FrameContext construction — happens every game tick.
 
     [Fact]
@@ -36,7 +33,8 @@ public sealed class FrameContextBenchmarks
                 Width          = 1920,
                 Height         = 1080
             };
-        });
+        }
+        );
 
         Report("[new FrameContext { ... }]", profile);
     }
@@ -59,7 +57,8 @@ public sealed class FrameContextBenchmarks
         };
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => FrameContextSnapshot.Capture(frame));
+            () => FrameContextSnapshot.Capture(frame)
+            );
 
         Report("[FrameContextSnapshot.Capture — minimal (no matrix data)]", profile);
     }
@@ -81,12 +80,13 @@ public sealed class FrameContextBenchmarks
         };
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => FrameContextSnapshot.Capture(frame));
+            () => FrameContextSnapshot.Capture(frame)
+            );
 
         Report("[FrameContextSnapshot.Capture — with diagnostic fields]", profile);
     }
 
-    // ═══ FrameContextSnapshot.CreateRenderContext — Render-thread frame context.
+    // ═══ FrameContextSnapshot. CreateRenderContext — Render-thread frame context.
 
     [Fact]
     public void Bench_FrameContextSnapshot_CreateRenderContext()
@@ -102,8 +102,12 @@ public sealed class FrameContextBenchmarks
         var snapshot = FrameContextSnapshot.Capture(frame);
 
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => snapshot.CreateRenderContext());
+            () => snapshot.CreateRenderContext()
+            );
 
         Report("[FrameContextSnapshot.CreateRenderContext]", profile);
     }
+
+    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
+        => _output.WriteLine($"{label}: {profile}");
 }

@@ -19,7 +19,7 @@ public sealed class ShaderSourceResolution
         IShaderSourceAsset?                   asset,
         IShaderSourceUnit?                    unit,
         IReadOnlyList<ShaderSourceDiagnostic> diagnostics
-    )
+        )
     {
         Succeeded   = succeeded;
         Asset       = asset;

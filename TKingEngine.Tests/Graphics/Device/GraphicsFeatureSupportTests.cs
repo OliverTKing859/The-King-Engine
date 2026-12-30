@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Device;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Tests.Graphics.Device
 {

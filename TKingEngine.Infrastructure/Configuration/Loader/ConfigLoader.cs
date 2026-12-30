@@ -49,7 +49,7 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
 
             return parser.Parse(source, content) ?? throw new InvalidOperationException(
                 "A configuration parser returned no document."
-            );
+                );
         }
     }
 }

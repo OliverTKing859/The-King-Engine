@@ -126,7 +126,8 @@ public sealed class FrameLatencySampleCollectorTests
         // ═══ p95 at index ceil(0.95 * 100) - 1 = 94 → value 95
         // ═══ p99 at index ceil(0.99 * 100) - 1 = 98 → value 99
         var c = new FrameLatencySampleCollector(100);
-        for (long i = 1; i <= 100; i++) c.Record(i);
+        for (long i = 1; i <= 100; i++)
+            c.Record(i);
         var r = c.ComputeReport(warmupCount: 0);
         Assert.Equal(100, r.SampleCount);
         Assert.Equal(1L, r.MinNs);
@@ -134,7 +135,11 @@ public sealed class FrameLatencySampleCollectorTests
         Assert.Equal(50L, r.P50Ns);
         Assert.Equal(95L, r.P95Ns);
         Assert.Equal(99L, r.P99Ns);
-        Assert.Equal(50.5, r.MeanNs, precision: 6);
+        Assert.Equal(
+            50.5,
+            r.MeanNs,
+            precision: 6
+            );
     }
 
     [Fact]
@@ -172,7 +177,8 @@ public sealed class FrameLatencySampleCollectorTests
         {
             for (int i = 0; i < Samples; i++)
                 c.Record((long)(i + 1));
-        }) { IsBackground = true };
+        }
+        ) { IsBackground = true };
         writer.Start();
 
         bool completed = done.Wait(TimeSpan.FromSeconds(5));
@@ -185,6 +191,7 @@ public sealed class FrameLatencySampleCollectorTests
         Assert.Equal(1L, report.MinNs);
         Assert.Equal((long)Samples, report.MaxNs);
         Assert.True(report.MinNs <= report.P50Ns && report.P50Ns <= report.P99Ns && report.P99Ns <= report.MaxNs,
-            "Statistics must be ordered: Min ≤ P50 ≤ P99 ≤ Max");
+            "Statistics must be ordered: Min ≤ P50 ≤ P99 ≤ Max"
+        );
     }
 }

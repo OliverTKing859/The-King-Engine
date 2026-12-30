@@ -61,7 +61,7 @@ namespace TKingEngine.Modules.Camera
                 LogCategory,
                 LogContext,
                 "Build completed"
-            );
+                );
         }
 
         public void Configure()
@@ -80,17 +80,17 @@ namespace TKingEngine.Modules.Camera
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Camera manager is not initialized."
-                );
+                    );
 
             if (Registry is null)
                 throw new InvalidOperationException(
                     "Camera registry is not initialized."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Camera facade is not initialized."
-                );
+                    );
         }
 
         public void Activate()

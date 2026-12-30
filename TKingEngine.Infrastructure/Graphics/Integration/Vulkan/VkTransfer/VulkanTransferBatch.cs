@@ -36,13 +36,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
         private readonly record struct PendingBufferUpload(
             VulkanStagingBuffer Staging,
             VulkanBuffer        Destination
-        );
+            );
 
         private readonly record struct PendingImageUpload(
             VulkanStagingBuffer Staging,
             VulkanImage         Destination,
             bool                HasAuthoredMipChain
-        );
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -74,7 +74,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             Queue                 submitQueue,
             CommandPool           transferCommandPool,
             VulkanMemoryAllocator allocator
-        )
+            )
         {
             _device              = device;
             _vkApi               = vkApi;
@@ -94,17 +94,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             if (destination is not VulkanBuffer vkBuffer)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: destination must be a VulkanBuffer."
-                );
+                    );
 
             if ((vkBuffer.Descriptor.Usage & GraphicsBufferUsage.TransferDestination) == 0)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: destination was not created with TransferDestination usage."
-                );
+                    );
 
             if ((ulong)data.Length != vkBuffer.Descriptor.SizeInBytes)
                 throw new ArgumentException(
                     "VulkanTransferBatch: data length must match buffer descriptor size.", nameof(data)
-                );
+                    );
 
             VulkanStagingBuffer staging = new(_vkApi, _vkDevice, _allocator, (ulong)data.Length);
             try
@@ -115,7 +115,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                         staging.MappedPointer,
                         (long)staging.Size,
                         data.Length
-                    );
+                        );
 
                 _bufferUploads.Add(new PendingBufferUpload(staging, vkBuffer));
             }
@@ -134,7 +134,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             if (destination is not VulkanImage vkImage)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: destination must be a VulkanImage."
-                );
+                    );
 
             long baseLevelBytes = vkImage.Descriptor.GetMipLevel0ByteCount();
             long chainBytes = vkImage.Descriptor.GetTotalMipChainByteCount();
@@ -146,7 +146,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     $"{vkImage.Descriptor.Width}x{vkImage.Descriptor.Height} " +
                     $"{vkImage.Descriptor.Format}), but was {data.Length}.",
                     nameof(data)
-                );
+                    );
 
             if (vkImage.Descriptor.MipLevels > 1 && !hasAuthoredMipChain)
                 vkImage.ValidateMipGenerationSupport();
@@ -160,13 +160,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                         staging.MappedPointer,
                         (long)staging.Size,
                         data.Length
-                    );
+                        );
 
                 _imageUploads.Add(new PendingImageUpload(
                     staging,
                     vkImage,
                     hasAuthoredMipChain
-                )
+                    )
                 );
             }
 
@@ -213,7 +213,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     commandBuffer,
                     _transferCommandPool,
                     stagingOwnership
-                );
+                    );
             }
 
             catch
@@ -259,12 +259,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     upload.Destination.Handle,
                     1,
                     &region
-                );
+                    );
 
                 // Memory barrier: transfer write → appropriate read stage.
                 (PipelineStageFlags dstStage, AccessFlags dstAccess) = GetBufferBarrierTarget(
                     upload.Destination.Descriptor
-                );
+                    );
 
                 BufferMemoryBarrier barrier = new()
                 {
@@ -286,7 +286,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     0, null,
                     1, &barrier,
                     0, null
-                );
+                    );
             }
         }
 
@@ -308,7 +308,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     Image               = img.Handle,
                     SubresourceRange    = new ImageSubresourceRange(
                         ImageAspectFlags.ColorBit, 0, img.Descriptor.MipLevels, 0, 1
-                    ),
+                        ),
                     SrcAccessMask       = 0,
                     DstAccessMask       = AccessFlags.TransferWriteBit
                 };
@@ -318,7 +318,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     PipelineStageFlags.TopOfPipeBit,
                     PipelineStageFlags.TransferBit,
                     0, 0, null, 0, null, 1, &toTransfer
-                );
+                    );
 
                 if (upload.HasAuthoredMipChain)
                 {
@@ -337,17 +337,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                                 level,
                                 0,
                                 1
-                            ),
+                                ),
                             ImageOffset = new Offset3D(
                                 0,
                                 0,
                                 0
-                            ),
+                                ),
                             ImageExtent = new Extent3D(
                                 width,
                                 height,
                                 1
-                            )
+                                )
                         };
                         _vkApi.CmdCopyBufferToImage(commandBuffer, upload.Staging.Handle, img.Handle,
                             ImageLayout.TransferDstOptimal, 1, &copy
@@ -369,7 +369,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                             img.Descriptor.MipLevels,
                             0,
                             1
-                        ),
+                            ),
                         SrcAccessMask = AccessFlags.TransferWriteBit,
                         DstAccessMask = AccessFlags.ShaderReadBit
                     };
@@ -390,17 +390,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                             0,
                             0,
                             1
-                        ),
+                            ),
                         ImageOffset = new Offset3D(
                             0,
                             0,
                             0
-                        ),
+                            ),
                         ImageExtent = new Extent3D(
                             img.Descriptor.Width,
                             img.Descriptor.Height,
                             1
-                        )
+                            )
                     };
                     _vkApi.CmdCopyBufferToImage(commandBuffer, upload.Staging.Handle, img.Handle,
                         ImageLayout.TransferDstOptimal, 1, &copy
@@ -426,7 +426,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     Image               = image.Handle,
                     SubresourceRange    = new ImageSubresourceRange(
                         ImageAspectFlags.ColorBit, level - 1, 1, 0, 1
-                    ),
+                        ),
                     SrcAccessMask       = AccessFlags.TransferWriteBit,
                     DstAccessMask       = AccessFlags.TransferReadBit
                 };
@@ -436,7 +436,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     PipelineStageFlags.TransferBit,
                     PipelineStageFlags.TransferBit,
                     0, 0, null, 0, null, 1, &sourceReady
-                );
+                    );
 
                 uint sourceWidth  = Math.Max(1u, image.Descriptor.Width >> (int)(level - 1));
                 uint sourceHeight = Math.Max(1u, image.Descriptor.Height >> (int)(level - 1));
@@ -447,31 +447,31 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 {
                     SrcSubresource = new ImageSubresourceLayers(
                         ImageAspectFlags.ColorBit, level - 1, 0, 1
-                    ),
+                        ),
                     DstSubresource = new ImageSubresourceLayers(
                         ImageAspectFlags.ColorBit, level, 0, 1
-                    )
+                        )
                 };
                 blit.SrcOffsets[0] = new Offset3D(
                     0,
                     0,
                     0
-                );
+                    );
                 blit.SrcOffsets[1] = new Offset3D(
                     (int)sourceWidth,
                     (int)sourceHeight,
                     1
-                );
+                    );
                 blit.DstOffsets[0] = new Offset3D(
                     0,
                     0,
                     0
-                );
+                    );
                 blit.DstOffsets[1] = new Offset3D(
                     (int)targetWidth,
                     (int)targetHeight,
                     1
-                );
+                    );
 
                 _vkApi.CmdBlitImage(
                     commandBuffer,
@@ -482,7 +482,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     1,
                     &blit,
                     Filter.Linear
-                );
+                    );
             }
 
             if (mipLevels > 1)
@@ -497,7 +497,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     Image               = image.Handle,
                     SubresourceRange    = new ImageSubresourceRange(
                         ImageAspectFlags.ColorBit, 0, mipLevels - 1, 0, 1
-                    ),
+                        ),
                     SrcAccessMask       = AccessFlags.TransferReadBit,
                     DstAccessMask       = AccessFlags.ShaderReadBit
                 };
@@ -507,7 +507,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     PipelineStageFlags.TransferBit,
                     PipelineStageFlags.FragmentShaderBit,
                     0, 0, null, 0, null, 1, &generatedLevels
-                );
+                    );
             }
 
             ImageMemoryBarrier lastLevel = new()
@@ -520,7 +520,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 Image               = image.Handle,
                 SubresourceRange    = new ImageSubresourceRange(
                     ImageAspectFlags.ColorBit, mipLevels - 1, 1, 0, 1
-                ),
+                    ),
                 SrcAccessMask       = AccessFlags.TransferWriteBit,
                 DstAccessMask       = AccessFlags.ShaderReadBit
             };
@@ -530,7 +530,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 PipelineStageFlags.TransferBit,
                 PipelineStageFlags.FragmentShaderBit,
                 0, 0, null, 0, null, 1, &lastLevel
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -538,7 +538,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
         // ════════════════════════════════════════════════════════════════════════════════
         private static (PipelineStageFlags Stage, AccessFlags Access) GetBufferBarrierTarget(
             GraphicsBufferDescriptor descriptor
-        )
+            )
         {
             PipelineStageFlags stage = 0;
             AccessFlags access = 0;
@@ -590,10 +590,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 _vkDevice,
                 ref allocInfo,
                 out CommandBuffer cb
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: Failed to allocate command buffer."
-                );
+                    );
 
             return cb;
         }
@@ -609,7 +609,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             if (_vkApi.BeginCommandBuffer(cb, ref beginInfo) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: Failed to begin command buffer."
-                );
+                    );
         }
 
         private void EndCommandBuffer(CommandBuffer cb)
@@ -617,7 +617,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             if (_vkApi.EndCommandBuffer(cb) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: Failed to end command buffer."
-                );
+                    );
         }
 
         private Fence CreateFence()
@@ -629,10 +629,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 ref fenceInfo,
                 null,
                 out Fence fence
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: Failed to create fence."
-                );
+                    );
 
             return fence;
         }
@@ -651,10 +651,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 1,
                 ref submitInfo,
                 fence
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: Failed to submit command buffer."
-                );
+                    );
         }
 
         private void FreeCommandBuffer(CommandBuffer cb)
@@ -665,7 +665,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     _transferCommandPool,
                     1,
                     &cb
-                );
+                    );
         }
 
         private void DisposeAllPendingStaging()
@@ -686,7 +686,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             if (_submitted)
                 throw new InvalidOperationException(
                     "VulkanTransferBatch: This batch has already been submitted and cannot accept more operations."
-                );
+                    );
         }
     }
 }

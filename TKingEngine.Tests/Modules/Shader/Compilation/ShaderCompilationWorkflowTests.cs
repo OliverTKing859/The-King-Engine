@@ -1,3 +1,5 @@
+using Xunit;
+
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
@@ -6,7 +8,6 @@ using TKingEngine.Modules.Shader.Compilation.Registry;
 using TKingEngine.Modules.Shader.Compilation.Resolver;
 using TKingEngine.Modules.Shader.Compilation.Service;
 using TKingEngine.Modules.Shader.Compilation.Validator.Request;
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Compilation;
 
@@ -52,7 +53,8 @@ public sealed class ShaderCompilationWorkflowTests
         Assert.Equal(ShaderCompilationStatus.Unsupported, result.Status);
         Assert.Null(result.Artifact);
         Assert.Contains(result.Diagnostics, diagnostic =>
-            diagnostic.Origin == ShaderDiagnosticOrigin.Capability);
+            diagnostic.Origin == ShaderDiagnosticOrigin.Capability
+        );
         Assert.Equal(0, compiler.CompileCount);
     }
 
@@ -70,13 +72,18 @@ public sealed class ShaderCompilationWorkflowTests
         Assert.Null(result.Artifact);
         Assert.Equal(0, compiler.CompileCount);
         Assert.Contains(result.Diagnostics, diagnostic =>
-            diagnostic.Origin == ShaderDiagnosticOrigin.Cancellation);
+            diagnostic.Origin == ShaderDiagnosticOrigin.Cancellation
+        );
     }
 
     [Fact]
     public void Workflow_ConvertsCompilerCancellationToCancelledResult()
     {
-        var compiler = new RecordingCompiler("compiler", ShaderStage.Vertex, cancel: true);
+        var compiler = new RecordingCompiler(
+            "compiler",
+            ShaderStage.Vertex,
+            cancel: true
+            );
 
         ShaderCompilationResult result = CreateService(compiler)
             .Compile(CreateRequest(ShaderSourceUnitKind.Processed));
@@ -88,7 +95,8 @@ public sealed class ShaderCompilationWorkflowTests
     private static ShaderCompilationService CreateService(params RecordingCompiler[] compilers)
         => new(
             new ShaderCompilationRequestValidator(),
-            new ShaderCompilerResolver(new ShaderCompilerRegistry(compilers)));
+            new ShaderCompilerResolver(new ShaderCompilerRegistry(compilers))
+            );
 
     private static ShaderCompilationRequest CreateRequest(ShaderSourceUnitKind kind)
     {
@@ -96,7 +104,8 @@ public sealed class ShaderCompilationWorkflowTests
             new ShaderSourceAssetId("game://shaders/test.vert"),
             "game://shaders/test.vert",
             "GLSL",
-            "game");
+            "game"
+            );
         var source = new ShaderSourceUnit(
             new ShaderSourceUnitId($"{kind}:test"),
             asset.Id,
@@ -104,36 +113,22 @@ public sealed class ShaderCompilationWorkflowTests
             "void main(){}",
             format: "GLSL",
             declaredStage: ShaderStage.Vertex,
-            kind: kind);
+            kind: kind
+            );
 
         return new ShaderCompilationRequest(
             new ShaderCompilationRequestId($"request:{kind}"),
             source,
             ShaderStage.Vertex,
             "main",
-            new ShaderCompilationTarget("Vulkan", "SPIR-V"));
+            new ShaderCompilationTarget("Vulkan", "SPIR-V")
+            );
     }
 
     private sealed class RecordingCompiler : IShaderCompiler
     {
         private readonly ShaderStage _stage;
-        private readonly bool _cancel;
-
-        public RecordingCompiler(
-            string id = "compiler",
-            ShaderStage stage = ShaderStage.Vertex,
-            bool cancel = false)
-        {
-            Descriptor = new ShaderCompilerDescriptor(
-                new ShaderCompilerIdentity(
-                    new ShaderCompilerId(id),
-                    id,
-                    "Test",
-                    "1.0"),
-                true);
-            _stage = stage;
-            _cancel = cancel;
-        }
+        private readonly bool        _cancel;
 
         public ShaderCompilerDescriptor Descriptor { get; }
 
@@ -146,15 +141,41 @@ public sealed class ShaderCompilationWorkflowTests
                     null,
                     new ShaderCompilationTarget("Vulkan", "SPIR-V"),
                     new HashSet<ShaderStage> { _stage },
-                    new ShaderEntryPointCapability(true, true, true),
-                    new HashSet<ShaderCompilerOptionKind>())
-            });
+                    new ShaderEntryPointCapability(
+                        true,
+                        true,
+                        true
+                        ),
+                    new HashSet<ShaderCompilerOptionKind>()
+                    )
+            }
+            );
 
         public int CompileCount { get; private set; }
 
+        public RecordingCompiler(
+            string      id = "compiler",
+            ShaderStage stage = ShaderStage.Vertex,
+            bool        cancel = false
+            )
+        {
+            Descriptor = new ShaderCompilerDescriptor(
+                new ShaderCompilerIdentity(
+                    new ShaderCompilerId(id),
+                    id,
+                    "Test",
+                    "1.0"
+                    ),
+                true
+                );
+            _stage     = stage;
+            _cancel    = cancel;
+        }
+
         public ShaderCompilationResult Compile(
             IShaderCompilationRequest request,
-            CancellationToken cancellationToken = default)
+            CancellationToken         cancellationToken = default
+            )
         {
             CompileCount++;
             if (_cancel)
@@ -167,7 +188,9 @@ public sealed class ShaderCompilationWorkflowTests
                     request.Stage,
                     request.EntryPoint,
                     new ShaderArtifactFormat("test-format"),
-                    new byte[] { 1, 2, 3 }));
+                    new byte[] { 1, 2, 3 }
+                    )
+                );
         }
     }
 }

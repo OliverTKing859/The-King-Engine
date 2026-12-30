@@ -7,4 +7,4 @@ public sealed record ShaderReflectorDescriptor(
     ShaderReflectorIdentity            Identity,
     IReadOnlySet<ShaderArtifactFormat> Formats,
     bool                               IsAvailable = true
-);
+    );

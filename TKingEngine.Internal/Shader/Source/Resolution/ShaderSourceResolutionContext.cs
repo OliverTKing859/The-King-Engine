@@ -9,4 +9,4 @@ public sealed record ShaderSourceResolutionContext(
     string                    ParentLogicalPath,
     string?                   ParentProvenance,
     ShaderSourceReferenceKind ReferenceKind
-);
+    );

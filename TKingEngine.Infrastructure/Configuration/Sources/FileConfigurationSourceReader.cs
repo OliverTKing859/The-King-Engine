@@ -14,14 +14,14 @@ namespace TKingEngine.Infrastructure.Configuration.Sources
                 throw new FileNotFoundException(
                     $"Configuration source '{source.Path}' was not found.",
                     source.Path
-                );
+                    );
 
             return File.Open(
                 source.Path,
                 FileMode.Open,
                 FileAccess.Read,
                 FileShare.Read
-            );
+                );
         }
     }
 }

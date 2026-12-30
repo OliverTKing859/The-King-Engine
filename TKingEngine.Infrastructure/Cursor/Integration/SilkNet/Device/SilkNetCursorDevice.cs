@@ -79,7 +79,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device
             _mouse.Position = new Vector2(
                 (float)position.X,
                 (float)position.Y
-            );
+                );
         }
     }
 }

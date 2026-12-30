@@ -23,7 +23,7 @@ namespace TKingEngine.Internal.Image
             uint                 height,
             ImagePixelFormat     format,
             ReadOnlyMemory<byte> pixelData
-        )
+            )
         {
             if (width == 0)
                 throw new ArgumentOutOfRangeException(nameof(width));
@@ -35,7 +35,7 @@ namespace TKingEngine.Internal.Image
                 throw new ArgumentException(
                     "Decoded image data cannot be empty.",
                     nameof(pixelData)
-                );
+                    );
 
             Width     = width;
             Height    = height;

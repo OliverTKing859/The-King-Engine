@@ -65,20 +65,20 @@ public sealed class ShaderArtifact : IShaderArtifact
         ShaderArtifactFormat        format,
         ReadOnlyMemory<byte>        data,
         ShaderArtifactMetadata?     metadata = null
-    )
+        )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
         if (!id.IsValid)
             throw new ArgumentException(
                 "The artifact identity is invalid.",
                 nameof(id)
-            );
+                );
 
         if (!format.IsValid)
             throw new ArgumentException(
                 "The artifact format is invalid.",
                 nameof(format)
-            );
+                );
 
         Id         = id;
         Request    = request;
@@ -119,7 +119,7 @@ public sealed class ShaderArtifactMetadata
         IEnumerable<ShaderArtifactDependency>? dependencies = null,
         bool                                   isLegacy = false,
         string?                                variantConfigurationFingerprint = null
-    )
+        )
     {
         SourceAsset                     = sourceAsset;
         SourceUnit                      = sourceUnit;
@@ -130,13 +130,13 @@ public sealed class ShaderArtifactMetadata
         Target                          = target;
         Options                         = options is null ? null : new ShaderCompilationOptions(
             options.Optimization, options.GenerateDebugInfo, options.WarningsAsErrors, options.Defines
-        );
+            );
         Variant                         = variant;
         VariantConfigurationFingerprint = string.IsNullOrWhiteSpace(variantConfigurationFingerprint)
             ? null : variantConfigurationFingerprint;
         Dependencies                    = new ReadOnlyCollection<ShaderArtifactDependency>(
             (dependencies ?? Enumerable.Empty<ShaderArtifactDependency>()).ToArray()
-        );
+            );
         IsLegacy                        = isLegacy;
     }
 
@@ -151,4 +151,4 @@ public sealed record ShaderArtifactDependency(
     string                           LogicalPath,
     string?                          ContentFingerprint,
     ShaderDependencyResolutionStatus Status
-);
+    );

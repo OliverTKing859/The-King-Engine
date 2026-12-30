@@ -118,7 +118,7 @@ namespace TKingEngine.Modules.Input.Action
         public InputAction(
             string          actionName,
             InputActionType actionType
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
@@ -138,8 +138,8 @@ namespace TKingEngine.Modules.Input.Action
                 new KeyCodeBinding(
                     Type,
                     keys
-                )
-            );
+                    )
+                );
         }
 
         /// <inheritdoc />
@@ -151,8 +151,8 @@ namespace TKingEngine.Modules.Input.Action
                 new MouseButtonBinding(
                     Type,
                     buttons
-                )
-            );
+                    )
+                );
         }
 
         /// <inheritdoc />
@@ -164,8 +164,8 @@ namespace TKingEngine.Modules.Input.Action
                 new GamepadButtonBinding(
                     Type,
                     buttons
-                )
-            );
+                    )
+                );
         }
 
         /// <inheritdoc />
@@ -175,8 +175,8 @@ namespace TKingEngine.Modules.Input.Action
                 new AxisBinding(
                     Type,
                     axis
-                )
-            );
+                    )
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -241,7 +241,7 @@ namespace TKingEngine.Modules.Input.Action
                 value,
                 -1d,
                 1d
-            );
+                );
 
             _lastAxisValue = value;
 

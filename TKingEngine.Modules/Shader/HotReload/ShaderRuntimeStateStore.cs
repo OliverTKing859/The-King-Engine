@@ -29,14 +29,14 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         string           subject,
         ShaderArtifactId artifact,
         long             generation
-    )
+        )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
         if (!artifact.IsValid)
             throw new ArgumentException(
                 "The artifact identity is invalid.",
                 nameof(artifact)
-            );
+                );
 
         lock (_sync)
         {
@@ -73,7 +73,7 @@ internal sealed class ShaderRuntimeStateStore : IDisposable
         long                                              generation,
         IReadOnlyCollection<ShaderProgramDomainId>        programs,
         IReadOnlyCollection<ShaderProgramVariantDomainId> variants
-    )
+        )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
         ArgumentNullException.ThrowIfNull(programs);

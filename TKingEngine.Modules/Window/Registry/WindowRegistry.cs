@@ -59,7 +59,7 @@ namespace TKingEngine.Modules.Window.Registry
                 ? window
                 : throw new KeyNotFoundException(
                     $"Window '{id}' is not registered."
-                );
+                    );
 
         public bool TryGet(WindowId id, out WindowInstance? window)
             => _windows.TryGetValue(id, out window);

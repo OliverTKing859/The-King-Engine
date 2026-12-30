@@ -4,10 +4,10 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CodeActions;
-using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.CodeAnalysis.CodeActions;
+using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Text;
 
 namespace TKingEngine.Keeper;
@@ -64,20 +64,29 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
             if (!FixableDiagnosticIds.Contains(diagnostic.Id))
                 continue;
 
-            if (!TryComputeFixedRoot(root, diagnostic, out SyntaxNode? fixedRoot))
+            if (!TryComputeFixedRoot(
+                root,
+                diagnostic,
+                out SyntaxNode? fixedRoot
+                ))
                 continue;
 
             CodeAction action = CodeAction.Create(
                 title: $"TKingEngine: Fix {diagnostic.Id}",
                 createChangedDocument: cancellationToken =>
                     Task.FromResult(context.Document.WithSyntaxRoot(fixedRoot)),
-                equivalenceKey: diagnostic.Id);
+                equivalenceKey: diagnostic.Id
+                );
 
             context.RegisterCodeFix(action, diagnostic);
         }
     }
 
-    private static bool TryComputeFixedRoot(SyntaxNode root, Diagnostic diagnostic, out SyntaxNode fixedRoot)
+    private static bool TryComputeFixedRoot(
+        SyntaxNode     root,
+        Diagnostic     diagnostic,
+        out SyntaxNode fixedRoot
+        )
     {
         TextSpan span = diagnostic.Location.SourceSpan;
 
@@ -161,6 +170,10 @@ public sealed class CodeArchitectureCodeFixer : CodeFixProvider
         if (expectedColumn is null)
             return root;
 
-        return TkeFormattingFixer.FixIndentation(root, span, expectedColumn.Value);
+        return TkeFormattingFixer.FixIndentation(
+            root,
+            span,
+            expectedColumn.Value
+            );
     }
 }

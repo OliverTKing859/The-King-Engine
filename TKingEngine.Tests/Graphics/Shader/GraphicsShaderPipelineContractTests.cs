@@ -1,11 +1,11 @@
-using TKingEngine.Neutral.Graphics.Shader;
-using TKingEngine.Neutral.Graphics.Shader.Binding;
-using TKingEngine.Neutral.Graphics.Shader.Pipeline;
+using Xunit;
 
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 
-using Xunit;
+using TKingEngine.Neutral.Graphics.Shader;
+using TKingEngine.Neutral.Graphics.Shader.Binding;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline;
 
 namespace TKingEngine.Tests.Graphics.Shader;
 
@@ -17,11 +17,13 @@ public sealed class GraphicsShaderPipelineContractTests
         var vertex = new GraphicsResourceBindingDescription(
             new GraphicsResourceBindingKey(0, 0),
             GraphicsResourceKind.UniformBuffer,
-            new[] { ShaderStage.Vertex });
+            new[] { ShaderStage.Vertex }
+            );
         var fragment = new GraphicsResourceBindingDescription(
             new GraphicsResourceBindingKey(0, 1),
             GraphicsResourceKind.CombinedImageSampler,
-            new[] { ShaderStage.Fragment });
+            new[] { ShaderStage.Fragment }
+            );
 
         var first = new GraphicsResourceLayoutDescription(new[] { vertex, fragment });
         var second = new GraphicsResourceLayoutDescription(new[] { fragment, vertex });
@@ -35,20 +37,32 @@ public sealed class GraphicsShaderPipelineContractTests
         var binding = new GraphicsResourceBindingDescription(
             new GraphicsResourceBindingKey(0, 0),
             GraphicsResourceKind.StorageBuffer,
-            new[] { ShaderStage.Compute });
+            new[] { ShaderStage.Compute }
+            );
 
         var incompatible = new GraphicsResourceBindingDescription(
             new GraphicsResourceBindingKey(0, 0),
             GraphicsResourceKind.CombinedImageSampler,
-            new[] { ShaderStage.Compute });
+            new[] { ShaderStage.Compute }
+            );
         Assert.Throws<ArgumentException>(() => new GraphicsResourceLayoutDescription(new[] { binding, incompatible }));
         Assert.Throws<ArgumentException>(() => new GraphicsResourceLayoutDescription(
             Array.Empty<GraphicsResourceBindingDescription>(),
             new[]
             {
-                new GraphicsPushConstantRequirement(0, 16, new HashSet<ShaderStage> { ShaderStage.Compute }),
-                new GraphicsPushConstantRequirement(8, 16, new HashSet<ShaderStage> { ShaderStage.Compute })
-            }));
+                new GraphicsPushConstantRequirement(
+                    0,
+                    16,
+                    new HashSet<ShaderStage> { ShaderStage.Compute }
+                    ),
+                new GraphicsPushConstantRequirement(
+                    8,
+                    16,
+                    new HashSet<ShaderStage> { ShaderStage.Compute }
+                    )
+            }
+            )
+        );
     }
 
     [Fact]
@@ -57,17 +71,21 @@ public sealed class GraphicsShaderPipelineContractTests
         var layout = new PipelineLayoutDescription(Array.Empty<GraphicsResourceLayoutDescription>());
         var program = new GraphicsProgramReference(
             new ShaderProgramDomainId("program:graphics"),
-            "sha256:program");
+            "sha256:program"
+            );
         var compute = new GraphicsShaderModuleDescription(
             new ShaderArtifactId("artifact:compute"),
             new ShaderArtifactFormat("SPIR-V"),
             ShaderStage.Compute,
-            "main");
+            "main"
+            );
 
         Assert.Throws<ArgumentException>(() => new GraphicsPipelineContractDescription(
             program,
             layout,
-            new[] { compute }));
+            new[] { compute }
+            )
+        );
     }
 
     [Fact]
@@ -76,18 +94,25 @@ public sealed class GraphicsShaderPipelineContractTests
         var layout = new PipelineLayoutDescription(Array.Empty<GraphicsResourceLayoutDescription>());
         var program = new GraphicsProgramReference(
             new ShaderProgramDomainId("program:compute"),
-            "sha256:program");
+            "sha256:program"
+            );
         var compute = new GraphicsShaderModuleDescription(
             new ShaderArtifactId("artifact:compute"),
             new ShaderArtifactFormat("non-spv-format"),
             ShaderStage.Compute,
-            "dispatch");
+            "dispatch"
+            );
 
         var description = new ComputePipelineDescription(
             program,
             layout,
             compute,
-            new GraphicsWorkgroupRequirements(8, 8, 1));
+            new GraphicsWorkgroupRequirements(
+                8,
+                8,
+                1
+                )
+            );
 
         Assert.Equal(program, description.Program);
         Assert.False(string.IsNullOrWhiteSpace(description.ConfigurationFingerprint));
@@ -99,11 +124,13 @@ public sealed class GraphicsShaderPipelineContractTests
         var vertex = new GraphicsResourceBindingDescription(
             new GraphicsResourceBindingKey(0, 1),
             GraphicsResourceKind.UniformBuffer,
-            new[] { ShaderStage.Vertex });
+            new[] { ShaderStage.Vertex }
+            );
         var fragment = new GraphicsResourceBindingDescription(
             new GraphicsResourceBindingKey(0, 1),
             GraphicsResourceKind.UniformBuffer,
-            new[] { ShaderStage.Fragment });
+            new[] { ShaderStage.Fragment }
+            );
 
         var layout = new GraphicsResourceLayoutDescription(new[] { vertex, fragment });
         Assert.Single(layout.Bindings);
@@ -116,7 +143,8 @@ public sealed class GraphicsShaderPipelineContractTests
     {
         var layout = new GraphicsResourceLayoutDescription(
             Array.Empty<GraphicsResourceBindingDescription>(),
-            logicalSet: 2);
+            logicalSet: 2
+            );
 
         Assert.Equal(2, layout.LogicalSet);
     }
@@ -127,11 +155,13 @@ public sealed class GraphicsShaderPipelineContractTests
         var range = new GraphicsPushConstantRequirement(
             0,
             16,
-            new HashSet<ShaderStage> { ShaderStage.Compute });
+            new HashSet<ShaderStage> { ShaderStage.Compute }
+            );
         var resources = new GraphicsResourceLayoutDescription(
             Array.Empty<GraphicsResourceBindingDescription>(),
             new[] { range },
-            logicalSet: 0);
+            logicalSet: 0
+            );
 
         var layout = new PipelineLayoutDescription(new[] { resources });
 

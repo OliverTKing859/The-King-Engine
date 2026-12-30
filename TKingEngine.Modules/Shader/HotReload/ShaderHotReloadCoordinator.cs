@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             CancellationToken                 shutdownToken,
             ShaderDependencyIndex?            dependencyIndex = null,
             ShaderReloadGenerationStore?      generations = null
-        ) : this(
+            ) : this(
             logger,
             assetLoader,
             shaderLoader,
@@ -118,7 +118,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             if (_workerPool is null || _postGameAction is null)
                 throw new InvalidOperationException(
                     "Shader hot reload requires the engine worker runtime before watching assets."
-                );
+                    );
 
             string root = Path.GetFullPath(assetsRoot);
             if (!Directory.Exists(root))
@@ -134,8 +134,8 @@ namespace TKingEngine.Modules.Shader.HotReload
                     LogContext,
                     $"Stabilizer failure for '{root}'.",
                     ex
-                )
-            );
+                    )
+                );
 
             var watcher = new ResourceWatcher(
                 root,
@@ -146,8 +146,8 @@ namespace TKingEngine.Modules.Shader.HotReload
                     LogContext,
                     $"Watcher error for '{root}'.",
                     ex
-                )
-            );
+                    )
+                );
 
             _watchers.Add((watcher, stabilizer, root));
             watcher.Start();
@@ -155,7 +155,7 @@ namespace TKingEngine.Modules.Shader.HotReload
                 LogCategory,
                 LogContext,
                 $"Shader hot-reload watching: '{root}'."
-            );
+                );
         }
 
         public void AttachWorkerRuntime(IEngineWorkerPool workerPool, Func<Action, bool> postGameAction)
@@ -165,7 +165,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             if (_workerPool is not null || _postGameAction is not null)
                 throw new InvalidOperationException(
                     "Shader worker integration is already attached."
-                );
+                    );
 
             _workerPool = workerPool;
             _postGameAction = postGameAction;
@@ -176,7 +176,7 @@ namespace TKingEngine.Modules.Shader.HotReload
             Func<string, ShaderStage, ShaderArtifactId>                                        resolveArtifactId,
             Func<string, ShaderArtifactId, ShaderArtifactId, long, ShaderRecompositionResult>? recompose = null,
             Action<ShaderRecompositionResult>?                                                 publishRecomposition = null
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(runtimeState);
             ArgumentNullException.ThrowIfNull(resolveArtifactId);
@@ -319,7 +319,7 @@ namespace TKingEngine.Modules.Shader.HotReload
                                 $"Worker shader reload FAILED for '{shaderKey}'.",
                                 result.Error ?? new InvalidOperationException(
                                     "Worker shader reload failed without an exception."
-                                )
+                                    )
                                 );
                     }
 
@@ -328,7 +328,7 @@ namespace TKingEngine.Modules.Shader.HotReload
                         lease.Dispose();
                     }
                 }
-            );
+                );
 
             if (job is null)
                 lease.Dispose();
@@ -348,12 +348,12 @@ namespace TKingEngine.Modules.Shader.HotReload
                 shaderKey,
                 out previous,
                 out _
-            );
+                );
             if (!_runtimeState.TryBeginCandidate(
                 shaderKey,
                 artifact,
                 lease.Generation
-            )
+                )
                 || !lease.IsCurrent)
             {
                 _runtimeState.RejectCandidate(shaderKey, lease.Generation);
@@ -368,7 +368,7 @@ namespace TKingEngine.Modules.Shader.HotReload
                 previous,
                 artifact,
                 lease.Generation
-            )
+                )
                 ?? ShaderRecompositionResult.Empty;
             if (!recomposition.Succeeded
                 || !lease.IsCurrent
@@ -378,7 +378,7 @@ namespace TKingEngine.Modules.Shader.HotReload
                     lease.Generation,
                     recomposition.Programs.Keys.ToArray(),
                     recomposition.Variants.Keys.ToArray()
-                ))
+                    ))
             {
                 _runtimeState.RejectCandidate(shaderKey, lease.Generation);
                 foreach (ShaderProgramDomainId id in recomposition.Programs.Keys)

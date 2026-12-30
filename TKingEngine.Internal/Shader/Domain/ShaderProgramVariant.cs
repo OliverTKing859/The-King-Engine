@@ -8,7 +8,7 @@ public readonly record struct ShaderProgramVariantAssignment(
     ShaderStage      Stage,
     ShaderVariantId  Variant,
     ShaderArtifactId Artifact
-)
+    )
 {
     public bool IsValid => Enum.IsDefined(Stage) && Variant.IsValid && Artifact.IsValid;
 }
@@ -33,19 +33,19 @@ public sealed class ShaderProgramVariantArtifactDefinition
         ShaderProgramDomainId                       program,
         IEnumerable<ShaderProgramVariantAssignment> assignments,
         string?                                     label = null
-    )
+        )
     {
         if (!id.IsValid)
             throw new ArgumentException(
                 "The program-variant identity is invalid.",
                 nameof(id)
-            );
+                );
 
         if (!program.IsValid)
             throw new ArgumentException(
                 "The program identity is invalid.",
                 nameof(program)
-            );
+                );
 
         ArgumentNullException.ThrowIfNull(assignments);
 
@@ -70,19 +70,19 @@ public sealed class ShaderProgramVariant
         string                                      compositionFingerprint,
         IEnumerable<ShaderProgramVariantAssignment> assignments,
         string?                                     label = null
-    )
+        )
     {
         if (!id.IsValid)
             throw new ArgumentException(
                 "The program-variant identity is invalid.",
                 nameof(id)
-            );
+                );
 
         if (!program.IsValid)
             throw new ArgumentException(
                 "The program identity is invalid.",
                 nameof(program)
-            );
+                );
 
         ArgumentException.ThrowIfNullOrWhiteSpace(compositionFingerprint);
         ArgumentNullException.ThrowIfNull(assignments);

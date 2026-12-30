@@ -6,5 +6,5 @@ namespace TKingEngine.Neutral.Graphics.Primitives
         int  Y,
         uint Width,
         uint Height
-    );
+        );
 }

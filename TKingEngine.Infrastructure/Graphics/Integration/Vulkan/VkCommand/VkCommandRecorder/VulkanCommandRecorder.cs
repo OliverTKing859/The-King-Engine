@@ -106,13 +106,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 0,
                 1,
                 &viewport
-            );
+                );
 
             _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"CmdSetViewport | {extent.Width}x{extent.Height}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -139,35 +139,35 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 0,
                 1,
                 &scissor
-            );
+                );
 
             _logger.Trace(
                 LogCategory,
                 LogContext,
                 $"CmdSetScissor | {extent.Width}x{extent.Height}"
-            );
+                );
         }
 
         public void BindPipeline(
             CommandBuffer          commandBuffer,
             VulkanGraphicsPipeline pipeline
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(pipeline);
             if (!pipeline.IsValid || pipeline.IsDisposed)
                 throw new InvalidOperationException(
                     "Cannot bind a disposed or invalid Vulkan graphics pipeline."
-                );
+                    );
 
             if (commandBuffer.Handle == 0)
                 throw new InvalidOperationException(
                     "Cannot bind a graphics pipeline to an invalid Vulkan command buffer."
-                );
+                    );
 
             if (!pipeline.TryBeginRecordingUse())
                 throw new InvalidOperationException(
                     "The Vulkan graphics pipeline became invalid before recording."
-                );
+                    );
 
             try
             {
@@ -175,7 +175,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                     commandBuffer,
                     PipelineBindPoint.Graphics,
                     pipeline.Handle
-                );
+                    );
             }
 
             finally
@@ -191,13 +191,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 0,
                 1,
                 &scissor
-            );
+                );
         }
 
         public void BindVertexBuffer(
             CommandBuffer commandBuffer,
             VulkanBuffer  vertexBuffer
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(vertexBuffer);
 
@@ -210,14 +210,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 bindingCount: 1,
                 &buffer,
                 &offset
-            );
+                );
         }
 
         public void BindDescriptorSet(
             CommandBuffer  commandBuffer,
             PipelineLayout pipelineLayout,
             DescriptorSet  descriptorSet
-        )
+            )
         {
             _vkApi.CmdBindDescriptorSets(
                 commandBuffer,
@@ -228,14 +228,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 &descriptorSet,
                 dynamicOffsetCount: 0,
                 null
-            );
+                );
         }
 
         public void PushConstants(
             CommandBuffer      commandBuffer,
             PipelineLayout     pipelineLayout,
             ReadOnlySpan<byte> data
-        )
+            )
         {
             fixed (byte* pointer = data)
             {
@@ -246,25 +246,25 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                     0,
                     (uint)data.Length,
                     pointer
-                );
+                    );
             }
         }
 
         public void BindIndexBuffer(
             CommandBuffer commandBuffer,
             VulkanBuffer  indexBuffer
-        )
+            )
             => BindIndexBuffer(
                 commandBuffer,
                 indexBuffer,
                 IndexType.Uint32
-            );
+                );
 
         public void BindIndexBuffer(
             CommandBuffer commandBuffer,
             VulkanBuffer  indexBuffer,
             IndexType     indexType
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(indexBuffer);
 
@@ -273,13 +273,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 indexBuffer.Handle,
                 offset: 0,
                 indexType
-            );
+                );
         }
 
         public void Draw(
             CommandBuffer commandBuffer,
             uint          vertexCount
-        )
+            )
         {
             _vkApi.CmdDraw(
                 commandBuffer,
@@ -287,7 +287,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 instanceCount: 1,
                 firstVertex: 0,
                 firstInstance: 0
-            );
+                );
         }
 
         /// <summary>
@@ -298,7 +298,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             CommandBuffer commandBuffer,
             uint          vertexCount,
             uint          instanceCount
-        )
+            )
         {
             _vkApi.CmdDraw(
                 commandBuffer,
@@ -306,13 +306,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 instanceCount == 0 ? 1u : instanceCount,
                 firstVertex: 0,
                 firstInstance: 0
-            );
+                );
         }
 
         public void DrawIndexed(
             CommandBuffer commandBuffer,
             uint          indexCount
-        )
+            )
         {
             _vkApi.CmdDrawIndexed(
                 commandBuffer,
@@ -321,7 +321,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 firstIndex: 0,
                 vertexOffset: 0,
                 firstInstance: 0
-            );
+                );
         }
 
         public void DrawIndexed(
@@ -329,7 +329,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
             uint          indexCount,
             uint          firstIndex,
             int           vertexOffset
-        )
+            )
         {
             _vkApi.CmdDrawIndexed(
                 commandBuffer,
@@ -338,7 +338,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 firstIndex,
                 vertexOffset,
                 firstInstance: 0
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -405,7 +405,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 $"CmdBeginRenderPass | Extent: {extent2D.Width}x{extent2D.Height}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -423,7 +423,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "CmdEndRenderPass recorded."
-            );
+                );
         }
     }
 }

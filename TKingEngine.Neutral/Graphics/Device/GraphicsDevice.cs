@@ -42,7 +42,7 @@ namespace TKingEngine.Neutral.Graphics.Device
         public abstract GraphicsBuffer CreateBuffer(
             GraphicsBufferDescriptor descriptor,
             ReadOnlySpan<byte>       data
-        );
+            );
 
         /// <summary>
         ///     Allocates a GPU image without uploading any initial data.
@@ -59,12 +59,12 @@ namespace TKingEngine.Neutral.Graphics.Device
         public abstract GraphicsImage          CreateImage(
             GraphicsImageDescriptor descriptor,
             ReadOnlySpan<byte>      data
-        );
+            );
 
         public abstract GraphicsImageView      CreateImageView(
             GraphicsImage               image,
             GraphicsImageViewDescriptor descriptor
-        );
+            );
 
         public abstract GraphicsSampler        CreateSampler(GraphicsSamplerDescriptor descriptor);
 

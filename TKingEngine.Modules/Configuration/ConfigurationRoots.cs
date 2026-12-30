@@ -22,7 +22,7 @@ namespace TKingEngine.Modules.Configuration;
 public sealed record ConfigurationRoots(
     string? EngineConfigurationRoot,
     string? GameConfigurationRoot
-)
+    )
 {
     /// <summary>True when engine and game configuration resolve to the same folder.</summary>
     public bool IsSharedRoot
@@ -32,5 +32,5 @@ public sealed record ConfigurationRoots(
             EngineConfigurationRoot,
             GameConfigurationRoot,
             StringComparison.OrdinalIgnoreCase
-        );
+            );
 }

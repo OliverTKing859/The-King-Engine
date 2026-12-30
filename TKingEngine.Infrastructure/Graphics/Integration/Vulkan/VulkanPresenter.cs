@@ -45,7 +45,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             VulkanSurfaceResource surface,
             GraphicsConfig        graphicsConfig,
             ILogger               logger
-        )
+            )
         {
             RuntimeDevice = graphicsDevice;
             Surface       = surface;
@@ -62,13 +62,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 surface.Description.InitialExtent.Width,
                 surface.Description.InitialExtent.Height,
                 graphicsConfig.VSync
-            );
+                );
 
             Synchronization = new VulkanSynchronization(
                 vkApi,
                 graphicsDevice.NativeDevice.LogicalDevice,
                 logger
-            );
+                );
         }
 
         public override void Resize(GraphicsExtent2D extent)
@@ -76,7 +76,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 extent.Width,
                 extent.Height,
                 "WindowResize"
-            );
+                );
 
         internal void AttachSubmissionHandler(Action<GraphicsSubmission> submissionHandler)
         {
@@ -84,7 +84,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             if (this._submissionHandler is not null)
                 throw new InvalidOperationException(
                     "A graphics submission handler is already attached."
-                );
+                    );
 
             this._submissionHandler = submissionHandler;
         }
@@ -94,7 +94,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
             ArgumentNullException.ThrowIfNull(submission);
             (_submissionHandler ?? throw new InvalidOperationException(
                 "The Vulkan submission handler is not initialized."
-            ))(submission);
+                ))(submission);
         }
 
         public override void Dispose()

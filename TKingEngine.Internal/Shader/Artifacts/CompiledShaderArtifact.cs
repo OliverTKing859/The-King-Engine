@@ -47,7 +47,7 @@ namespace TKingEngine.Internal.Shader.Artifacts
             ShaderStage          stage,
             ReadOnlyMemory<byte> bytecode,
             string               name
-        )
+            )
             : this(stage, bytecode, name, "main", "Unknown")
         {
         }
@@ -59,7 +59,7 @@ namespace TKingEngine.Internal.Shader.Artifacts
             string                  entryPoint,
             string                  binaryFormat,
             ShaderArtifactMetadata? metadata = null
-        )
+            )
             : this(
                 new ShaderArtifactId($"legacy:{name}:{stage}:{entryPoint}:{binaryFormat}"),
                 request: null,
@@ -69,7 +69,7 @@ namespace TKingEngine.Internal.Shader.Artifacts
                 entryPoint,
                  binaryFormat,
                  metadata
-            )
+                )
         {
         }
 
@@ -84,7 +84,7 @@ namespace TKingEngine.Internal.Shader.Artifacts
             string                      name,
             string                      entryPoint,
             string                      binaryFormat
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(name);
             ArgumentNullException.ThrowIfNull(entryPoint);
@@ -93,7 +93,7 @@ namespace TKingEngine.Internal.Shader.Artifacts
                 throw new ArgumentException(
                     "The artifact identity is invalid.",
                     nameof(artifactId)
-                );
+                    );
 
             Stage        = stage;
             Bytecode     = bytecode.ToArray();
@@ -116,7 +116,7 @@ namespace TKingEngine.Internal.Shader.Artifacts
             string                      entryPoint,
             string                      binaryFormat,
             ShaderArtifactMetadata?     metadata
-        )
+            )
             : this(artifactId, request, stage, bytecode, name, entryPoint, binaryFormat)
         {
             Metadata = metadata ?? new ShaderArtifactMetadata(isLegacy: true);

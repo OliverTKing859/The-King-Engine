@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Image;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Image;
 
 namespace TKingEngine.Tests.Graphics.Resources
 {
@@ -52,14 +52,21 @@ namespace TKingEngine.Tests.Graphics.Resources
         public void MaximumMipLevels_AreDerivedFromLargestDimension(
             uint width,
             uint height,
-            uint expected)
+            uint expected
+            )
             => Assert.Equal(expected, GraphicsImageDescriptor.GetMaximumMipLevels(width, height));
 
         [Fact]
         public void MipLevelsBeyondDimensionLimit_AreRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsImageDescriptor(16, 16, GraphicsImageFormat.Rgba8Unorm, 6));
+                () => new GraphicsImageDescriptor(
+                    16,
+                    16,
+                    GraphicsImageFormat.Rgba8Unorm,
+                    6
+                    )
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -69,35 +76,65 @@ namespace TKingEngine.Tests.Graphics.Resources
         public void ZeroWidth_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsImageDescriptor(0, 16, GraphicsImageFormat.Rgba8Unorm, 1));
+                () => new GraphicsImageDescriptor(
+                    0,
+                    16,
+                    GraphicsImageFormat.Rgba8Unorm,
+                    1
+                    )
+                );
         }
 
         [Fact]
         public void ZeroHeight_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsImageDescriptor(16, 0, GraphicsImageFormat.Rgba8Unorm, 1));
+                () => new GraphicsImageDescriptor(
+                    16,
+                    0,
+                    GraphicsImageFormat.Rgba8Unorm,
+                    1
+                    )
+                );
         }
 
         [Fact]
         public void ZeroMipLevels_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsImageDescriptor(16, 16, GraphicsImageFormat.Rgba8Unorm, 0));
+                () => new GraphicsImageDescriptor(
+                    16,
+                    16,
+                    GraphicsImageFormat.Rgba8Unorm,
+                    0
+                    )
+                );
         }
 
         [Fact]
         public void UnknownFormatCast_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsImageDescriptor(16, 16, (GraphicsImageFormat)999, 1));
+                () => new GraphicsImageDescriptor(
+                    16,
+                    16,
+                    (GraphicsImageFormat)999,
+                    1
+                    )
+                );
         }
 
         [Fact]
         public void NegativeFormatCast_IsRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(
-                () => new GraphicsImageDescriptor(16, 16, (GraphicsImageFormat)(-1), 1));
+                () => new GraphicsImageDescriptor(
+                    16,
+                    16,
+                    (GraphicsImageFormat)(-1),
+                    1
+                    )
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -136,7 +173,8 @@ namespace TKingEngine.Tests.Graphics.Resources
             GraphicsImageDescriptor descriptor = new(16, 8, GraphicsImageFormat.Rgba8Unorm, 5);
 
             Assert.Equal(16 * 8 * 4 + 8 * 4 * 4 + 4 * 2 * 4 + 2 * 1 * 4 + 1 * 1 * 4,
-                descriptor.GetTotalMipChainByteCount());
+                descriptor.GetTotalMipChainByteCount()
+            );
             Assert.Equal(4, descriptor.GetMipLevelByteCount(4));
         }
     }

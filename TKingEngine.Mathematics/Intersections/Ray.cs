@@ -65,7 +65,8 @@ namespace TKingEngine.Mathematics.Intersections
             {
                 throw new ArgumentException(
                     "Ray direction cannot be zero.",
-                    nameof(direction));
+                    nameof(direction)
+                    );
             }
 
             Direction = direction.Normalize();
@@ -96,7 +97,7 @@ namespace TKingEngine.Mathematics.Intersections
                 Origin,
                 Direction,
                 out distance
-        );
+                );
 
         /// <summary>
         ///     🔍 Intersects this ray with a sphere defined by a center coordinate point and a scalar radius.
@@ -115,6 +116,7 @@ namespace TKingEngine.Mathematics.Intersections
             if (radius < T.Zero)
             {
                 distance = T.Zero;
+
                 return false;
             }
 
@@ -197,7 +199,7 @@ namespace TKingEngine.Mathematics.Intersections
             => HashCode.Combine(
                 Origin,
                 Direction
-        );
+                );
 
         /// <inheritdoc/>
         public override string ToString()

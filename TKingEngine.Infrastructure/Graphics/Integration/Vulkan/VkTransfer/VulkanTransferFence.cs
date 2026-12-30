@@ -61,7 +61,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
             CommandBuffer             commandBuffer,
             CommandPool               commandPool,
             List<VulkanStagingBuffer> stagingBuffers
-        )
+            )
         {
             _vkApi          = vkApi;
             _vkDevice       = vkDevice;
@@ -86,12 +86,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                 &fence,
                 waitAll: true,
                 timeout: ulong.MaxValue
-            );
+                );
 
             if (result != Result.Success)
                 throw new InvalidOperationException(
                     $"VulkanTransferFence: vkWaitForFences failed: {result}"
-                );
+                    );
 
             _waited = true;
         }
@@ -118,7 +118,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     _commandPool,
                     1,
                     &cb
-                );
+                    );
             }
 
             // Release all staging buffers; their suballocations return to the allocator.
@@ -135,7 +135,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkTransfer
                     _vkDevice,
                     _fence,
                     null
-                );
+                    );
         }
     }
 }

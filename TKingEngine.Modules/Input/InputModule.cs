@@ -270,7 +270,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "InputModule constructed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -279,7 +279,7 @@ namespace TKingEngine.Modules.Input
         public void RegisterBackendServices(IServiceRegistry services)
             => services.Register<IInputBackendServices>(
                 new InputBackendServices()
-            );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
@@ -305,7 +305,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             DeviceManager = new InputDeviceManager(_logger);
 
@@ -314,20 +314,20 @@ namespace TKingEngine.Modules.Input
             Analyzer = new InputAnalyzer(
                 State,
                 _logger
-            );
+                );
 
             Registry = new InputRegistry(_logger);
 
             MapManager = new InputMapSetManager(
                 Registry,
                 _logger
-            );
+                );
 
             Facade = new InputFacade(
                 Registry,
                 MapManager,
                 State
-            );
+                );
 
             Manager = new InputManager(
                 _logger,
@@ -336,7 +336,7 @@ namespace TKingEngine.Modules.Input
                 Analyzer,
                 Registry,
                 Facade
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -354,7 +354,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Configuration preparation deferred to Wire"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -381,13 +381,13 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
             _configuration = new InputConfigurationService(
                 () => configuration.Configuration,
                 _inputConfig
-            );
+                );
             _inputConfig = Configuration.Prepare();
 
             IWindowInputContract windowServices = modules.GetContract<IWindowInputContract>();
@@ -420,7 +420,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Validate input module"
-            );
+                );
 
             ArgumentNullException.ThrowIfNull(_windowServices);
             ArgumentNullException.ThrowIfNull(_backendServices);
@@ -428,42 +428,42 @@ namespace TKingEngine.Modules.Input
             if (DeviceManager is null)
                 throw new InvalidOperationException(
                     "Input device manager is not initialized."
-                );
+                    );
 
             if (State is null)
                 throw new InvalidOperationException(
                     "Input state is not initialized."
-                );
+                    );
 
             if (Analyzer is null)
                 throw new InvalidOperationException(
                     "Input analyzer is not initialized."
-                );
+                    );
 
             if (Registry is null)
                 throw new InvalidOperationException(
                     "Input registry is not initialized."
-                );
+                    );
 
             if (MapManager is null)
                 throw new InvalidOperationException(
                     "Input context manager is not initialized."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Input facade is not initialized."
-                );
+                    );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Input manager is not initialized."
-                );
+                    );
 
             if (Input is null)
                 throw new InvalidOperationException(
                     "Input dependency is not initialized."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -485,7 +485,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Activate started"
-            );
+                );
 
             IWindowInputContext inputContext = (_windowServices
                 ?? throw new InvalidOperationException(
@@ -498,7 +498,7 @@ namespace TKingEngine.Modules.Input
                 inputContext,
                 _inputConfig,
                 _logger
-            );
+                );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
             _inputBackend = resolver.Resolve(_inputSettings);
@@ -509,13 +509,13 @@ namespace TKingEngine.Modules.Input
             DeviceManager.AttachDevices(_inputBackend.GetDevices());
             Facade.BindNativeMouseDeltaReset(
                 () => _inputBackend.GetMouseResetDelta()?.MouseResetDelta()
-            );
+                );
 
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -540,7 +540,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Runtime started"
-            );
+                );
 
             registry.RegisterInitializable(Manager);
             registry.RegisterPreUpdate(Manager);
@@ -587,7 +587,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             Manager?.Dispose();
             _inputBackend?.Dispose();
@@ -598,7 +598,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -607,6 +607,6 @@ namespace TKingEngine.Modules.Input
         private InputConfigurationService Configuration
             => _configuration ?? throw new InvalidOperationException(
                 "Input configuration has not been configured."
-            );
+                );
     }
 }

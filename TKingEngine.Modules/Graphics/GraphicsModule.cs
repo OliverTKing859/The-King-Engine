@@ -110,7 +110,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "GraphicsModule constructed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -128,7 +128,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             Manager = new GraphicsManager(_logger, _binding);
             Facade  = new GraphicsFacade();
@@ -140,7 +140,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Configuration preparation deferred to Wire"
-            );
+                );
         }
 
         public void Wire(IModuleContext modules, IServiceContext services)
@@ -151,13 +151,13 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
             Configuration = new GraphicsConfigurationService(
                 () => configuration.Configuration,
                 _config
-            );
+                );
             _config = Configuration.Prepare();
 
             IGraphicsWindowContract window = modules.GetContract<IGraphicsWindowContract>();
@@ -174,7 +174,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Wire completed"
-            );
+                );
         }
 
         public void Validate()
@@ -183,17 +183,17 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Validating graphics module."
-            );
+                );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Graphics manager is not initialized."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Graphics facade is not initialized."
-                );
+                    );
         }
 
         public void Activate()
@@ -202,7 +202,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Activate started"
-            );
+                );
 
             var native = _windowContext.GetNativeHandle();
             var size = _window.ClientExtent;
@@ -214,15 +214,15 @@ namespace TKingEngine.Modules.Graphics
                 new GraphicsExtent2D(
                     (uint)Math.Max(1, size.X),
                     (uint)Math.Max(1, size.Y)
-                )
-            );
+                    )
+                );
 
             // ═══ Resolve backend via infrastructure Resolver → Services → Context pattern
             var resolver = _backendServices.CreateResolver(
                 surface,
                 _config,
                 _logger
-            );
+                );
             var backend = resolver.Resolve(_settings);
 
             _binding.AttachBackend(backend, surface.InitialExtent);
@@ -231,7 +231,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Activate completed"
-            );
+                );
         }
 
         public void Runtime(IRuntimeRegistry registry)
@@ -242,7 +242,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Runtime started"
-            );
+                );
 
             registry.RegisterRenderInitializable(Manager);
         }
@@ -258,7 +258,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             Manager?.Dispose();
             Manager       = null!;
@@ -273,7 +273,7 @@ namespace TKingEngine.Modules.Graphics
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -305,19 +305,19 @@ namespace TKingEngine.Modules.Graphics
                 if (native.Hwnd is not { } hwnd)
                     throw new InvalidOperationException(
                         "Win32 HWND is not available from the native window handle on Windows."
-                    );
+                        );
 
                 if (native.HInstance is not { } hinstance)
                     throw new InvalidOperationException(
                         "Win32 HINSTANCE is not available from the native window handle on Windows."
-                    );
+                        );
 
                 return new Win32PresentationTarget(hwnd, hinstance);
             }
 
             throw new PlatformNotSupportedException(
                 $"Native presentation target construction is not supported on platform: {RuntimeInformation.OSDescription}"
-            );
+                );
         }
     }
 }

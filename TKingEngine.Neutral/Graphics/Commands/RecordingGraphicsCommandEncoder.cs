@@ -1,10 +1,10 @@
-using TKingEngine.Neutral.Graphics.Presentation;
-using TKingEngine.Neutral.Graphics.Device;
-using TKingEngine.Neutral.Graphics.Commands.Encoder.State;
-using TKingEngine.Neutral.Graphics.Commands.Encoder;
 using TKingEngine.Neutral.Graphics.Commands.Draw;
+using TKingEngine.Neutral.Graphics.Commands.Encoder;
 using TKingEngine.Neutral.Graphics.Commands.Encoder.Render;
+using TKingEngine.Neutral.Graphics.Commands.Encoder.State;
 using TKingEngine.Neutral.Graphics.Commands.Submission;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
 
 namespace TKingEngine.Neutral.Graphics.Commands
 {
@@ -24,8 +24,8 @@ namespace TKingEngine.Neutral.Graphics.Commands
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly List<GraphicsDrawCommand>          _draws          = new();
         private readonly List<GraphicsScissoredDrawCommand> _scissoredDraws = new();
-        private RecordingGraphicsRenderEncoder?             _activeRenderEncoder;
-        private CommandEncoderState _state = CommandEncoderState.Ready;
+        private          RecordingGraphicsRenderEncoder?    _activeRenderEncoder;
+        private          CommandEncoderState                _state = CommandEncoderState.Ready;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -49,15 +49,22 @@ namespace TKingEngine.Neutral.Graphics.Commands
 
             if (_state == CommandEncoderState.Recording)
                 throw new InvalidOperationException(
-                    "A render encoder is already active. Dispose it before beginning a new render section.");
+                    "A render encoder is already active. Dispose it before beginning a new render section."
+                    );
 
             if (_state == CommandEncoderState.Finished)
                 throw new InvalidOperationException(
-                    "The command encoder has already been finished.");
+                    "The command encoder has already been finished."
+                    );
 
             _state = CommandEncoderState.Recording;
 
-            _activeRenderEncoder = new RecordingGraphicsRenderEncoder(this, _draws, _scissoredDraws, OnRenderEncoderEnded);
+            _activeRenderEncoder = new RecordingGraphicsRenderEncoder(
+                this,
+                _draws,
+                _scissoredDraws,
+                OnRenderEncoderEnded
+                );
 
             return _activeRenderEncoder;
         }
@@ -68,18 +75,24 @@ namespace TKingEngine.Neutral.Graphics.Commands
 
             if (_state == CommandEncoderState.Recording)
                 throw new InvalidOperationException(
-                    "A render encoder is still active. Dispose it before finishing the command encoder.");
+                    "A render encoder is still active. Dispose it before finishing the command encoder."
+                    );
 
             if (_state == CommandEncoderState.Finished)
                 throw new InvalidOperationException(
-                    "The command encoder has already been finished.");
+                    "The command encoder has already been finished."
+                    );
 
             var draws          = _draws.ToArray();
             var scissoredDraws = _scissoredDraws.ToArray();
 
             _state = CommandEncoderState.Finished;
 
-            return new GraphicsSubmission(frameId, draws, scissoredDraws);
+            return new GraphicsSubmission(
+                frameId,
+                draws,
+                scissoredDraws
+                );
         }
 
         public override void Dispose()

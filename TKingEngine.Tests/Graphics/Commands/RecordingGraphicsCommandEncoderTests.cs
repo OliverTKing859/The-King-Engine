@@ -1,3 +1,5 @@
+using Xunit;
+
 using TKingEngine.Neutral.Graphics.Buffer;
 using TKingEngine.Neutral.Graphics.Commands;
 using TKingEngine.Neutral.Graphics.Commands.Draw;
@@ -9,8 +11,6 @@ using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Sampler;
 using TKingEngine.Neutral.Graphics.Transfer;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Graphics.Commands
 {
@@ -38,8 +38,12 @@ namespace TKingEngine.Tests.Graphics.Commands
             public override GraphicsTransferBatch  CreateTransferBatch()                        => throw new NotImplementedException();
             public override GraphicsTransferFence  CreateQueueFence()                           => throw new NotImplementedException();
             public override void WriteBuffer(GraphicsBuffer buffer, ReadOnlySpan<byte> data)   => throw new NotImplementedException();
-            public override void WaitIdle() { }
-            public override void Dispose()  { }
+            public override void WaitIdle()
+            {
+            }
+            public override void Dispose()
+            {
+            }
         }
 
         private sealed class StubPresenter : GraphicsPresenter
@@ -47,16 +51,16 @@ namespace TKingEngine.Tests.Graphics.Commands
             public override GraphicsDevice   Device  => throw new NotImplementedException();
             public override GraphicsSurface  Surface => throw new NotImplementedException();
             public override GraphicsExtent2D Extent  => new(0, 0);
-            public override void Resize(GraphicsExtent2D extent)       { }
-            public override void Present(GraphicsSubmission submission) { }
-            public override void Dispose()                             { }
+            public override void Resize(GraphicsExtent2D extent)
+            {
+            }
+            public override void Present(GraphicsSubmission submission)
+            {
+            }
+            public override void Dispose()
+            {
+            }
         }
-
-        private static RecordingGraphicsCommandEncoder CreateEncoder()
-            => new(new StubDevice());
-
-        private static StubPresenter CreatePresenter()
-            => new();
 
         // ════════════════════════════════════════════════════════════════════════════════
         // NORMAL PATHS
@@ -227,7 +231,14 @@ namespace TKingEngine.Tests.Graphics.Commands
         {
             // ═══ Verify that a failed BeginRender call due to null does not corrupt state.
             using var encoder = CreateEncoder();
-            try { encoder.BeginRender(null!); } catch (ArgumentNullException) { }
+            try
+            {
+                encoder.BeginRender(null!);
+            } 
+
+catch (ArgumentNullException)
+{
+}
             // ═══ Encoder must still be in Ready state and able to Finish.
             var submission = encoder.Finish(1);
             Assert.NotNull(submission);
@@ -330,5 +341,11 @@ namespace TKingEngine.Tests.Graphics.Commands
             // ═══ InvalidOperationException.
             Assert.Throws<ObjectDisposedException>(() => encoder.Finish(1));
         }
+
+        private static RecordingGraphicsCommandEncoder CreateEncoder()
+            => new(new StubDevice());
+
+        private static StubPresenter CreatePresenter()
+            => new();
     }
 }

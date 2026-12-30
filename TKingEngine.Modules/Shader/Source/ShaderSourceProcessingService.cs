@@ -22,7 +22,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
     public ShaderSourceProcessingService(
         IShaderSourceResolver          resolver,
         IShaderSourceProcessorRegistry processors
-    )
+        )
     {
         _resolver   = resolver   ?? throw new ArgumentNullException(nameof(resolver));
         _processors = processors ?? throw new ArgumentNullException(nameof(processors));
@@ -45,7 +45,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             resolution.Asset,
             resolution.Unit,
             ShaderDependencyResolutionStatus.Resolved
-        )
+            )
         );
         string processedContent = ProcessUnit(
             resolution.Asset,
@@ -53,7 +53,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             graph,
             diagnostics,
             stack
-        );
+            );
 
         var processedUnit = new ShaderSourceUnit(
             new ShaderSourceUnitId($"processed:{resolution.Unit.Id}"),
@@ -64,7 +64,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             resolution.Unit.LanguageVersion,
             resolution.Unit.DeclaredStage,
             ShaderSourceUnitKind.Processed
-        );
+            );
 
         return new ShaderSourceProcessingResult(
             resolution.Asset,
@@ -77,7 +77,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                 ["ProcessorLanguage"] = resolution.Unit.Language,
                 ["RootLogicalPath"] = resolution.Asset.LogicalPath
             }
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -142,7 +142,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                     asset.LogicalPath,
                     asset.Provenance,
                     occurrence.Reference.Kind
-                );
+                    );
                 ShaderSourceResolution dependency = _resolver.Resolve(occurrence.Reference, context);
 
                 if (!dependency.Succeeded || dependency.Asset is null || dependency.Unit is null)
@@ -212,7 +212,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                     graph,
                     diagnostics,
                     stack
-                );
+                    );
                 int start = GetDirectiveStart(fragment.Content, occurrence);
                 int length = GetDirectiveLength(fragment.Content, occurrence);
                 builder.Remove(start, length);
@@ -245,14 +245,14 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
             root.Value,
             "unknown",
             "unresolved"
-        );
+            );
         var unit = new ShaderSourceUnit(
             new ShaderSourceUnitId($"missing:{root.Value}"),
             asset.Id,
             "unknown",
             string.Empty,
             kind: ShaderSourceUnitKind.Raw
-        );
+            );
         var graph = new ShaderDependencyGraph();
         graph.AddNode(ToNode(
             asset,
@@ -273,7 +273,7 @@ internal sealed class ShaderSourceProcessingService : IShaderSourceProcessingSer
                 Code: "RootSourceMissing"
                 )
             )
-        );
+            );
     }
 
     // ═══ The GLSL processor currently reports the complete directive location as its column.

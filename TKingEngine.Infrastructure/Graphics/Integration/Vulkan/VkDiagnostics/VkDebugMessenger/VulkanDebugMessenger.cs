@@ -95,7 +95,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_EXT_debug_utils extension is not available on this Vulkan instance."
-                );
+                    );
             }
 
             CreateMessenger();
@@ -104,7 +104,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                 LogCategory,
                 LogContext,
                 "Vulkan debug messenger initialized successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -128,7 +128,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                     _vkInstance,
                     _handle,
                     null
-                );
+                    );
             }
 
             _debugUtilsExtension.Dispose();
@@ -140,7 +140,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                 LogCategory,
                 LogContext,
                 "Debug messenger destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -180,14 +180,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
             {
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create Vulkan debug messenger. Result: {result}"
-                );
+                    );
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Debug messenger created."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -226,7 +226,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                     LogCategory,
                     $"{LogContext}:{category}",
                     message
-                );
+                    );
             }
 
             else if (severity.HasFlag(DebugUtilsMessageSeverityFlagsEXT.WarningBitExt))
@@ -235,7 +235,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                     LogCategory,
                     $"{LogContext}:{category}",
                     message
-                );
+                    );
             }
 
             else
@@ -244,7 +244,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDiagnostics.V
                     LogCategory,
                     $"{LogContext}:{category}",
                     message
-                );
+                    );
             }
 
             return Vk.False;

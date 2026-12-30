@@ -26,7 +26,7 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
         if (program.State != ShaderProgramState.Valid)
             throw new InvalidOperationException(
                 "Only valid shader programs can be published."
-            );
+                );
 
         lock (_lock)
         {
@@ -40,7 +40,7 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
                 {
                     throw new InvalidOperationException(
                         $"Program identity '{program.Id}' is already registered with another composition."
-                    );
+                        );
                 }
 
                 return;

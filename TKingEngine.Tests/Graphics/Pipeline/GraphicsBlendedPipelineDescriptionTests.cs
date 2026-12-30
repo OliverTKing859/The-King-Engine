@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Pipeline;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Pipeline;
 
 namespace TKingEngine.Tests.Graphics.Pipeline
 {
@@ -18,14 +18,16 @@ namespace TKingEngine.Tests.Graphics.Pipeline
         public void Constructor_NullPath_Throws()
         {
             Assert.Throws<ArgumentNullException>(() =>
-                new GraphicsBlendedPipelineDescription(null!));
+                new GraphicsBlendedPipelineDescription(null!)
+            );
         }
 
         [Fact]
         public void Constructor_EmptyPath_Throws()
         {
             Assert.Throws<ArgumentException>(() =>
-                new GraphicsBlendedPipelineDescription(string.Empty));
+                new GraphicsBlendedPipelineDescription(string.Empty)
+            );
         }
 
         [Fact]

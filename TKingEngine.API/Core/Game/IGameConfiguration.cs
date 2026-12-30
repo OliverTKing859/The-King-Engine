@@ -11,6 +11,10 @@ namespace TKingEngine.API.Core.Game
     {
         IReadOnlyDictionary<string, object?> Values { get; }
 
-        bool TryGet<T>(string section, string key, out T value);
+        bool TryGet<T>(
+            string section,
+            string key,
+            out T  value
+            );
     }
 }

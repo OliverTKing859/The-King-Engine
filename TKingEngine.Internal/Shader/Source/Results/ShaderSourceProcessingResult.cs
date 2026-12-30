@@ -45,6 +45,6 @@ public sealed class ShaderSourceProcessingResult : IShaderSourceProcessingResult
         Metadata            = new Dictionary<string, string>(
             metadata ?? new Dictionary<string, string>(),
             StringComparer.Ordinal
-        );
+            );
     }
 }

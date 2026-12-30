@@ -47,12 +47,27 @@ namespace TKingEngine.Mathematics.Albredo
     {
         /// <summary>📦 The Quaternion X component.</summary>
         public readonly T X;
+
         /// <summary>📦 The Quaternion Y component.</summary>
         public readonly T Y;
+
         /// <summary>📦 The Quaternion Z component.</summary>
         public readonly T Z;
+
         /// <summary>📦 The Quaternion W component.</summary>
         public readonly T W;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // STATIC CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets the identity quaternion representing no rotation.</summary>
+        public static Quat<T> Identity
+            => new(
+                T.Zero,
+                T.Zero,
+                T.Zero,
+                T.One
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -77,18 +92,6 @@ namespace TKingEngine.Mathematics.Albredo
             Z = z;
             W = w;
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets the identity quaternion representing no rotation.</summary>
-        public static Quat<T> Identity
-            => new(
-                T.Zero,
-                T.Zero,
-                T.Zero,
-                T.One
-        );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
@@ -118,7 +121,6 @@ namespace TKingEngine.Mathematics.Albredo
 
             Vec3F<T> normalizedAxis = axis.Normalize();
 
-
             T two  = T.One + T.One;
             T half = angleRadians / two;
             T sin  = T.Sin(half);
@@ -129,7 +131,7 @@ namespace TKingEngine.Mathematics.Albredo
                 normalizedAxis.Y * sin,
                 normalizedAxis.Z * sin,
                 cos
-            );
+                );
         }
 
         /// <summary>
@@ -213,55 +215,56 @@ namespace TKingEngine.Mathematics.Albredo
             {
                 T s = T.CreateChecked(0.5) / T.Sqrt(
                     trace + T.One
-                );
+                    );
 
                 return new Quat<T>(
                     (m21 - m12) * s,
                     (m02 - m20) * s,
                     (m10 - m01) * s,
                     quarter     / s
-                );
+                    );
             }
 
             if (m00 >= m11 && m00 >= m22)
             {
                 T s = two * T.Sqrt(
                     T.One + m00 - m11 - m22
-                );
+                    );
 
                 return new Quat<T>(
                     quarter     * s,
                     (m01 + m10) / s,
                     (m02 + m20) / s,
                     (m21 - m12) / s
-                );
+                    );
             }
 
             if (m11 >= m22)
             {
                 T s = two * T.Sqrt(
                     T.One + m11 - m00 - m22
-                );
+                    );
 
                 return new Quat<T>(
                     (m01 + m10) / s,
                     quarter     * s,
                     (m12 + m21) / s,
                     (m02 - m20) / s
-                );
+                    );
             }
+
             else
             {
                 T s = two * T.Sqrt(
                     T.One + m22 - m00 - m11
-                );
+                    );
 
                 return new Quat<T>(
                     (m02 + m20) / s,
                     (m12 + m21) / s,
                     quarter     * s,
                     (m10 - m01) / s
-                );
+                    );
             }
         }
 
@@ -305,7 +308,7 @@ namespace TKingEngine.Mathematics.Albredo
                 Y / length,
                 Z / length,
                 W / length
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -335,7 +338,7 @@ namespace TKingEngine.Mathematics.Albredo
                 -Y,
                 -Z,
                  W
-        );
+                );
 
         /// <summary>
         ///     🔄 Gets the true inverse quaternion.
@@ -359,7 +362,7 @@ namespace TKingEngine.Mathematics.Albredo
                 conjugate.Y / lengthSquared,
                 conjugate.Z / lengthSquared,
                 conjugate.W / lengthSquared
-            );
+                );
         }
 
         /// <summary>
@@ -377,7 +380,7 @@ namespace TKingEngine.Mathematics.Albredo
             W * other.Y - X * other.Z + Y * other.W + Z * other.X,
             W * other.Z + X * other.Y - Y * other.X + Z * other.W,
             W * other.W - X * other.X - Y * other.Y - Z * other.Z
-        );
+            );
 
         /// <summary>
         ///     🔄 Rotates a vector by this quaternion.
@@ -394,7 +397,7 @@ namespace TKingEngine.Mathematics.Albredo
                 X,
                 Y,
                 Z
-            );
+                );
 
             T two = T.One + T.One;
 
@@ -430,7 +433,7 @@ namespace TKingEngine.Mathematics.Albredo
                 a.Y * oneMinusT + b.Y * t,
                 a.Z * oneMinusT + b.Z * t,
                 a.W * oneMinusT + b.W * t
-            );
+                );
 
             return result.Normalize();
         }
@@ -470,7 +473,7 @@ namespace TKingEngine.Mathematics.Albredo
                     -b.Y,
                     -b.Z,
                     -b.W
-                );
+                    );
 
                 dot = -dot;
             }
@@ -485,7 +488,7 @@ namespace TKingEngine.Mathematics.Albredo
                     a,
                     b,
                     t
-                );
+                    );
             }
 
             T theta0 = T.Acos(dot);
@@ -502,7 +505,7 @@ namespace TKingEngine.Mathematics.Albredo
                 a.Y * s0 + b.Y * s1,
                 a.Z * s0 + b.Z * s1,
                 a.W * s0 + b.W * s1
-            ).Normalize();
+                ).Normalize();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -569,7 +572,7 @@ namespace TKingEngine.Mathematics.Albredo
                 Y,
                 Z,
                 W
-        );
+                );
 
         /// <inheritdoc/>
         public override string ToString()

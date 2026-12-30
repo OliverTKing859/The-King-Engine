@@ -150,7 +150,7 @@ namespace TKingEngine.Modules.Assets.Loader
                 LogCategory.Root,
                 nameof(AssetLoader),
                 $"Resolved asset '{path}' from '{assetPath}'."
-            );
+                );
 
             return bytes;
         }
@@ -166,7 +166,7 @@ namespace TKingEngine.Modules.Assets.Loader
                 LogCategory.Root,
                 nameof(AssetLoader),
                 $"Resolved text asset '{path}' from '{assetPath}'."
-            );
+                );
 
             return content;
         }
@@ -177,7 +177,7 @@ namespace TKingEngine.Modules.Assets.Loader
                 throw new ArgumentException(
                     "Asset path cannot be null or whitespace.",
                     nameof(path)
-                );
+                    );
 
             var (mountId, relativePath) = AssetPathParser.Parse(path);
 
@@ -243,7 +243,7 @@ namespace TKingEngine.Modules.Assets.Loader
                 throw new ArgumentException(
                     "The file search pattern must be a name pattern without path segments.",
                     nameof(searchPattern)
-                );
+                    );
 
             (string? mountId, string relativeDirectory) = AssetPathParser.Parse(mountedDirectory);
 
@@ -251,12 +251,12 @@ namespace TKingEngine.Modules.Assets.Loader
                 throw new ArgumentException(
                     "Enumeration requires an explicit asset mount URI.",
                     nameof(mountedDirectory)
-                );
+                    );
 
             if (!_mounts.TryGetValue(mountId, out AssetMountEntry? mount))
                 throw new InvalidOperationException(
                     $"Asset mount '{mountId}' is not registered."
-                );
+                    );
 
             Dictionary<string, string> selected = new(StringComparer.OrdinalIgnoreCase);
             foreach (string root in mount.Roots)
@@ -313,7 +313,7 @@ namespace TKingEngine.Modules.Assets.Loader
                 throw new InvalidOperationException(
                     $"Asset mount '{mountId}' is not registered. " +
                     "Register the mount before loading assets from it."
-                );
+                    );
 
             foreach (string assetRoot in mount.Roots)
             {
@@ -375,7 +375,7 @@ namespace TKingEngine.Modules.Assets.Loader
                         LogCategory.Root,
                         nameof(AssetLoader),
                         $"Resolved asset root candidate '{resolved}'."
-                    );
+                        );
                 }
             }
 
@@ -384,7 +384,7 @@ namespace TKingEngine.Modules.Assets.Loader
 
             throw new InvalidOperationException(
                 "Unable to resolve the game asset root. Expected an 'assets' directory in the entry-assembly or AppContext directory hierarchy."
-            );
+                );
         }
 
         private static IEnumerable<string> EnumerateAssetRootProbes()

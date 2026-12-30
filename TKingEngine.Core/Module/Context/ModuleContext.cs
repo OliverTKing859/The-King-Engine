@@ -20,7 +20,7 @@ public sealed class ModuleContext(ModuleRegistry registry, IModule consumer) : I
 
         throw new InvalidOperationException(
             $"Module '{typeof(TModule).FullName}' is not registered in this engine composition."
-        );
+            );
     }
 
     /// <inheritdoc />
@@ -60,10 +60,10 @@ public sealed class ModuleContext(ModuleRegistry registry, IModule consumer) : I
             1 => contracts[0],
             0 => throw new InvalidOperationException(
                 $"No module contract '{typeof(TContract).FullName}' is registered."
-            ),
+                ),
             _ => throw new InvalidOperationException(
                 $"More than one provider registered module contract '{typeof(TContract).FullName}'; use GetContracts<T>()."
-            )
+                )
         };
     }
 
@@ -74,7 +74,7 @@ public sealed class ModuleContext(ModuleRegistry registry, IModule consumer) : I
         if (contracts.Count > 1)
             throw new InvalidOperationException(
                 $"More than one provider registered module contract '{typeof(TContract).FullName}'; use GetContracts<T>()."
-            );
+                );
 
         contract = contracts.Count == 1 ? contracts[0] : null;
 
@@ -99,7 +99,7 @@ public sealed class ModuleContext(ModuleRegistry registry, IModule consumer) : I
 
         throw new InvalidOperationException(
             $"Module '{_consumer.Name}' requested module '{provider.Name}' without declaring it in IModule.Dependencies."
-        );
+            );
     }
 
     private void EnsureContractConsumer(ModuleRegistry.ContractProvider provider)
@@ -109,12 +109,12 @@ public sealed class ModuleContext(ModuleRegistry registry, IModule consumer) : I
             provider.Policy.Provider,
             consumerName,
             StringComparison.Ordinal
-        )
+            )
             || provider.Policy.Consumers.Contains(consumerName, StringComparer.Ordinal))
             return;
 
         throw new InvalidOperationException(
             $"Module '{_consumer.Name}' is not an allowed consumer of '{provider.ContractType.FullName}'."
-        );
+            );
     }
 }

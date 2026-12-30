@@ -7,8 +7,8 @@ namespace TKingEngine.Neutral.Graphics.Commands.Submission
     ///     carrying the draw lists to be executed by the backend.
     /// </summary>
     public sealed record class GraphicsSubmission(
-        ulong FrameId,
+        ulong                                       FrameId,
         IReadOnlyList<GraphicsDrawCommand>          Draws,
         IReadOnlyList<GraphicsScissoredDrawCommand> ScissoredDraws
-    );
+        );
 }

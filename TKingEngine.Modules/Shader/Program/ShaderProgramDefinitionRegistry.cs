@@ -79,10 +79,10 @@ internal sealed class ShaderProgramDefinitionRegistry
                 definition.Id,
                 definition.Artifacts,
                 definition.Label
-            )
+                )
             : new GraphicsShaderProgramArtifactDefinition(
                 definition.Id,
                 definition.Artifacts,
                 definition.Label
-            );
+                );
 }

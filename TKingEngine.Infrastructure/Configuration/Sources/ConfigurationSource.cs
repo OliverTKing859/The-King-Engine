@@ -15,7 +15,7 @@ namespace TKingEngine.Infrastructure.Configuration.Sources
                 throw new ArgumentException(
                     "A configuration source path cannot be empty.",
                     nameof(path)
-                );
+                    );
 
             Path = System.IO.Path.GetFullPath(path);
         }

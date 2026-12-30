@@ -55,7 +55,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             VkDeviceHandle vkDevice,
             PhysicalDevice vkPhysicalDevice,
             ILogger        logger
-        )
+            )
         {
             _vkApi            = vkApi;
             _vkDevice         = vkDevice;
@@ -73,7 +73,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
         public VulkanSuballocation Allocate(
             in MemoryRequirements requirements,
             MemoryPropertyFlags   requiredProperties
-        )
+            )
         {
             uint memoryTypeIndex = FindMemoryType(requirements.MemoryTypeBits, requiredProperties);
             bool isHostVisible   = (requiredProperties & MemoryPropertyFlags.HostVisibleBit) != 0;
@@ -93,7 +93,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                     neededSize,
                     requirements.Alignment,
                     out VulkanSuballocation suballocation
-                ))
+                    ))
                     return suballocation;
             }
 
@@ -103,23 +103,23 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 newBlockSize,
                 memoryTypeIndex,
                 isHostVisible
-            );
+                );
             blocks.Add(newBlock);
 
             if (!newBlock.TryAllocate(
                 neededSize,
                 requirements.Alignment,
                 out VulkanSuballocation result
-            ))
+                ))
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to allocate {neededSize} bytes from a freshly created memory block."
-                );
+                    );
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Allocated {neededSize} bytes from memory type {memoryTypeIndex} (host-visible={isHostVisible})."
-            );
+                );
 
             return result;
         }
@@ -170,7 +170,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 LogCategory,
                 LogContext,
                 "VulkanMemoryAllocator disposed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -180,7 +180,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             ulong size,
             uint  memoryTypeIndex,
             bool  isHostVisible
-        )
+            )
         {
             MemoryAllocateInfo allocInfo = new()
             {
@@ -194,10 +194,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 ref allocInfo,
                 null,
                 out DeviceMemory memory
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to allocate Vulkan memory block of {size} bytes."
-                );
+                    );
 
             void* mapped = null;
             if (isHostVisible)
@@ -209,16 +209,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                     size,
                     0,
                     &mapped
-                ) != Result.Success)
+                    ) != Result.Success)
                 {
                     _vkApi.FreeMemory(
                         _vkDevice,
                         memory,
                         null
-                    );
+                        );
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to map host-visible memory block."
-                    );
+                        );
                 }
             }
 
@@ -226,7 +226,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 LogCategory,
                 LogContext,
                 $"Created {(isHostVisible ? "host-visible" : "device-local")} memory block: {size / (1024 * 1024)} MB | TypeIndex={memoryTypeIndex}"
-            );
+                );
 
             return new VulkanMemoryBlock(
                 _vkApi,
@@ -236,7 +236,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 memoryTypeIndex,
                 isHostVisible,
                 mapped
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -257,7 +257,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
 
             throw new InvalidOperationException(
                 $"{LogCategory}:{LogContext} No Vulkan memory type satisfies the required properties."
-            );
+                );
         }
     }
 }

@@ -44,7 +44,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
                     hwnd,
                     GwlStyle,
                     new nint(borderless)
-                );
+                    );
                 SetWindowPos(hwnd, 0, 0, 0, 0, 0,
                     SwpNoActivate | SwpNoZOrder | SwpNoSize | SwpNoMove |
                     SwpFrameChanged | SwpShowWindow
@@ -64,12 +64,12 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
                 hwnd,
                 GwlStyle,
                 saved.Style
-            );
+                );
             SetWindowLongPtr(
                 hwnd,
                 GwlExStyle,
                 saved.ExtendedStyle
-            );
+                );
             SetWindowPos(hwnd, 0, 0, 0, 0, 0,
                 SwpNoActivate | SwpNoZOrder | SwpNoSize | SwpNoMove |
                 SwpFrameChanged | SwpShowWindow
@@ -84,13 +84,13 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
             if (monitor == 0)
                 throw new InvalidOperationException(
                     "No monitor is associated with the native window."
-                );
+                    );
 
             var info = new MonitorInfo { Size = (uint)Marshal.SizeOf<MonitorInfo>() };
             if (!GetMonitorInfoW(monitor, ref info))
                 throw new InvalidOperationException(
                     "Could not query the associated monitor bounds."
-                );
+                    );
 
             SetWindowPos(
                 hwnd,
@@ -100,7 +100,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
                 info.Monitor.Right - info.Monitor.Left,
                 info.Monitor.Bottom - info.Monitor.Top,
                 SwpNoActivate | SwpNoZOrder | SwpFrameChanged | SwpShowWindow
-            );
+                );
         }
 
         private nint GetHwnd()
@@ -109,7 +109,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
             if (hwnd is null or 0)
                 throw new InvalidOperationException(
                     "The Silk.NET window does not expose a Win32 HWND."
-                );
+                    );
 
             return hwnd.Value;
         }
@@ -120,7 +120,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
                 _originalStyles = new NativeStyles(
                     GetWindowLongPtr(hwnd, GwlStyle),
                     GetWindowLongPtr(hwnd, GwlExStyle)
-                );
+                    );
         }
 
         private static nint GetWindowLongPtr(nint hwnd, int index)
@@ -130,12 +130,12 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
             nint hwnd,
             int  index,
             nint value
-        )
+            )
             => SetWindowLongPtrW(
                 hwnd,
                 index,
                 value
-            );
+                );
 
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW", SetLastError = true)]
         private static extern nint GetWindowLongPtrW(nint hWnd, int nIndex);
@@ -145,7 +145,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
             nint hWnd,
             int  nIndex,
             nint value
-        );
+            );
 
         [DllImport("user32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
@@ -157,7 +157,7 @@ namespace TKingEngine.Infrastructure.Window.Integration.OS.Windows
             int  width,
             int  height,
             uint flags
-        );
+            );
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern nint MonitorFromWindow(nint hWnd, uint flags);

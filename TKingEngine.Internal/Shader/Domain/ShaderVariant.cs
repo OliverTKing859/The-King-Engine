@@ -14,7 +14,7 @@ public readonly record struct ShaderVariantTarget
         ShaderVariantTargetKind kind,
         ShaderSourceAssetId?    sourceAsset,
         ShaderProgramDomainId?  program
-    )
+        )
     {
         Kind        = kind;
         SourceAsset = sourceAsset;
@@ -91,7 +91,7 @@ public sealed class ShaderVariant : IShaderVariant
             ),
             label,
             parameters
-        )
+            )
     {
     }
 
@@ -108,7 +108,7 @@ public sealed class ShaderVariant : IShaderVariant
                 static define => define.Name,
                 static define => define.Value!,
                 StringComparer.Ordinal
-            )
+                )
         )
     {
     }
@@ -119,7 +119,7 @@ public sealed class ShaderVariant : IShaderVariant
         ShaderVariantDefineSet               configuration,
         string?                              label,
         IReadOnlyDictionary<string, string>? parameters
-    )
+        )
     {
         if (!id.IsValid)
             throw new ArgumentException(
@@ -139,7 +139,7 @@ public sealed class ShaderVariant : IShaderVariant
         Target                   = target;
         Parameters               = new ReadOnlyDictionary<string, string>(
             new Dictionary<string, string>(parameters ?? new Dictionary<string, string>(), StringComparer.Ordinal)
-        );
+            );
         Configuration            = configuration;
         ConfigurationFingerprint = configuration.Fingerprint;
         Label                    = string.IsNullOrWhiteSpace(label) ? null : label;

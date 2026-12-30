@@ -94,7 +94,7 @@ internal sealed class GameThreadRuntime : IDisposable
         ILogger                 logger,
         IEngineDiagnosticsSink? diagnostics = null,
         WorkerPool?             workerPool = null
-    )
+        )
     {
         this._threading     = threading     ?? throw new ArgumentNullException(nameof(threading));
         this._lifecycle     = lifecycle     ?? throw new ArgumentNullException(nameof(lifecycle));
@@ -119,12 +119,12 @@ internal sealed class GameThreadRuntime : IDisposable
         Action<PlatformInputEvent>   applyInputEvent,
         Action<WindowSettingsChange> applyWindowSettings,
         Action                       processGameBoundary
-    )
+        )
     {
         if (State != ThreadingLifecycleState.Created)
             throw new InvalidOperationException(
                 $"Cannot configure Game runtime in state {State}."
-            );
+                );
 
         this._initializeGame = initializeGame ?? throw new ArgumentNullException(nameof(initializeGame));
         this._applyInputEvent = applyInputEvent ?? throw new ArgumentNullException(nameof(applyInputEvent));
@@ -137,18 +137,18 @@ internal sealed class GameThreadRuntime : IDisposable
         if (_initializeGame is null || _applyInputEvent is null || _applyWindowSettings is null || _processGameBoundary is null)
             throw new InvalidOperationException(
                 "Game runtime callbacks must be configured before starting."
-            );
+                );
 
         if (Interlocked.CompareExchange(
                 ref _state,
                 (int)ThreadingLifecycleState.Starting,
                 (int)ThreadingLifecycleState.Created
-        )
+                )
             != (int)ThreadingLifecycleState.Created)
         {
             throw new InvalidOperationException(
                 $"Cannot start Game runtime in state {State}."
-            );
+                );
         }
 
         _thread = new Thread(Run)
@@ -193,13 +193,13 @@ internal sealed class GameThreadRuntime : IDisposable
                 ref _state,
                 (int)ThreadingLifecycleState.Running,
                 (int)ThreadingLifecycleState.Starting
-        )
+                )
             != (int)ThreadingLifecycleState.Starting)
         {
             ThrowIfFailed();
             throw new InvalidOperationException(
                 $"Cannot start Game runtime phase in state {State}."
-            );
+                );
         }
 
         _runtimeStarted.Set();
@@ -212,7 +212,7 @@ internal sealed class GameThreadRuntime : IDisposable
         double     deltaTime,
         Vec2I<int> clientExtent,
         long       resizeSequence = 0
-    )
+        )
     {
         _threading.RequireRole(ThreadRole.Platform);
 
@@ -247,7 +247,7 @@ internal sealed class GameThreadRuntime : IDisposable
                 inputEvent,
                 sequence,
                 Stopwatch.GetTimestamp()
-            )
+                )
             );
 
         if (!queued)
@@ -295,7 +295,7 @@ internal sealed class GameThreadRuntime : IDisposable
         if (ReferenceEquals(Thread.CurrentThread, gameThread))
             throw new InvalidOperationException(
                 "The Game thread cannot synchronously join itself."
-            );
+                );
 
         _threading.BeginShutdown();
 
@@ -310,7 +310,7 @@ internal sealed class GameThreadRuntime : IDisposable
                     ref _state,
                     (int)ThreadingLifecycleState.Stopping,
                     (int)current
-                )
+                    )
                 == (int)current)
             {
                 break;
@@ -330,7 +330,7 @@ internal sealed class GameThreadRuntime : IDisposable
         if (!_stopped.IsSet)
             throw new InvalidOperationException(
                 "The Game thread joined without reporting completion."
-            );
+                );
     }
 
     public void ThrowIfFailed()
@@ -429,14 +429,14 @@ internal sealed class GameThreadRuntime : IDisposable
                 ref _failure,
                 ExceptionDispatchInfo.Capture(exception),
                 null
-            );
+                );
 
             _logger.Error(
                 LogCategory.Core,
                 nameof(GameThreadRuntime),
                 $"===== ENGINE THREAD FAILURE =====\nThread: Game\nManagedThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Game}\nState: {State}\nException: {exception}\nStackTrace: {exception.StackTrace}\n=================================",
                 exception
-            );
+                );
 
             try
             {
@@ -450,7 +450,7 @@ internal sealed class GameThreadRuntime : IDisposable
                     nameof(GameThreadRuntime),
                     "Game thread failed and cancellation signaling also failed.",
                     cancellationFailure
-                );
+                    );
             }
         }
 
@@ -486,7 +486,7 @@ internal sealed class GameThreadRuntime : IDisposable
                     nameof(message),
                     message.Kind,
                     "Unknown Game thread message."
-                );
+                    );
         }
     }
 
@@ -523,7 +523,7 @@ internal sealed class GameThreadRuntime : IDisposable
             height,
             resizeSequence,
             waitDurationMs
-        );
+            );
     }
 
     private void ProcessFrame(
@@ -532,7 +532,7 @@ internal sealed class GameThreadRuntime : IDisposable
         uint   height,
         long   resizeSequence,
         double waitDurationMs
-    )
+        )
     {
         long frameStart = Stopwatch.GetTimestamp();
         double frameIntervalMs = _previousGameFrameStartTimestamp == 0
@@ -579,7 +579,7 @@ internal sealed class GameThreadRuntime : IDisposable
             resizeSequence,
             frameIntervalMs,
             waitDurationMs
-        );
+            );
         Volatile.Write(ref _latestFrame, FrameContextSnapshot.Capture(frame));
         if (Interlocked.Exchange(ref _firstFrameProcessed, 1) == 0)
             _logger.Trace(LogCategory.Core, nameof(GameThreadRuntime),
@@ -617,7 +617,7 @@ internal sealed class GameThreadRuntime : IDisposable
     private readonly record struct GameThreadMessage(
         GameThreadMessageKind Kind,
         WindowSettingsChange  WindowSettings
-    )
+        )
     {
         public static GameThreadMessage ForWindowConfiguration(WindowSettingsChange settings)
             => new(GameThreadMessageKind.WindowConfiguration, settings);
@@ -631,7 +631,7 @@ internal sealed class GameThreadRuntime : IDisposable
             GameThreadMessageKind kind,
             WindowSettingsChange  settings,
             Action?               action = null
-        )
+            )
             : this(kind, settings)
         {
             Kind           = kind;
@@ -644,7 +644,7 @@ internal sealed class GameThreadRuntime : IDisposable
         PlatformInputEvent Event,
         long               Sequence,
         long               Timestamp
-    );
+        );
 }
 
 internal enum GameUpdateWriteResult

@@ -29,7 +29,7 @@ namespace TKingEngine.Modules.Assets.Mount
                 r,
                 normalized,
                 StringComparison.OrdinalIgnoreCase
-            )
+                )
             ))
                 _roots.Add(normalized);
         }

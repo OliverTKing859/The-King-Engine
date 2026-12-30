@@ -120,7 +120,7 @@ namespace TKingEngine.Modules.Cursor.Device
             if (_device is not null)
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Cursor device is already attached."
-                );
+                    );
 
             _device = cursorDevice;
 
@@ -128,7 +128,7 @@ namespace TKingEngine.Modules.Cursor.Device
                 LogCategory,
                 LogContext,
                 "Cursor device attached"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -160,7 +160,7 @@ namespace TKingEngine.Modules.Cursor.Device
                 LogCategory,
                 LogContext,
                 "CursorDevice disposing"
-            );
+                );
 
             _device = null;
 
@@ -170,7 +170,7 @@ namespace TKingEngine.Modules.Cursor.Device
                 LogCategory,
                 LogContext,
                 "CursorDevice disposed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -196,7 +196,7 @@ namespace TKingEngine.Modules.Cursor.Device
             return _device
                 ?? throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} No cursor device is attached."
-                );
+                    );
         }
     }
 }

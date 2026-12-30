@@ -1,4 +1,11 @@
+using Xunit;
+using Xunit.Abstractions;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
@@ -8,14 +15,7 @@ using TKingEngine.Core.Threading;
 
 using TKingEngine.Infrastructure.Logger;
 
-using TKingEngine.Internal.Core.Threading;
-
-using TKingEngine.Mathematics.Albredo.Vector2;
-
 using TKingEngine.Modules.Time.State;
-
-using Xunit;
-using Xunit.Abstractions;
 
 namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
@@ -57,21 +57,36 @@ public sealed class GameThreadLatencyTests
         };
 
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         // ═══ 500 Hz, but actual OS timer resolution limits to ~64 Hz on Windows.
         var time      = new TimeState(1.0 / 500.0);
         var lifecycle = new EngineLifecycle(new NullLogger());
         lifecycle.BindThreadingContext(threading);
-        var context = new EngineContext(new EventBus(), time, time, time);
-        using var runtime = new GameThreadRuntime(threading, lifecycle, context, time, new NullLogger(), diag);
+        var context = new EngineContext(
+            new EventBus(),
+            time,
+            time,
+            time
+            );
+        using var runtime = new GameThreadRuntime(
+            threading,
+            lifecycle,
+            context,
+            time,
+            new NullLogger(),
+            diag
+            );
 
         runtime.Configure(
             () => { },
             _ => { },
             _ => { },
-            () => { });
+            () => { }
+            );
 
         try
         {
@@ -82,6 +97,7 @@ public sealed class GameThreadLatencyTests
             bool completed = readySignal.Wait(TimeSpan.FromSeconds(30));
             Assert.True(completed, "Game thread did not collect enough samples within 30 seconds.");
         }
+
         finally
         {
             threading.BeginShutdown();
@@ -100,18 +116,69 @@ public sealed class GameThreadLatencyTests
         Assert.False(updateReport.IsInsufficient, "UpdateDuration measurement was insufficient: " + updateReport.InsufficientReason);
         Assert.True(updateReport.MinMs >= 0, "UpdateDuration must be non-negative.");
         Assert.True(updateReport.MinNs <= updateReport.P50Ns && updateReport.P50Ns <= updateReport.P99Ns && updateReport.P99Ns <= updateReport.MaxNs,
-            "Statistics must be ordered: Min ≤ P50 ≤ P99 ≤ Max.");
+            "Statistics must be ordered: Min ≤ P50 ≤ P99 ≤ Max."
+        );
     }
 
     private sealed class NullLogger : LoggerBase
     {
-        public override void Trace(LogCategory c, string ctx, string m) { }
-        public override void Debug(LogCategory c, string ctx, string m) { }
-        public override void Info(LogCategory c,  string ctx, string m) { }
-        public override void Warn(LogCategory c,  string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m, Exception e) { }
-        public override void Fatal(LogCategory c, string ctx, string m) { }
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
     }
 }

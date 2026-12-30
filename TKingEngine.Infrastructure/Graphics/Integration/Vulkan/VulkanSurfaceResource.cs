@@ -39,7 +39,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
                 instance,
                 description.NativeTarget,
                 logger
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

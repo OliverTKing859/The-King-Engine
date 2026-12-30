@@ -30,7 +30,7 @@ internal sealed class ConfigRegistry
         if (!_registrations.TryAdd(type, new ConfigRegistration(type, configuration)))
             throw new InvalidOperationException(
                 $"Configuration type '{type.FullName}' is already registered."
-            );
+                );
     }
 
     public bool TryGet<TConfig>(out TConfig? configuration)

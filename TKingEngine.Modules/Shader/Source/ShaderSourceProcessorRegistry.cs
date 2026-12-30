@@ -18,7 +18,7 @@ internal sealed class ShaderSourceProcessorRegistry : IShaderSourceProcessorRegi
         _processors = processors.ToDictionary(
             processor => processor.Language,
             StringComparer.OrdinalIgnoreCase
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -29,5 +29,5 @@ internal sealed class ShaderSourceProcessorRegistry : IShaderSourceProcessorRegi
             ? processor
             : throw new NotSupportedException(
                 $"No shader source processor is registered for language '{language}'."
-            );
+                );
 }

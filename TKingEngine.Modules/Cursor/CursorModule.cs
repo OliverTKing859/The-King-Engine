@@ -186,7 +186,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "CursorModule constructed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -209,7 +209,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             // ═══ Create internal device manager.
             // ═══ No concrete hardware device exists yet.
@@ -233,7 +233,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Cursor configuration accepted"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -259,7 +259,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             // ═══ Wired Modules
             IInputPlatformContract inputServices = modules.GetContract<IInputPlatformContract>();
@@ -283,18 +283,18 @@ namespace TKingEngine.Modules.Cursor
                 _input,
                 windowServices.RequestCursorMode,
                 windowServices.RequestCursorPosition
-            );
+                );
             Manager = new CursorManager(
                 State,
                 DeviceManager
-            );
+                );
             Facade  = new CursorFacade(windowServices.WindowId, State);
 
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -314,37 +314,37 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Validating cursor module."
-            );
+                );
 
             if (_input is null)
                 throw new InvalidOperationException(
                     "Cursor input dependency is not initialized."
-                );
+                    );
 
             if (_cursorBackendServices is null)
                 throw new InvalidOperationException(
                     "Cursor backend services are not initialized."
-                );
+                    );
 
             if (DeviceManager is null)
                 throw new InvalidOperationException(
                     "Cursor device manager is not initialized."
-                );
+                    );
 
             if (State is null)
                 throw new InvalidOperationException(
                     "Cursor state is not initialized."
-                );
+                    );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Cursor manager is not initialized."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Cursor facade is not initialized."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -362,7 +362,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Activate started"
-            );
+                );
 
             // ═══ Build the resolver now that both prerequisites are ready.
             var resolver =
@@ -370,7 +370,7 @@ namespace TKingEngine.Modules.Cursor
                     _windowContext,
                     _input,
                     _logger
-                );
+                    );
 
             // ═══ Backend is resolved via abstraction layer (no direct cursor API dependency)
             _cursorBackend = resolver.Resolve(_cursorSettings);
@@ -381,13 +381,13 @@ namespace TKingEngine.Modules.Cursor
             _windowServices!.BindCursorPlatformHandlers(
                 State.ApplyPlatformMode,
                 State.ApplyPlatformPosition
-            );
+                );
 
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -409,7 +409,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Runtime started"
-            );
+                );
 
             registry.RegisterPreUpdate(Manager);
         }
@@ -431,7 +431,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             _windowServices?.UnbindCursorPlatformHandlers();
             Manager?.Dispose();
@@ -452,7 +452,7 @@ namespace TKingEngine.Modules.Cursor
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

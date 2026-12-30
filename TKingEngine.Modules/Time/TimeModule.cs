@@ -59,7 +59,7 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "TimeModule constructed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -71,7 +71,7 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             Manager = new TimeState();
             Facade = new TimeFacade(Manager);
@@ -82,7 +82,7 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "Config skipped"
-            );
+                );
 
         public void Wire(IModuleContext modules, IServiceContext services)
         {
@@ -97,22 +97,22 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "Validating time module"
-            );
+                );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "The time manager was not built."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "The time facade was not built."
-                );
+                    );
 
             if (Time is null)
                 throw new InvalidOperationException(
                     "The public time contract was not initialized."
-                );
+                    );
         }
 
         public void Activate()
@@ -120,7 +120,7 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "Activate completed"
-            );
+                );
 
         public void Runtime(IRuntimeRegistry registry)
         {
@@ -131,7 +131,7 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "Runtime connected to EngineLoop timing"
-            );
+                );
         }
 
         public void Shutdown()
@@ -145,7 +145,7 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             Facade = null!;
             Manager = null!;
@@ -154,7 +154,7 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
     }
 }

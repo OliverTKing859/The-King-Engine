@@ -17,6 +17,6 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Services
             PresentationDescription surface,
             GraphicsConfig          config,
             ILogger                 logger
-        );
+            );
     }
 }

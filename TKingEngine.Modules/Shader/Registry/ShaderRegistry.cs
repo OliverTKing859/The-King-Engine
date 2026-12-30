@@ -65,7 +65,7 @@ namespace TKingEngine.Modules.Shader.Registry
             string                 assetPath,
             ShaderData             shaderAsset,
             CompiledShaderArtifact shaderBinary
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(assetPath);
             ArgumentNullException.ThrowIfNull(shaderBinary);
@@ -90,7 +90,7 @@ namespace TKingEngine.Modules.Shader.Registry
                     if (!existing.Data.Span.SequenceEqual(artifact.Data.Span))
                         throw new InvalidOperationException(
                             $"Artifact identity '{artifact.Id}' is already registered with different data."
-                        );
+                            );
 
                     AddSecondaryIndexes(artifact);
 
@@ -113,7 +113,7 @@ namespace TKingEngine.Modules.Shader.Registry
                 artifact.Format,
                 artifact.Data,
                 artifact.Metadata
-            )
+                )
             );
         }
 
@@ -145,7 +145,7 @@ namespace TKingEngine.Modules.Shader.Registry
         public IReadOnlyList<ShaderArtifactId> FindBySourceAndStage(
             ShaderSourceAssetId sourceAsset,
             ShaderStage         stage
-        )
+            )
         {
             lock (_registryLock)
             {
@@ -159,7 +159,7 @@ namespace TKingEngine.Modules.Shader.Registry
         public IReadOnlyList<ShaderArtifactId> FindBySourceUnitAndStage(
             ShaderSourceUnitId sourceUnit,
             ShaderStage        stage
-        )
+            )
         {
             lock (_registryLock)
             {
@@ -173,7 +173,7 @@ namespace TKingEngine.Modules.Shader.Registry
         public IReadOnlyList<ShaderArtifactId> FindByStageAndEntryPoint(
             ShaderStage stage,
             string      entryPoint
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
             lock (_registryLock)
@@ -183,7 +183,7 @@ namespace TKingEngine.Modules.Shader.Registry
 
                 return ids.Where(id => string.Equals(
                     _artifacts[id].EntryPoint, entryPoint, StringComparison.Ordinal
-                )
+                    )
                 ).ToArray();
             }
         }
@@ -194,7 +194,7 @@ namespace TKingEngine.Modules.Shader.Registry
                 throw new ArgumentException(
                     "The compilation target is invalid.",
                     nameof(target)
-                );
+                    );
 
             lock (_registryLock)
             {
@@ -204,17 +204,17 @@ namespace TKingEngine.Modules.Shader.Registry
                             artifactTarget.Api,
                             target.Api,
                             StringComparison.OrdinalIgnoreCase
-                        )
+                            )
                         && string.Equals(
                             artifactTarget.Format,
                             target.Format,
                             StringComparison.OrdinalIgnoreCase
-                        )
+                            )
                         && string.Equals(
                             artifactTarget.Profile,
                             target.Profile,
                             StringComparison.OrdinalIgnoreCase
-                        )
+                            )
                     )
                     .Select(static artifact => artifact.Id)
                     .ToArray();
@@ -229,7 +229,7 @@ namespace TKingEngine.Modules.Shader.Registry
                     ? shaderBinary
                     : throw new InvalidOperationException(
                         $"No shader binary for stage '{stage}' has been loaded."
-                    );
+                        );
             }
         }
 
@@ -241,7 +241,7 @@ namespace TKingEngine.Modules.Shader.Registry
                     ? binary
                     : throw new InvalidOperationException(
                         $"No shader binary for path '{assetPath}' and stage '{stage}' has been loaded."
-                    );
+                        );
             }
         }
 
@@ -276,7 +276,7 @@ namespace TKingEngine.Modules.Shader.Registry
             IDictionary<TKey, HashSet<ShaderArtifactId>> index,
             TKey                                         key,
             ShaderArtifactId                             artifact
-        )
+            )
             where TKey : notnull
         {
             if (!index.TryGetValue(key, out HashSet<ShaderArtifactId>? ids))
@@ -294,19 +294,19 @@ namespace TKingEngine.Modules.Shader.Registry
                 _artifactsByStage,
                 artifact.Stage,
                 artifact.Id
-            );
+                );
             if (artifact.Metadata.SourceAsset is ShaderSourceAssetId sourceAsset)
                 AddIndex(
                     _artifactsBySource,
                     sourceAsset,
                     artifact.Id
-                );
+                    );
             if (artifact.Metadata.SourceUnit is ShaderSourceUnitId sourceUnit)
                 AddIndex(
                     _artifactsByUnit,
                     sourceUnit,
                     artifact.Id
-                );
+                    );
         }
     }
 }

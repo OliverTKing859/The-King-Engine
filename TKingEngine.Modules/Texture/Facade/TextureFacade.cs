@@ -58,7 +58,7 @@ namespace TKingEngine.Modules.Texture.Facade
                 format,
                 mipLevels,
                 data
-            )
+                )
             );
 
         public ITexture? Get(string name)
@@ -76,7 +76,7 @@ namespace TKingEngine.Modules.Texture.Facade
 
             return _data ?? throw new InvalidOperationException(
                 "This texture facade is a manager facade and not a texture resource."
-            );
+                );
         }
     }
 }

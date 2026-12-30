@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Device;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Tests.Graphics.Device
 {
@@ -145,7 +145,11 @@ namespace TKingEngine.Tests.Graphics.Device
         {
             var id = new GraphicsVendorId(0xABCD);
 
-            Assert.Contains("ABCD", id.DisplayName, StringComparison.OrdinalIgnoreCase);
+            Assert.Contains(
+                "ABCD",
+                id.DisplayName,
+                StringComparison.OrdinalIgnoreCase
+                );
         }
 
         [Fact]
@@ -153,7 +157,11 @@ namespace TKingEngine.Tests.Graphics.Device
         {
             var id = new GraphicsVendorId(0x1234);
 
-            Assert.StartsWith("0x", id.DisplayName, StringComparison.OrdinalIgnoreCase);
+            Assert.StartsWith(
+                "0x",
+                id.DisplayName,
+                StringComparison.OrdinalIgnoreCase
+                );
         }
 
         [Fact]

@@ -122,11 +122,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                     LogCategory,
                     LogContext,
                     "VK_KHR_surface extension is not available on this instance."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_surface extension is not available on this instance."
-                );
+                    );
             }
 
             this._khrSurface = khrSurface;
@@ -137,7 +137,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                 LogCategory,
                 LogContext,
                 "Vulkan Surface created successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -164,7 +164,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                     _vkInstance,
                     Handle,
                     null
-                );
+                    );
 
                 Handle = default;
             }
@@ -175,7 +175,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                 LogCategory,
                 LogContext,
                 "Vulkan surface destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -200,11 +200,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                 LogCategory,
                 LogContext,
                 $"Vulkan surface creation is not supported for presentation target type: {nativeTarget.GetType().Name}"
-            );
+                );
 
             throw new NotSupportedException(
                 $"{LogCategory}:{LogContext} Vulkan surface creation is not supported for presentation target type: {nativeTarget.GetType().Name}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -232,12 +232,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                     "VK_KHR_win32_surface extension is not available." +
                     "Ensure it is included in the instance extension list."
 
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_win32_surface extension is not available. " +
                     $"{LogCategory}:{LogContext} Ensure it is included in the instance extension list."
-                );
+                    );
             }
 
             // ═══ HWND and HINSTANCE are guaranteed non-zero by Win32PresentationTarget construction
@@ -263,18 +263,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                     LogCategory,
                     LogContext,
                     $"Failed to create Win32 Vulkan surface. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create Win32 Vulkan surface. Vulkan result: {result}"
-                );
+                    );
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Win32 Vulkan surface created."
-            );
+                );
 
             return surface;
         }

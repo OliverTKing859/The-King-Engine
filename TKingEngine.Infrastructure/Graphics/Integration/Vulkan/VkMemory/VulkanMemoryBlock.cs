@@ -49,7 +49,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             uint           memoryTypeIndex,
             bool           isHostVisible,
             void*          mappedPointer
-        )
+            )
         {
             _vkApi    = vkApi;
             _vkDevice = vkDevice;
@@ -74,7 +74,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             ulong                   size,
             ulong                   alignment,
             out VulkanSuballocation suballocation
-        )
+            )
         {
             for (int i = 0; i < _freeRanges.Count; i++)
             {
@@ -95,7 +95,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                         insertAt,
                         rangeOffset,
                         alignedOffset - rangeOffset
-                    );
+                        );
                     insertAt++;
                 }
 
@@ -106,7 +106,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                         insertAt,
                         rightOffset,
                         rightSize
-                    );
+                        );
 
                 suballocation = new VulkanSuballocation
                 {
@@ -188,7 +188,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                     _vkDevice,
                     Memory,
                     null
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -198,13 +198,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             int   position,
             ulong offset,
             ulong size
-        )
+            )
         {
             position = Math.Clamp(
                 position,
                 0,
                 _freeRanges.Count
-            );
+                );
             _freeRanges.Insert(position, (offset, size));
         }
 

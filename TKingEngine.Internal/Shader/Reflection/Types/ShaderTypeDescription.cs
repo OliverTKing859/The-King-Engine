@@ -34,6 +34,6 @@ public sealed class ShaderTypeDescription
         Availability  = availability;
         Members       = new ReadOnlyCollection<ShaderTypeMember>(
             (members ?? Enumerable.Empty<ShaderTypeMember>()).ToArray()
-        );
+            );
     }
 }

@@ -33,19 +33,19 @@ public sealed class ShaderPipeline : IShaderPipeline
         ShaderPipelineId      id,
         ShaderProgramDomainId program,
         string?               label = null
-    )
+        )
     {
         if (!id.IsValid)
             throw new ArgumentException(
                 "The pipeline identity is invalid.",
                 nameof(id)
-            );
+                );
 
         if (!program.IsValid)
             throw new ArgumentException(
                 "The program identity is invalid.",
                 nameof(program)
-            );
+                );
 
         Id      = id;
         Program = program;

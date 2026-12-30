@@ -26,12 +26,33 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
     {
         /// <summary>📦 The X Component - Horizontal position component value.</summary>
         public float X;
+
         /// <summary>📦 The Y Component - Vertical position component value.</summary>
         public float Y;
+
         /// <summary>📦 The Z Component - Depth position component value.</summary>
         public float Z;
+
         /// <summary>📦 The W Component - Width position component value.</summary>
         public float W;
+
+        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
+        public static Vec4 Zero
+            => new(
+                0f,
+                0f,
+                0f,
+                0f
+                );
+
+        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
+        public static Vec4 One
+            => new(
+                1f,
+                1f,
+                1f,
+                1f
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -56,24 +77,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             Z = z;
             W = w;
         }
-
-        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
-        public static Vec4 Zero
-            => new(
-                0f,
-                0f,
-                0f,
-                0f
-        );
-
-        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
-        public static Vec4 One
-            => new(
-                1f,
-                1f,
-                1f,
-                1f
-        );
 
         /// <inheritdoc/>
         public override readonly string ToString()

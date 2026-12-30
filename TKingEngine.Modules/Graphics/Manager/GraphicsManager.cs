@@ -57,7 +57,7 @@ namespace TKingEngine.Modules.Graphics.Manager
         public GraphicsManager(
             ILogger                logger,
             GraphicsBackendBinding binding
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(binding);
@@ -76,7 +76,7 @@ namespace TKingEngine.Modules.Graphics.Manager
             if (this._threading is not null)
                 throw new InvalidOperationException(
                     "Graphics threading context is already bound."
-                );
+                    );
 
             this._threading = threading;
         }
@@ -106,7 +106,7 @@ namespace TKingEngine.Modules.Graphics.Manager
             if (_frameCompleted is not null)
                 throw new InvalidOperationException(
                     "A frame completion handler is already bound."
-                );
+                    );
 
             _frameCompleted = handler;
             _backend?.BindFrameCompletionHandler(handler);
@@ -137,7 +137,7 @@ namespace TKingEngine.Modules.Graphics.Manager
             return _graphicsDevice?.CreateCommandEncoder()
                 ?? throw new InvalidOperationException(
                     "The graphics device is not initialized."
-                );
+                    );
         }
 
         public void Submit(GraphicsSubmission submission)
@@ -208,7 +208,7 @@ namespace TKingEngine.Modules.Graphics.Manager
                 LogCategory.Render,
                 nameof(GraphicsManager),
                 "Graphics manager disposed."
-            );
+                );
         }
     }
 }

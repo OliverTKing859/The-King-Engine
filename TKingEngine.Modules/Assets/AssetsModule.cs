@@ -152,7 +152,7 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             var assetLoader = new AssetLoader(_logger);
 
@@ -166,7 +166,7 @@ namespace TKingEngine.Modules.Assets
                     LogCategory,
                     LogContext,
                     $"Engine asset root registered: '{engineRoot}'."
-                );
+                    );
             }
 
             else
@@ -195,7 +195,7 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Config skipped"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -213,7 +213,7 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             foreach (IAssetTypeContributor contributor in modules.GetContracts<IAssetTypeContributor>())
                 contributor.RegisterAssetTypes(Registry);
@@ -222,7 +222,7 @@ namespace TKingEngine.Modules.Assets
                 Registry,
                 Loader,
                 modules.GetContract<ITextureAssetContract>()
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -239,27 +239,27 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Validate assets module"
-            );
+                );
 
             if (Loader is null)
                 throw new InvalidOperationException(
                     "Asset loader is not initialized."
-                );
+                    );
 
             if (Assets is null)
                 throw new InvalidOperationException(
                     "Assets facade is not initialized."
-                );
+                    );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Asset runtime manager blueprint is not initialized."
-                );
+                    );
 
             if (Registry is null)
                 throw new InvalidOperationException(
                     "Asset type registry is not initialized."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -274,7 +274,7 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Activate skipped"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -294,7 +294,7 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Runtime skipped"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -313,7 +313,7 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             Facade   = null!;
             Manager  = null!;
@@ -324,7 +324,7 @@ namespace TKingEngine.Modules.Assets
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

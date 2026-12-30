@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -29,7 +30,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         "Architecture.ModuleBoundaries",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor RootModuleReference = new(
         RootModuleReferenceId,
@@ -38,7 +39,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         "Architecture.RootBoundary",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor RootModuleCleanup = new(
         RootModuleCleanupId,
@@ -47,7 +48,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         "Architecture.ResourceOwnership",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor MissingModuleLifecycle = new(
         MissingModuleLifecycleId,
@@ -56,7 +57,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         "Architecture.ModuleLifecycle",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly DiagnosticDescriptor MissingModuleContracts = new(
         MissingModuleContractsId,
@@ -65,7 +66,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         "Architecture.ModuleContracts",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true
-    );
+        );
 
     private static readonly ImmutableHashSet<string> RootCleanupNames =
         ImmutableHashSet.Create(StringComparer.Ordinal,
@@ -82,7 +83,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             RootModuleCleanup,
             MissingModuleLifecycle,
             MissingModuleContracts
-        );
+            );
 
     // ════════════════════════════════════════════════════════════════════════════════
     // INITIALIZE
@@ -100,7 +101,8 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
     private static void StartCompilation(CompilationStartAnalysisContext context)
     {
         INamedTypeSymbol? moduleContract = context.Compilation.GetTypeByMetadataName(
-            "TKingEngine.Core.Module.IModule");
+            "TKingEngine.Core.Module.IModule"
+            );
         if (moduleContract is null)
             return;
 
@@ -113,7 +115,11 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         if (assemblyName == "TKingEngine.Modules")
         {
             context.RegisterSyntaxNodeAction(
-                node => AnalyzeModuleReference(node, moduleContract, moduleTypes),
+                node => AnalyzeModuleReference(
+                    node,
+                    moduleContract,
+                    moduleTypes
+                    ),
                 SyntaxKind.IdentifierName,
                 SyntaxKind.GenericName,
                 SyntaxKind.QualifiedName,
@@ -126,16 +132,16 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.TypeOfExpression,
                 SyntaxKind.DefaultExpression,
                 SyntaxKind.Attribute
-            );
+                );
 
             context.RegisterSyntaxNodeAction(
                 node => AnalyzeModuleClass(node, moduleContract),
                 SyntaxKind.ClassDeclaration
-            );
+                );
 
             context.RegisterCompilationEndAction(
                 endContext => AnalyzeModuleContracts(endContext, moduleTypes)
-            );
+                );
         }
 
         else if (assemblyName == "TKingEngine.Root")
@@ -154,25 +160,25 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                 SyntaxKind.TypeOfExpression,
                 SyntaxKind.DefaultExpression,
                 SyntaxKind.Attribute
-            );
+                );
 
             context.RegisterSyntaxNodeAction(
                 node => AnalyzeRootModuleMemberAccess(
                     node,
                     moduleContract,
                     moduleTypes
-                ),
+                    ),
                 SyntaxKind.SimpleMemberAccessExpression
-            );
+                );
 
             context.RegisterSyntaxNodeAction(
                 node => AnalyzeRootCleanup(
                     node,
                     moduleContract,
                     moduleTypes
-                ),
+                    ),
                 SyntaxKind.InvocationExpression
-            );
+                );
         }
     }
 
@@ -189,7 +195,11 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         if (referencedType is null)
             return;
 
-        INamedTypeSymbol? sourceModule = FindSourceModule(context, moduleContract, moduleTypes);
+        INamedTypeSymbol? sourceModule = FindSourceModule(
+            context,
+            moduleContract,
+            moduleTypes
+            );
         if (sourceModule is not null && TryGetModuleContractPolicy(
             referencedType,
             out string provider,
@@ -198,7 +208,11 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         )
         {
             string contractSourceName = GetModuleName(sourceModule);
-            if (string.Equals(provider, contractSourceName, StringComparison.Ordinal)
+            if (string.Equals(
+                provider,
+                contractSourceName,
+                StringComparison.Ordinal
+                )
                 || consumers.Contains(contractSourceName, StringComparer.Ordinal))
                 return;
 
@@ -207,7 +221,9 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                 context.Node.GetLocation(),
                 contractSourceName,
                 referencedType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat),
-                provider));
+                provider
+                )
+            );
 
             return;
         }
@@ -216,7 +232,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             referencedType,
             moduleTypes,
             moduleContract
-        );
+            );
 
         if (targetModule is null
             || sourceModule is not null
@@ -259,7 +275,8 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         if (methodDeclaration is null
             || context.SemanticModel.GetDeclaredSymbol(methodDeclaration) is not IMethodSymbol method
             || !method.Parameters.Any(parameter =>
-                parameter.Type.ToDisplayString() == ModuleContextMetadataName))
+                parameter.Type.ToDisplayString() == ModuleContextMetadataName
+            ))
             return false;
 
         foreach (GenericNameSyntax genericName in methodDeclaration.DescendantNodes().OfType<GenericNameSyntax>())
@@ -297,7 +314,12 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                     ?? property.ExpressionBody?.Expression;
                 if (initializer?.DescendantTokens().Any(token =>
                         token.IsKind(SyntaxKind.StringLiteralToken)
-                        && string.Equals(token.ValueText, dependencyName, StringComparison.Ordinal)) == true)
+                        && string.Equals(
+                            token.ValueText,
+                            dependencyName,
+                            StringComparison.Ordinal
+                            )
+                ) == true)
                     return true;
             }
         }
@@ -321,7 +343,8 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             return false;
 
         AttributeData? policy = referencedType.GetAttributes().FirstOrDefault(attribute =>
-            attribute.AttributeClass?.ToDisplayString() == ModuleContractPolicyMetadataName);
+            attribute.AttributeClass?.ToDisplayString() == ModuleContractPolicyMetadataName
+        );
         if (policy is null || policy.ConstructorArguments.Length < 2)
             return false;
 
@@ -330,6 +353,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             .Where(static argument => argument.Value is string)
             .Select(static argument => (string)argument.Value!)
             .ToImmutableArray();
+
         return true;
     }
 
@@ -395,7 +419,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         {
             if (!visited.Add(module)
                 || !TryGetModuleDirectory(module, out string? moduleDirectory)
-                || HasContractsSource(context.Compilation,    moduleDirectory))
+                || HasContractsSource(context.Compilation, moduleDirectory))
                 continue;
 
             Location? location = module.Locations.FirstOrDefault(static candidate => candidate.IsInSource);
@@ -447,6 +471,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                     )
                 {
                     moduleDirectory = normalizedDirectory;
+
                     return true;
                 }
 
@@ -498,7 +523,8 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
     // ════════════════════════════════════════════════════════════════════════════════
     private static void AnalyzeRootModuleReference(
         SyntaxNodeAnalysisContext context,
-        INamedTypeSymbol moduleContract)
+        INamedTypeSymbol          moduleContract
+        )
     {
         INamedTypeSymbol? referencedType = ResolveReferencedType(context);
         if (referencedType is null || !Implements(referencedType, moduleContract))
@@ -570,13 +596,13 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                     receiverNamed,
                     moduleTypes,
                     moduleContract
-                ) is not null;
+                    ) is not null;
 
             bool ownedMethod = FindOwningModule(
                 method.ContainingType,
                 moduleTypes,
                 moduleContract
-            ) is not null;
+                ) is not null;
 
             if (ownedReceiver || ownedMethod)
             {
@@ -628,6 +654,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
         }
 
         string sourceNamespace = GetSourceNamespace(context);
+
         return moduleTypes
             .Where(module => IsNamespacePrefix(module.ContainingNamespace.ToDisplayString(), sourceNamespace))
             .OrderByDescending(module => NamespaceDepth(module.ContainingNamespace))
@@ -647,6 +674,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             return type;
 
         string typeNamespace = type.ContainingNamespace.ToDisplayString();
+
         return moduleTypes
             .Where(module => IsNamespacePrefix(module.ContainingNamespace.ToDisplayString(), typeNamespace))
             .OrderByDescending(module => NamespaceDepth(module.ContainingNamespace))
@@ -663,12 +691,20 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
     {
         var builder = ImmutableArray.CreateBuilder<INamedTypeSymbol>();
 
-        AddModuleTypes(compilation.Assembly.GlobalNamespace, moduleContract, builder);
+        AddModuleTypes(
+            compilation.Assembly.GlobalNamespace,
+            moduleContract,
+            builder
+            );
 
         foreach (IAssemblySymbol assembly in compilation.SourceModule.ReferencedAssemblySymbols)
         {
             if (assembly.Name == "TKingEngine.Modules")
-                AddModuleTypes(assembly.GlobalNamespace, moduleContract, builder);
+                AddModuleTypes(
+                    assembly.GlobalNamespace,
+                    moduleContract,
+                    builder
+                    );
         }
 
         return builder.ToImmutable();
@@ -692,7 +728,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
                 child,
                 moduleContract,
                 builder
-            );
+                );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -723,6 +759,7 @@ public sealed class ModuleBoundaryAnalyzer : DiagnosticAnalyzer
             return containingNamespace.Name.ToString();
 
         ISymbol? symbol = context.SemanticModel.GetEnclosingSymbol(context.Node.SpanStart);
+
         return symbol?.ContainingNamespace?.ToDisplayString() ?? string.Empty;
     }
 

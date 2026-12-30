@@ -50,14 +50,14 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
             var cursorContext = new CursorBackendContext(
                 windowContext,
                 deltaControl
-            );
+                );
 
             // ═══ Create backend resolver bound to the execution context
             ICursorBackendResolver resolver =
                 new CursorBackendResolver(
                     cursorContext,
                     logger
-                );
+                    );
 
             return resolver;
         }

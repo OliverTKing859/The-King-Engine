@@ -78,7 +78,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
                 LogCategory,
                 LogContext,
                 "GamepadAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -160,12 +160,12 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
                 x,
                 y,
                 deadzone
-            );
+                );
 
             return new Vec2F<double>(
                 ApplyCurve(stick.X, curve),
                 ApplyCurve(stick.Y, curve)
-            );
+                );
         }
 
         /// <summary>
@@ -204,12 +204,12 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
                 x,
                 y,
                 deadzone
-            );
+                );
 
             return new Vec2F<double>(
                 ApplyCurve(stick.X, curve),
                 ApplyCurve(stick.Y, curve)
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -262,7 +262,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             double magnitude = Math.Sqrt(
                 x * x +
                 y * y
-            );
+                );
 
             if (magnitude < deadzone)
                 return new Vec2F<double>(0, 0);
@@ -275,7 +275,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             return new Vec2F<double>(
                 normalizedX * scaled,
                 normalizedY * scaled
-            );
+                );
         }
     }
 }

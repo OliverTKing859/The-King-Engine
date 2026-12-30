@@ -7,7 +7,7 @@ namespace TKingEngine.Internal.Shader.Domain;
 public readonly record struct ShaderProgramArtifactReference(
     ShaderStage      Stage,
     ShaderArtifactId Artifact
-)
+    )
 {
     public bool IsValid => Enum.IsDefined(Stage) && Artifact.IsValid;
 }
@@ -39,13 +39,13 @@ public sealed class GraphicsShaderProgramArtifactDefinition : IShaderProgramDefi
         ShaderProgramDomainId                       id,
         IEnumerable<ShaderProgramArtifactReference> artifacts,
         string?                                     label = null
-    )
+        )
     {
         if (!id.IsValid)
             throw new ArgumentException(
                 "The program identity is invalid.",
                 nameof(id)
-            );
+                );
 
         ArgumentNullException.ThrowIfNull(artifacts);
 
@@ -68,13 +68,13 @@ public sealed class ComputeShaderProgramArtifactDefinition : IShaderProgramDefin
         ShaderProgramDomainId                       id,
         IEnumerable<ShaderProgramArtifactReference> artifacts,
         string?                                     label = null
-    )
+        )
     {
         if (!id.IsValid)
             throw new ArgumentException(
                 "The program identity is invalid.",
                 nameof(id)
-            );
+                );
 
         ArgumentNullException.ThrowIfNull(artifacts);
 
@@ -97,7 +97,7 @@ public sealed record ShaderProgramDiagnostic(
     string                          Message,
     ShaderStage?                    Stage = null,
     ShaderArtifactId?               Artifact = null
-);
+    );
 
 public sealed class ShaderProgramCompositionResult
 {
@@ -109,7 +109,7 @@ public sealed class ShaderProgramCompositionResult
         bool                                 succeeded,
         IComposedShaderProgram?              program,
         IEnumerable<ShaderProgramDiagnostic> diagnostics
-    )
+        )
     {
         Succeeded   = succeeded;
         Program     = program;
@@ -121,6 +121,6 @@ public sealed class ShaderProgramCompositionResult
 
     public static ShaderProgramCompositionResult Failure(
         IEnumerable<ShaderProgramDiagnostic> diagnostics
-    )
+        )
         => new(false, null, diagnostics);
 }

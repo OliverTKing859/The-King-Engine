@@ -47,7 +47,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 &layoutInfo,
                 null,
                 out DescriptorSetLayout layout
-            ),
+                ),
                 "Failed to create descriptor set layout."
             );
             Layout = layout;
@@ -74,7 +74,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                     &poolInfo,
                     null,
                     out _pools[i]
-                ),
+                    ),
                     $"Failed to create descriptor pool for frame slot {i}."
                 );
                 _descriptorSets[i] = new Dictionary<DescriptorSetKey, DescriptorSet>();
@@ -89,7 +89,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 _vkDevice,
                 _pools[frameIndex],
                 0
-            ),
+                ),
                 $"Failed to reset descriptor pool for frame slot {frameIndex}."
             );
             _descriptorSets[frameIndex].Clear();
@@ -100,13 +100,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 frameIndex,
                 resources,
                 Layout
-            );
+                );
 
         public DescriptorSet GetOrCreate(
             int                 frameIndex,
             GraphicsResourceSet resources,
             DescriptorSetLayout layout
-        )
+            )
         {
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentNullException.ThrowIfNull(resources);
@@ -115,7 +115,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 throw new ArgumentException(
                     "The descriptor set layout handle is invalid.",
                     nameof(layout)
-                );
+                    );
 
             Dictionary<DescriptorSetKey, DescriptorSet> frameDescriptorSets = _descriptorSets[frameIndex];
             DescriptorSetKey key = new(resources, layout);
@@ -125,13 +125,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
             if (!resources.Textures.TryGetValue("Albedo", out GraphicsTextureResource? texture))
                 throw new InvalidOperationException(
                     "The Vulkan material descriptor requires an 'Albedo' texture."
-                );
+                    );
 
             if (texture.ImageView is not VulkanImageView imageView ||
                 texture.Sampler is not VulkanSampler sampler)
                 throw new InvalidOperationException(
                     "The resource set does not contain Vulkan image resources."
-                );
+                    );
 
             DescriptorSetLayout descriptorSetLayout = layout;
             DescriptorSetAllocateInfo allocationInfo = new()
@@ -145,7 +145,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 _vkDevice,
                 &allocationInfo,
                 out descriptorSet
-            ),
+                ),
                 "Failed to allocate descriptor set."
             );
 
@@ -170,7 +170,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                 &write,
                 0,
                 null
-            );
+                );
             frameDescriptorSets.Add(key, descriptorSet);
 
             return descriptorSet;
@@ -191,14 +191,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
                         _vkDevice,
                         pool,
                         null
-                    );
+                        );
             }
             if (Layout.Handle != 0)
                 _vkApi.DestroyDescriptorSetLayout(
                     _vkDevice,
                     Layout,
                     null
-                );
+                    );
         }
 
         private static void ValidateFrameIndex(int frameIndex)
@@ -212,7 +212,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDe
             if (result != Result.Success)
                 throw new InvalidOperationException(
                     $"{message} Vulkan result: {result}"
-                );
+                    );
         }
 
         private readonly record struct DescriptorSetKey(GraphicsResourceSet Resources, DescriptorSetLayout Layout);

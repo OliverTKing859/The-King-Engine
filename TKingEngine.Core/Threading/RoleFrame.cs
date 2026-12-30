@@ -10,7 +10,7 @@ internal sealed class RoleFrame(
     ThreadRole             role,
     Thread                 thread,
     RoleFrame?             previous
-)
+    )
 {
     public EngineThreadingContext Context { get; } = context;
 

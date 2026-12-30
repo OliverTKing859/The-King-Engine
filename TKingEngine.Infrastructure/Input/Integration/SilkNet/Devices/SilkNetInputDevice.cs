@@ -119,7 +119,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                     LogCategory,
                     LogContext,
                     $"{Name} already registered"
-                );
+                    );
 
                 return false;
             }
@@ -131,7 +131,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 LogCategory,
                 LogContext,
                 $"{Name} sink attached"
-            );
+                );
 
             return true;
         }
@@ -155,7 +155,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 LogCategory,
                 LogContext,
                 $"{Name} sink detached"
-            );
+                );
 
             return true;
         }
@@ -195,7 +195,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 LogCategory,
                 LogContext,
                 $"{Name} disposed"
-            );
+                );
         }
     }
 }

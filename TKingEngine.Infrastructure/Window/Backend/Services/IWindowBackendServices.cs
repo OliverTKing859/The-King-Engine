@@ -17,6 +17,6 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
         IWindowBackendResolver CreateResolver(
             WindowCreationData creation,
             ILogger            logger
-        );
+            );
     }
 }

@@ -6,14 +6,37 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Emit;
 
-using TKingEngine.Keeper;
-
 using Xunit;
+
+using TKingEngine.Keeper;
 
 namespace TKingEngine.Tests.Architecture;
 
 public sealed class ModuleBoundaryAnalyzerTests
 {
+
+    private const string CompleteModuleSource = """
+        using System;
+        using System.Collections.Generic;
+        using TKingEngine.Core.Module;
+        using TKingEngine.Core.Module.Lifecycle;
+        using TKingEngine.Core.Services;
+        namespace TKingEngine.Modules.Input;
+        internal sealed class InputModule : IModule
+        {
+            public string Name => "Input";
+            public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
+            public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
+            public void Build() { }
+            public void Configure() { }
+            public void Wire(IModuleContext modules, IServiceContext services) { }
+            public void Validate() { }
+            public void Activate() { }
+            public void Runtime(IRuntimeRegistry registry) { }
+            public void Shutdown() { }
+            public void Disposed() { }
+        }
+        """;
     [Fact]
     public async Task ModuleReferenceToConcretePeerIsAnError()
     {
@@ -65,11 +88,13 @@ public sealed class ModuleBoundaryAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
             "TKingEngine.Modules",
             source,
-            References());
+            References()
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.CrossModuleReferenceId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -118,7 +143,11 @@ public sealed class ModuleBoundaryAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source, References());
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Modules",
+            source,
+            References()
+            );
 
         Assert.DoesNotContain(diagnostics, diagnostic => diagnostic.Id == ModuleBoundaryAnalyzer.CrossModuleReferenceId);
     }
@@ -169,7 +198,11 @@ public sealed class ModuleBoundaryAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source, References());
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Modules",
+            source,
+            References()
+            );
 
         Assert.Contains(diagnostics, diagnostic => diagnostic.Id == ModuleBoundaryAnalyzer.CrossModuleReferenceId);
     }
@@ -187,11 +220,13 @@ public sealed class ModuleBoundaryAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
             "TKingEngine.Modules",
             source,
-            References());
+            References()
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.MissingModuleLifecycleId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -199,11 +234,13 @@ public sealed class ModuleBoundaryAnalyzerTests
     {
         string moduleDirectory = GetSyntheticModuleDirectory();
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeModuleFilesAsync(
-            (CompleteModuleSource, Path.Combine(moduleDirectory, "InputModule.cs")));
+            (CompleteModuleSource, Path.Combine(moduleDirectory, "InputModule.cs"))
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.MissingModuleContractsId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -213,10 +250,16 @@ public sealed class ModuleBoundaryAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeModuleFilesAsync(
             (CompleteModuleSource, Path.Combine(moduleDirectory, "InputModule.cs")),
             ("namespace TKingEngine.Modules.Input.Contracts; internal static class ContractsFolderMarker { }",
-                Path.Combine(moduleDirectory, "Contracts", "ContractsFolderMarker.cs")));
+                Path.Combine(
+                    moduleDirectory,
+                    "Contracts",
+                    "ContractsFolderMarker.cs"
+                    ))
+            );
 
         Assert.DoesNotContain(diagnostics, diagnostic =>
-            diagnostic.Id == ModuleBoundaryAnalyzer.MissingModuleContractsId);
+            diagnostic.Id == ModuleBoundaryAnalyzer.MissingModuleContractsId
+        );
     }
 
     [Fact]
@@ -234,11 +277,16 @@ public sealed class ModuleBoundaryAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Root", source, references);
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Root",
+            source,
+            references
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.RootModuleReferenceId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -255,14 +303,20 @@ public sealed class ModuleBoundaryAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Root", source, references);
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Root",
+            source,
+            references
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.RootModuleReferenceId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.RootModuleCleanupId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -279,11 +333,16 @@ public sealed class ModuleBoundaryAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Root", source, references);
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Root",
+            source,
+            references
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ModuleBoundaryAnalyzer.RootModuleCleanupId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     private static async Task<byte[]> EmitModulesAssemblyAsync()
@@ -318,80 +377,84 @@ public sealed class ModuleBoundaryAnalyzerTests
             }
             """;
 
-        CSharpCompilation compilation = CreateCompilation("TKingEngine.Modules", source, References());
+        CSharpCompilation compilation = CreateCompilation(
+            "TKingEngine.Modules",
+            source,
+            References()
+            );
         using var stream = new MemoryStream();
         EmitResult result = compilation.Emit(stream);
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+
         return stream.ToArray();
     }
 
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
-        string assemblyName,
-        string source,
-        ImmutableArray<MetadataReference> references)
+        string                            assemblyName,
+        string                            source,
+        ImmutableArray<MetadataReference> references
+        )
     {
-        CSharpCompilation compilation = CreateCompilation(assemblyName, source, references);
+        CSharpCompilation compilation = CreateCompilation(
+            assemblyName,
+            source,
+            references
+            );
         var analyzer = new ModuleBoundaryAnalyzer();
+
         return await compilation
             .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
             .GetAnalyzerDiagnosticsAsync();
     }
 
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeModuleFilesAsync(
-        params (string Source, string Path)[] files)
+        params (string Source, string Path)[] files
+        )
     {
         var parseOptions = new CSharpParseOptions(LanguageVersion.Preview);
         SyntaxTree[] syntaxTrees = files
-            .Select(file => CSharpSyntaxTree.ParseText(file.Source, parseOptions, file.Path))
+            .Select(file => CSharpSyntaxTree.ParseText(
+                file.Source,
+                parseOptions,
+                file.Path
+                )
+            )
             .ToArray();
         CSharpCompilation compilation = CSharpCompilation.Create(
             "TKingEngine.Modules",
             syntaxTrees,
             References(),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable));
+                nullableContextOptions: NullableContextOptions.Enable
+            )
+            );
 
         var analyzer = new ModuleBoundaryAnalyzer();
+
         return await compilation
             .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
             .GetAnalyzerDiagnosticsAsync();
     }
 
     private static string GetSyntheticModuleDirectory()
-        => Path.Combine(Path.GetTempPath(), "TKEKeeperTests", "TKingEngine.Modules", "Input");
-
-    private const string CompleteModuleSource = """
-        using System;
-        using System.Collections.Generic;
-        using TKingEngine.Core.Module;
-        using TKingEngine.Core.Module.Lifecycle;
-        using TKingEngine.Core.Services;
-        namespace TKingEngine.Modules.Input;
-        internal sealed class InputModule : IModule
-        {
-            public string Name => "Input";
-            public IReadOnlyCollection<string> Dependencies => Array.Empty<string>();
-            public ModuleDisposalAffinity DisposalAffinity => ModuleDisposalAffinity.Platform;
-            public void Build() { }
-            public void Configure() { }
-            public void Wire(IModuleContext modules, IServiceContext services) { }
-            public void Validate() { }
-            public void Activate() { }
-            public void Runtime(IRuntimeRegistry registry) { }
-            public void Shutdown() { }
-            public void Disposed() { }
-        }
-        """;
+        => Path.Combine(
+            Path.GetTempPath(),
+            "TKEKeeperTests",
+            "TKingEngine.Modules",
+            "Input"
+            );
 
     private static CSharpCompilation CreateCompilation(
-        string assemblyName,
-        string source,
-        ImmutableArray<MetadataReference> references)
+        string                            assemblyName,
+        string                            source,
+        ImmutableArray<MetadataReference> references
+        )
         => CSharpCompilation.Create(
             assemblyName,
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))],
             references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
+            );
 
     private static ImmutableArray<MetadataReference> References()
     {
@@ -405,15 +468,18 @@ public sealed class ModuleBoundaryAnalyzerTests
                 try
                 {
                     string name = AssemblyName.GetAssemblyName(path).Name ?? string.Empty;
+
                     return name is not "TKingEngine.Modules"
                         and not "TKingEngine.Root"
                         and not "TKingEngine.Tests";
                 }
+
                 catch (BadImageFormatException)
                 {
                     return false;
                 }
-            });
+            }
+            );
 
         return platformPaths.Concat(localPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)

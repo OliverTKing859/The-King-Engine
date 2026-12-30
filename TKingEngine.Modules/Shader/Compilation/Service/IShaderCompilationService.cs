@@ -8,6 +8,6 @@ namespace TKingEngine.Modules.Shader.Compilation.Service
         ShaderCompilationResult Compile(
             IShaderCompilationRequest request,
             CancellationToken         cancellationToken = default
-        );
+            );
     }
 }

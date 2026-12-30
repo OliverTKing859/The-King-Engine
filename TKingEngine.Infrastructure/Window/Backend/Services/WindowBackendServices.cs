@@ -24,7 +24,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
             return new WindowBackendResolver(
                 logger,
                 new WindowBackendContext(creation)
-            );
+                );
         }
     }
 }

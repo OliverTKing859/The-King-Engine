@@ -23,26 +23,26 @@ internal static class VulkanDescriptorTranslation
             GraphicsResourceKind.InputAttachment => DescriptorType.InputAttachment,
             GraphicsResourceKind.AccelerationStructure => throw new NotSupportedException(
                 "Acceleration structures require Vulkan acceleration-structure features that are not enabled by the current device."
-            ),
+                ),
             GraphicsResourceKind.Opaque => throw new NotSupportedException(
                 "Opaque shader resources do not have a defined Vulkan descriptor mapping."
-            ),
+                ),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(kind),
                 kind,
                 "The resource kind is not supported by Vulkan translation."
-            )
+                )
         };
 
     public static DescriptorSetLayoutBinding ToBinding(
         GraphicsResourceBindingDescription description
-    )
+        )
     {
         ArgumentNullException.ThrowIfNull(description);
         if (description.RuntimeArray)
             throw new NotSupportedException(
                 "Runtime descriptor arrays require descriptor-indexing features that are not enabled by the current device."
-            );
+                );
 
         return new DescriptorSetLayoutBinding
         {

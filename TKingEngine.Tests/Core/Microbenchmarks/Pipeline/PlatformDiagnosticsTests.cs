@@ -1,7 +1,7 @@
-using TKingEngine.Internal.Core.Diagnostics;
-
 using Xunit;
 using Xunit.Abstractions;
+
+using TKingEngine.Internal.Core.Diagnostics;
 
 namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
@@ -36,15 +36,32 @@ public sealed class PlatformDiagnosticsTests
             renderDurationMs: 2.1,
             resizeSequence: 0,
             width: 1920,
-            height: 1080);
+            height: 1080
+            );
 
         PlatformDiagnostics p = sink.Snapshot.Platform;
         Assert.Equal(10, p.UpdateCallbackSequence);
-        Assert.Equal(16.5, p.UpdateIntervalMs, precision: 6);
-        Assert.Equal(1.2,  p.UpdateDurationMs, precision: 6);
-        Assert.Equal(9,    p.RenderCallbackSequence);
-        Assert.Equal(16.6, p.RenderIntervalMs, precision: 6);
-        Assert.Equal(2.1,  p.RenderDurationMs, precision: 6);
+        Assert.Equal(
+            16.5,
+            p.UpdateIntervalMs,
+            precision: 6
+            );
+        Assert.Equal(
+            1.2,
+            p.UpdateDurationMs,
+            precision: 6
+            );
+        Assert.Equal(9, p.RenderCallbackSequence);
+        Assert.Equal(
+            16.6,
+            p.RenderIntervalMs,
+            precision: 6
+            );
+        Assert.Equal(
+            2.1,
+            p.RenderDurationMs,
+            precision: 6
+            );
         Assert.Equal(1920u, p.Width);
         Assert.Equal(1080u, p.Height);
     }
@@ -52,7 +69,17 @@ public sealed class PlatformDiagnosticsTests
     [Fact]
     public void PlatformDiagnostics_AvailableFields_AreDocumented()
     {
-        var d = new PlatformDiagnostics(1, 16.0, 1.0, 1, 16.0, 3.0, 0, 1920, 1080);
+        var d = new PlatformDiagnostics(
+            1,
+            16.0,
+            1.0,
+            1,
+            16.0,
+            3.0,
+            0,
+            1920,
+            1080
+            );
         Assert.True(d.UpdateCallbackSequence >= 0);
         Assert.True(d.UpdateIntervalMs >= 0);
         Assert.True(d.UpdateDurationMs >= 0);

@@ -30,13 +30,13 @@ namespace TKingEngine.Internal.Texture.Data
             uint                 mipLevels,
             ReadOnlyMemory<byte> data,
             TextureFilter        filter = TextureFilter.Linear
-        )
+            )
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException(
                     "Texture name cannot be null or whitespace.",
                     nameof(name)
-                );
+                    );
 
             if (width == 0)
                 throw new ArgumentOutOfRangeException(nameof(width));
@@ -51,7 +51,7 @@ namespace TKingEngine.Internal.Texture.Data
                 throw new ArgumentException(
                     "Texture data cannot be empty.",
                     nameof(data)
-                );
+                    );
 
             Name      = name;
             Width     = width;

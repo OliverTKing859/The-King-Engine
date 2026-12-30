@@ -38,6 +38,6 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
             IWindowInputContext windowInputContext,
             InputConfig         deviceConfig,
             ILogger             logger
-        );
+            );
     }
 }

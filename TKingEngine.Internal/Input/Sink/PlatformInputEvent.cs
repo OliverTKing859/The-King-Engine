@@ -17,7 +17,7 @@ public readonly record struct PlatformInputEvent(
     double                 AxisValue = 0,
     Vec2F<double>          Position = default,
     Vec2F<double>          Delta = default
-);
+    );
 
 public enum PlatformInputEventKind
 {

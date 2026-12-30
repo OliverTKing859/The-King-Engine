@@ -54,7 +54,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         return ReferenceEquals(
             Volatile.Read(ref _roleOwners[(int)role]),
             Thread.CurrentThread
-        );
+            );
     }
 
     /// <inheritdoc />
@@ -64,24 +64,24 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                 ref _state,
                 (int)ThreadingLifecycleState.Starting,
                 (int)ThreadingLifecycleState.Created
-        )
+                )
             != (int)ThreadingLifecycleState.Created)
         {
             throw new InvalidOperationException(
                 $"Cannot start threading context in state {State}."
-            );
+                );
         }
 
         if (Interlocked.CompareExchange(
                 ref _state,
                 (int)ThreadingLifecycleState.Running,
                 (int)ThreadingLifecycleState.Starting
-        )
+                )
             != (int)ThreadingLifecycleState.Starting)
         {
             throw new InvalidOperationException(
                 $"Threading-context startup was interrupted in state {State}."
-            );
+                );
         }
     }
 
@@ -93,14 +93,14 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                 nameof(role),
                 role,
                 "A concrete TKE thread role is required."
-            );
+                );
 
         ThreadingLifecycleState currentState = State;
 
         if (!CanEnterRole(currentState, role))
             throw new InvalidOperationException(
                 $"Cannot enter role {role} in threading-context state {State}."
-            );
+                );
 
         Thread thread = Thread.CurrentThread;
         int roleIndex = (int)role;
@@ -113,7 +113,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             {
                 throw new InvalidOperationException(
                     $"Cannot enter role {role} in threading-context state {State}."
-                );
+                    );
             }
 
             if (role != ThreadRole.Worker)
@@ -127,7 +127,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                         CurrentRole,
                         thread.ManagedThreadId,
                         owner.ManagedThreadId
-                    );
+                        );
                 }
 
                 _roleOwners[roleIndex] = thread;
@@ -150,7 +150,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                 nameof(expectedRole),
                 expectedRole,
                 "A concrete TKE thread role is required."
-            );
+                );
 
         RoleFrame? frame = currentFrame;
         ThreadRole actualRole = ReferenceEquals(frame?.Context, this)
@@ -169,7 +169,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                 actualRole,
                 Environment.CurrentManagedThreadId,
                 owner?.ManagedThreadId
-            );
+                );
         }
     }
 
@@ -181,7 +181,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                 nameof(expectedRole),
                 expectedRole,
                 "An exclusive TKE role is required."
-            );
+                );
 
         if (IsRoleOwnerThread(expectedRole))
             return;
@@ -192,7 +192,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             CurrentRole,
             Environment.CurrentManagedThreadId,
             owner?.ManagedThreadId
-        );
+            );
     }
 
     /// <inheritdoc />
@@ -203,12 +203,12 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                 nameof(role),
                 role,
                 "Only an exclusive TKE role owner can be released."
-            );
+                );
 
         if (State != ThreadingLifecycleState.Running)
             throw new InvalidOperationException(
                 $"Cannot transfer role {role} in threading-context state {State}."
-            );
+                );
 
         int roleIndex = (int)role;
         lock (_roleGates[roleIndex])
@@ -216,7 +216,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             if (_activeRoleScopes[roleIndex] != 0)
                 throw new InvalidOperationException(
                     $"Cannot release role {role} while one or more role scopes are active."
-                );
+                    );
 
             Thread? owner = _roleOwners[roleIndex];
             if (owner is null)
@@ -229,7 +229,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                     CurrentRole,
                     Environment.CurrentManagedThreadId,
                     owner.ManagedThreadId
-                );
+                    );
             }
 
             _roleOwners[roleIndex] = null;
@@ -259,7 +259,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
                     ref _state,
                     (int)ThreadingLifecycleState.Stopping,
                     (int)current
-            )
+                    )
                 != (int)current)
             {
                 continue;
@@ -290,13 +290,13 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         if (State is ThreadingLifecycleState.Created or ThreadingLifecycleState.Starting or ThreadingLifecycleState.Running)
             throw new InvalidOperationException(
                 "Runtime completion cannot be acknowledged before shutdown was requested."
-            );
+                );
 
         Interlocked.CompareExchange(
             ref _state,
             (int)ThreadingLifecycleState.Stopped,
             (int)ThreadingLifecycleState.Stopping
-        );
+            );
     }
 
     /// <inheritdoc />
@@ -317,12 +317,12 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
         if (!ReferenceEquals(Thread.CurrentThread, frame.Thread))
             throw new InvalidOperationException(
                 "A TKE role scope must be disposed on the thread that entered it."
-            );
+                );
 
         if (!ReferenceEquals(currentFrame, frame))
             throw new InvalidOperationException(
                 "TKE role scopes must be disposed in reverse entry order."
-            );
+                );
 
         currentFrame = frame.Previous;
 
@@ -343,7 +343,7 @@ internal sealed class EngineThreadingContext : IEngineThreadingContext
             ref _cancellationSignalState,
             1,
             0
-        );
+            );
 
         if (signalState == 0)
         {

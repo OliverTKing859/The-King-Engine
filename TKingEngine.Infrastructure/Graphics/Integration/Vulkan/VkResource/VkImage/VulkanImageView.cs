@@ -23,7 +23,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             VkDeviceHandle              vkDevice,
             GraphicsImage               image,
             GraphicsImageViewDescriptor descriptor
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(device);
             this._vkApi    = vkApi;
@@ -34,7 +34,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
             if (image is not VulkanImage vkImage)
                 throw new InvalidOperationException(
                     "VulkanImageView: image must be a VulkanImage."
-                );
+                    );
 
             Image      = vkImage;
             Descriptor = descriptor;
@@ -52,17 +52,17 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                     vkImage.Descriptor.MipLevels,
                     0,
                     1
-                )
+                    )
             };
             if (vkApi.CreateImageView(
                 vkDevice,
                 ref createInfo,
                 null,
                 out ImageView handle
-            ) != Result.Success)
+                ) != Result.Success)
                 throw new InvalidOperationException(
                     "Failed to create Vulkan image view."
-                );
+                    );
 
             Handle = handle;
         }
@@ -77,7 +77,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkIm
                     _vkDevice,
                     Handle,
                     null
-                );
+                    );
             _isDisposed = true;
         }
     }

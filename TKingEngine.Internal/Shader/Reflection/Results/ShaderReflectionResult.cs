@@ -31,7 +31,7 @@ public sealed class ShaderReflectionResult
         if (!id.IsValid || !artifact.IsValid || !schema.IsValid || !reflector.IsValid)
             throw new ArgumentException(
                 "Reflection identity metadata is invalid."
-            );
+                );
 
         Id          = id;
         Artifact    = artifact;

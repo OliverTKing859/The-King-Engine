@@ -34,13 +34,13 @@ namespace TKingEngine.Modules.Graphics.Binding
             if (this._backend is not null)
                 throw new InvalidOperationException(
                     "A graphics backend is already attached."
-                );
+                    );
 
             if (initialExtent.IsEmpty)
                 throw new ArgumentException(
                     "The initial graphics surface extent cannot be empty.",
                     nameof(initialExtent)
-                );
+                    );
 
             this._backend = backend;
             this._initialExtent = initialExtent;
@@ -56,7 +56,7 @@ namespace TKingEngine.Modules.Graphics.Binding
             => _initialExtent.IsEmpty
                 ? throw new InvalidOperationException(
                     "A graphics surface must be attached before initialization."
-                )
+                    )
                 : _initialExtent;
 
         public IGraphicsBackend PrepareBackend()
@@ -64,12 +64,12 @@ namespace TKingEngine.Modules.Graphics.Binding
             IGraphicsBackend attachedBackend = _backend
                 ?? throw new InvalidOperationException(
                     "A graphics backend must be attached before initialization."
-                );
+                    );
 
             IShaderBinarySource attachedShaderSource = _shaderSource
                 ?? throw new InvalidOperationException(
                     "A shader binary source must be attached before initialization."
-                );
+                    );
 
             CompiledShaderArtifact vertexShader = attachedShaderSource.RequireStage(ShaderStage.Vertex);
             CompiledShaderArtifact fragmentShader = attachedShaderSource.RequireStage(ShaderStage.Fragment);
@@ -81,7 +81,7 @@ namespace TKingEngine.Modules.Graphics.Binding
                     ? artifact
                     : throw new InvalidOperationException(
                         $"Shader artifact '{id}' is not available."
-                    )
+                        )
             );
 
             return attachedBackend;

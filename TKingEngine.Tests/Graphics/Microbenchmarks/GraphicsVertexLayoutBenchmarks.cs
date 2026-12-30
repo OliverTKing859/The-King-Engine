@@ -1,12 +1,12 @@
+using Xunit;
+using Xunit.Abstractions;
+
 using TKingEngine.API.Module.Mesh.Element;
 using TKingEngine.API.Module.Mesh.Element.Format;
 
 using TKingEngine.Neutral.Graphics.Pipeline;
 
 using TKingEngine.Tests.Core.Microbenchmarks;
-
-using Xunit;
-using Xunit.Abstractions;
 
 namespace TKingEngine.Tests.Graphics.Microbenchmarks;
 
@@ -57,30 +57,78 @@ public sealed class GraphicsVertexLayoutBenchmarks
 
         _layout2 = new GraphicsVertexLayout(
         [
-            new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0,  0),
-            new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32, 8,  1),
-        ], 16);
+            new MeshVertexElement(
+                "POSITION",
+                2,
+                MeshVertexElementFormat.Float32,
+                0,
+                0
+                ),
+            new MeshVertexElement(
+                "UV",
+                2,
+                MeshVertexElementFormat.Float32,
+                8,
+                1
+                ),
+        ], 16
+        );
 
         // ═══ Equal to _layout2 by value — a distinct instance with the same elements and stride.
         _layout2b = new GraphicsVertexLayout(
         [
-            new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0,  0),
-            new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32, 8,  1),
-        ], 16);
+            new MeshVertexElement(
+                "POSITION",
+                2,
+                MeshVertexElementFormat.Float32,
+                0,
+                0
+                ),
+            new MeshVertexElement(
+                "UV",
+                2,
+                MeshVertexElementFormat.Float32,
+                8,
+                1
+                ),
+        ], 16
+        );
 
         _layout4 = new GraphicsVertexLayout(
         [
-            new MeshVertexElement("POSITION", 3, MeshVertexElementFormat.Float32, 0,  0),
-            new MeshVertexElement("NORMAL",   3, MeshVertexElementFormat.Float32, 12, 1),
-            new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32, 24, 2),
-            new MeshVertexElement("COLOR",    4, MeshVertexElementFormat.Float32, 32, 3),
-        ], 48);
+            new MeshVertexElement(
+                "POSITION",
+                3,
+                MeshVertexElementFormat.Float32,
+                0,
+                0
+                ),
+            new MeshVertexElement(
+                "NORMAL",
+                3,
+                MeshVertexElementFormat.Float32,
+                12,
+                1
+                ),
+            new MeshVertexElement(
+                "UV",
+                2,
+                MeshVertexElementFormat.Float32,
+                24,
+                2
+                ),
+            new MeshVertexElement(
+                "COLOR",
+                4,
+                MeshVertexElementFormat.Float32,
+                32,
+                3
+                ),
+        ], 48
+        );
 
         _cache2 = new Dictionary<GraphicsVertexLayout, int> { [_layout2] = 42 };
     }
-
-    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
-        => _output.WriteLine($"{label}: {profile}");
 
     // ════════════════════════════════════════════════════════════════════════════════
     // HASH CODE BENCHMARKS
@@ -91,7 +139,8 @@ public sealed class GraphicsVertexLayoutBenchmarks
     public void Bench_GetHashCode_2ElementLayout()
     {
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => _ = _layout2.GetHashCode());
+            () => _ = _layout2.GetHashCode()
+            );
 
         Report("[GetHashCode — 2-element layout]", profile);
     }
@@ -100,7 +149,8 @@ public sealed class GraphicsVertexLayoutBenchmarks
     public void Bench_GetHashCode_4ElementLayout()
     {
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => _ = _layout4.GetHashCode());
+            () => _ = _layout4.GetHashCode()
+            );
 
         Report("[GetHashCode — 4-element layout]", profile);
     }
@@ -111,7 +161,8 @@ public sealed class GraphicsVertexLayoutBenchmarks
     public void Bench_Equals_EqualLayouts_2Elements()
     {
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => _ = _layout2.Equals(_layout2b));
+            () => _ = _layout2.Equals(_layout2b)
+            );
 
         Report("[Equals — equal 2-element layouts]", profile);
     }
@@ -125,10 +176,24 @@ public sealed class GraphicsVertexLayoutBenchmarks
         {
             _ = new GraphicsVertexLayout(
             [
-                new MeshVertexElement("POSITION", 2, MeshVertexElementFormat.Float32, 0, 0),
-                new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32, 8, 1),
-            ], 16);
-        });
+                new MeshVertexElement(
+                    "POSITION",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    0,
+                    0
+                    ),
+                new MeshVertexElement(
+                    "UV",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    8,
+                    1
+                    ),
+            ], 16
+            );
+        }
+        );
 
         Report("[Construction — 2-element layout]", profile);
     }
@@ -139,8 +204,12 @@ public sealed class GraphicsVertexLayoutBenchmarks
     public void Bench_DictLookup_Hit_2ElementKey()
     {
         var profile = MicrobenchmarkHelper.MeasureProfile(
-            () => _ = _cache2.TryGetValue(_layout2, out _));
+            () => _ = _cache2.TryGetValue(_layout2, out _)
+            );
 
         Report("[Dict lookup (hit) — 2-element key]", profile);
     }
+
+    private void Report(string label, MicrobenchmarkHelper.ExecutionProfile profile)
+        => _output.WriteLine($"{label}: {profile}");
 }

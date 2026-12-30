@@ -55,7 +55,7 @@ public sealed class ConfigurationRootResolver
     public ConfigurationRootResolver(
         IEnumerable<string>? probePaths = null,
         ILogger?             logger      = null
-    )
+        )
     {
         this._logger     = logger;
         this._probePaths = probePaths is null
@@ -78,7 +78,7 @@ public sealed class ConfigurationRootResolver
             LogCategory.Core,
             nameof(ConfigurationRootResolver),
             $"Configuration roots resolved: engine='{engineRoot ?? "<none>"}' | game='{gameRoot ?? "<none>"}' | shared={new ConfigurationRoots(engineRoot, gameRoot).IsSharedRoot}"
-        );
+            );
 
         if (engineRoot is null)
             _logger?.Warn(
@@ -86,7 +86,7 @@ public sealed class ConfigurationRootResolver
                 nameof(ConfigurationRootResolver),
                 "No engine configuration was discovered. Engine defaults are unavailable. "
                 + $"Probed: {string.Join(", ", _probePaths)}"
-            );
+                );
 
         if (gameRoot is null)
             _logger?.Warn(
@@ -94,7 +94,7 @@ public sealed class ConfigurationRootResolver
                 nameof(ConfigurationRootResolver),
                 "No game-owned configuration was discovered. The game runs on its own defaults. "
                 + $"Probed: {string.Join(", ", _probePaths)}"
-            );
+                );
 
         return new ConfigurationRoots(engineRoot, gameRoot);
     }
@@ -146,7 +146,7 @@ public sealed class ConfigurationRootResolver
                         hasGame,
                         IsBelowEngineAssetRoot(directory),
                         HasProjectMarker(current)
-                    )
+                        )
                     );
                 }
 
@@ -181,7 +181,7 @@ public sealed class ConfigurationRootResolver
     private static string? SelectGameRoot(
         List<Candidate>         candidates,
         IReadOnlyList<string>   probePaths
-    )
+        )
     {
         List<Candidate> owned = candidates
             .Where(static candidate => candidate.HasGameContent)
@@ -212,7 +212,7 @@ public sealed class ConfigurationRootResolver
                 "The game configuration root is ambiguous. Multiple equally ranked game-owned "
                 + $"configuration folders were found: {string.Join(", ", tied)}. "
                 + $"Probed: {string.Join(", ", probePaths)}."
-            );
+                );
 
         return tied[0];
     }
@@ -324,5 +324,5 @@ public sealed class ConfigurationRootResolver
         bool   HasGameContent,
         bool   IsBelowEngineAssetRoot,
         bool   HasProjectMarker
-    );
+        );
 }

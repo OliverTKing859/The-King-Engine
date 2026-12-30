@@ -24,10 +24,10 @@ internal sealed class ShaderProgramVariantRegistry
                     existing.CompositionFingerprint,
                     variant.CompositionFingerprint,
                     StringComparison.Ordinal
-                ))
+                    ))
                     throw new InvalidOperationException(
                         $"Program variant identity '{variant.Id}' is already registered with another composition."
-                    );
+                        );
 
                 return;
             }

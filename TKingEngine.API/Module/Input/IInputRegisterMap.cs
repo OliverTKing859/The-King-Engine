@@ -35,6 +35,6 @@ namespace TKingEngine.API.Module.Input
             string          mapName,
             string          actionName,
             InputActionType actionType
-        );
+            );
     }
 }

@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
             Manager = new MeshManager(_logger);
             Facade  = new MeshFacade(Manager);
         }
@@ -77,7 +77,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Config skipped"
-            );
+                );
         }
 
         public void Wire(IModuleContext modules, IServiceContext services)
@@ -88,7 +88,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             IGraphicsDeviceProvider graphics = modules.GetContract<IGraphicsDeviceProvider>();
             Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
@@ -98,7 +98,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Wire completed"
-            );
+                );
         }
 
         public void Validate()
@@ -107,17 +107,17 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Validating mesh module."
-            );
+                );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "The mesh manager was not built."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "The mesh facade was not built."
-                );
+                    );
         }
 
         public void Activate()
@@ -126,7 +126,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Activate skipped"
-            );
+                );
         }
 
         public void Runtime(IRuntimeRegistry registry)
@@ -136,7 +136,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Runtime started"
-            );
+                );
             registry.RegisterRenderInitializable(Manager);
         }
 
@@ -151,7 +151,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
             Manager?.Dispose();
             Facade = null!;
             Manager = null!;
@@ -159,7 +159,7 @@ namespace TKingEngine.Modules.Mesh
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

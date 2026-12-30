@@ -121,44 +121,44 @@ namespace TKingEngine.Infrastructure.Logger
             LogCategory category,
             string      context,
             string      message
-        );
+            );
         public abstract void Debug(
             LogCategory category,
             string      context,
             string      message
-        );
+            );
         public abstract void Info(
             LogCategory category,
             string      context,
             string      message
-        );
+            );
         public abstract void Warn(
             LogCategory category,
             string      context,
             string      message
-        );
+            );
         public abstract void Error(
             LogCategory category,
             string      context,
             string      message
-        );
+            );
         public abstract void Error(
             LogCategory category,
             string      context,
             string      message,
             Exception   ex
-        );
+            );
         public abstract void Fatal(
             LogCategory category,
             string      context,
             string      message
-        );
+            );
         public abstract void Fatal(
             LogCategory category,
             string      context,
             string      message,
             Exception   ex
-        );
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PRIVATE FILTER HELPERS

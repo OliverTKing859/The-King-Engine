@@ -1,11 +1,11 @@
 using System.Reflection;
 
+using Xunit;
+
 using TKingEngine.Core.Module;
 using TKingEngine.Core.Services;
 
 using TKingEngine.Modules.Configuration;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Architecture;
 
@@ -26,10 +26,12 @@ public sealed class ModuleBoundaryArchitectureTests
         Assert.DoesNotContain(core.GetReferencedAssemblies(), reference => reference.Name == "TKingEngine.Modules");
         Assert.Contains(
             composition.GetReferencedAssemblies(),
-            reference => reference.Name == "TKingEngine.Modules");
+            reference => reference.Name == "TKingEngine.Modules"
+            );
         Assert.DoesNotContain(
             modules.GetReferencedAssemblies(),
-            reference => reference.Name == "TKingEngine.Composition");
+            reference => reference.Name == "TKingEngine.Composition"
+            );
     }
 
     [Fact]
@@ -38,23 +40,25 @@ public sealed class ModuleBoundaryArchitectureTests
         Assembly modules = typeof(ConfigModule).Assembly;
         Type[] moduleTypes = modules.GetTypes()
             .Where(type => type.Name.EndsWith("Module", StringComparison.Ordinal)
-                && type.Namespace?.StartsWith("TKingEngine.Modules.", StringComparison.Ordinal) == true)
+                && type.Namespace?.StartsWith("TKingEngine.Modules.", StringComparison.Ordinal) == true
+            )
             .ToArray();
 
         var violations = new List<string>();
         foreach (Type source in moduleTypes)
-        foreach (ConstructorInfo constructor in source.GetConstructors(
-                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-        foreach (ParameterInfo parameter in constructor.GetParameters())
-        {
-            Type parameterType = parameter.ParameterType.IsGenericType
+            foreach (ConstructorInfo constructor in source.GetConstructors(
+                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic
+                     ))
+                foreach (ParameterInfo parameter in constructor.GetParameters())
+                {
+                    Type parameterType = parameter.ParameterType.IsGenericType
                 ? parameter.ParameterType.GetGenericArguments().FirstOrDefault() ?? parameter.ParameterType
                 : parameter.ParameterType;
-            if (parameterType.Assembly == modules &&
+                    if (parameterType.Assembly == modules &&
                 parameterType.Name.EndsWith("Module", StringComparison.Ordinal) &&
                 parameterType != source)
-                violations.Add($"{source.FullName}({parameterType.FullName})");
-        }
+                        violations.Add($"{source.FullName}({parameterType.FullName})");
+                }
 
         Assert.Empty(violations);
     }
@@ -64,18 +68,33 @@ public sealed class ModuleBoundaryArchitectureTests
     {
         string root = FindRepositoryRoot();
         string[] sources = Directory.EnumerateFiles(
-                Path.Combine(root, "TKingEngine.Root"), "*.cs", SearchOption.AllDirectories)
+                Path.Combine(root, "TKingEngine.Root"), "*.cs", SearchOption.AllDirectories
+                )
             .Where(path => !path.Contains("\\bin\\", StringComparison.OrdinalIgnoreCase)
-                && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase))
+                && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)
+            )
             .Select(File.ReadAllText)
             .ToArray();
 
         Assert.All(sources, source =>
         {
-            Assert.DoesNotContain("TKingEngine.Modules.", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("TKingEngine.Neutral.Graphics.", source, StringComparison.Ordinal);
-            Assert.DoesNotContain("TKingEngine.Core.", source, StringComparison.Ordinal);
-        });
+            Assert.DoesNotContain(
+                "TKingEngine.Modules.",
+                source,
+                StringComparison.Ordinal
+                );
+            Assert.DoesNotContain(
+                "TKingEngine.Neutral.Graphics.",
+                source,
+                StringComparison.Ordinal
+                );
+            Assert.DoesNotContain(
+                "TKingEngine.Core.",
+                source,
+                StringComparison.Ordinal
+                );
+        }
+        );
     }
 
     private static string FindRepositoryRoot()
@@ -88,6 +107,8 @@ public sealed class ModuleBoundaryArchitectureTests
                 return directory.FullName;
         }
 
-        throw new DirectoryNotFoundException("Could not locate The-King-Engine.sln from the test output directory.");
+        throw new DirectoryNotFoundException(
+            "Could not locate The-King-Engine.sln from the test output directory."
+            );
     }
 }

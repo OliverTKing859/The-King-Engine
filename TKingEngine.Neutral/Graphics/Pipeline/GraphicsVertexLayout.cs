@@ -67,7 +67,7 @@ namespace TKingEngine.Neutral.Graphics.Pipeline
             this._elements = [.. elements];
 
             // Validate that every element fits within the declared stride.
-            // This is a backend invariant: Vulkan requires element.offset < stride.
+            // This is a backend invariant: Vulkan requires element. offset < stride.
             foreach (MeshVertexElement element in this._elements)
             {
                 int end = checked(element.Offset + element.GetSizeInBytes());
@@ -77,7 +77,7 @@ namespace TKingEngine.Neutral.Graphics.Pipeline
                         $"Element '{element.Semantic}' spans bytes [{element.Offset}, {end}) " +
                         $"which exceeds stride {stride}.",
                         nameof(elements)
-                    );
+                        );
             }
 
             Stride          = stride;

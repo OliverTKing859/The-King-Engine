@@ -1,6 +1,6 @@
-using TKingEngine.Neutral.Graphics.Device;
-
 using Xunit;
+
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Tests.Graphics.Device
 {
@@ -90,8 +90,8 @@ namespace TKingEngine.Tests.Graphics.Device
                 IsSoftwareAdapter = false
             };
 
-            Assert.Equal("AMD GPU",              adapter.Name);
-            Assert.Equal(GraphicsVendorId.AMD,   adapter.VendorId);
+            Assert.Equal("AMD GPU", adapter.Name);
+            Assert.Equal(GraphicsVendorId.AMD, adapter.VendorId);
             Assert.False(adapter.IsSoftwareAdapter);
         }
 

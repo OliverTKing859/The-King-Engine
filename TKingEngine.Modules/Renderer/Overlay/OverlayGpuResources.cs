@@ -64,23 +64,23 @@ namespace TKingEngine.Modules.Renderer.Overlay
                     MeshVertexElementFormat.Float32,
                     0,
                     0
-                ),
+                    ),
                 new MeshVertexElement(
                     "UV",
                     2,
                     MeshVertexElementFormat.Float32,
                     8,
                     1
-                ),
+                    ),
                 new MeshVertexElement(
                     "Color",
                     1,
                     MeshVertexElementFormat.UInt32,
                     16,
                     2
-                )
+                    )
             ], 20
-        );
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -116,9 +116,9 @@ namespace TKingEngine.Modules.Renderer.Overlay
                     snapshot.FontAtlasHeight,
                     GraphicsImageFormat.Rgba8Unorm,
                     1
-                ),
+                    ),
                 snapshot.FontAtlasRgba
-            );
+                );
 
             _fontImageView = device.CreateImageView(_fontImage, new GraphicsImageViewDescriptor());
             _fontSampler   = device.CreateSampler(new GraphicsSamplerDescriptor(TextureFilter.Linear));
@@ -128,7 +128,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
                 {
                     ["Albedo"] = new(_fontImage, _fontImageView, _fontSampler)
                 }
-            );
+                );
 
             _fontAtlasGeneration = snapshot.FontAtlasGeneration;
 
@@ -171,7 +171,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
                 device,
                 allocVertex,
                 allocIndex
-            );
+                );
 
             if (!vertexBytes.IsEmpty)
                 device.WriteBuffer(pair.Vertex, vertexBytes);
@@ -184,7 +184,7 @@ namespace TKingEngine.Modules.Renderer.Overlay
                 pair.Vertex,
                 pair.Index,
                 OverlayVertexLayout
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -275,8 +275,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
                         GraphicsBufferCpuAccess.Write,
                         GraphicsBufferUpdateMode.PerFrame,
                         GraphicsBufferMemoryPreference.HostVisiblePreferred
-                    )
-                );
+                        )
+                    );
                 GraphicsBuffer index = device.CreateBuffer(
                     new GraphicsBufferDescriptor(
                         requiredIndexBytes,
@@ -284,8 +284,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
                         GraphicsBufferCpuAccess.Write,
                         GraphicsBufferUpdateMode.PerFrame,
                         GraphicsBufferMemoryPreference.HostVisiblePreferred
-                    )
-                );
+                        )
+                    );
 
                 return new OverlayBufferPair(vertex, index);
             }
@@ -300,8 +300,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
                         GraphicsBufferCpuAccess.Write,
                         GraphicsBufferUpdateMode.PerFrame,
                         GraphicsBufferMemoryPreference.HostVisiblePreferred
-                    )
-                );
+                        )
+                    );
                 pair.VertexCapacityBytes = requiredVertexBytes;
             }
 
@@ -315,8 +315,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
                         GraphicsBufferCpuAccess.Write,
                         GraphicsBufferUpdateMode.PerFrame,
                         GraphicsBufferMemoryPreference.HostVisiblePreferred
-                    )
-                );
+                        )
+                    );
                 pair.IndexCapacityBytes = requiredIndexBytes;
             }
 

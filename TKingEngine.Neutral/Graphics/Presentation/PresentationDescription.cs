@@ -8,5 +8,5 @@ namespace TKingEngine.Neutral.Graphics.Presentation
     public readonly record struct PresentationDescription(
         INativePresentationTarget NativeTarget,
         GraphicsExtent2D          InitialExtent
-    );
+        );
 }

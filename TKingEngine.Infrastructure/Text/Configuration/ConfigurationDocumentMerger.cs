@@ -20,7 +20,7 @@ public static class ConfigurationDocumentMerger
         return new ConfigurationDocument(
             overrideDocument.Source,
             MergeTable(baseDocument.Root, overrideDocument.Root)
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════════

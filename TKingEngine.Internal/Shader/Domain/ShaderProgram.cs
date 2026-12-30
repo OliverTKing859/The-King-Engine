@@ -78,7 +78,7 @@ public class ComposedShaderProgram : IComposedShaderProgram
         ShaderProgramDomainId      id,
         ShaderProgramExecutionKind kind,
         string?                    label = null
-    )
+        )
         : this(id, kind, label, ShaderProgramState.Uncomposed, string.Empty,
             new Dictionary<ShaderStage, ShaderArtifactId>()
         )
@@ -92,13 +92,13 @@ public class ComposedShaderProgram : IComposedShaderProgram
         ShaderProgramState                                 state,
         string                                             compositionFingerprint,
         IReadOnlyDictionary<ShaderStage, ShaderArtifactId> artifacts
-    )
+        )
     {
         if (!id.IsValid)
             throw new ArgumentException(
                 "The program identity is invalid.",
                 nameof(id)
-            );
+                );
 
         if (state == ShaderProgramState.Valid)
             ArgumentException.ThrowIfNullOrWhiteSpace(compositionFingerprint);
@@ -111,7 +111,7 @@ public class ComposedShaderProgram : IComposedShaderProgram
         CompositionFingerprint = compositionFingerprint;
         Artifacts              = new ReadOnlyDictionary<ShaderStage, ShaderArtifactId>(
             new Dictionary<ShaderStage, ShaderArtifactId>(artifacts)
-        );
+            );
     }
 }
 
@@ -123,7 +123,7 @@ public sealed class GraphicsShaderProgram : ComposedShaderProgram
         string?                                            label,
         string                                             compositionFingerprint,
         IReadOnlyDictionary<ShaderStage, ShaderArtifactId> artifacts
-    )
+        )
         : base(id, ShaderProgramExecutionKind.Graphics, label, ShaderProgramState.Valid,
             compositionFingerprint, artifacts
         )
@@ -139,7 +139,7 @@ public sealed class ComputeShaderProgram : ComposedShaderProgram
         string?                                            label,
         string                                             compositionFingerprint,
         IReadOnlyDictionary<ShaderStage, ShaderArtifactId> artifacts
-    )
+        )
         : base(id, ShaderProgramExecutionKind.Compute, label, ShaderProgramState.Valid,
             compositionFingerprint, artifacts
         )

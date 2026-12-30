@@ -1,6 +1,6 @@
-﻿using TKingEngine.Modules.Configuration;
+﻿using Xunit;
 
-using Xunit;
+using TKingEngine.Modules.Configuration;
 
 namespace TKingEngine.Tests.Modules.Configuration;
 
@@ -14,7 +14,8 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ConfigurationRootResolverTests",
-        Guid.NewGuid().ToString("N"));
+        Guid.NewGuid().ToString("N")
+        );
 
     public ConfigurationRootResolverTests() => Directory.CreateDirectory(_testRoot);
 
@@ -32,16 +33,45 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     public void DevelopmentLayout_ResolvesEngineAssetRoot_AndGameProjectRoot()
     {
         string gameProject = Path.Combine(_testRoot, "Game");
-        string binary      = Path.Combine(gameProject, "bin", "Debug", "net10.0");
+        string binary      = Path.Combine(
+            gameProject,
+            "bin",
+            "Debug",
+            "net10.0"
+            );
 
         Write(Path.Combine(gameProject, "Game.csproj"), "<Project/>");
-        Write(Path.Combine(gameProject, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 8\n");
-        Write(Path.Combine(binary, "engine-assets", "options", "config", "EngineConfigDefault.toml"), "[Window]\nBackend = \"SilkNet\"\n");
-        Write(Path.Combine(binary, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 8\n");
+        Write(Path.Combine(
+            gameProject,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 8\n"
+        );
+        Write(Path.Combine(
+            binary,
+            "engine-assets",
+            "options",
+            "config",
+            "EngineConfigDefault.toml"
+            ), "[Window]\nBackend = \"SilkNet\"\n"
+        );
+        Write(Path.Combine(
+            binary,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 8\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([binary]).Resolve();
 
-        Assert.Equal(Path.Combine(binary, "engine-assets", "options"), roots.EngineConfigurationRoot);
+        Assert.Equal(Path.Combine(
+            binary,
+            "engine-assets",
+            "options"
+            ), roots.EngineConfigurationRoot
+        );
         Assert.Equal(Path.Combine(gameProject, "options"), roots.GameConfigurationRoot);
         Assert.False(roots.IsSharedRoot);
     }
@@ -55,12 +85,30 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     {
         string binary = Path.Combine(_testRoot, "publish");
 
-        Write(Path.Combine(binary, "engine-assets", "options", "settings", "EngineConfigDefault.toml"), "[Window]\nWidth = 1920\n");
-        Write(Path.Combine(binary, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 12\n");
+        Write(Path.Combine(
+            binary,
+            "engine-assets",
+            "options",
+            "settings",
+            "EngineConfigDefault.toml"
+            ), "[Window]\nWidth = 1920\n"
+        );
+        Write(Path.Combine(
+            binary,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 12\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([binary]).Resolve();
 
-        Assert.Equal(Path.Combine(binary, "engine-assets", "options"), roots.EngineConfigurationRoot);
+        Assert.Equal(Path.Combine(
+            binary,
+            "engine-assets",
+            "options"
+            ), roots.EngineConfigurationRoot
+        );
         Assert.Equal(Path.Combine(binary, "options"), roots.GameConfigurationRoot);
         Assert.False(roots.IsSharedRoot);
     }
@@ -74,8 +122,20 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     {
         string binary = Path.Combine(_testRoot, "legacy");
 
-        Write(Path.Combine(binary, "options", "config", "EngineConfigDefault.toml"), "[Window]\nBackend = \"SilkNet\"\n");
-        Write(Path.Combine(binary, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 16\n");
+        Write(Path.Combine(
+            binary,
+            "options",
+            "config",
+            "EngineConfigDefault.toml"
+            ), "[Window]\nBackend = \"SilkNet\"\n"
+        );
+        Write(Path.Combine(
+            binary,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 16\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([binary]).Resolve();
 
@@ -94,15 +154,39 @@ public sealed class ConfigurationRootResolverTests : IDisposable
         string gameProject = Path.Combine(_testRoot, "Game");
         string binary      = Path.Combine(gameProject, "bin");
 
-        Write(Path.Combine(_testRoot, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 1\n");
+        Write(Path.Combine(
+            _testRoot,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 1\n"
+        );
         Write(Path.Combine(gameProject, "Game.csproj"), "<Project/>");
-        Write(Path.Combine(gameProject, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 16\n");
-        Write(Path.Combine(binary, "engine-assets", "options", "config", "EngineConfigDefault.toml"), "[Window]\nWidth = 1280\n");
+        Write(Path.Combine(
+            gameProject,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 16\n"
+        );
+        Write(Path.Combine(
+            binary,
+            "engine-assets",
+            "options",
+            "config",
+            "EngineConfigDefault.toml"
+            ), "[Window]\nWidth = 1280\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([binary]).Resolve();
 
         Assert.Equal(Path.Combine(gameProject, "options"), roots.GameConfigurationRoot);
-        Assert.Equal(Path.Combine(binary, "engine-assets", "options"), roots.EngineConfigurationRoot);
+        Assert.Equal(Path.Combine(
+            binary,
+            "engine-assets",
+            "options"
+            ), roots.EngineConfigurationRoot
+        );
     }
 
     // ═══ ════════════════════════════════════════════════════════════════════════════════
@@ -113,11 +197,23 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     public void MissingGameConfiguration_YieldsNoGameRoot_WithoutThrowing()
     {
         string binary = Path.Combine(_testRoot, "nogame");
-        Write(Path.Combine(binary, "engine-assets", "options", "config", "EngineConfigDefault.toml"), "[Window]\nWidth = 1280\n");
+        Write(Path.Combine(
+            binary,
+            "engine-assets",
+            "options",
+            "config",
+            "EngineConfigDefault.toml"
+            ), "[Window]\nWidth = 1280\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([binary]).Resolve();
 
-        Assert.Equal(Path.Combine(binary, "engine-assets", "options"), roots.EngineConfigurationRoot);
+        Assert.Equal(Path.Combine(
+            binary,
+            "engine-assets",
+            "options"
+            ), roots.EngineConfigurationRoot
+        );
         Assert.Null(roots.GameConfigurationRoot);
     }
 
@@ -126,7 +222,13 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     {
         string gameProject = Path.Combine(_testRoot, "Game");
         Write(Path.Combine(gameProject, "Game.csproj"), "<Project/>");
-        Write(Path.Combine(gameProject, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 4\n");
+        Write(Path.Combine(
+            gameProject,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 4\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([gameProject]).Resolve();
 
@@ -145,18 +247,44 @@ public sealed class ConfigurationRootResolverTests : IDisposable
         string second = Path.Combine(_testRoot, "Beta");
 
         Write(Path.Combine(first, "Alpha.csproj"), "<Project/>");
-        Write(Path.Combine(first, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 1\n");
+        Write(Path.Combine(
+            first,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 1\n"
+        );
         Write(Path.Combine(second, "Beta.csproj"), "<Project/>");
-        Write(Path.Combine(second, "options", "settings", "GameSettings.toml"), "[world]\nchunk_distance = 2\n");
+        Write(Path.Combine(
+            second,
+            "options",
+            "settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 2\n"
+        );
 
         InvalidOperationException exception = Assert.Throws<InvalidOperationException>(
             () => new ConfigurationRootResolver([
                 Path.Combine(first, "options"),
-                Path.Combine(second, "options")]).Resolve());
+                Path.Combine(second, "options")]
+            ).Resolve()
+            );
 
-        Assert.Contains("ambiguous", exception.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(Path.Combine(first, "options"), exception.Message, StringComparison.Ordinal);
-        Assert.Contains(Path.Combine(second, "options"), exception.Message, StringComparison.Ordinal);
+        Assert.Contains(
+            "ambiguous",
+            exception.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
+        Assert.Contains(
+            Path.Combine(first, "options"),
+            exception.Message,
+            StringComparison.Ordinal
+            );
+        Assert.Contains(
+            Path.Combine(second, "options"),
+            exception.Message,
+            StringComparison.Ordinal
+            );
     }
 
     // ═══ ════════════════════════════════════════════════════════════════════════════════
@@ -167,11 +295,23 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     public void EngineAssetFolder_IsNeverClaimedAsGameRoot()
     {
         string binary = Path.Combine(_testRoot, "onlyengine");
-        Write(Path.Combine(binary, "engine-assets", "options", "settings", "EngineConfigDefault.toml"), "[Window]\nWidth = 1920\n");
+        Write(Path.Combine(
+            binary,
+            "engine-assets",
+            "options",
+            "settings",
+            "EngineConfigDefault.toml"
+            ), "[Window]\nWidth = 1920\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([binary]).Resolve();
 
-        Assert.Equal(Path.Combine(binary, "engine-assets", "options"), roots.EngineConfigurationRoot);
+        Assert.Equal(Path.Combine(
+            binary,
+            "engine-assets",
+            "options"
+            ), roots.EngineConfigurationRoot
+        );
         Assert.Null(roots.GameConfigurationRoot);
     }
 
@@ -180,7 +320,13 @@ public sealed class ConfigurationRootResolverTests : IDisposable
     {
         string gameProject = Path.Combine(_testRoot, "Game");
         Write(Path.Combine(gameProject, "Game.csproj"), "<Project/>");
-        Write(Path.Combine(gameProject, "Config", "Settings", "GameSettings.toml"), "[world]\nchunk_distance = 6\n");
+        Write(Path.Combine(
+            gameProject,
+            "Config",
+            "Settings",
+            "GameSettings.toml"
+            ), "[world]\nchunk_distance = 6\n"
+        );
 
         ConfigurationRoots roots = new ConfigurationRootResolver([gameProject]).Resolve();
 

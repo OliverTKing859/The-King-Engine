@@ -71,7 +71,8 @@ namespace TKingEngine.Composition
                     logger,
                     bootstrap.Roots,
                     bootstrap.Providers,
-                    gameConfig).Register(runtime.Orchestrator);
+                    gameConfig
+                    ).Register(runtime.Orchestrator);
 
                 new ServiceRegistration().Register(
                     runtime.Orchestrator.ServiceRegistry,
@@ -79,7 +80,8 @@ namespace TKingEngine.Composition
                     runtime.Threading,
                     runtime.WorkerPool,
                     runtime.Diagnostics,
-                    runtime.GameThreadServices);
+                    runtime.GameThreadServices
+                    );
 
                 runtime.Orchestrator.RunBuildPhase();
                 runtime.Orchestrator.RunConfigurePhase();
@@ -87,7 +89,8 @@ namespace TKingEngine.Composition
                 runtime.Orchestrator.RunValidatePhase();
 
                 EngineRuntimeWiringResult wiring = EngineRuntimeWiring.Wire(
-                    factory, runtime, modules, game, logger);
+                    factory, runtime, modules, game, logger
+                    );
 
                 new EngineRuntimeLifecycleBindings(
                     logger,
@@ -95,10 +98,12 @@ namespace TKingEngine.Composition
                     wiring.Loop,
                     runtime.Threading,
                     modules,
-                    wiring.WindowAdapter).Bind();
+                    wiring.WindowAdapter
+                    ).Bind();
 
                 return wiring.Loop.Run;
             }
+
             catch (Exception buildFailure)
             {
                 CompositionCleanup.Rollback(runtime, buildFailure);

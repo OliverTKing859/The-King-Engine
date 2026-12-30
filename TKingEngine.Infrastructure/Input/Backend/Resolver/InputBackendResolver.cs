@@ -96,7 +96,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Resolving input backend provider: '{settings.Provider}'"
-            );
+                );
 
             IInputBackend backend = settings.Provider switch
             {
@@ -113,7 +113,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Input backend resolved: '{backend.GetType().Name}'"
-            );
+                );
 
             return backend;
         }
@@ -138,11 +138,11 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
                 LogCategory,
                 LogContext,
                 message
-            );
+                );
 
             throw new NotSupportedException(
                 $"{LogCategory}:{LogContext} {message}"
-            );
+                );
         }
     }
 }

@@ -31,7 +31,7 @@ namespace TKingEngine.Modules.Texture.Manager
             TextureFormat        format,
             uint                 mipLevels,
             ReadOnlyMemory<byte> data
-        );
+            );
 
         TextureData CreateLogical(
             string               name,
@@ -40,7 +40,7 @@ namespace TKingEngine.Modules.Texture.Manager
             TextureFormat        format,
             uint                 mipLevels,
             ReadOnlyMemory<byte> data
-        );
+            );
 
         TextureData? Get(string name);
 

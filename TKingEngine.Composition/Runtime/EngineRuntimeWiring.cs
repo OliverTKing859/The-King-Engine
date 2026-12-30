@@ -1,16 +1,20 @@
 using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Internal.Core.Time;
+
 using TKingEngine.Composition.Registration;
+
 using TKingEngine.Core.Game.Context;
 using TKingEngine.Core.Runtime.Contracts;
-using TKingEngine.Internal.Core.Time;
 
 namespace TKingEngine.Composition.Runtime;
 
 /// <summary>Loop and window adapter wired for one composition.</summary>
 internal sealed record EngineRuntimeWiringResult(
-    IEngineLoopContract Loop,
-    IEngineLoopWindowContract WindowAdapter);
+    IEngineLoopContract       Loop,
+    IEngineLoopWindowContract WindowAdapter
+    );
 
 /// <summary>
 ///     Context Creation and Loop Configuration responsibility: creates the engine loop and
@@ -21,10 +25,11 @@ internal static class EngineRuntimeWiring
 {
     public static EngineRuntimeWiringResult Wire(
         IEngineRuntimeFactory factory,
-        EngineRuntimeCore runtime,
-        EngineModules modules,
-        IGame game,
-        ILogger logger)
+        EngineRuntimeCore     runtime,
+        EngineModules         modules,
+        IGame                 game,
+        ILogger               logger
+        )
     {
         ArgumentNullException.ThrowIfNull(factory);
         ArgumentNullException.ThrowIfNull(runtime);
@@ -47,14 +52,21 @@ internal static class EngineRuntimeWiring
             runtime.Threading,
             runtime.WorkerPool,
             logger,
-            runtime.Diagnostics));
+            runtime.Diagnostics
+            )
+        );
 
         runtime.GameThreadServices.Bind(
             loop.PostGameAction,
             loop.PostWindowConfiguration,
             loop.PostPlatformInputEvent,
-            loop.WakeGameThread);
-        modules.Configuration.BindRuntime(runtime.Threading, runtime.WorkerPool, loop.WakeGameThread);
+            loop.WakeGameThread
+            );
+        modules.Configuration.BindRuntime(
+            runtime.Threading,
+            runtime.WorkerPool,
+            loop.WakeGameThread
+            );
         modules.Input.BindPlatformInputDispatcher(loop.PostPlatformInputEvent);
         modules.WindowConfiguration.BindGameThreadDispatcher(loop.PostWindowConfiguration);
         loop.ConfigureRenderRate(modules.Renderer.RenderRateHz);
@@ -65,7 +77,8 @@ internal static class EngineRuntimeWiring
             modules.Configuration.Configuration,
             factory.CreateRuntimeSettingsAdapter(
                 change => modules.WindowConfiguration.ApplyRuntimeSettings(change),
-                () => modules.Configuration.PersistGameSettings(game)),
+                () => modules.Configuration.PersistGameSettings(game)
+                ),
             modules.Time.Time,
             modules.Input.Input,
             modules.Cursor.Cursor,
@@ -78,7 +91,8 @@ internal static class EngineRuntimeWiring
             modules.Shader.Shader,
             modules.Material.Material,
             modules.Renderer.Renderer,
-            modules.UI.UI);
+            modules.UI.UI
+            );
 
         loop.ConfigureGameThread(
             () =>
@@ -90,12 +104,15 @@ internal static class EngineRuntimeWiring
             },
             modules.Input.ApplyPlatformInputEvent,
             change => modules.WindowConfiguration.ApplyExternalConfigurationOnGameThread(change),
-            modules.Configuration.ApplyPendingGameChanges);
+            modules.Configuration.ApplyPendingGameChanges
+            );
         loop.ConfigureRenderThread(
             change => modules.Graphics.Resize(
                 (uint)Math.Max(0, change.Extent.X),
-                (uint)Math.Max(0, change.Extent.Y)),
-            runtime.Orchestrator.RunRenderDisposedPhase);
+                (uint)Math.Max(0, change.Extent.Y)
+                ),
+            runtime.Orchestrator.RunRenderDisposedPhase
+            );
         windowAdapter.SetPlatformInputPoller(modules.Input.PollPlatformDevices);
 
         IGameLifecycleAdapterContract gameAdapter = factory.CreateGameAdapter(game, gameContext);

@@ -35,7 +35,7 @@ internal sealed class RenderFrame
     public RenderFrame(
         FrameContextSnapshot            context,
         IReadOnlyList<RenderSubmission> submissions
-    )
+        )
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(submissions);

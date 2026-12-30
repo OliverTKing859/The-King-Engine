@@ -1,10 +1,10 @@
+using Xunit;
+
 using TKingEngine.API.Core.Game;
 
 using TKingEngine.Internal.Configuration;
 
 using TKingEngine.Modules.Configuration;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Bootstrap;
 
@@ -38,10 +38,11 @@ public sealed class BootstrapConfigResolverTests
     public void SilkNet_Vulkan_ResolvesCorrectly()
     {
         IGameConfiguration config = ConfigWith(
-            ("Window",   "Provider", "SilkNet"),
-            ("Input",    "Provider", "SilkNet"),
-            ("Cursor",   "Provider", "SilkNet"),
-            ("Graphics", "GpuApi",   "Vulkan"));
+            ("Window", "Provider", "SilkNet"),
+            ("Input", "Provider", "SilkNet"),
+            ("Cursor", "Provider", "SilkNet"),
+            ("Graphics", "GpuApi", "Vulkan")
+            );
 
         ConfigurationProviderSelection resolved = ConfigurationProviderResolver.Resolve(config);
 
@@ -55,10 +56,11 @@ public sealed class BootstrapConfigResolverTests
     public void SilkNet_OpenGL_ResolvesCorrectly()
     {
         IGameConfiguration config = ConfigWith(
-            ("Window",   "Provider", "SilkNet"),
-            ("Input",    "Provider", "SilkNet"),
-            ("Cursor",   "Provider", "SilkNet"),
-            ("Graphics", "GpuApi",   "OpenGL"));
+            ("Window", "Provider", "SilkNet"),
+            ("Input", "Provider", "SilkNet"),
+            ("Cursor", "Provider", "SilkNet"),
+            ("Graphics", "GpuApi", "OpenGL")
+            );
 
         ConfigurationProviderSelection resolved = ConfigurationProviderResolver.Resolve(config);
 
@@ -75,9 +77,18 @@ public sealed class BootstrapConfigResolverTests
     {
         IGameConfiguration config = ConfigWith(("Window", "Provider", "GLFW"));
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-            () => ConfigurationProviderResolver.Resolve(config));
-        Assert.Contains("Window", ex.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("GLFW",   ex.Message, StringComparison.OrdinalIgnoreCase);
+            () => ConfigurationProviderResolver.Resolve(config)
+            );
+        Assert.Contains(
+            "Window",
+            ex.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
+        Assert.Contains(
+            "GLFW",
+            ex.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -89,9 +100,18 @@ public sealed class BootstrapConfigResolverTests
     {
         IGameConfiguration config = ConfigWith(("Graphics", "GpuApi", "Metal"));
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-            () => ConfigurationProviderResolver.Resolve(config));
-        Assert.Contains("Graphics", ex.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Metal",    ex.Message, StringComparison.OrdinalIgnoreCase);
+            () => ConfigurationProviderResolver.Resolve(config)
+            );
+        Assert.Contains(
+            "Graphics",
+            ex.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
+        Assert.Contains(
+            "Metal",
+            ex.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
     }
 
     [Fact]
@@ -99,9 +119,18 @@ public sealed class BootstrapConfigResolverTests
     {
         IGameConfiguration config = ConfigWith(("Graphics", "GpuApi", "DirectX12"));
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-            () => ConfigurationProviderResolver.Resolve(config));
-        Assert.Contains("DirectX12",        ex.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("not yet implemented", ex.Message, StringComparison.OrdinalIgnoreCase);
+            () => ConfigurationProviderResolver.Resolve(config)
+            );
+        Assert.Contains(
+            "DirectX12",
+            ex.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
+        Assert.Contains(
+            "not yet implemented",
+            ex.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -116,8 +145,9 @@ public sealed class BootstrapConfigResolverTests
         // ═══ important thing is resolution must fail.
         IGameConfiguration config = ConfigWith(
             ("Window", "Provider", "SilkNet"),
-            ("Input",  "Provider", "GLFW"),   // unknown
-            ("Cursor", "Provider", "SilkNet"));
+            ("Input", "Provider", "GLFW"),   // unknown
+            ("Cursor", "Provider", "SilkNet")
+            );
 
         Assert.Throws<InvalidOperationException>(() => ConfigurationProviderResolver.Resolve(config));
     }
@@ -143,7 +173,8 @@ public sealed class BootstrapConfigResolverTests
         => new ConfigurationData(new Dictionary<string, object?>());
 
     private static IGameConfiguration ConfigWith(
-        params (string Section, string Key, string Value)[] entries)
+        params (string Section, string Key, string Value)[] entries
+        )
     {
         var root = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach ((string section, string key, string value) in entries)
@@ -156,6 +187,7 @@ public sealed class BootstrapConfigResolverTests
             }
             sectionDict[key] = value;
         }
+
         return new ConfigurationData(root);
     }
 }

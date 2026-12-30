@@ -6,4 +6,5 @@ public sealed record GraphicsShaderProgramDefinition(
     ShaderStageSource                 Fragment,
     IReadOnlyList<ShaderStageSource>? OptionalStages = null,
     string?                           Label          = null,
-    ShaderCompilationConfiguration?   Configuration  = null);
+    ShaderCompilationConfiguration?   Configuration  = null
+    );

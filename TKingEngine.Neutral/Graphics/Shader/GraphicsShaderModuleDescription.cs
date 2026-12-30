@@ -56,7 +56,7 @@ public sealed class GraphicsShaderModuleDescription
 // ════════════════════════════════════════════════════════════════════════════════
 public readonly record struct GraphicsProgramReference(
     ShaderProgramDomainId Program,
-    string          CompositionFingerprint
+    string                CompositionFingerprint
     )
 {
     public bool IsValid => Program.IsValid && !string.IsNullOrWhiteSpace(CompositionFingerprint);

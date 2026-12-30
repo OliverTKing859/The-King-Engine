@@ -16,7 +16,7 @@ public interface IConfigurationContracts
         IEngineThreadingContext threading,
         IEngineWorkerPool       workerPool,
         Action                  wakeGameThread
-    );
+        );
     RuntimeSettingsChangeResult PersistGameSettings(IGame game);
     void ApplyPendingGameChanges();
 }

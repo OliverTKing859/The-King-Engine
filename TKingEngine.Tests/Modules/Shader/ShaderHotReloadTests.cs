@@ -1,15 +1,17 @@
 using System.Collections.Concurrent;
 
+using Xunit;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 using TKingEngine.API.Module.Shader;
 
+using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Source.Processing;
 using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Modules.Assets.Loader;
 using TKingEngine.Modules.Graphics.Contracts;
@@ -17,14 +19,12 @@ using TKingEngine.Modules.Shader.Compilation.Registry;
 using TKingEngine.Modules.Shader.Compilation.Resolver;
 using TKingEngine.Modules.Shader.Compilation.Service;
 using TKingEngine.Modules.Shader.Compilation.Validator.Request;
-using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.HotReload;
+using TKingEngine.Modules.Shader.Loader;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Source;
 using TKingEngine.Modules.Shader.Stage;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader;
 
@@ -37,7 +37,8 @@ public sealed class ShaderHotReloadTests : IDisposable
     private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.ShaderHotReloadTests",
-        Guid.NewGuid().ToString("N"));
+        Guid.NewGuid().ToString("N")
+        );
 
     private readonly NullLogger _logger = new();
 
@@ -54,7 +55,11 @@ public sealed class ShaderHotReloadTests : IDisposable
     public void Coordinator_DetectsShaderChange_TriggersReloadAndInvalidation()
     {
         string assetsDir = CreateAssetsDir("game");
-        WriteBaseShader(assetsDir, "shaders/test.vert", "#version 450\nvoid main(){}");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/test.vert",
+            "#version 450\nvoid main(){}"
+            );
 
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         assetLoader.ResolveAssetPath("shaders/test.vert");  // populate reverse cache
@@ -69,15 +74,21 @@ public sealed class ShaderHotReloadTests : IDisposable
         {
             invalidatedPaths.Add(path);
             signal.Set();
-        });
+        }
+        );
         using var cts         = new CancellationTokenSource();
 
         using var coordinator = BuildCoordinator(
             assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            out TestWorkerPool workerPool);
+            out TestWorkerPool workerPool
+            );
         coordinator.Watch(assetsDir);
 
-        WriteBaseShader(assetsDir, "shaders/test.vert", "#version 450\nvoid main(){ /* changed */ }");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/test.vert",
+            "#version 450\nvoid main(){ /* changed */ }"
+            );
 
         Assert.True(WaitForSignal(signal, workerPool), "Reload should have been triggered.");
         Assert.Contains("shaders/test.vert", reloadedKeys);
@@ -89,7 +100,12 @@ public sealed class ShaderHotReloadTests : IDisposable
     public async Task Coordinator_IgnoresNonShaderFileChanges()
     {
         string assetsDir = CreateAssetsDir("game");
-        CreateDirectory(Path.Combine(assetsDir, "base", "textures"));
+        CreateDirectory(Path.Combine(
+            assetsDir,
+            "base",
+            "textures"
+            )
+        );
 
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         var mockShaderLoader    = new RecordingShaderLoader(_ => { });
@@ -98,12 +114,19 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         using var coordinator = BuildCoordinator(
             assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            out _);
+            out _
+            );
         coordinator.Watch(assetsDir);
 
         File.WriteAllBytes(
-            Path.Combine(assetsDir, "base", "textures", "dirt.png"),
-            new byte[] { 0x89, 0x50, 0x4E, 0x47 });
+            Path.Combine(
+                assetsDir,
+                "base",
+                "textures",
+                "dirt.png"
+                ),
+            new byte[] { 0x89, 0x50, 0x4E, 0x47 }
+            );
 
         await Task.Delay(300);
 
@@ -115,8 +138,16 @@ public sealed class ShaderHotReloadTests : IDisposable
     public void Coordinator_FragmentShaderChange_InvalidatesVertexPath()
     {
         string assetsDir = CreateAssetsDir("game");
-        WriteBaseShader(assetsDir, "shaders/cube.vert", "#version 450");
-        WriteBaseShader(assetsDir, "shaders/cube.frag", "#version 450");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/cube.vert",
+            "#version 450"
+            );
+        WriteBaseShader(
+            assetsDir,
+            "shaders/cube.frag",
+            "#version 450"
+            );
 
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         assetLoader.ResolveAssetPath("shaders/cube.frag");  // populate reverse cache
@@ -131,15 +162,21 @@ public sealed class ShaderHotReloadTests : IDisposable
         {
             invalidatedPaths.Add(path);
             signal.Set();
-        });
+        }
+        );
         using var cts        = new CancellationTokenSource();
 
         using var coordinator = BuildCoordinator(
             assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            out TestWorkerPool workerPool);
+            out TestWorkerPool workerPool
+            );
         coordinator.Watch(assetsDir);
 
-        WriteBaseShader(assetsDir, "shaders/cube.frag", "#version 450\n// updated");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/cube.frag",
+            "#version 450\n// updated"
+            );
 
         Assert.True(WaitForSignal(signal, workerPool));
         Assert.Contains("shaders/cube.vert", invalidatedPaths);    // vertex path, not frag
@@ -151,7 +188,11 @@ public sealed class ShaderHotReloadTests : IDisposable
     public async Task Coordinator_CompilationFailure_DoesNotRequestInvalidation()
     {
         string assetsDir = CreateAssetsDir("game");
-        WriteBaseShader(assetsDir, "shaders/bad.vert", "#version 450");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/bad.vert",
+            "#version 450"
+            );
 
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         assetLoader.ResolveAssetPath("shaders/bad.vert");
@@ -164,10 +205,15 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         using var coordinator = BuildCoordinator(
             assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            out TestWorkerPool workerPool);
+            out TestWorkerPool workerPool
+            );
         coordinator.Watch(assetsDir);
 
-        WriteBaseShader(assetsDir, "shaders/bad.vert", "INVALID GLSL");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/bad.vert",
+            "INVALID GLSL"
+            );
         Assert.True(WaitForSignal(signal, workerPool), "Reload should have been attempted.");
 
         await Task.Delay(100);  // let any spurious invalidation enqueue
@@ -181,12 +227,20 @@ public sealed class ShaderHotReloadTests : IDisposable
     {
         string engineAssetsDir = CreateAssetsDir("engine");
         string gameAssetsDir   = CreateAssetsDir("game");
-        WriteBaseShader(engineAssetsDir, "shaders/shared.vert", "engine-vert");
-        WriteBaseShader(gameAssetsDir,   "shaders/shared.vert", "game-vert");
+        WriteBaseShader(
+            engineAssetsDir,
+            "shaders/shared.vert",
+            "engine-vert"
+            );
+        WriteBaseShader(
+            gameAssetsDir,
+            "shaders/shared.vert",
+            "game-vert"
+            );
 
         AssetLoader assetLoader = BuildLoader(Array.Empty<string>());
         assetLoader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
-        assetLoader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
+        assetLoader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
 
         string? enginePhys = assetLoader.ResolveAssetPath("engine://shaders/shared.vert");
         string? gamePhys   = assetLoader.ResolveAssetPath("game://shaders/shared.vert");
@@ -196,9 +250,9 @@ public sealed class ShaderHotReloadTests : IDisposable
         Assert.NotEqual(enginePhys, gamePhys);
 
         Assert.True(assetLoader.TryGetLogicalPath(enginePhys!, out string? engineKey));
-        Assert.True(assetLoader.TryGetLogicalPath(gamePhys!,   out string? gameKey));
+        Assert.True(assetLoader.TryGetLogicalPath(gamePhys!, out string? gameKey));
         Assert.Equal("engine://shaders/shared.vert", engineKey);
-        Assert.Equal("game://shaders/shared.vert",   gameKey);
+        Assert.Equal("game://shaders/shared.vert", gameKey);
     }
 
     // ═══ TEST 6 — ClearCachedPath causes re-read from disk.
@@ -206,14 +260,22 @@ public sealed class ShaderHotReloadTests : IDisposable
     public void AssetLoader_ClearCachedPath_ForcesReReadFromDisk()
     {
         string assetsDir = CreateAssetsDir("game");
-        WriteBaseShader(assetsDir, "shaders/reload.vert", "original");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/reload.vert",
+            "original"
+            );
 
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         string? first = assetLoader.ResolveAssetPath("shaders/reload.vert");
         Assert.NotNull(first);
 
         // ═══ Update file content on disk.
-        WriteBaseShader(assetsDir, "shaders/reload.vert", "updated");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/reload.vert",
+            "updated"
+            );
 
         // ═══ Without clearing the cache the same physical path is returned.
         string? cached = assetLoader.ResolveAssetPath("shaders/reload.vert");
@@ -236,7 +298,8 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         bool found = assetLoader.TryGetLogicalPath(
             Path.Combine(_testRoot, "nonexistent.vert"),
-            out string? key);
+            out string? key
+            );
 
         Assert.False(found);
         Assert.Null(key);
@@ -261,7 +324,11 @@ public sealed class ShaderHotReloadTests : IDisposable
     public async Task Coordinator_StopAll_PreventsFurtherReloads()
     {
         string assetsDir = CreateAssetsDir("game");
-        WriteBaseShader(assetsDir, "shaders/stop.vert", "#version 450");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/stop.vert",
+            "#version 450"
+            );
 
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         assetLoader.ResolveAssetPath("shaders/stop.vert");
@@ -273,41 +340,56 @@ public sealed class ShaderHotReloadTests : IDisposable
 
         using var coordinator = BuildCoordinator(
             assetLoader, mockShaderLoader, mockGraphics, cts.Token,
-            out _);
+            out _
+            );
         coordinator.Watch(assetsDir);
 
         coordinator.StopAll();
 
-        WriteBaseShader(assetsDir, "shaders/stop.vert", "after-stop");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/stop.vert",
+            "after-stop"
+            );
         await Task.Delay(300);
 
         Assert.Equal(0, reloadCount);
     }
 
-    // ═══ TEST 10 — ShaderLoader.Reload bypasses load cache and calls compiler.
+    // ═══ TEST 10 — ShaderLoader. Reload bypasses load cache and calls compiler.
     [Fact]
     public void ShaderLoader_Reload_BypassesLoadCacheAndUpdatesRegistry()
     {
         string assetsDir = CreateAssetsDir("game");
-        WriteBaseShader(assetsDir, "shaders/hot.vert", "#version 450\nvoid main(){}");
+        WriteBaseShader(
+            assetsDir,
+            "shaders/hot.vert",
+            "#version 450\nvoid main(){}"
+            );
 
         AssetLoader assetLoader = BuildLoader(new[] { assetsDir });
         int         compilations = 0;
         var compiler  = new CountingCompiler(onCompile: () => compilations++);
         var registry  = new ShaderRegistry(
-            new ShaderManager());
+            new ShaderManager()
+            );
         var compilationService = new ShaderCompilationService(
             new ShaderCompilationRequestValidator(),
             new ShaderCompilerResolver(
-                new ShaderCompilerRegistry(new[] { compiler })));
+                new ShaderCompilerRegistry(new[] { compiler })
+                )
+            );
         var shaderLoader = new ShaderLoader(
             _logger, assetLoader, registry,
             new ShaderStageResolver(),
             new ShaderSourceProcessingService(
                 new ShaderSourceResolver(assetLoader),
                 new ShaderSourceProcessorRegistry(
-                    new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() })),
-            compilationService);
+                    new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() }
+                    )
+                ),
+            compilationService
+            );
 
         // ═══ Initial load: compiles once.
         shaderLoader.Load("shaders/hot.vert");
@@ -328,11 +410,12 @@ public sealed class ShaderHotReloadTests : IDisposable
     private AssetLoader BuildLoader(string[] preconfiguredRoots) => new(_logger, preconfiguredRoots);
 
     private ShaderHotReloadCoordinator BuildCoordinator(
-        AssetLoader assetLoader,
-        IShaderLoader shaderLoader,
+        AssetLoader                       assetLoader,
+        IShaderLoader                     shaderLoader,
         IGraphicsPipelineInvalidationSink graphicsManager,
-        CancellationToken shutdownToken,
-        out TestWorkerPool workerPool)
+        CancellationToken                 shutdownToken,
+        out TestWorkerPool                workerPool
+        )
     {
         var coordinator = new ShaderHotReloadCoordinator(
             _logger,
@@ -341,13 +424,17 @@ public sealed class ShaderHotReloadTests : IDisposable
             graphicsManager,
             shutdownToken,
             debounceWindow: TimeSpan.FromMilliseconds(20),
-            isAccessible: _ => true);
+            isAccessible: _ => true
+            );
         workerPool = new TestWorkerPool();
         coordinator.AttachWorkerRuntime(workerPool, action =>
         {
             action();
+
             return true;
-        });
+        }
+        );
+
         return coordinator;
     }
 
@@ -360,6 +447,7 @@ public sealed class ShaderHotReloadTests : IDisposable
             if (signal.Wait(TimeSpan.FromMilliseconds(10)))
             {
                 workerPool.DispatchPending();
+
                 return true;
             }
         }
@@ -369,16 +457,29 @@ public sealed class ShaderHotReloadTests : IDisposable
 
     private string CreateAssetsDir(string name)
     {
-        string dir = Path.Combine(_testRoot, name, "assets");
+        string dir = Path.Combine(
+            _testRoot,
+            name,
+            "assets"
+            );
         Directory.CreateDirectory(dir);
+
         return dir;
     }
 
     private static void CreateDirectory(string path) => Directory.CreateDirectory(path);
 
-    private static void WriteBaseShader(string assetsDir, string relativePath, string content)
+    private static void WriteBaseShader(
+        string assetsDir,
+        string relativePath,
+        string content
+        )
     {
-        string fullPath = Path.Combine(assetsDir, "base", relativePath);
+        string fullPath = Path.Combine(
+            assetsDir,
+            "base",
+            relativePath
+            );
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         File.WriteAllText(fullPath, content);
     }
@@ -389,7 +490,7 @@ public sealed class ShaderHotReloadTests : IDisposable
     private sealed class RecordingShaderLoader : IShaderLoader
     {
         private readonly Action<string> _onReload;
-        private int _count;
+        private          int            _count;
         public int ReloadCount => Volatile.Read(ref _count);
 
         public RecordingShaderLoader(Action<string> onReload) => this._onReload = onReload;
@@ -400,6 +501,7 @@ public sealed class ShaderHotReloadTests : IDisposable
         {
             Interlocked.Increment(ref _count);
             _onReload(assetPath);
+
             return new NullShader(assetPath);
         }
     }
@@ -414,14 +516,16 @@ public sealed class ShaderHotReloadTests : IDisposable
         public IShader Reload(string assetPath)
         {
             _signal.Set();
-            throw new InvalidOperationException("Intentional shader compilation failure.");
+            throw new InvalidOperationException(
+                "Intentional shader compilation failure."
+                );
         }
     }
 
     private sealed class RecordingGraphicsManager : IGraphicsManager, IGraphicsPipelineInvalidationSink
     {
-        public bool RequiresRenderDisposal => false;
         private readonly Action<string> _onInvalidation;
+        public bool RequiresRenderDisposal => false;
         public RecordingGraphicsManager(Action<string> onInvalidation)
             => this._onInvalidation = onInvalidation;
 
@@ -429,37 +533,45 @@ public sealed class ShaderHotReloadTests : IDisposable
             => _onInvalidation(vertexShaderLogicalPath);
 
         // ═══ Remaining IGraphicsManager members — unused in these tests.
-        public void BindThreadingContext(IEngineThreadingContext t) { }
-        public void BindFrameCompletionHandler(Action<ulong> h) { }
+        public void BindThreadingContext(IEngineThreadingContext t)
+        {
+        }
+        public void BindFrameCompletionHandler(Action<ulong> h)
+        {
+        }
         public TKingEngine.Neutral.Graphics.Device.GraphicsDevice?    TryGetDevice()    => null;
         public TKingEngine.Neutral.Graphics.Presentation.GraphicsPresenter? TryGetPresenter() => null;
         public TKingEngine.Neutral.Graphics.Commands.Encoder.GraphicsCommandEncoder CreateCommandEncoder()
             => throw new NotSupportedException();
         public void Submit(TKingEngine.Neutral.Graphics.Commands.Submission.GraphicsSubmission s)
             => throw new NotSupportedException();
-        public void ReleaseResourceBindings() { }
-        public void Resize(TKingEngine.Neutral.Graphics.Primitives.GraphicsExtent2D e) { }
-        public void Initialize() { }
-        public void Dispose() { }
+        public void ReleaseResourceBindings()
+        {
+        }
+        public void Resize(TKingEngine.Neutral.Graphics.Primitives.GraphicsExtent2D e)
+        {
+        }
+        public void Initialize()
+        {
+        }
+        public void Dispose()
+        {
+        }
     }
 
     private sealed class CountingCompiler : IShaderCompiler
     {
         private readonly Action _onCompile;
 
-        public CountingCompiler(Action onCompile)
-        {
-            ArgumentNullException.ThrowIfNull(onCompile);
-            this._onCompile = onCompile;
-        }
-
         public ShaderCompilerDescriptor Descriptor => new(
             new ShaderCompilerIdentity(
                 new ShaderCompilerId("test"),
                 "Test Compiler",
                 "Test",
-                "1.0"),
-            IsAvailable: true);
+                "1.0"
+                ),
+            IsAvailable: true
+            );
 
         public ShaderCompilerCapabilities Capabilities => new(
             new[] { new ShaderLanguageCapability("GLSL") },
@@ -470,15 +582,29 @@ public sealed class ShaderHotReloadTests : IDisposable
                     null,
                     new ShaderCompilationTarget("Vulkan", "SPIR-V"),
                     new HashSet<ShaderStage> { ShaderStage.Vertex, ShaderStage.Fragment },
-                    new ShaderEntryPointCapability(true, true, true),
-                    new HashSet<ShaderCompilerOptionKind>())
-            });
+                    new ShaderEntryPointCapability(
+                        true,
+                        true,
+                        true
+                        ),
+                    new HashSet<ShaderCompilerOptionKind>()
+                    )
+            }
+            );
+
+        public CountingCompiler(Action onCompile)
+        {
+            ArgumentNullException.ThrowIfNull(onCompile);
+            this._onCompile = onCompile;
+        }
 
         public ShaderCompilationResult Compile(
             IShaderCompilationRequest request,
-            CancellationToken cancellationToken = default)
+            CancellationToken         cancellationToken = default
+            )
         {
             _onCompile();
+
             return ShaderCompilationResult.Success(
                 new ShaderArtifact(
                     new ShaderArtifactId($"test:{request.Id}"),
@@ -486,7 +612,9 @@ public sealed class ShaderHotReloadTests : IDisposable
                     request.Stage,
                     request.EntryPoint,
                     new ShaderArtifactFormat("test-format"),
-                    new byte[] { 0x03, 0x02, 0x23, 0x07 }));
+                    new byte[] { 0x03, 0x02, 0x23, 0x07 }
+                    )
+                );
         }
     }
 
@@ -497,47 +625,77 @@ public sealed class ShaderHotReloadTests : IDisposable
         public NullShader(string path) => Path = path;
         public ShaderRegistrationResult<IShaderProgram> RegisterGraphicsProgram(GraphicsShaderProgramDefinition definition) => throw new NotSupportedException();
         public ShaderRegistrationResult<IShaderProgram> RegisterComputeProgram(ComputeShaderProgramDefinition definition) => throw new NotSupportedException();
-        public bool TryGetProgram(ShaderProgramId id, out IShaderProgram program) { program = null!; return false; }
+        public bool TryGetProgram(ShaderProgramId id, out IShaderProgram program)
+        {
+            program = null!; 
+
+            return false;
+        }
         public ShaderRegistrationResult<IShaderProgramVariant> RegisterVariant(ShaderProgramVariantDefinition definition) => throw new NotSupportedException();
-        public bool TryGetVariant(ShaderProgramVariantId id, out IShaderProgramVariant variant) { variant = null!; return false; }
+        public bool TryGetVariant(ShaderProgramVariantId id, out IShaderProgramVariant variant)
+        {
+            variant = null!; 
+
+            return false;
+        }
         public ShaderDiagnostics GetDiagnostics(ShaderResourceId resource) => ShaderDiagnostics.Empty;
     }
 
     private sealed class TestWorkerPool : IEngineWorkerPool
     {
         private readonly ConcurrentQueue<Action> _completed = new();
-        private long _nextId;
+        private          long                    _nextId;
 
         public IEngineWorkerJob? Submit<T>(
-            Func<CancellationToken, T> work,
-            ulong generation = 0,
-            CancellationToken cancellationToken = default,
-            Action<IEngineWorkerResult>? completed = null)
+            Func<CancellationToken, T>   work,
+            ulong                        generation = 0,
+            CancellationToken            cancellationToken = default,
+            Action<IEngineWorkerResult>? completed = null
+            )
         {
             var job = new TestWorkerJob(unchecked((ulong)Interlocked.Increment(ref _nextId)), generation);
             IEngineWorkerResult result;
             try
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                result = new TestWorkerResult(true, false, work(cancellationToken), null);
+                result = new TestWorkerResult(
+                    true,
+                    false,
+                    work(cancellationToken),
+                    null
+                    );
             }
+
             catch (OperationCanceledException exception)
             {
-                result = new TestWorkerResult(false, false, null, exception);
+                result = new TestWorkerResult(
+                    false,
+                    false,
+                    null,
+                    exception
+                    );
             }
+
             catch (Exception exception)
             {
-                result = new TestWorkerResult(false, true, null, exception);
+                result = new TestWorkerResult(
+                    false,
+                    true,
+                    null,
+                    exception
+                    );
             }
 
             if (completed is not null)
                 _completed.Enqueue(() => completed(result));
+
             return job;
         }
 
         public bool TryReadResult(out IEngineWorkerResult result)
         {
             result = null!;
+
             return false;
         }
 
@@ -556,33 +714,96 @@ public sealed class ShaderHotReloadTests : IDisposable
     {
         public ulong Id { get; } = id;
         public ulong Generation { get; } = generation;
-        public void Cancel() { }
-        public void WaitForCompletion() { }
+        public void Cancel()
+        {
+        }
+        public void WaitForCompletion()
+        {
+        }
     }
 
     private sealed record TestWorkerResult(
-        bool IsCompleted,
-        bool IsFailed,
-        object? Value,
-        Exception? Error) : IEngineWorkerResult;
+        bool       IsCompleted,
+        bool       IsFailed,
+        object?    Value,
+        Exception? Error
+        ) : IEngineWorkerResult;
 
     private sealed class NullLogger : ILogger
     {
         public LogLevel MinimumLevel { get; set; } = LogLevel.Trace;
         public bool     IsEnableDebug { get; set; } = false;
 
-        public void Trace(LogCategory c, string ctx, string m) { }
-        public void Debug(LogCategory c, string ctx, string m) { }
-        public void Info (LogCategory c, string ctx, string m) { }
-        public void Warn (LogCategory c, string ctx, string m) { }
-        public void Error(LogCategory c, string ctx, string m) { }
-        public void Error(LogCategory c, string ctx, string m, Exception ex) { }
-        public void Fatal(LogCategory c, string ctx, string m) { }
-        public void Fatal(LogCategory c, string ctx, string m, Exception ex) { }
-        public void EnableCategory (string cat) { }
-        public void DisableCategory(string cat) { }
-        public void Enable (string cat, LogLevel l) { }
-        public void Disable(string cat, LogLevel l) { }
+        public void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public void Info (
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public void Warn (
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   ex
+            )
+        {
+        }
+        public void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   ex
+            )
+        {
+        }
+        public void EnableCategory (string cat)
+        {
+        }
+        public void DisableCategory(string cat)
+        {
+        }
+        public void Enable (string cat, LogLevel l)
+        {
+        }
+        public void Disable(string cat, LogLevel l)
+        {
+        }
         public bool IsEnabled(LogCategory category, LogLevel level)
             => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
 

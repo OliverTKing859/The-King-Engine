@@ -26,14 +26,14 @@ public interface IEngineDiagnosticsSink
         double handoffLatencyMs,
         long   vertexCount = 0L,
         long   indexCount  = 0L
-    );
+        );
 
     void PublishRenderSchedule(
         long   opportunitySequence,
         double tickIntervalMs,
         double waitDurationMs,
         double executeDurationMs
-    );
+        );
 
     void PublishGame(
         long   updateSequence,
@@ -44,7 +44,7 @@ public interface IEngineDiagnosticsSink
         long   resizeSequence,
         double tickIntervalMs,
         double waitDurationMs
-    );
+        );
 
     void PublishPlatform(
         long   updateCallbackSequence,
@@ -56,5 +56,5 @@ public interface IEngineDiagnosticsSink
         long   resizeSequence,
         uint   width,
         uint   height
-    );
+        );
 }

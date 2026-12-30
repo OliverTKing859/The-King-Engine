@@ -11,5 +11,5 @@ namespace TKingEngine.Modules.Renderer.Pass.Context
         GraphicsPresenter      Presenter,
         GraphicsCommandEncoder Commands,
         GraphicsRenderEncoder  Render
-    );
+        );
 }

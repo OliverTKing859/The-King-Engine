@@ -1,6 +1,6 @@
-using TKingEngine.Modules.Graphics.Facade;
-
 using Xunit;
+
+using TKingEngine.Modules.Graphics.Facade;
 
 namespace TKingEngine.Tests.Modules.Graphics;
 

@@ -5,11 +5,11 @@ public sealed record EngineDiagnosticsSnapshot(
     RenderDiagnostics   Render,
     GameDiagnostics     Game,
     PlatformDiagnostics Platform
-)
+    )
 {
     public static EngineDiagnosticsSnapshot Empty { get; } = new(
         RenderDiagnostics.Empty,
         GameDiagnostics.Empty,
         PlatformDiagnostics.Empty
-    );
+        );
 }

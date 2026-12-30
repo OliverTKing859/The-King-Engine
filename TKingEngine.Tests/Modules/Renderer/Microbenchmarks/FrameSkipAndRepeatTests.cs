@@ -1,18 +1,18 @@
+using Xunit;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
-
-using TKingEngine.Core.Threading;
-
-using TKingEngine.Infrastructure.Logger;
 
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 
+using TKingEngine.Core.Threading;
+
+using TKingEngine.Infrastructure.Logger;
+
 using TKingEngine.Modules.Renderer.Manager;
 
 using TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 
@@ -24,14 +24,16 @@ namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 [Collection("Microbenchmarks")]
 public sealed class FrameSkipAndRepeatTests : IDisposable
 {
-    private readonly EngineThreadingContext _threading;
-    private readonly RendererManager        _manager;
+    private readonly EngineThreadingContext   _threading;
+    private readonly RendererManager          _manager;
     private readonly RecordingDiagnosticsSink _diag;
 
     public FrameSkipAndRepeatTests()
     {
         _threading = new EngineThreadingContext();
-        using (var _ = _threading.EnterRole(ThreadRole.Platform)) { }
+        using (var _ = _threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         _threading.Start();
 
         _diag    = new RecordingDiagnosticsSink();
@@ -48,24 +50,6 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         using (_threading.EnterRole(ThreadRole.Render))
             _manager.Dispose();
         _threading.Dispose();
-    }
-
-    private static FrameContext MakeFrame(ulong seq) => new()
-    {
-        UpdateSequence = seq, DeltaTime = 0.016, Width = 1280, Height = 720
-    };
-
-    private void GamePrepare(ulong seq)
-    {
-        using (_threading.EnterRole(ThreadRole.Game))
-            _manager.PrepareFrame(MakeFrame(seq));
-    }
-
-    private RenderDiagnostics RenderAndCapture()
-    {
-        using (_threading.EnterRole(ThreadRole.Render))
-            _manager.Render();
-        return _diag.Snapshot.Render;
     }
 
     // ═══ 1. First observed game frame
@@ -102,7 +86,8 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         var diag = RenderAndCapture();
 
         Assert.True(double.IsNaN(diag.HandoffLatencyMs),
-            "HandoffLatencyMs must be NaN for a repeated render.");
+            "HandoffLatencyMs must be NaN for a repeated render."
+        );
     }
 
     [Fact]
@@ -115,7 +100,8 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         var d2 = RenderAndCapture();
 
         Assert.True(d2.FrameAgeMs >= d1.FrameAgeMs,
-            $"FrameAgeMs should increase or stay same on repeat: d1={d1.FrameAgeMs:F3} d2={d2.FrameAgeMs:F3}");
+            $"FrameAgeMs should increase or stay same on repeat: d1={d1.FrameAgeMs:F3} d2={d2.FrameAgeMs:F3}"
+        );
     }
 
     // ═══ 3. Consecutive sequence advancement
@@ -140,7 +126,8 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
         var diag = RenderAndCapture();
 
         Assert.False(double.IsNaN(diag.HandoffLatencyMs),
-            "HandoffLatencyMs must be a real value for a new frame.");
+            "HandoffLatencyMs must be a real value for a new frame."
+        );
         Assert.True(diag.HandoffLatencyMs >= 0.0);
     }
 
@@ -194,13 +181,82 @@ public sealed class FrameSkipAndRepeatTests : IDisposable
 
     private sealed class NullLogger : LoggerBase
     {
-        public override void Trace(LogCategory c, string ctx, string m) { }
-        public override void Debug(LogCategory c, string ctx, string m) { }
-        public override void Info(LogCategory c,  string ctx, string m) { }
-        public override void Warn(LogCategory c,  string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m, Exception e) { }
-        public override void Fatal(LogCategory c, string ctx, string m) { }
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+    }
+
+    private static FrameContext MakeFrame(ulong seq) => new()
+    {
+        UpdateSequence = seq, DeltaTime = 0.016, Width = 1280, Height = 720
+    };
+
+    private void GamePrepare(ulong seq)
+    {
+        using (_threading.EnterRole(ThreadRole.Game))
+            _manager.PrepareFrame(MakeFrame(seq));
+    }
+
+    private RenderDiagnostics RenderAndCapture()
+    {
+        using (_threading.EnterRole(ThreadRole.Render))
+            _manager.Render();
+
+        return _diag.Snapshot.Render;
     }
 }

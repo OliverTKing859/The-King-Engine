@@ -1,10 +1,10 @@
+using Xunit;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 
 using TKingEngine.Modules.Assets.Loader;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Assets;
 
@@ -21,7 +21,8 @@ public sealed class AssetMountTests : IDisposable
     private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.AssetMountTests",
-        Guid.NewGuid().ToString("N"));
+        Guid.NewGuid().ToString("N")
+        );
 
     private readonly NullLogger _logger = new();
 
@@ -46,12 +47,20 @@ public sealed class AssetMountTests : IDisposable
         string engineAssetsDir = CreateAssetsDir("engine");
         string gameAssetsDir   = CreateAssetsDir("game");
 
-        WriteBaseFile(engineAssetsDir, "shaders/shared.vert", "engine-shader-source");
-        WriteBaseFile(gameAssetsDir,   "shaders/shared.vert", "game-shader-source");
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/shared.vert",
+            "engine-shader-source"
+            );
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/shared.vert",
+            "game-shader-source"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
-        loader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
+        loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
 
         // ═══ Act
         string? enginePath = loader.ResolveAssetPath("engine://shaders/shared.vert");
@@ -62,7 +71,7 @@ public sealed class AssetMountTests : IDisposable
         Assert.NotNull(gamePath);
         Assert.NotEqual(enginePath, gamePath);
         Assert.Equal("engine-shader-source", File.ReadAllText(enginePath));
-        Assert.Equal("game-shader-source",   File.ReadAllText(gamePath));
+        Assert.Equal("game-shader-source", File.ReadAllText(gamePath));
     }
 
     [Fact]
@@ -71,7 +80,11 @@ public sealed class AssetMountTests : IDisposable
         string engineAssetsDir = CreateAssetsDir("engine-text");
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
-        WriteBaseFile(engineAssetsDir, "shaders/source.glsl", "#version 450\nvoid main(){}");
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/source.glsl",
+            "#version 450\nvoid main(){}"
+            );
 
         string content = loader.LoadTextAsset("engine://shaders/source.glsl");
 
@@ -87,12 +100,20 @@ public sealed class AssetMountTests : IDisposable
         string engineAssetsDir = CreateAssetsDir("engine");
         string gameAssetsDir   = CreateAssetsDir("game");
 
-        WriteBaseFile(engineAssetsDir, "textures/shared.png", "engine-tex");
-        WriteBaseFile(gameAssetsDir,   "textures/shared.png", "game-tex");
+        WriteBaseFile(
+            engineAssetsDir,
+            "textures/shared.png",
+            "engine-tex"
+            );
+        WriteBaseFile(
+            gameAssetsDir,
+            "textures/shared.png",
+            "game-tex"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
-        loader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
+        loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
 
         // ═══ Prime the cache for both mounts.
         string? first  = loader.ResolveAssetPath("engine://textures/shared.png");
@@ -102,11 +123,11 @@ public sealed class AssetMountTests : IDisposable
         string? firstCached  = loader.ResolveAssetPath("engine://textures/shared.png");
         string? secondCached = loader.ResolveAssetPath("game://textures/shared.png");
 
-        Assert.Equal(first,  firstCached);
+        Assert.Equal(first, firstCached);
         Assert.Equal(second, secondCached);
         Assert.NotEqual(firstCached, secondCached);
         Assert.Equal("engine-tex", File.ReadAllText(firstCached!));
-        Assert.Equal("game-tex",   File.ReadAllText(secondCached!));
+        Assert.Equal("game-tex", File.ReadAllText(secondCached!));
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -116,7 +137,11 @@ public sealed class AssetMountTests : IDisposable
     public void LegacyRelativePath_WithLegacyRoots_ResolvesCorrectly()
     {
         string legacyAssetsDir = CreateAssetsDir("legacy");
-        WriteBaseFile(legacyAssetsDir, "shaders/cube/cube.vert", "cube-source");
+        WriteBaseFile(
+            legacyAssetsDir,
+            "shaders/cube/cube.vert",
+            "cube-source"
+            );
 
         // ═══ Internal constructor: supply legacy root directly.
         AssetLoader loader = BuildLoader(new[] { legacyAssetsDir });
@@ -147,8 +172,16 @@ public sealed class AssetMountTests : IDisposable
         string gameAssetsDir = CreateAssetsDir("game");
 
         // ═══ Both base and modded contain the same relative path.
-        WriteBaseFile(  gameAssetsDir, "shaders/foo.vert", "base-version");
-        WriteModdedFile(gameAssetsDir, "shaders/foo.vert", "modded-version");
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/foo.vert",
+            "base-version"
+            );
+        WriteModdedFile(
+            gameAssetsDir,
+            "shaders/foo.vert",
+            "modded-version"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
@@ -163,7 +196,11 @@ public sealed class AssetMountTests : IDisposable
     public void BaseFile_ResolvedWhen_NoModdedCounterpartExists()
     {
         string gameAssetsDir = CreateAssetsDir("game");
-        WriteBaseFile(gameAssetsDir, "shaders/foo.vert", "base-only");
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/foo.vert",
+            "base-only"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
@@ -178,10 +215,26 @@ public sealed class AssetMountTests : IDisposable
     public void EnumerateFiles_UsesMountPriorityAndReturnsStableLogicalPaths()
     {
         string assets = CreateAssetsDir("enumeration");
-        WriteBaseFile(assets, "textures/blocks/stone.png", "base");
-        WriteBaseFile(assets, "textures/blocks/dirt.png", "base-dirt");
-        WriteModdedFile(assets, "textures/blocks/stone.png", "modded");
-        WriteModdedFile(assets, "textures/blocks/grass.png", "modded-grass");
+        WriteBaseFile(
+            assets,
+            "textures/blocks/stone.png",
+            "base"
+            );
+        WriteBaseFile(
+            assets,
+            "textures/blocks/dirt.png",
+            "base-dirt"
+            );
+        WriteModdedFile(
+            assets,
+            "textures/blocks/stone.png",
+            "modded"
+            );
+        WriteModdedFile(
+            assets,
+            "textures/blocks/grass.png",
+            "modded-grass"
+            );
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.GameMountId, assets);
 
@@ -192,7 +245,8 @@ public sealed class AssetMountTests : IDisposable
             "game://textures/blocks/dirt.png",
             "game://textures/blocks/grass.png",
             "game://textures/blocks/stone.png"
-        }, files);
+        }, files
+        );
         Assert.Equal("modded", File.ReadAllText(loader.ResolveAssetPath(files[2])!));
     }
 
@@ -205,7 +259,8 @@ public sealed class AssetMountTests : IDisposable
         AssetLoader loader = BuildLoader(Array.Empty<string>());
 
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(
-            () => loader.ResolveAssetPath("unknown-mount://shaders/foo.vert"));
+            () => loader.ResolveAssetPath("unknown-mount://shaders/foo.vert")
+            );
 
         Assert.Contains("unknown-mount", ex.Message);
         Assert.Contains("not registered", ex.Message);
@@ -217,7 +272,8 @@ public sealed class AssetMountTests : IDisposable
         AssetLoader loader = BuildLoader(Array.Empty<string>());
 
         Assert.Throws<InvalidOperationException>(
-            () => loader.LoadBinaryAsset("xyz://shaders/foo.vert"));
+            () => loader.LoadBinaryAsset("xyz://shaders/foo.vert")
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -263,7 +319,11 @@ public sealed class AssetMountTests : IDisposable
     public void Resolution_IsDeterministic_WhenCalledMultipleTimes()
     {
         string gameAssetsDir = CreateAssetsDir("game");
-        WriteBaseFile(gameAssetsDir, "shaders/foo.vert", "content");
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/foo.vert",
+            "content"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
@@ -283,13 +343,17 @@ public sealed class AssetMountTests : IDisposable
         string engineAssetsDir = CreateAssetsDir("engine");
         string gameAssetsDir   = CreateAssetsDir("game");
 
-        WriteBaseFile(gameAssetsDir, "shaders/foo.vert", "game-content");
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/foo.vert",
+            "game-content"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
 
         // ═══ Register engine first, then game.
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
-        loader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
+        loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
 
         string? gamePath = loader.ResolveAssetPath("game://shaders/foo.vert");
 
@@ -319,10 +383,15 @@ public sealed class AssetMountTests : IDisposable
         loader.RegisterMount(AssetLoader.EngineMountId);
 
         FileNotFoundException ex = Assert.Throws<FileNotFoundException>(
-            () => loader.LoadBinaryAsset("engine://shaders/imgui/imgui.vert"));
+            () => loader.LoadBinaryAsset("engine://shaders/imgui/imgui.vert")
+            );
 
         // ═══ Error message should mention the engine mount state.
-        Assert.Contains("engine", ex.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(
+            "engine",
+            ex.Message,
+            StringComparison.OrdinalIgnoreCase
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -336,7 +405,11 @@ public sealed class AssetMountTests : IDisposable
         // ═══ - 'game://...' resolves through the explicitly registered game mount root.
         // ═══ - Legacy paths (no prefix) search only legacy roots, which are empty here.
         string gameAssetsDir = CreateAssetsDir("game_mount");
-        WriteBaseFile(gameAssetsDir, "shaders/foo.vert", "game-mount-content");
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/foo.vert",
+            "game-mount-content"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
@@ -381,20 +454,52 @@ public sealed class AssetMountTests : IDisposable
     /// <summary>Creates and returns the path to an <c>assets/</c> directory.</summary>
     private string CreateAssetsDir(string name)
     {
-        string assetsDir = Path.Combine(_testRoot, name, "assets");
+        string assetsDir = Path.Combine(
+            _testRoot,
+            name,
+            "assets"
+            );
         Directory.CreateDirectory(assetsDir);
+
         return assetsDir;
     }
 
-    private void WriteBaseFile(string assetsDir, string relativePath, string content)
-        => WriteFile(assetsDir, "base", relativePath, content);
+    private void WriteBaseFile(
+        string assetsDir,
+        string relativePath,
+        string content
+        )
+        => WriteFile(
+            assetsDir,
+            "base",
+            relativePath,
+            content
+            );
 
-    private void WriteModdedFile(string assetsDir, string relativePath, string content)
-        => WriteFile(assetsDir, "modded", relativePath, content);
+    private void WriteModdedFile(
+        string assetsDir,
+        string relativePath,
+        string content
+        )
+        => WriteFile(
+            assetsDir,
+            "modded",
+            relativePath,
+            content
+            );
 
-    private static void WriteFile(string assetsDir, string tier, string relativePath, string content)
+    private static void WriteFile(
+        string assetsDir,
+        string tier,
+        string relativePath,
+        string content
+        )
     {
-        string fullPath = Path.Combine(assetsDir, tier, relativePath);
+        string fullPath = Path.Combine(
+            assetsDir,
+            tier,
+            relativePath
+            );
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         File.WriteAllText(fullPath, content);
     }
@@ -407,19 +512,77 @@ public sealed class AssetMountTests : IDisposable
         public LogLevel MinimumLevel { get; set; } = LogLevel.Trace;
         public bool     IsEnableDebug { get; set; } = false;
 
-        public void Trace(LogCategory category, string context, string message) { }
-        public void Debug(LogCategory category, string context, string message) { }
-        public void Info (LogCategory category, string context, string message) { }
-        public void Warn (LogCategory category, string context, string message) { }
-        public void Error(LogCategory category, string context, string message) { }
-        public void Error(LogCategory category, string context, string message, Exception ex) { }
-        public void Fatal(LogCategory category, string context, string message) { }
-        public void Fatal(LogCategory category, string context, string message, Exception ex) { }
+        public void Trace(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Debug(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Info (
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Warn (
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Error(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Error(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+            )
+        {
+        }
+        public void Fatal(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Fatal(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+            )
+        {
+        }
 
-        public void EnableCategory (string category) { }
-        public void DisableCategory(string category) { }
-        public void Enable (string category, LogLevel level) { }
-        public void Disable(string category, LogLevel level) { }
+        public void EnableCategory (string category)
+        {
+        }
+        public void DisableCategory(string category)
+        {
+        }
+        public void Enable (string category, LogLevel level)
+        {
+        }
+        public void Disable(string category, LogLevel level)
+        {
+        }
         public bool IsEnabled(LogCategory category, LogLevel level)
             => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
 
@@ -442,7 +605,8 @@ public sealed class EngineShaderMountTests : IDisposable
     private readonly string _testRoot = Path.Combine(
         Path.GetTempPath(),
         "TKingEngine.EngineShaderMountTests",
-        Guid.NewGuid().ToString("N"));
+        Guid.NewGuid().ToString("N")
+        );
 
     private readonly NullLogger _logger = new();
 
@@ -461,8 +625,16 @@ public sealed class EngineShaderMountTests : IDisposable
     public void EngineOverlayShaders_ResolveFromEngineMountWithoutCyAAssets()
     {
         string engineAssetsDir = CreateEngineAssetsDir();
-        WriteBaseFile(engineAssetsDir, "shaders/imgui/imgui.vert", "#version 450");
-        WriteBaseFile(engineAssetsDir, "shaders/imgui/imgui.frag", "#version 450");
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/imgui/imgui.vert",
+            "#version 450"
+            );
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/imgui/imgui.frag",
+            "#version 450"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
@@ -472,18 +644,38 @@ public sealed class EngineShaderMountTests : IDisposable
 
         Assert.NotNull(vertPath);
         Assert.NotNull(fragPath);
-        Assert.Contains("imgui.vert", vertPath, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("imgui.frag", fragPath, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(
+            "imgui.vert",
+            vertPath,
+            StringComparison.OrdinalIgnoreCase
+            );
+        Assert.Contains(
+            "imgui.frag",
+            fragPath,
+            StringComparison.OrdinalIgnoreCase
+            );
         // ═══ Both files must be inside the engine mount root — not the game or legacy roots.
-        Assert.StartsWith(engineAssetsDir, vertPath, StringComparison.OrdinalIgnoreCase);
-        Assert.StartsWith(engineAssetsDir, fragPath, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith(
+            engineAssetsDir,
+            vertPath,
+            StringComparison.OrdinalIgnoreCase
+            );
+        Assert.StartsWith(
+            engineAssetsDir,
+            fragPath,
+            StringComparison.OrdinalIgnoreCase
+            );
     }
 
     [Fact]
     public void EngineOverlayShaders_DoNotResolveFromGameMount()
     {
         string engineAssetsDir = CreateEngineAssetsDir();
-        WriteBaseFile(engineAssetsDir, "shaders/imgui/imgui.vert", "#version 450");
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/imgui/imgui.vert",
+            "#version 450"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
@@ -498,7 +690,11 @@ public sealed class EngineShaderMountTests : IDisposable
     public void EngineOverlayShaders_DoNotResolveFromLegacyPaths()
     {
         string engineAssetsDir = CreateEngineAssetsDir();
-        WriteBaseFile(engineAssetsDir, "shaders/imgui/imgui.vert", "#version 450");
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/imgui/imgui.vert",
+            "#version 450"
+            );
 
         // ═══ No legacy roots — loader has only the engine mount.
         AssetLoader loader = BuildLoader(Array.Empty<string>());
@@ -518,12 +714,20 @@ public sealed class EngineShaderMountTests : IDisposable
     {
         string engineAssetsDir = CreateEngineAssetsDir();
         string gameAssetsDir   = CreateGameAssetsDir();
-        WriteBaseFile(gameAssetsDir, "shaders/cube/cube.vert", "game-cube-vert");
-        WriteBaseFile(gameAssetsDir, "shaders/cube/cube.frag", "game-cube-frag");
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/cube/cube.vert",
+            "game-cube-vert"
+            );
+        WriteBaseFile(
+            gameAssetsDir,
+            "shaders/cube/cube.frag",
+            "game-cube-frag"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
-        loader.RegisterMount(AssetLoader.GameMountId,   gameAssetsDir);
+        loader.RegisterMount(AssetLoader.GameMountId, gameAssetsDir);
 
         string? cubeVert = loader.ResolveAssetPath("game://shaders/cube/cube.vert");
         string? cubeFrag = loader.ResolveAssetPath("game://shaders/cube/cube.frag");
@@ -539,8 +743,16 @@ public sealed class EngineShaderMountTests : IDisposable
     public void EngineFragPath_DerivedFromVertPath_ResolvesDifferentFile()
     {
         string engineAssetsDir = CreateEngineAssetsDir();
-        WriteBaseFile(engineAssetsDir, "shaders/imgui/imgui.vert", "vert-content");
-        WriteBaseFile(engineAssetsDir, "shaders/imgui/imgui.frag", "frag-content");
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/imgui/imgui.vert",
+            "vert-content"
+            );
+        WriteBaseFile(
+            engineAssetsDir,
+            "shaders/imgui/imgui.frag",
+            "frag-content"
+            );
 
         AssetLoader loader = BuildLoader(Array.Empty<string>());
         loader.RegisterMount(AssetLoader.EngineMountId, engineAssetsDir);
@@ -560,7 +772,7 @@ public sealed class EngineShaderMountTests : IDisposable
     public void EngineAssetRoot_IsInTestOutputDirectory_WhenBuildPropagates()
     {
         // ═══ The TKingEngine.Assets.csproj copies engine-assets/ to the output directory.
-        // ═══ Since TKingEngine.Tests references TKingEngine.Root, the SDK propagates it.
+        // ═══ Since TKingEngine. Tests references TKingEngine. Root, the SDK propagates it.
         // ═══ This test validates that the build output contains the engine shaders.
         string outputDir     = AppContext.BaseDirectory;
         string engineAssetsDir = Path.Combine(outputDir, "engine-assets");
@@ -568,14 +780,30 @@ public sealed class EngineShaderMountTests : IDisposable
         // ═══ If the build propagation works (which earlier PowerShell verified),
         // ═══ both overlay shaders must exist in the test output.
         bool vertExists = File.Exists(
-            Path.Combine(engineAssetsDir, "base", "shaders", "imgui", "imgui.vert"));
+            Path.Combine(
+                engineAssetsDir,
+                "base",
+                "shaders",
+                "imgui",
+                "imgui.vert"
+                )
+            );
         bool fragExists = File.Exists(
-            Path.Combine(engineAssetsDir, "base", "shaders", "imgui", "imgui.frag"));
+            Path.Combine(
+                engineAssetsDir,
+                "base",
+                "shaders",
+                "imgui",
+                "imgui.frag"
+                )
+            );
 
         Assert.True(vertExists,
-            $"engine-assets/base/shaders/imgui/imgui.vert not found in '{engineAssetsDir}'.");
+            $"engine-assets/base/shaders/imgui/imgui.vert not found in '{engineAssetsDir}'."
+        );
         Assert.True(fragExists,
-            $"engine-assets/base/shaders/imgui/imgui.frag not found in '{engineAssetsDir}'.");
+            $"engine-assets/base/shaders/imgui/imgui.frag not found in '{engineAssetsDir}'."
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -585,21 +813,39 @@ public sealed class EngineShaderMountTests : IDisposable
 
     private string CreateEngineAssetsDir()
     {
-        string dir = Path.Combine(_testRoot, "engine", "engine-assets");
+        string dir = Path.Combine(
+            _testRoot,
+            "engine",
+            "engine-assets"
+            );
         Directory.CreateDirectory(dir);
+
         return dir;
     }
 
     private string CreateGameAssetsDir()
     {
-        string dir = Path.Combine(_testRoot, "game", "assets");
+        string dir = Path.Combine(
+            _testRoot,
+            "game",
+            "assets"
+            );
         Directory.CreateDirectory(dir);
+
         return dir;
     }
 
-    private static void WriteBaseFile(string assetsDir, string relativePath, string content)
+    private static void WriteBaseFile(
+        string assetsDir,
+        string relativePath,
+        string content
+        )
     {
-        string fullPath = Path.Combine(assetsDir, "base", relativePath);
+        string fullPath = Path.Combine(
+            assetsDir,
+            "base",
+            relativePath
+            );
         Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
         File.WriteAllText(fullPath, content);
     }
@@ -609,19 +855,77 @@ public sealed class EngineShaderMountTests : IDisposable
         public LogLevel MinimumLevel { get; set; } = LogLevel.Trace;
         public bool     IsEnableDebug { get; set; } = false;
 
-        public void Trace(LogCategory category, string context, string message) { }
-        public void Debug(LogCategory category, string context, string message) { }
-        public void Info (LogCategory category, string context, string message) { }
-        public void Warn (LogCategory category, string context, string message) { }
-        public void Error(LogCategory category, string context, string message) { }
-        public void Error(LogCategory category, string context, string message, Exception ex) { }
-        public void Fatal(LogCategory category, string context, string message) { }
-        public void Fatal(LogCategory category, string context, string message, Exception ex) { }
+        public void Trace(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Debug(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Info (
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Warn (
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Error(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Error(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+            )
+        {
+        }
+        public void Fatal(
+            LogCategory category,
+            string      context,
+            string      message
+            )
+        {
+        }
+        public void Fatal(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+            )
+        {
+        }
 
-        public void EnableCategory (string category) { }
-        public void DisableCategory(string category) { }
-        public void Enable (string category, LogLevel level) { }
-        public void Disable(string category, LogLevel level) { }
+        public void EnableCategory (string category)
+        {
+        }
+        public void DisableCategory(string category)
+        {
+        }
+        public void Enable (string category, LogLevel level)
+        {
+        }
+        public void Disable(string category, LogLevel level)
+        {
+        }
         public bool IsEnabled(LogCategory category, LogLevel level)
             => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
 

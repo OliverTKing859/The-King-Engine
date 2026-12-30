@@ -58,7 +58,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                     $"Artifact '{id}' was not found.",
                     stage,
                     artifact: id
-                );
+                    );
                 incomplete = true;
                 continue;
             }
@@ -72,7 +72,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                     $"No reflection result exists for artifact '{id}'.",
                     stage,
                     artifact: id
-                );
+                    );
                 incomplete = true;
                 continue;
             }
@@ -86,7 +86,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                     $"Reflection for artifact '{id}' is {reflection.Status}.",
                     stage,
                     artifact: id
-                );
+                    );
                 incomplete = reflection.Status is ShaderReflectionStatus.Incomplete or ShaderReflectionStatus.Unsupported;
                 continue;
             }
@@ -96,7 +96,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                     value.Name,
                     artifact.EntryPoint,
                     StringComparison.Ordinal
-                )
+                    )
             );
             if (entry is null)
             {
@@ -107,7 +107,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                     $"Entry point '{artifact.EntryPoint}' is not present in reflection.",
                     stage,
                     artifact: id
-                );
+                    );
                 incomplete = true;
                 continue;
             }
@@ -130,7 +130,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
             status,
             program.Artifacts.Values,
             diagnostics
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -174,7 +174,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                         nextStage,
                         next.Artifact.Id,
                         input.EntryPoint
-                    );
+                        );
                     continue;
                 }
 
@@ -187,7 +187,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                         nextStage,
                         next.Artifact.Id,
                         input.EntryPoint
-                    );
+                        );
             }
         }
 
@@ -211,7 +211,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                 ShaderStage.Compute,
                 compute.Artifact.Id,
                 compute.Entry.Name
-            );
+                );
 
         ValidateResourceCompatibility(compute.Entry.Resources, diagnostics);
     }
@@ -239,7 +239,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
                     $"Resource binding set {key.Set}, binding {key.Binding} is incompatible across shader stages.",
                     resource.Stages.FirstOrDefault(),
                     resource: resource.Name
-                );
+                    );
         }
     }
 
@@ -258,7 +258,7 @@ internal sealed class ShaderProgramInterfaceValidator : IShaderProgramInterfaceV
         ShaderArtifactId?                             artifact = null,
         string?                                       entryPoint = null,
         string?                                       resource = null
-    )
+        )
 
         => diagnostics.Add(new(severity, code, message, stage, entryPoint, artifact, resource));
 }

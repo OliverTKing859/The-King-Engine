@@ -1,4 +1,10 @@
+using Xunit;
+using Xunit.Abstractions;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Mesh.Data;
 
 using TKingEngine.Core.Lifecycle;
 using TKingEngine.Core.Loop;
@@ -6,15 +12,9 @@ using TKingEngine.Core.Threading;
 
 using TKingEngine.Infrastructure.Logger;
 
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Mesh.Data;
-
 using TKingEngine.Modules.Renderer.Manager;
 
 using TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
-
-using Xunit;
-using Xunit.Abstractions;
 
 namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 
@@ -54,7 +54,9 @@ public sealed class RenderThreadLatencyTests
         };
 
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         var lifecycle = new EngineLifecycle(new NullLogger());
@@ -74,12 +76,18 @@ public sealed class RenderThreadLatencyTests
         using (threading.EnterRole(ThreadRole.Game))
         {
             manager.PrepareFrame(new global::TKingEngine.Internal.Core.Frame.FrameContext
-                { UpdateSequence = 1, DeltaTime = 0.016, Width = 1280, Height = 720 });
+                { UpdateSequence = 1, DeltaTime = 0.016, Width = 1280, Height = 720 }
+            );
         }
 
         lifecycle.RegisterRender(manager);
 
-        using var renderRuntime = new RenderThreadRuntime(threading, lifecycle, new NullLogger(), diag);
+        using var renderRuntime = new RenderThreadRuntime(
+            threading,
+            lifecycle,
+            new NullLogger(),
+            diag
+            );
         renderRuntime.BindPresentationHandler(_ => { });
         renderRuntime.Configure(manager.Dispose);
         renderRuntime.ConfigureRate(500.0);  // 500 Hz → 2ms ticks, 300 frames ≈ 0.6s
@@ -93,6 +101,7 @@ public sealed class RenderThreadLatencyTests
             bool completed = readySignal.Wait(TimeSpan.FromSeconds(30));
             Assert.True(completed, "Render thread did not collect enough samples within 30 seconds.");
         }
+
         finally
         {
             threading.BeginShutdown();
@@ -115,13 +124,63 @@ public sealed class RenderThreadLatencyTests
 
     private sealed class NullLogger : LoggerBase
     {
-        public override void Trace(LogCategory c, string ctx, string m) { }
-        public override void Debug(LogCategory c, string ctx, string m) { }
-        public override void Info(LogCategory c,  string ctx, string m) { }
-        public override void Warn(LogCategory c,  string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m, Exception e) { }
-        public override void Fatal(LogCategory c, string ctx, string m) { }
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
     }
 }

@@ -1,7 +1,9 @@
 using TKingEngine.API.Core.Event;
-using TKingEngine.Core.Services;
-using TKingEngine.Internal.Core.Threading;
+
 using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Core.Services;
 
 namespace TKingEngine.Composition.Registration;
 
@@ -14,12 +16,13 @@ namespace TKingEngine.Composition.Registration;
 internal sealed class ServiceRegistration
 {
     public void Register(
-        IServiceRegistry services,
-        IEventBus eventBus,
-        IEngineThreadingContext threading,
-        IEngineWorkerPool workerPool,
-        IEngineDiagnosticsSink diagnostics,
-        IEngineGameThreadServices gameThreadServices)
+        IServiceRegistry          services,
+        IEventBus                 eventBus,
+        IEngineThreadingContext   threading,
+        IEngineWorkerPool         workerPool,
+        IEngineDiagnosticsSink    diagnostics,
+        IEngineGameThreadServices gameThreadServices
+        )
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(eventBus);

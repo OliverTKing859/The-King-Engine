@@ -50,7 +50,7 @@ internal sealed class MonotonicTickScheduler
 
                 timeoutMs = Math.Max(1, (int)Math.Ceiling(
                     remainingTicks * 1000d / Stopwatch.Frequency
-                )
+                    )
                 );
             }
 

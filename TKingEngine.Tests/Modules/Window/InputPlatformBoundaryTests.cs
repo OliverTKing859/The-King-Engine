@@ -1,13 +1,13 @@
-using TKingEngine.API.Module.Input.Mapping.Keyboard;
+using Xunit;
 
-using TKingEngine.Core.Threading;
+using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
 using TKingEngine.Internal.Core.Threading;
 using TKingEngine.Internal.Input.Sink;
 
-using TKingEngine.Modules.Input.Device;
+using TKingEngine.Core.Threading;
 
-using Xunit;
+using TKingEngine.Modules.Input.Device;
 
 namespace TKingEngine.Tests.Modules.Window;
 
@@ -17,15 +17,19 @@ public sealed class InputPlatformBoundaryTests
     public void NativeInputCallbackProducesNeutralPlatformInputEvent()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         PlatformInputEvent? captured = null;
         var boundary = new PlatformInputEventSink(threading, inputEvent =>
         {
             captured = inputEvent;
+
             return true;
-        });
+        }
+        );
 
         using (threading.EnterRole(ThreadRole.Platform))
         {

@@ -59,7 +59,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         EngineLifecycle         lifecycle,
         ILogger                 logger,
         IEngineDiagnosticsSink? diagnostics = null
-    )
+        )
     {
         this._threading   = threading ?? throw new ArgumentNullException(nameof(threading));
         this._lifecycle   = lifecycle ?? throw new ArgumentNullException(nameof(lifecycle));
@@ -71,7 +71,7 @@ internal sealed class RenderThreadRuntime : IDisposable
             ThreadRole.Platform,
             ThreadRole.Render,
             MessageCapacity
-        );
+            );
 
         _cancellationRegistration = threading.CancellationToken.Register(() =>
         {
@@ -101,18 +101,18 @@ internal sealed class RenderThreadRuntime : IDisposable
         if (_disposeRenderResources is null)
             throw new InvalidOperationException(
                 "Render resources must be configured before starting."
-            );
+                );
 
         if (Interlocked.CompareExchange(
                 ref _state,
                 (int)ThreadingLifecycleState.Starting,
                 (int)ThreadingLifecycleState.Created
-        )
+                )
             != (int)ThreadingLifecycleState.Created)
         {
             throw new InvalidOperationException(
                 $"Cannot start Render runtime in state {State}."
-            );
+                );
         }
 
         _thread = new Thread(Run)
@@ -145,13 +145,13 @@ internal sealed class RenderThreadRuntime : IDisposable
                 ref _state,
                 (int)ThreadingLifecycleState.Running,
                 (int)ThreadingLifecycleState.Starting
-        )
+                )
             != (int)ThreadingLifecycleState.Starting)
         {
             ThrowIfFailed();
             throw new InvalidOperationException(
                 $"Cannot start Render runtime phase in state {State}."
-            );
+                );
         }
 
         _runtimeStarted.Set();
@@ -222,7 +222,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         if (ReferenceEquals(Thread.CurrentThread, renderThread))
             throw new InvalidOperationException(
                 "The Render thread cannot synchronously join itself."
-            );
+                );
 
         _threading.BeginShutdown();
 
@@ -231,7 +231,7 @@ internal sealed class RenderThreadRuntime : IDisposable
             ref _state,
             (int)ThreadingLifecycleState.Stopping,
             (int)ThreadingLifecycleState.Running
-        );
+            );
 
         _messages.Complete();
         _logger.Debug(LogCategory.Core, nameof(RenderThreadRuntime),
@@ -250,7 +250,7 @@ internal sealed class RenderThreadRuntime : IDisposable
         if (!_stopped.IsSet)
             throw new InvalidOperationException(
                 "The Render thread joined without reporting completion."
-            );
+                );
     }
 
     public void ThrowIfFailed()
@@ -358,14 +358,14 @@ internal sealed class RenderThreadRuntime : IDisposable
                 ref _failure,
                 ExceptionDispatchInfo.Capture(exception),
                 null
-            );
+                );
 
             _logger.Error(
                 LogCategory.Core,
                 nameof(RenderThreadRuntime),
                 $"===== ENGINE THREAD FAILURE =====\nThread: Render\nManagedThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Render}\nState: {State}\nException: {exception}\nStackTrace: {exception.StackTrace}\n=================================",
                 exception
-            );
+                );
 
             try
             {
@@ -379,7 +379,7 @@ internal sealed class RenderThreadRuntime : IDisposable
                     nameof(RenderThreadRuntime),
                     "Render thread failed and cancellation signaling also failed.",
                     cancellationFailure
-                );
+                    );
             }
 
             // Render-owned resources must not be released while the Game thread
@@ -410,14 +410,14 @@ internal sealed class RenderThreadRuntime : IDisposable
                         ref _failure,
                         ExceptionDispatchInfo.Capture(exception),
                         null
-                    );
+                        );
 
                     _logger.Error(
                         LogCategory.Core,
                         nameof(RenderThreadRuntime),
                         $"Render resource disposal failed | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={ThreadRole.Render}",
                         exception
-                    );
+                        );
                 }
             }
 
@@ -454,7 +454,7 @@ internal sealed class RenderThreadRuntime : IDisposable
                     renderIntervalMs,
                     waitDurationMs,
                     executeDurationMs
-                );
+                    );
                 if (Interlocked.Exchange(ref _firstFrameDispatched, 1) == 0)
                     _logger.Trace(LogCategory.Core, nameof(RenderThreadRuntime),
                         $"FIRST RENDER FRAME DISPATCHED | Name={Thread.CurrentThread.Name ?? "<unnamed>"} | Id={Environment.CurrentManagedThreadId} | Role={_threading.CurrentRole}"
@@ -466,7 +466,7 @@ internal sealed class RenderThreadRuntime : IDisposable
                     nameof(message),
                     message.Kind,
                     "Unknown Render message."
-                );
+                    );
         }
     }
 

@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Input.Facade
                 _mapName,
                 _actionName,
                 keys
-            );
+                );
 
             return this;
         }
@@ -81,7 +81,7 @@ namespace TKingEngine.Modules.Input.Facade
                 _mapName,
                 _actionName,
                 buttons
-            );
+                );
 
             return this;
         }
@@ -96,7 +96,7 @@ namespace TKingEngine.Modules.Input.Facade
                 _mapName,
                 _actionName,
                 buttons
-            );
+                );
 
             return this;
         }
@@ -109,7 +109,7 @@ namespace TKingEngine.Modules.Input.Facade
                 _mapName,
                 _actionName,
                 axis
-            );
+                );
 
             return this;
         }

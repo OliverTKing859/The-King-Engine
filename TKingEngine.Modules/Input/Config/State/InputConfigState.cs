@@ -17,7 +17,7 @@ internal sealed class InputConfigState
         bool enableKeyboard,
         bool enableMouse,
         bool enableGamepad
-    )
+        )
     {
         EnableKeyboard = enableKeyboard;
         EnableMouse    = enableMouse;

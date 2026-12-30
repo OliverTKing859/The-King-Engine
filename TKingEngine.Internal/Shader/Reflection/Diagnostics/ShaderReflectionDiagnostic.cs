@@ -11,4 +11,4 @@ public sealed record ShaderReflectionDiagnostic(
     ShaderStage?                       Stage = null,
     string?                            EntryPoint = null,
     ShaderArtifactId?                  Artifact = null
-);
+    );

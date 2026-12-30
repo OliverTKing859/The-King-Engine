@@ -95,7 +95,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Resolving cursor backend provider: '{settings.Provider}'"
-            );
+                );
 
             ICursorBackend backend = settings.Provider switch
             {
@@ -103,7 +103,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                     new SilkNetCursorBackend(
                         _context,
                         _logger
-                    ),
+                        ),
 
                 // ═══ GlfwCursorSettings =>
                 // ═══ new GlfwCursorBackend(...),
@@ -115,7 +115,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Cursor backend resolved: '{backend.GetType().Name}'"
-            );
+                );
 
             return backend;
         }
@@ -143,11 +143,11 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 LogCategory,
                 LogContext,
                 message
-            );
+                );
 
             throw new NotSupportedException(
                 $"{LogCategory}:{LogContext} {message}"
-            );
+                );
         }
     }
 }

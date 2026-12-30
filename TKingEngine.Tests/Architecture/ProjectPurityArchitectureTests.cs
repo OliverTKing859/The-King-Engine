@@ -9,16 +9,43 @@ namespace TKingEngine.Tests.Architecture;
 /// </summary>
 public sealed class ProjectPurityArchitectureTests
 {
+
+    private static readonly Dictionary<string, HashSet<string>> AllowedDirectReferences =
+        new(StringComparer.Ordinal)
+        {
+            ["TKingEngine.Mathematics"]   = [],
+            ["TKingEngine.Assets"]        = [],
+            ["TKingEngine.API"]           = Set("TKingEngine.Mathematics"),
+            ["TKingEngine.Internal"]      = Set("TKingEngine.API", "TKingEngine.Mathematics"),
+            ["TKingEngine.Neutral"]      = Set("TKingEngine.Internal", "TKingEngine.Mathematics"),
+            ["TKingEngine.Composition"]   = Set("TKingEngine.API", "TKingEngine.Core",
+                                                "TKingEngine.Infrastructure", "TKingEngine.Internal",
+                                                "TKingEngine.Modules"
+            ),
+            ["TKingEngine.Infrastructure"]= Set("TKingEngine.Neutral", "TKingEngine.Internal"),
+            ["TKingEngine.Core"]          = Set("TKingEngine.API", "TKingEngine.Internal"),
+            ["TKingEngine.Modules"]       = Set("TKingEngine.API", "TKingEngine.Core",
+                                                "TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Internal"
+            ),
+            ["TKingEngine.Root"]          = Set("TKingEngine.API", "TKingEngine.Composition",
+                                                "TKingEngine.Internal"
+            )
+        };
     [Fact]
     public void DocumentationProjectContainsNoHandWrittenSourceCode()
     {
-        // ═══ 📚 TKE021: TKingEngine.Documentation is a pure Markdown project.
+        // ═══ 📚 TKE021: TKingEngine. Documentation is a pure Markdown project.
         string projectDirectory = Path.Combine(FindRepositoryRoot(), "TKingEngine.Documentation");
 
         string[] violations = Directory
-            .EnumerateFiles(projectDirectory, "*.cs", SearchOption.AllDirectories)
+            .EnumerateFiles(
+            projectDirectory,
+            "*.cs",
+            SearchOption.AllDirectories
+            )
             .Where(path => !path.Contains("\\bin\\", StringComparison.OrdinalIgnoreCase)
-                && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase))
+                && !path.Contains("\\obj\\", StringComparison.OrdinalIgnoreCase)
+            )
             .ToArray();
 
         Assert.Empty(violations);
@@ -32,17 +59,40 @@ public sealed class ProjectPurityArchitectureTests
     {
         // ═══ 🛡️ TKE022: the Keeper must not carry engine runtime responsibility.
         XDocument project = XDocument.Load(
-            Path.Combine(FindRepositoryRoot(), "TKingEngine.Keeper", "TKingEngine.Keeper.csproj"));
+            Path.Combine(
+                FindRepositoryRoot(),
+                "TKingEngine.Keeper",
+                "TKingEngine.Keeper.csproj"
+                )
+            );
 
-        string[] projectReferences = GetElementAttributeValues(project, "ProjectReference", "Include");
+        string[] projectReferences = GetElementAttributeValues(
+            project,
+            "ProjectReference",
+            "Include"
+            );
 
         Assert.All(projectReferences, include =>
-            Assert.DoesNotContain("TKingEngine", Path.GetFileNameWithoutExtension(include), StringComparison.Ordinal));
+            Assert.DoesNotContain(
+                "TKingEngine",
+                Path.GetFileNameWithoutExtension(include),
+                StringComparison.Ordinal
+                )
+        );
 
         // ═══ The only permitted package family is the Roslyn compiler platform.
-        string[] packageReferences = GetElementAttributeValues(project, "PackageReference", "Include");
+        string[] packageReferences = GetElementAttributeValues(
+            project,
+            "PackageReference",
+            "Include"
+            );
         Assert.All(packageReferences, package =>
-            Assert.StartsWith("Microsoft.CodeAnalysis", package, StringComparison.Ordinal));
+            Assert.StartsWith(
+                "Microsoft.CodeAnalysis",
+                package,
+                StringComparison.Ordinal
+                )
+        );
     }
 
     [Fact]
@@ -51,10 +101,25 @@ public sealed class ProjectPurityArchitectureTests
         // ═══ 📐 TKE023: Mathematics is the isolated base layer.
         string root = FindRepositoryRoot();
         XDocument project = XDocument.Load(
-            Path.Combine(root, "TKingEngine.Mathematics", "TKingEngine.Mathematics.csproj"));
+            Path.Combine(
+                root,
+                "TKingEngine.Mathematics",
+                "TKingEngine.Mathematics.csproj"
+                )
+            );
 
-        Assert.Empty(GetElementAttributeValues(project, "ProjectReference", "Include"));
-        Assert.Empty(GetElementAttributeValues(project, "PackageReference", "Include"));
+        Assert.Empty(GetElementAttributeValues(
+            project,
+            "ProjectReference",
+            "Include"
+            )
+        );
+        Assert.Empty(GetElementAttributeValues(
+            project,
+            "PackageReference",
+            "Include"
+            )
+        );
     }
 
     [Fact]
@@ -68,12 +133,20 @@ public sealed class ProjectPurityArchitectureTests
 
         foreach ((string projectName, HashSet<string> allowed) in AllowedDirectReferences)
         {
-            string projectFile = Path.Combine(root, projectName, projectName + ".csproj");
+            string projectFile = Path.Combine(
+                root,
+                projectName,
+                projectName + ".csproj"
+                );
             if (!File.Exists(projectFile))
                 continue;
 
             XDocument project = XDocument.Load(projectFile);
-            string[] references = GetElementAttributeValues(project, "ProjectReference", "Include")
+            string[] references = GetElementAttributeValues(
+                project,
+                "ProjectReference",
+                "Include"
+                )
                 // ═══ 🛡️ The Keeper is a build tool, not a runtime layer reference.
                 .Where(include => !Path.GetFileNameWithoutExtension(include).Equals("TKingEngine.Keeper", StringComparison.Ordinal))
                 .ToArray();
@@ -82,7 +155,8 @@ public sealed class ProjectPurityArchitectureTests
             {
                 string referencedProject = Path.GetFileNameWithoutExtension(include);
                 Assert.True(allowed.Contains(referencedProject),
-                    $"{projectName} must not directly reference {referencedProject}; the engine layer graph forbids it.");
+                    $"{projectName} must not directly reference {referencedProject}; the engine layer graph forbids it."
+                );
             }
         }
     }
@@ -93,41 +167,56 @@ public sealed class ProjectPurityArchitectureTests
         // ═══ Root owns the public ignition surface only; Composition is the designated module bridge.
         string root = FindRepositoryRoot();
         XDocument project = XDocument.Load(
-            Path.Combine(root, "TKingEngine.Root", "TKingEngine.Root.csproj"));
-        string[] directReferences = GetElementAttributeValues(project, "ProjectReference", "Include")
+            Path.Combine(
+                root,
+                "TKingEngine.Root",
+                "TKingEngine.Root.csproj"
+                )
+            );
+        string[] directReferences = GetElementAttributeValues(
+            project,
+            "ProjectReference",
+            "Include"
+            )
             .Select(Path.GetFileNameWithoutExtension)
-            .Where(static name => !string.Equals(name, "TKingEngine.Keeper", StringComparison.Ordinal))
+            .Where(static name => !string.Equals(
+                name,
+                "TKingEngine.Keeper",
+                StringComparison.Ordinal
+                )
+            )
             .ToArray();
 
-        Assert.Contains("TKingEngine.Composition", directReferences, StringComparer.Ordinal);
-        Assert.DoesNotContain("TKingEngine.Modules", directReferences, StringComparer.Ordinal);
-        Assert.DoesNotContain("TKingEngine.Neutral", directReferences, StringComparer.Ordinal);
-        Assert.DoesNotContain("TKingEngine.Core", directReferences, StringComparer.Ordinal);
+        Assert.Contains(
+            "TKingEngine.Composition",
+            directReferences,
+            StringComparer.Ordinal
+            );
+        Assert.DoesNotContain(
+            "TKingEngine.Modules",
+            directReferences,
+            StringComparer.Ordinal
+            );
+        Assert.DoesNotContain(
+            "TKingEngine.Neutral",
+            directReferences,
+            StringComparer.Ordinal
+            );
+        Assert.DoesNotContain(
+            "TKingEngine.Core",
+            directReferences,
+            StringComparer.Ordinal
+            );
     }
-
-    private static readonly Dictionary<string, HashSet<string>> AllowedDirectReferences =
-        new(StringComparer.Ordinal)
-        {
-            ["TKingEngine.Mathematics"]   = [],
-            ["TKingEngine.Assets"]        = [],
-            ["TKingEngine.API"]           = Set("TKingEngine.Mathematics"),
-            ["TKingEngine.Internal"]      = Set("TKingEngine.API", "TKingEngine.Mathematics"),
-            ["TKingEngine.Neutral"]      = Set("TKingEngine.Internal", "TKingEngine.Mathematics"),
-            ["TKingEngine.Composition"]   = Set("TKingEngine.API", "TKingEngine.Core",
-                                                "TKingEngine.Infrastructure", "TKingEngine.Internal",
-                                                "TKingEngine.Modules"),
-            ["TKingEngine.Infrastructure"]= Set("TKingEngine.Neutral", "TKingEngine.Internal"),
-            ["TKingEngine.Core"]          = Set("TKingEngine.API", "TKingEngine.Internal"),
-            ["TKingEngine.Modules"]       = Set("TKingEngine.API", "TKingEngine.Core",
-                                                "TKingEngine.Neutral", "TKingEngine.Infrastructure", "TKingEngine.Internal"),
-            ["TKingEngine.Root"]          = Set("TKingEngine.API", "TKingEngine.Composition",
-                                                "TKingEngine.Internal")
-        };
 
     private static HashSet<string> Set(params string[] values)
         => new(values, StringComparer.Ordinal);
 
-    private static string[] GetElementAttributeValues(XDocument project, string elementName, string attributeName)
+    private static string[] GetElementAttributeValues(
+        XDocument project,
+        string    elementName,
+        string    attributeName
+        )
         => project.Descendants(elementName)
             .Select(element => (string?)element.Attribute(attributeName))
             .Where(static value => !string.IsNullOrWhiteSpace(value))
@@ -142,6 +231,8 @@ public sealed class ProjectPurityArchitectureTests
             if (File.Exists(Path.Combine(directory.FullName, "The-King-Engine.sln")))
                 return directory.FullName;
 
-        throw new DirectoryNotFoundException("Could not locate The-King-Engine.sln from the test output directory.");
+        throw new DirectoryNotFoundException(
+            "Could not locate The-King-Engine.sln from the test output directory."
+            );
     }
 }

@@ -61,7 +61,7 @@ namespace TKingEngine.Modules.Input.Registry
         IInputActionMap CreateMap(
             string name,
             int    priority = 0
-        );
+            );
 
         /// <summary>
         ///     🔍 Retrieves an input action map by its registered identifier.
@@ -89,7 +89,7 @@ namespace TKingEngine.Modules.Input.Registry
             string          mapName,
             string          actionName,
             InputActionType actionType
-        );
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // GET ACTION
@@ -106,7 +106,7 @@ namespace TKingEngine.Modules.Input.Registry
         IInputAction GetAction(
             string mapName,
             string actionName
-        );
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // BINDINGS
@@ -121,7 +121,7 @@ namespace TKingEngine.Modules.Input.Registry
             string           mapName,
             string           actionName,
             params KeyCode[] keys
-        );
+            );
 
         /// <summary>
         ///     🖱️ Adds one or more mouse buttons as bindings to an input action.
@@ -133,7 +133,7 @@ namespace TKingEngine.Modules.Input.Registry
             string               mapName,
             string               actionName,
             params MouseButton[] buttons
-        );
+            );
 
         /// <summary>
         ///     🎮 Adds one or more gamepad buttons as bindings to an input action.
@@ -145,7 +145,7 @@ namespace TKingEngine.Modules.Input.Registry
             string                 mapName,
             string                 actionName,
             params GamepadButton[] buttons
-        );
+            );
 
         /// <summary>
         ///     🕹️ Adds a gamepad axis as an analog binding to an input action.
@@ -157,7 +157,7 @@ namespace TKingEngine.Modules.Input.Registry
             string      mapName,
             string      actionName,
             GamepadAxis axis
-        );
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // SET

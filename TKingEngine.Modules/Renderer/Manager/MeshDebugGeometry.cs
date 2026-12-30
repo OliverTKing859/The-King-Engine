@@ -31,7 +31,7 @@ internal static class MeshDebugGeometry
         if (indexData.Length < indexCount)
             throw new InvalidOperationException(
                 $"Mesh '{mesh.Name}' declares {mesh.IndexCount} indices but contains only {indexData.Length} index entries."
-            );
+                );
 
         var positions = new float[checked(indexCount * 3)];
         for (int i = 0; i < indexCount; i++)
@@ -45,7 +45,7 @@ internal static class MeshDebugGeometry
                 components,
                 positions,
                 i * 3
-            );
+                );
         }
 
         return positions;
@@ -71,7 +71,7 @@ internal static class MeshDebugGeometry
         if (indexed && indexData.Length < elementCount)
             throw new InvalidOperationException(
                 $"Mesh '{mesh.Name}' declares {mesh.IndexCount} indices but contains only {indexData.Length} index entries."
-            );
+                );
 
         int triangleCount = elementCount / 3;
 
@@ -96,7 +96,7 @@ internal static class MeshDebugGeometry
                 b,
                 positions,
                 ref destination
-            );
+                );
             WriteEdge(
                 vertexData,
                 stride,
@@ -107,7 +107,7 @@ internal static class MeshDebugGeometry
                 c,
                 positions,
                 ref destination
-            );
+                );
             WriteEdge(
                 vertexData,
                 stride,
@@ -118,7 +118,7 @@ internal static class MeshDebugGeometry
                 a,
                 positions,
                 ref destination
-            );
+                );
         }
 
         return positions;
@@ -137,7 +137,7 @@ internal static class MeshDebugGeometry
         uint               to,
         float[]            destination,
         ref int            destinationOffset
-    )
+        )
     {
         WritePosition(
             vertexData,
@@ -147,7 +147,7 @@ internal static class MeshDebugGeometry
             components,
             destination,
             destinationOffset
-        );
+            );
         destinationOffset += 3;
         WritePosition(
             vertexData,
@@ -157,7 +157,7 @@ internal static class MeshDebugGeometry
             components,
             destination,
             destinationOffset
-        );
+            );
         destinationOffset += 3;
     }
 
@@ -166,7 +166,7 @@ internal static class MeshDebugGeometry
         if (index >= mesh.VertexCount)
             throw new InvalidOperationException(
                 $"Mesh '{mesh.Name}' index {index} is outside the vertex range {mesh.VertexCount}."
-            );
+                );
 
         return checked((int)index);
     }
@@ -181,7 +181,7 @@ internal static class MeshDebugGeometry
                 element.Semantic,
                 "POSITION",
                 StringComparison.OrdinalIgnoreCase
-            ))
+                ))
                 return Validate(element, mesh);
 
             if (element.Location == 0)
@@ -196,7 +196,7 @@ internal static class MeshDebugGeometry
         if (element.Format != MeshVertexElementFormat.Float32)
             throw new NotSupportedException(
                 $"Debug geometry requires a Float32 position attribute; mesh '{mesh.Name}' uses {element.Format}."
-            );
+                );
 
         return (element.Offset, element.ComponentCount);
     }
@@ -209,7 +209,7 @@ internal static class MeshDebugGeometry
         int                components,
         float[]            destination,
         int                destinationIndex
-    )
+        )
     {
         ReadOnlySpan<byte> vertex = vertexData.Slice(vertexIndex * stride + offset);
         destination[destinationIndex] = MemoryMarshal.Read<float>(vertex);

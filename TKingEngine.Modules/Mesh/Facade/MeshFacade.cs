@@ -42,7 +42,7 @@ namespace TKingEngine.Modules.Mesh.Facade
             string               name,
             ReadOnlyMemory<byte> vertexData,
             ReadOnlyMemory<byte> indexData
-        )
+            )
             => new MeshFacade(_manager, _manager.Create(
                 name,
                 vertexData,
@@ -55,7 +55,7 @@ namespace TKingEngine.Modules.Mesh.Facade
             ReadOnlyMemory<byte>       vertexData,
             ReadOnlyMemory<byte>       indexData,
             params MeshVertexElement[] vertexElements
-        )
+            )
             => new MeshFacade(
                 _manager,
                 _manager.Create(
@@ -63,8 +63,8 @@ namespace TKingEngine.Modules.Mesh.Facade
                     vertexData,
                     indexData,
                     new MeshVertexLayout(vertexElements)
-                )
-            );
+                    )
+                );
 
         public IMesh? Get(string name)
             => _manager.Get(name) is MeshData mesh ? new MeshFacade(_manager, mesh) : null;
@@ -81,7 +81,7 @@ namespace TKingEngine.Modules.Mesh.Facade
 
             return _data ?? throw new InvalidOperationException(
                 "This mesh facade is a manager facade and not a mesh resource."
-            );
+                );
         }
     }
 }

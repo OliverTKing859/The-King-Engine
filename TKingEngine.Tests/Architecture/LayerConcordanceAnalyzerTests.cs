@@ -6,9 +6,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Emit;
 
-using TKingEngine.Keeper;
-
 using Xunit;
+
+using TKingEngine.Keeper;
 
 namespace TKingEngine.Tests.Architecture;
 
@@ -25,7 +25,8 @@ public sealed class LayerConcordanceAnalyzerTests
             {
                 public sealed class WindowManager { }
             }
-            """);
+            """
+        );
 
         var references = References().Add(MetadataReference.CreateFromImage(modulesAssembly));
         const string source = """
@@ -36,11 +37,16 @@ public sealed class LayerConcordanceAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Core", source, references);
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Core",
+            source,
+            references
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -51,7 +57,8 @@ public sealed class LayerConcordanceAnalyzerTests
             {
                 public sealed class EngineBootstrap { }
             }
-            """);
+            """
+        );
 
         var references = References().Add(MetadataReference.CreateFromImage(rootAssembly));
         const string source = """
@@ -62,11 +69,16 @@ public sealed class LayerConcordanceAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source, references);
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Modules",
+            source,
+            references
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -75,11 +87,13 @@ public sealed class LayerConcordanceAnalyzerTests
         byte[] modulesAssembly = await EmitHelperAssemblyAsync("TKingEngine.Modules", """
             namespace TKingEngine.Modules.Window;
             public sealed class WindowModule { }
-            """);
+            """
+        );
         byte[] coreAssembly = await EmitHelperAssemblyAsync("TKingEngine.Core", """
             namespace TKingEngine.Core.Orchestrator;
             public sealed class EngineOrchestrator { }
-            """);
+            """
+        );
 
         var references = References()
             .Add(MetadataReference.CreateFromImage(modulesAssembly))
@@ -95,10 +109,12 @@ public sealed class LayerConcordanceAnalyzerTests
             """;
 
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-            "TKingEngine.Composition", source, references);
+            "TKingEngine.Composition", source, references
+            );
 
         Assert.DoesNotContain(diagnostics, diagnostic =>
-            diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId);
+            diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId
+        );
     }
 
     [Fact]
@@ -107,15 +123,18 @@ public sealed class LayerConcordanceAnalyzerTests
         byte[] modulesAssembly = await EmitHelperAssemblyAsync("TKingEngine.Modules", """
             namespace TKingEngine.Modules.Window;
             public sealed class WindowModule { }
-            """);
+            """
+        );
         byte[] graphicsAssembly = await EmitHelperAssemblyAsync("TKingEngine.Neutral", """
             namespace TKingEngine.Neutral.Graphics.Device;
             public sealed class GraphicsDevice { }
-            """);
+            """
+        );
         byte[] coreAssembly = await EmitHelperAssemblyAsync("TKingEngine.Core", """
             namespace TKingEngine.Core.Loop;
             public sealed class EngineLoop { }
-            """);
+            """
+        );
 
         var references = References()
             .Add(MetadataReference.CreateFromImage(modulesAssembly))
@@ -132,24 +151,30 @@ public sealed class LayerConcordanceAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Root", source, references);
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Root",
+            source,
+            references
+            );
 
         string[] forbiddenTargets = diagnostics
             .Where(diagnostic => diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId)
             .Select(diagnostic => diagnostic.GetMessage())
             .Select(message => new[] { "TKingEngine.Modules", "TKingEngine.Neutral", "TKingEngine.Core" }
-                .Single(assembly => message.Contains(assembly, StringComparison.Ordinal)))
+                .Single(assembly => message.Contains(assembly, StringComparison.Ordinal))
+            )
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         Assert.Equal(
             new[] { "TKingEngine.Core", "TKingEngine.Modules", "TKingEngine.Neutral" },
-            forbiddenTargets.Order(StringComparer.Ordinal));
+            forbiddenTargets.Order(StringComparer.Ordinal)
+            );
     }
 
     [Fact]
     public async Task CoreMayReferenceAllowedLowerLayers()
     {
-        // ═══ ✅ TKingEngine.Internal is part of the reviewed Core dependency set.
+        // ═══ ✅ TKingEngine. Internal is part of the reviewed Core dependency set.
         const string source = """
             namespace TKingEngine.Core.Loop;
             internal sealed class EngineLoop
@@ -158,10 +183,15 @@ public sealed class LayerConcordanceAnalyzerTests
             }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Core", source, References());
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Core",
+            source,
+            References()
+            );
 
         Assert.DoesNotContain(diagnostics, diagnostic =>
-            diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId);
+            diagnostic.Id == LayerConcordanceAnalyzer.LayerDependencyId
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -175,11 +205,16 @@ public sealed class LayerConcordanceAnalyzerTests
             internal interface IUnbridgedBackend { }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Infrastructure", source, References());
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Infrastructure",
+            source,
+            References()
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == LayerConcordanceAnalyzer.NamespaceConcordanceId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     [Fact]
@@ -190,10 +225,15 @@ public sealed class LayerConcordanceAnalyzerTests
             internal interface IInputBackend { }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Infrastructure", source, References());
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Infrastructure",
+            source,
+            References()
+            );
 
         Assert.DoesNotContain(diagnostics, diagnostic =>
-            diagnostic.Id == LayerConcordanceAnalyzer.NamespaceConcordanceId);
+            diagnostic.Id == LayerConcordanceAnalyzer.NamespaceConcordanceId
+        );
     }
 
 
@@ -208,11 +248,16 @@ public sealed class LayerConcordanceAnalyzerTests
             internal sealed class StrayAnalyzerType { }
             """;
 
-        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Keeper", source, References());
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
+            "TKingEngine.Keeper",
+            source,
+            References()
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == LayerConcordanceAnalyzer.NamespaceConcordanceId
-            && diagnostic.Severity == DiagnosticSeverity.Error);
+            && diagnostic.Severity == DiagnosticSeverity.Error
+        );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -220,34 +265,47 @@ public sealed class LayerConcordanceAnalyzerTests
     // ════════════════════════════════════════════════════════════════════════════════
     private static async Task<byte[]> EmitHelperAssemblyAsync(string assemblyName, string source)
     {
-        CSharpCompilation compilation = CreateCompilation(assemblyName, source, References());
+        CSharpCompilation compilation = CreateCompilation(
+            assemblyName,
+            source,
+            References()
+            );
         using var stream = new MemoryStream();
         EmitResult result = compilation.Emit(stream);
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+
         return stream.ToArray();
     }
 
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
-        string assemblyName,
-        string source,
-        ImmutableArray<MetadataReference> references)
+        string                            assemblyName,
+        string                            source,
+        ImmutableArray<MetadataReference> references
+        )
     {
-        CSharpCompilation compilation = CreateCompilation(assemblyName, source, references);
+        CSharpCompilation compilation = CreateCompilation(
+            assemblyName,
+            source,
+            references
+            );
         var analyzer = new LayerConcordanceAnalyzer();
+
         return await compilation
             .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
             .GetAnalyzerDiagnosticsAsync();
     }
 
     private static CSharpCompilation CreateCompilation(
-        string assemblyName,
-        string source,
-        ImmutableArray<MetadataReference> references)
+        string                            assemblyName,
+        string                            source,
+        ImmutableArray<MetadataReference> references
+        )
         => CSharpCompilation.Create(
             assemblyName,
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))],
             references,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
+            );
 
     private static ImmutableArray<MetadataReference> References()
     {
@@ -261,15 +319,18 @@ public sealed class LayerConcordanceAnalyzerTests
                 try
                 {
                     string name = AssemblyName.GetAssemblyName(path).Name ?? string.Empty;
+
                     return name is not "TKingEngine.Modules"
                         and not "TKingEngine.Root"
                         and not "TKingEngine.Tests";
                 }
+
                 catch (BadImageFormatException)
                 {
                     return false;
                 }
-            });
+            }
+            );
 
         return platformPaths.Concat(localPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)

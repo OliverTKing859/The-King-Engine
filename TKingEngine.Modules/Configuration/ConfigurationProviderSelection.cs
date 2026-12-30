@@ -26,7 +26,7 @@ public sealed record ConfigurationProviderSelection
         InputSettings         inputProvider,
         CursorSettings        cursorProvider,
         GraphicsSettings      graphicsGpuApi
-    )
+        )
     {
         WindowProvider = windowProvider ?? throw new ArgumentNullException(nameof(windowProvider));
         InputProvider  = inputProvider  ?? throw new ArgumentNullException(nameof(inputProvider));

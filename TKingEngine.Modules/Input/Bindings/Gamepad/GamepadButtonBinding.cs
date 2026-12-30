@@ -67,7 +67,7 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
                 throw new ArgumentException(
                     "At least one keyboard key is required.",
                     nameof(buttons)
-                );
+                    );
 
             Buttons = buttons;
 
@@ -78,13 +78,13 @@ namespace TKingEngine.Modules.Input.Bindings.Gamepad
                 tokens[i] = new InputToken(
                     InputDeviceType.Gamepad,
                     (int)Buttons[i]
-                );
+                    );
             }
 
             Chord = new InputChord(
                 triggerType,
                 tokens
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

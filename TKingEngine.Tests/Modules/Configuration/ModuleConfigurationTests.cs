@@ -1,10 +1,10 @@
+using Xunit;
+
 using TKingEngine.API.Module.Window;
 
 using TKingEngine.Modules.Graphics.Config;
 using TKingEngine.Modules.Input.Config;
 using TKingEngine.Modules.Window.Config;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Configuration;
 
@@ -19,13 +19,16 @@ public sealed class ModuleConfigurationTests
     {
         Assert.Equal(
             WindowSettingPolicy.RuntimeConfigurable,
-            WindowConfigurationPolicy.Get(WindowSetting.Mode));
+            WindowConfigurationPolicy.Get(WindowSetting.Mode)
+            );
         Assert.Equal(
             WindowSettingPolicy.StartupOnly,
-            WindowConfigurationPolicy.Get(WindowSetting.Width));
+            WindowConfigurationPolicy.Get(WindowSetting.Width)
+            );
         Assert.Equal(
             WindowSettingPolicy.RestartRequired,
-            WindowConfigurationPolicy.Get(WindowSetting.Backend));
+            WindowConfigurationPolicy.Get(WindowSetting.Backend)
+            );
     }
 
     [Fact]
@@ -33,10 +36,12 @@ public sealed class ModuleConfigurationTests
     {
         Assert.Equal(
             GraphicsSettingPolicy.RuntimeConfigurable,
-            GraphicsConfigurationPolicy.Get(GraphicsSetting.VSync));
+            GraphicsConfigurationPolicy.Get(GraphicsSetting.VSync)
+            );
         Assert.Equal(
             InputSettingPolicy.StartupOnly,
-            InputConfigurationPolicy.Get(InputSetting.EnableMouse));
+            InputConfigurationPolicy.Get(InputSetting.EnableMouse)
+            );
     }
 
     [Fact]
@@ -44,7 +49,8 @@ public sealed class ModuleConfigurationTests
     {
         var service = new InputConfigurationService(
             () => new EmptyConfiguration(),
-            new TKingEngine.Internal.Input.Backend.Config.InputConfig());
+            new TKingEngine.Internal.Input.Backend.Config.InputConfig()
+            );
 
         service.Prepare();
 
@@ -58,7 +64,8 @@ public sealed class ModuleConfigurationTests
     {
         var service = new GraphicsConfigurationService(
             () => new EmptyConfiguration(),
-            new TKingEngine.Internal.Graphics.Config.GraphicsConfig());
+            new TKingEngine.Internal.Graphics.Config.GraphicsConfig()
+            );
 
         service.Prepare();
 
@@ -72,8 +79,10 @@ public sealed class ModuleConfigurationTests
             () => new TestConfiguration(new Dictionary<(string Section, string Key), object?>
             {
                 [("Graphics", "VSync")] = false
-            }),
-            new TKingEngine.Internal.Graphics.Config.GraphicsConfig());
+            }
+            ),
+            new TKingEngine.Internal.Graphics.Config.GraphicsConfig()
+            );
 
         service.Prepare();
 
@@ -89,8 +98,10 @@ public sealed class ModuleConfigurationTests
                 [("Input", "EnableKeyboard")] = true,
                 [("Input", "EnableMouse")] = false,
                 [("Input", "EnableGamepad")] = true
-            }),
-            new TKingEngine.Internal.Input.Backend.Config.InputConfig());
+            }
+            ),
+            new TKingEngine.Internal.Input.Backend.Config.InputConfig()
+            );
 
         service.Prepare();
 
@@ -105,6 +116,7 @@ public sealed class ModuleConfigurationTests
             where TConfig : class
         {
             configuration = null;
+
             return false;
         }
     }
@@ -112,12 +124,13 @@ public sealed class ModuleConfigurationTests
     private sealed class TestConfiguration : TKingEngine.API.Module.Config.IConfig
     {
         private readonly IReadOnlyDictionary<(string Section, string Key), object?> _values;
-        private readonly TKingEngine.API.Core.Game.IGameConfiguration _gameConfiguration;
+        private readonly TKingEngine.API.Core.Game.IGameConfiguration               _gameConfiguration;
 
         public TestConfiguration(
-            IReadOnlyDictionary<(string Section, string Key), object?> values)
+            IReadOnlyDictionary<(string Section, string Key), object?> values
+            )
         {
-            this._values = values;
+            this._values       = values;
             _gameConfiguration = new GameConfiguration(values);
         }
 
@@ -125,6 +138,7 @@ public sealed class ModuleConfigurationTests
             where TConfig : class
         {
             configuration = _gameConfiguration as TConfig;
+
             return configuration is not null;
         }
 
@@ -132,23 +146,30 @@ public sealed class ModuleConfigurationTests
         {
             private readonly IReadOnlyDictionary<(string Section, string Key), object?> _values;
 
-            public GameConfiguration(
-                IReadOnlyDictionary<(string Section, string Key), object?> values)
-                => this._values = values;
-
             public IReadOnlyDictionary<string, object?> Values
                 => new Dictionary<string, object?>();
 
-            public bool TryGet<T>(string section, string key, out T value)
+            public GameConfiguration(
+                IReadOnlyDictionary<(string Section, string Key), object?> values
+                )
+                => this._values = values;
+
+            public bool TryGet<T>(
+                string section,
+                string key,
+                out T  value
+                )
             {
                 if (_values.TryGetValue((section, key), out object? raw)
                     && raw is T typed)
                 {
                     value = typed;
+
                     return true;
                 }
 
                 value = default!;
+
                 return false;
             }
         }

@@ -40,12 +40,83 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
     {
         /// <summary>📦 The X Component - Immutable horizontal component value.</summary>
         public readonly T X;
+
         /// <summary>📦 The Y Component - Immutable vertical component value.</summary>
         public readonly T Y;
+
         /// <summary>📦 The Z Component - Immutable depth component value.</summary>
         public readonly T Z;
+
         /// <summary>📦 The W component - Immutable width component value.</summary>
         public readonly T W;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // STATIC CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector with all components set to zero.</summary>
+        public static Vec4I<T> Zero
+            => new(
+                T.Zero,
+                T.Zero,
+                T.Zero,
+                T.Zero
+                );
+
+        /// <summary>🚀 Gets a vector with all components set to one.</summary>
+        public static Vec4I<T> One
+            => new(
+                T.One,
+                T.One,
+                T.One,
+                T.One
+                );
+
+        /// <summary>🧭 Gets the unit vector pointing along the X-axis.</summary>
+        public static Vec4I<T> UnitX
+            => new(
+                T.One,
+                T.Zero,
+                T.Zero,
+                T.Zero
+                );
+
+        /// <summary>🧭 Gets the unit vector pointing along the Y-axis.</summary>
+        public static Vec4I<T> UnitY
+            => new(
+                T.Zero,
+                T.One,
+                T.Zero,
+                T.Zero
+                );
+
+        /// <summary>🧭 Gets the unit vector pointing along the Z-axis.</summary>
+        public static Vec4I<T> UnitZ
+            => new(
+                T.Zero,
+                T.Zero,
+                T.One,
+                T.Zero
+                );
+
+        /// <summary>🧭 Gets the unit vector pointing along the W-axis.</summary>
+        public static Vec4I<T> UnitW
+            => new(
+                T.Zero,
+                T.Zero,
+                T.Zero,
+                T.One
+                );
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SWIZZLING
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🧭 Gets the X, Y, and Z components as a <see cref="Vec3I{T}"/>, dropping W.</summary>
+        public Vec3I<T> Xyz
+            => new(
+                X,
+                Y,
+                Z
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -79,75 +150,8 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Vec4I(Vec3I<T> xyz, T w) :
             this(xyz.X, xyz.Y, xyz.Z, w)
-        { }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector with all components set to zero.</summary>
-        public static Vec4I<T> Zero
-            => new(
-                T.Zero,
-                T.Zero,
-                T.Zero,
-                T.Zero
-        );
-
-        /// <summary>🚀 Gets a vector with all components set to one.</summary>
-        public static Vec4I<T> One
-            => new(
-                T.One,
-                T.One,
-                T.One,
-                T.One
-        );
-
-        /// <summary>🧭 Gets the unit vector pointing along the X-axis.</summary>
-        public static Vec4I<T> UnitX
-            => new(
-                T.One,
-                T.Zero,
-                T.Zero,
-                T.Zero
-        );
-
-        /// <summary>🧭 Gets the unit vector pointing along the Y-axis.</summary>
-        public static Vec4I<T> UnitY
-            => new(
-                T.Zero,
-                T.One,
-                T.Zero,
-                T.Zero
-        );
-
-        /// <summary>🧭 Gets the unit vector pointing along the Z-axis.</summary>
-        public static Vec4I<T> UnitZ
-            => new(
-                T.Zero,
-                T.Zero,
-                T.One,
-                T.Zero
-        );
-
-        /// <summary>🧭 Gets the unit vector pointing along the W-axis.</summary>
-        public static Vec4I<T> UnitW
-            => new(
-                T.Zero,
-                T.Zero,
-                T.Zero,
-                T.One
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // SWIZZLING
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🧭 Gets the X, Y, and Z components as a <see cref="Vec3I{T}"/>, dropping W.</summary>
-        public Vec3I<T> Xyz
-            => new(
-                X,
-                Y,
-                Z
-        );
+        {
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CORE ALGEBRA (IMMUTABLE STYLE)
@@ -164,7 +168,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 Y + other.Y,
                 Z + other.Z,
                 W + other.W
-        );
+                );
 
         /// <summary>
         ///     🔄 Calculates the component-wise difference between this vector and another.
@@ -178,7 +182,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 Y - other.Y,
                 Z - other.Z,
                 W - other.W
-        );
+                );
 
         /// <summary>
         ///     🔄 Scales each component of this vector by a scalar factor.
@@ -192,7 +196,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 Y * scalar,
                 Z * scalar,
                 W * scalar
-        );
+                );
 
         /// <summary>
         ///     🔄 Negates each component of this vector.
@@ -205,7 +209,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 -Y,
                 -Z,
                 -W
-        );
+                );
 
         /// <summary>
         ///     🔄 Returns a vector containing the component-wise absolute values.
@@ -218,7 +222,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Abs(Y),
                 T.Abs(Z),
                 T.Abs(W)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PRODUCTS
@@ -250,11 +254,27 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
             Vec4I<T> max
             )
             => new(
-                T.Clamp(X, min.X, max.X),
-                T.Clamp(Y, min.Y, max.Y),
-                T.Clamp(Z, min.Z, max.Z),
-                T.Clamp(W, min.W, max.W)
-        );
+                T.Clamp(
+                    X,
+                    min.X,
+                    max.X
+                    ),
+                T.Clamp(
+                    Y,
+                    min.Y,
+                    max.Y
+                    ),
+                T.Clamp(
+                    Z,
+                    min.Z,
+                    max.Z
+                    ),
+                T.Clamp(
+                    W,
+                    min.W,
+                    max.W
+                    )
+                );
 
         /// <summary>
         ///     🔄 Computes the component-wise minimum of two vectors.
@@ -272,7 +292,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Min(a.Y, b.Y),
                 T.Min(a.Z, b.Z),
                 T.Min(a.W, b.W)
-        );
+                );
 
         /// <summary>
         ///     🔄 Computes the component-wise maximum of two vectors.
@@ -290,7 +310,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 T.Max(a.Y, b.Y),
                 T.Max(a.Z, b.Z),
                 T.Max(a.W, b.W)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
@@ -351,7 +371,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 a.Y / scalar,
                 a.Z / scalar,
                 a.W / scalar
-        );
+                );
 
         /// <summary>🚩 Evaluates component-wise equality between two vector instances.</summary>
         /// <param name="a">First vector to compare.</param>
@@ -396,7 +416,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector4
                 Y,
                 Z,
                 W
-        );
+                );
 
         /// <inheritdoc/>
         public override string ToString()

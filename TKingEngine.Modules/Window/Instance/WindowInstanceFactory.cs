@@ -22,7 +22,7 @@ namespace TKingEngine.Modules.Window.Instance
         public WindowInstanceFactory(
             IWindowRegistry                                     registry,
             Func<WindowCreationData, WindowId, IWindowResource> resourceFactory
-        )
+            )
         {
             this._registry        = registry        ?? throw new ArgumentNullException(nameof(registry));
             this._resourceFactory = resourceFactory ?? throw new ArgumentNullException(nameof(resourceFactory));

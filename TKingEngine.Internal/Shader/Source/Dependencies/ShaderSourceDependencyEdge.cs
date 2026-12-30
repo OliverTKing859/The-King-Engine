@@ -11,4 +11,4 @@ public sealed record ShaderSourceDependencyEdge(
     int?                             Line,
     int?                             Column,
     ShaderDependencyResolutionStatus Status
-);
+    );

@@ -11,7 +11,7 @@ public readonly record struct ShaderCompilationTarget
         string  api,
         string  format,
         string? profile = null
-    )
+        )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(api);
         ArgumentException.ThrowIfNullOrWhiteSpace(format);
@@ -85,7 +85,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         ShaderVariantId?           variant = null,
         ShaderCompilationOptions?  options = null,
         ShaderVariantDefineSet?    variantConfiguration = null
-    )
+        )
         : this(
             id,
             source,
@@ -96,7 +96,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
             variant,
             options,
             variantConfiguration
-        )
+            )
     {
     }
 
@@ -109,7 +109,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         ShaderVariantId?           variant = null,
         ShaderCompilationOptions?  options = null,
         ShaderVariantDefineSet?    variantConfiguration = null
-    )
+        )
         : this(
             id,
             sourceUnit.Id,
@@ -120,7 +120,7 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
             variant,
             options,
             variantConfiguration
-        )
+            )
     {
     }
 
@@ -134,38 +134,38 @@ public sealed class ShaderCompilationRequest : IShaderCompilationRequest
         ShaderVariantId?           variant,
         ShaderCompilationOptions?  options,
         ShaderVariantDefineSet?    variantConfiguration
-    )
+        )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
         if (!id.IsValid)
             throw new ArgumentException(
                 "The compilation-request identity is invalid.",
                 nameof(id)
-            );
+                );
 
         if (!source.IsValid)
             throw new ArgumentException(
                 "The source-unit identity is invalid.",
                 nameof(source)
-            );
+                );
 
         if (!target.IsValid)
             throw new ArgumentException(
                 "The compilation target is invalid.",
                 nameof(target)
-            );
+                );
 
         if (sourceUnit is not null && sourceUnit.Id != source)
             throw new ArgumentException(
                 "The source-unit identity does not match the request.",
                 nameof(sourceUnit)
-            );
+                );
 
         if (variantConfiguration is not null && variant is null)
             throw new ArgumentException(
                 "Variant configuration requires a variant identity.",
                 nameof(variantConfiguration)
-            );
+                );
 
         Id                   = id;
         Source               = source;

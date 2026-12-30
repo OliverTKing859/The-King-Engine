@@ -29,7 +29,7 @@ public interface IEngineWorkerPool : IDisposable
         ulong                        generation = 0,
         CancellationToken            cancellationToken = default,
         Action<IEngineWorkerResult>? completed = null
-    );
+        );
 
     bool TryReadResult(out IEngineWorkerResult result);
 }
@@ -46,5 +46,5 @@ public interface IEngineGameThreadServices
         Func<WindowSettingsChange, bool> postWindowConfiguration,
         Func<PlatformInputEvent, bool>   postInputEvent,
         Action                           wake
-    );
+        );
 }

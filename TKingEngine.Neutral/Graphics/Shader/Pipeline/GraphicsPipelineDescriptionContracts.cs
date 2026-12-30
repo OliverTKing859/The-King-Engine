@@ -1,7 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
-using TKingEngine.Neutral.Graphics.Pipeline;
+
 using TKingEngine.Internal.Shader.Stage;
+
+using TKingEngine.Neutral.Graphics.Pipeline;
 
 namespace TKingEngine.Neutral.Graphics.Shader.Pipeline;
 
@@ -82,7 +84,11 @@ public sealed record class GraphicsPipelineContractDescription : GraphicsPipelin
     private string CalculateFingerprint()
     {
         using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(
+            stream,
+            Encoding.UTF8,
+            leaveOpen: true
+            ))
         {
             writer.Write(Program.Program.Value);
             writer.Write(Program.CompositionFingerprint);
@@ -172,7 +178,9 @@ public sealed class ComputePipelineDescription
         ConfigurationFingerprint =
             $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
             $"{program.Program.Value}\0{program.CompositionFingerprint}\0{layout.Fingerprint}\0{shaderModule.Artifact.Value}\0{shaderModule.EntryPoint}\0{workgroup}"
-            ))).ToLowerInvariant()}";
+            )
+            )
+            ).ToLowerInvariant()}";
     }
 }
 

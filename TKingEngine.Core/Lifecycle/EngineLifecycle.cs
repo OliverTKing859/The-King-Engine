@@ -102,7 +102,7 @@ namespace TKingEngine.Core.Lifecycle
             if (this._threading is not null)
                 throw new InvalidOperationException(
                     "Engine lifecycle threading context is already bound."
-                );
+                    );
 
             this._threading = threading;
         }
@@ -225,7 +225,7 @@ namespace TKingEngine.Core.Lifecycle
                 LogCategory,
                 LogContext,
                 $"Initializing systems: {_initializables.Count}"
-            );
+                );
 
             for (int i = 0; i < _initializables.Count; i++)
                 _initializables[i].Initialize();
@@ -234,7 +234,7 @@ namespace TKingEngine.Core.Lifecycle
                 LogCategory,
                 LogContext,
                 "All systems initialized."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -337,7 +337,7 @@ namespace TKingEngine.Core.Lifecycle
                 LogCategory,
                 LogContext,
                 $"Initializing Render systems: {_renderInitializables.Count}"
-            );
+                );
 
             for (int i = 0; i < _renderInitializables.Count; i++)
                 _renderInitializables[i].Initialize();
@@ -346,7 +346,7 @@ namespace TKingEngine.Core.Lifecycle
                 LogCategory,
                 LogContext,
                 "All Render systems initialized."
-            );
+                );
         }
 
         /// <summary>Runs Game-owned frame preparation before data crosses to Render.</summary>
@@ -390,7 +390,7 @@ namespace TKingEngine.Core.Lifecycle
                 LogCategory,
                 LogContext,
                 $"Disposing systems: {_disposables.Count}"
-            );
+                );
 
             for (int i = _disposables.Count - 1; i >= 0; i--)
                 _disposables[i].Dispose();
@@ -399,7 +399,7 @@ namespace TKingEngine.Core.Lifecycle
                 LogCategory,
                 LogContext,
                 "All systems disposed."
-            );
+                );
         }
     }
 }

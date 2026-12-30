@@ -60,7 +60,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkDevi
                 Api,
                 settings,
                 logger
-            );
+                );
 
             if (settings.EnableValidateLayers)
             {
@@ -68,7 +68,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkDevi
                     Api,
                     Instance.Handle,
                     logger
-                );
+                    );
             }
         }
 

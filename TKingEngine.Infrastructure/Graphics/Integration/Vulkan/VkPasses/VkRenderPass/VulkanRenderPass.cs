@@ -117,7 +117,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 LogCategory,
                 LogContext,
                 "Vulkan Render pass created successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -145,7 +145,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                     _vkDevice,
                     Handle,
                     null
-                );
+                    );
 
                 // ═══ Reset handle to zero so callers can detect the invalid state
                 Handle = default;
@@ -157,7 +157,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 LogCategory,
                 LogContext,
                 "Destroyed Vulkan render pass."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -297,7 +297,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 &renderPassCreateInfo,
                 null,
                 &renderPass
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -305,11 +305,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                     LogCategory,
                     LogContext,
                     $"Failed to create render pass. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create Vulkan render pass. Vulkan result: {result}"
-                );
+                    );
             }
 
             Handle = renderPass;
@@ -318,7 +318,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 LogCategory,
                 LogContext,
                 $"VkRenderPass created | Format: {swapchainImageFormat}"
-            );
+                );
         }
     }
 }

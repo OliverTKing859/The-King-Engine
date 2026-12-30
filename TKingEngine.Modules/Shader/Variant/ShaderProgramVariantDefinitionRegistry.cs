@@ -24,7 +24,7 @@ internal sealed class ShaderProgramVariantDefinitionRegistry
             definition.Program,
             definition.Assignments,
             definition.Label
-        );
+            );
         lock (_sync)
         {
             RemoveIndexes(copy.Id);

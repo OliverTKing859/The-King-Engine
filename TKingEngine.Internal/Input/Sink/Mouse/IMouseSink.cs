@@ -35,7 +35,7 @@ namespace TKingEngine.Internal.Input.Sink.Mouse
         void OnMouseMove(
             Vec2F<double> position,
             Vec2F<double> delta
-        );
+            );
 
         /// <summary>🖱️ Handles a mouse button press event.</summary>
         /// <param name="button">🖱️ <i>Mouse button that was pressed.</i></param>

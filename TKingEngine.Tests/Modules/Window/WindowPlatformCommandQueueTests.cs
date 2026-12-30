@@ -33,7 +33,7 @@ public sealed class WindowPlatformCommandQueueTests
             new ConsoleLogger(),
             () => new EmptyConfiguration(),
             new EngineWindowConfig()
-        );
+            );
         configuration.Prepare();
         configuration.BindTransition(_ =>
         {
@@ -65,7 +65,7 @@ public sealed class WindowPlatformCommandQueueTests
             {
                 accepted = configuration.ApplyExternalConfiguration(
                     new GameConfiguration(WindowMode.Fullscreen)
-                );
+                    );
             }
 
             catch (Exception exception)
@@ -111,7 +111,7 @@ public sealed class WindowPlatformCommandQueueTests
             new ConsoleLogger(),
             () => new EmptyConfiguration(),
             new EngineWindowConfig()
-        );
+            );
         configuration.Prepare();
         configuration.BindTransition(_ => true);
 
@@ -126,7 +126,7 @@ public sealed class WindowPlatformCommandQueueTests
         {
             request = configuration.ApplyRuntimeSettings(
                 new WindowSettingsChange { Mode = WindowMode.Fullscreen }
-            );
+                );
             Assert.Equal(WindowMode.Fullscreen, configuration.State.Mode);
             Assert.Equal(WindowMode.Windowed, platformMode);
         }
@@ -154,7 +154,7 @@ public sealed class WindowPlatformCommandQueueTests
             new ConsoleLogger(),
             threading,
             capacity: 1
-        );
+            );
         queue.BindWindowModeHandler(_ => { });
         queue.BindCursorHandlers(mode => appliedMode = mode, _ => { });
 
@@ -235,7 +235,7 @@ public sealed class WindowPlatformCommandQueueTests
             Assert.Equal(
                 WindowPlatformRequestStatus.Queued,
                 queue.RequestWindowTitle("Updated title")
-            );
+                );
             Assert.Null(title);
         }
 
@@ -293,7 +293,7 @@ public sealed class WindowPlatformCommandQueueTests
             string section,
             string key,
             out T  value
-        )
+            )
         {
             if (section == "Window" && key == "Mode" && typeof(T) == typeof(string))
             {

@@ -44,17 +44,17 @@ internal sealed class ConfigModule : IModule, IConfigurationContracts
     internal IConfig Configuration
         => _facade ?? throw new InvalidOperationException(
             "The configuration module has not been built."
-        );
+            );
 
     internal ConfigManager Manager
         => _manager ?? throw new InvalidOperationException(
             "The configuration module has not been built."
-        );
+            );
 
     internal ConfigState State
         => _state ?? throw new InvalidOperationException(
             "The configuration module has not been built."
-        );
+            );
 
     internal ConfigurationService ConfigurationService => _configurationService;
 
@@ -71,7 +71,7 @@ internal sealed class ConfigModule : IModule, IConfigurationContracts
         _configurationService = new ConfigurationService(
             roots ?? ConfigurationRootResolver.ResolveDefault(logger),
             logger
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -82,7 +82,7 @@ internal sealed class ConfigModule : IModule, IConfigurationContracts
         if (_state is not null)
             throw new InvalidOperationException(
                 "The configuration module is already built."
-            );
+                );
 
         _state = new ConfigState();
         var registry = new ConfigRegistry();
@@ -95,7 +95,7 @@ internal sealed class ConfigModule : IModule, IConfigurationContracts
     {
         ConfigState currentState = _state ?? throw new InvalidOperationException(
             "The configuration module has not been built."
-        );
+            );
 
         _configurationService.LoadStartupConfiguration(_manager!);
         currentState.TransitionTo(ConfigModuleStatus.Configured);
@@ -160,7 +160,7 @@ internal sealed class ConfigModule : IModule, IConfigurationContracts
         IEngineThreadingContext threading,
         IEngineWorkerPool       workerPool,
         Action                  wakeGameThread
-    )
+        )
     {
         _configurationService.BindThreadingContext(threading);
         _configurationService.BindWorkerPool(workerPool);
@@ -199,7 +199,7 @@ internal sealed class ConfigModule : IModule, IConfigurationContracts
     void IConfigurationContracts.PersistSection(
         string                               section,
         IReadOnlyDictionary<string, object?> values
-    )
+        )
         => _configurationService.PersistSection(section, values);
     void IConfigurationContracts.PersistGameSettings(IGameConfiguration configuration)
         => _configurationService.PersistGameSettings(configuration);
@@ -208,12 +208,12 @@ internal sealed class ConfigModule : IModule, IConfigurationContracts
         TKingEngine.Internal.Core.Threading.IEngineThreadingContext threading,
         IEngineWorkerPool                                           workerPool,
         Action                                                      wakeGameThread
-    )
+        )
         => BindRuntime(
             threading,
             workerPool,
             wakeGameThread
-        );
+            );
 
     RuntimeSettingsChangeResult IConfigurationContracts.PersistGameSettings(IGame game)
         => PersistGameSettings(game);

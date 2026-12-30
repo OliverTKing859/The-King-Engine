@@ -49,7 +49,7 @@ namespace TKingEngine.Modules.Camera.Registry
                 ? camera
                 : throw new KeyNotFoundException(
                     $"Camera '{name}' is not registered."
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

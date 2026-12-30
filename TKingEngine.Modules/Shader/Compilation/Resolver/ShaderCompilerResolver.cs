@@ -61,9 +61,9 @@ internal sealed class ShaderCompilerResolver : IShaderCompilerResolver
                     Code: issue.Kind.ToString(),
                     Context: $"{compilerId}:{issue.Capability}",
                     Origin: ShaderDiagnosticOrigin.Capability
+                        )
                     )
-                )
-            );
+                );
         }
 
         if (_registry.Compilers.Count == 0)

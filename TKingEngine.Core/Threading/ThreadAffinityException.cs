@@ -18,13 +18,13 @@ internal sealed class ThreadAffinityException : InvalidOperationException
         ThreadRole actualRole,
         int        actualThreadId,
         int?       ownerThreadId = null
-    )
+        )
         : base(CreateMessage(
             expectedRole,
             actualRole,
             actualThreadId,
             ownerThreadId
-        )
+            )
         )
     {
         ExpectedRole   = expectedRole;
@@ -38,7 +38,7 @@ internal sealed class ThreadAffinityException : InvalidOperationException
         ThreadRole actualRole,
         int        actualThreadId,
         int?       ownerThreadId
-    )
+        )
     {
         string owner = ownerThreadId is int id
             ? $" Owner thread: {id}."

@@ -64,7 +64,7 @@ namespace TKingEngine.Core.Game.Context
             IMaterial?       material,
             IRenderer?       renderer,
             IUI?             ui
-        )
+            )
         {
             GameInstanceId = gameInstanceId;
             Logger         = logger        ?? throw new ArgumentNullException(nameof(logger));

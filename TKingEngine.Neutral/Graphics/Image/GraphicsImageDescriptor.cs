@@ -16,15 +16,15 @@ namespace TKingEngine.Neutral.Graphics.Image
         {
             if (width == 0)
                 throw new ArgumentOutOfRangeException(nameof(width), "Graphics image width must be greater than zero."
-            );
+                );
 
             if (height == 0)
                 throw new ArgumentOutOfRangeException(nameof(height), "Graphics image height must be greater than zero."
-            );
+                );
 
             if (!Enum.IsDefined(format))
                 throw new ArgumentOutOfRangeException(nameof(format), "Unknown graphics image format value."
-            );
+                );
 
             if (mipLevels == 0)
                 throw new ArgumentOutOfRangeException(nameof(mipLevels), "Graphics image mip level count must be greater than zero."
@@ -35,7 +35,7 @@ namespace TKingEngine.Neutral.Graphics.Image
                 throw new ArgumentOutOfRangeException(
                     nameof(mipLevels),
                     $"Graphics image mip level count cannot exceed {maximumMipLevels} for {width}x{height}."
-            );
+                    );
 
             Width          = width;
             Height         = height;
@@ -84,7 +84,8 @@ namespace TKingEngine.Neutral.Graphics.Image
         /// <summary>Returns the tightly packed byte count for one validated mip level.</summary>
         public long GetMipLevelByteCount(uint level)
         {
-            if (level >= MipLevels) throw new ArgumentOutOfRangeException(nameof(level));
+            if (level >= MipLevels)
+                throw new ArgumentOutOfRangeException(nameof(level));
 
             uint width = Math.Max(1u, Width >> checked((int)level));
             uint height = Math.Max(1u, Height >> checked((int)level));
@@ -98,6 +99,7 @@ namespace TKingEngine.Neutral.Graphics.Image
             long total = 0;
             for (uint level = 0; level < MipLevels; level++)
                 total = checked(total + GetMipLevelByteCount(level));
+
             return total;
         }
 

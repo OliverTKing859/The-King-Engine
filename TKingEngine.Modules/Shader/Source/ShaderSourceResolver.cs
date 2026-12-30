@@ -25,7 +25,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
     public ShaderSourceResolution Resolve(
         ShaderSourceReference          reference,
         ShaderSourceResolutionContext? context = null
-    )
+        )
     {
         string logicalPath;
 
@@ -56,7 +56,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
                 logicalPath,
                 language,
                 DetermineProvenance(logicalPath)
-            );
+                );
             var unit = new ShaderSourceUnit(
                 new ShaderSourceUnitId($"raw:{logicalPath}"),
                 asset.Id,
@@ -65,7 +65,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
                 format: language,
                 declaredStage: null,
                 kind: ShaderSourceUnitKind.Raw
-            );
+                );
 
             return ShaderSourceResolution.Success(asset, unit);
         }
@@ -99,7 +99,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
         if (context is null)
             throw new InvalidOperationException(
                 $"Relative source reference '{reference.Value}' has no parent source context."
-            );
+                );
 
         string parent = context.ParentLogicalPath.Replace('\\', '/');
         int separator = parent.LastIndexOf('/');
@@ -119,7 +119,7 @@ internal sealed class ShaderSourceResolver : IShaderSourceResolver
             ".vert" or ".frag" or ".comp" or ".geom" or ".tesc" or ".tese" or ".glsl" => "GLSL",
             _ => throw new NotSupportedException(
                 $"Shader source '{path}' has no registered source-language mapping."
-            )
+                )
         };
 
     private static string DetermineProvenance(string logicalPath)

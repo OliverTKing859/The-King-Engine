@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
                 throw new ArgumentException(
                     "At least one keyboard key is required.",
                     nameof(keys)
-                );
+                    );
 
             Keys = keys;
 
@@ -77,13 +77,13 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
                 tokens[i] = new InputToken(
                     InputDeviceType.Keyboard,
                     (int)Keys[i]
-                );
+                    );
             }
 
             Chord = new InputChord(
                 triggerType,
                 tokens
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

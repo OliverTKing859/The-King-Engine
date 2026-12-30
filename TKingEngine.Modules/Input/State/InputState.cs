@@ -119,7 +119,7 @@ namespace TKingEngine.Modules.Input.State
                 LogCategory,
                 LogContext,
                 "InputState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

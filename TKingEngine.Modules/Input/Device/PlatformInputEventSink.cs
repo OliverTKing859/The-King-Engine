@@ -14,7 +14,7 @@ namespace TKingEngine.Modules.Input.Device;
 internal sealed class PlatformInputEventSink(
     IEngineThreadingContext        threading,
     Func<PlatformInputEvent, bool> postEvent
-) : IInputSink
+    ) : IInputSink
 {
     public void OnKeyDown(KeyCode key) => Post(new(PlatformInputEventKind.KeyDown, Key: key));
 

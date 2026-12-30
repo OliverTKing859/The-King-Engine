@@ -50,9 +50,17 @@ internal static class MicrobenchmarkHelper
     {
         // ═══ Warmup: trigger JIT compilation and static initializers.
         action();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
         GC.WaitForPendingFinalizers();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
 
         long before = System.Diagnostics.Stopwatch.GetTimestamp();
         for (int i = 0; i < iterations; i++)
@@ -60,6 +68,7 @@ internal static class MicrobenchmarkHelper
         long after = System.Diagnostics.Stopwatch.GetTimestamp();
 
         double totalNs = (after - before) * NsPerTick;
+
         return (long)(totalNs / iterations);
     }
 
@@ -73,9 +82,17 @@ internal static class MicrobenchmarkHelper
     {
         // ═══ Warmup: trigger JIT compilation and static initializers.
         action();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
         GC.WaitForPendingFinalizers();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
 
         long allocBefore = GC.GetAllocatedBytesForCurrentThread();
         long timeBefore  = System.Diagnostics.Stopwatch.GetTimestamp();
@@ -87,9 +104,11 @@ internal static class MicrobenchmarkHelper
         long allocAfter = GC.GetAllocatedBytesForCurrentThread();
 
         double totalNs = (timeAfter - timeBefore) * NsPerTick;
+
         return new ExecutionProfile(
             NanosPerCall: (long)(totalNs / iterations),
-            BytesPerCall: (allocAfter - allocBefore) / iterations);
+            BytesPerCall: (allocAfter - allocBefore) / iterations
+            );
     }
 
     /// <summary>

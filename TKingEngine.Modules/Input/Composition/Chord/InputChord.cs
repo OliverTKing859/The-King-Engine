@@ -123,7 +123,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
                 modifiers,
                 0,
                 tokens.Length - 1
-            );
+                );
 
             Array.Sort(modifiers, Compare);
 
@@ -136,7 +136,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
                 this._tokens,
                 0,
                 modifiers.Length
-            );
+                );
 
             // ═══ Primary token always remains last.
             this._tokens[^1] = tokens[^1];

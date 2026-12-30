@@ -101,7 +101,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                     LogCategory,
                     LogContext,
                     "Keyboard not detected"
-                );
+                    );
 
                 return;
             }
@@ -110,7 +110,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                 LogCategory,
                 LogContext,
                 $"Keyboard initialized: (backend attached)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -125,7 +125,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                     LogCategory,
                     LogContext,
                     "Keyboard event registration skipped (no device)"
-                );
+                    );
 
                 return;
             }
@@ -140,7 +140,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                 LogCategory,
                 LogContext,
                 "Keyboard events registered"
-            );
+                );
         }
 
         /// <inheritdoc/>
@@ -159,7 +159,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                 LogCategory,
                 LogContext,
                 "Keyboard events unregistered"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

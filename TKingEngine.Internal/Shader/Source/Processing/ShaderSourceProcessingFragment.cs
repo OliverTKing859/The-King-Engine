@@ -6,4 +6,4 @@ namespace TKingEngine.Internal.Shader.Source.Processing;
 public sealed record ShaderSourceProcessingFragment(
     string                                         Content,
     IReadOnlyList<ShaderSourceReferenceOccurrence> References
-);
+    );

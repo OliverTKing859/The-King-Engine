@@ -50,7 +50,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter
                 nameof(CursorMode),
                 CursorMode,
                 "Unknown cursor mode."
-            )
+                )
         };
     }
 }

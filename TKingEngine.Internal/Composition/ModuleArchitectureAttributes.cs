@@ -8,7 +8,7 @@ public sealed class ModuleContractPolicyAttribute(string provider, params string
         ? throw new ArgumentException(
             "A provider name is required.",
             nameof(provider)
-        )
+            )
         : provider;
 
     public IReadOnlyList<string> Consumers { get; } = consumers ?? throw new ArgumentNullException(nameof(consumers));

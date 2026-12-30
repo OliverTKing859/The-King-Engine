@@ -39,10 +39,10 @@ namespace TKingEngine.Modules.Renderer.Manager
                     MeshVertexElementFormat.Float32,
                     0,
                     0
-                ) },
+                    ) },
                 3 * sizeof(float),
                 GraphicsVertexInputRate.Instance
-            );
+                );
 
         private static readonly GraphicsVertexLayout PositionLayout =
             new(
@@ -52,9 +52,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                     MeshVertexElementFormat.Float32,
                     0,
                     0
-                ) },
+                    ) },
                 3 * sizeof(float)
-            );
+                );
 
         private const uint MarkerQuadVertexCount = 6;
 
@@ -77,7 +77,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             MeshData                       mesh,
             FrameContext                   renderContext,
             uint                           markerCount
-        )
+            )
         {
             if (markerCount == 0)
                 return;
@@ -93,7 +93,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     instances,
                     null,
                     MarkerInstanceLayout
-                ),
+                    ),
                 null,
                 MarkerPipeline,
                 renderObject.Model,
@@ -112,13 +112,13 @@ namespace TKingEngine.Modules.Renderer.Manager
             RenderObject      renderObject,
             MeshData          mesh,
             FrameContext      renderContext
-        )
+            )
         {
             GraphicsBuffer? edgeBuffer = GetTriangleEdgeBuffer(
                 graphics,
                 mesh,
                 out uint edgeVertexCount
-            );
+                );
             if (edgeBuffer is null || edgeVertexCount == 0)
                 return;
 
@@ -129,7 +129,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     edgeBuffer,
                     null,
                     PositionLayout
-                ),
+                    ),
                 null,
                 TriangleEdgePipeline,
                 renderObject.Model,
@@ -159,7 +159,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             IGraphicsManager graphics,
             MeshData         mesh,
             out uint         edgeVertexCount
-        )
+            )
         {
             if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
             {
@@ -176,7 +176,7 @@ namespace TKingEngine.Modules.Renderer.Manager
                     var device = graphics.TryGetDevice()
                         ?? throw new InvalidOperationException(
                             "Triangle-edge rendering requires an initialized graphics device."
-                        );
+                            );
 
                     buffers.TriangleEdges = device.CreateBuffer(
                         new GraphicsBufferDescriptor(
@@ -185,9 +185,9 @@ namespace TKingEngine.Modules.Renderer.Manager
                             GraphicsBufferCpuAccess.None,
                             GraphicsBufferUpdateMode.Static,
                             GraphicsBufferMemoryPreference.DeviceLocalPreferred
-                        ),
+                            ),
                         MemoryMarshal.AsBytes(positions.AsSpan())
-                    );
+                        );
                     buffers.TriangleEdgeVertexCount = checked((uint)(positions.Length / 3));
                 }
             }
@@ -200,7 +200,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private GraphicsBuffer? GetMarkerInstanceBuffer(
             IGraphicsManager graphics,
             MeshData         mesh
-        )
+            )
         {
             if (!_markerInstanceBuffers.TryGetValue(mesh, out MarkerInstanceBuffers? buffers))
             {
@@ -216,7 +216,7 @@ namespace TKingEngine.Modules.Renderer.Manager
         private static GraphicsBuffer? CreateMarkerInstanceBuffer(
             IGraphicsManager graphics,
             MeshData         mesh
-        )
+            )
         {
             float[] positions = MeshDebugGeometry.BuildIndexMarkerPositions(mesh);
 
@@ -226,7 +226,7 @@ namespace TKingEngine.Modules.Renderer.Manager
             var device = graphics.TryGetDevice()
                 ?? throw new InvalidOperationException(
                     "Debug markers require an initialized graphics device."
-                );
+                    );
 
             return device.CreateBuffer(
                 new GraphicsBufferDescriptor(
@@ -235,10 +235,10 @@ namespace TKingEngine.Modules.Renderer.Manager
                     GraphicsBufferCpuAccess.None,
                     GraphicsBufferUpdateMode.Static,
                     GraphicsBufferMemoryPreference.DeviceLocalPreferred
-                ),
+                    ),
 
                 MemoryMarshal.AsBytes(positions.AsSpan())
-            );
+                );
         }
     }
 }

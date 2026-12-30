@@ -6,9 +6,9 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Emit;
 
-using TKingEngine.Keeper;
-
 using Xunit;
+
+using TKingEngine.Keeper;
 
 namespace TKingEngine.Tests.Architecture;
 
@@ -84,7 +84,8 @@ public sealed class ArchitectureBoundaryAnalyzerTests
         Assert.Contains(diagnostics, diagnostic => diagnostic.Id == ArchitectureBoundaryAnalyzer.FacadeBoundaryId);
         Assert.DoesNotContain(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.FacadeOwnershipId
-            && diagnostic.GetMessage().Contains("OwnedResourceFacade", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("OwnedResourceFacade", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -114,7 +115,8 @@ public sealed class ArchitectureBoundaryAnalyzerTests
         Assert.Contains(diagnostics, diagnostic => diagnostic.Id == ArchitectureBoundaryAnalyzer.PublicApiLeakId);
         Assert.DoesNotContain(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.PublicApiLeakId
-            && diagnostic.GetMessage().Contains("IValidContract", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("IValidContract", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -165,10 +167,12 @@ public sealed class ArchitectureBoundaryAnalyzerTests
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
-            && diagnostic.GetMessage().Contains("ICursorWindowContract", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("ICursorWindowContract", StringComparison.Ordinal)
+        );
         Assert.DoesNotContain(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
-            && diagnostic.GetMessage().Contains("IWindowInputContract", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("IWindowInputContract", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -225,20 +229,25 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))],
             References("TKingEngine.Modules"),
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable));
+                nullableContextOptions: NullableContextOptions.Enable
+            )
+            );
         Assert.Empty(probe.GetDiagnostics().Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error));
 
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source);
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
-            && diagnostic.GetMessage().Contains("module-owned contracts must be resolved through IModuleContext", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("module-owned contracts must be resolved through IModuleContext", StringComparison.Ordinal)
+        );
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
-            && diagnostic.GetMessage().Contains("engine/backend contracts must be resolved through IServiceContext", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("engine/backend contracts must be resolved through IServiceContext", StringComparison.Ordinal)
+        );
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
-            && diagnostic.GetMessage().Contains("Configure has no service context", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("Configure has no service context", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -262,10 +271,12 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             """;
 
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-            "TKingEngine.Composition", moduleContractRegistration, references);
+            "TKingEngine.Composition", moduleContractRegistration, references
+            );
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
-            && diagnostic.GetMessage().Contains("module-owned contracts belong in ModuleRegistry/IModuleContext", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("module-owned contracts belong in ModuleRegistry/IModuleContext", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -291,10 +302,12 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             """;
 
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
-            "TKingEngine.Composition", source, References("TKingEngine.Composition"));
+            "TKingEngine.Composition", source, References("TKingEngine.Composition")
+            );
 
         Assert.DoesNotContain(diagnostics, diagnostic =>
-            diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId);
+            diagnostic.Id == ArchitectureBoundaryAnalyzer.ServiceContractId
+        );
     }
 
     [Fact]
@@ -353,7 +366,9 @@ public sealed class ArchitectureBoundaryAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source);
 
         Assert.Equal(3, diagnostics.Count(diagnostic =>
-            diagnostic.Id == ArchitectureBoundaryAnalyzer.WorkerSchedulingId));
+            diagnostic.Id == ArchitectureBoundaryAnalyzer.WorkerSchedulingId
+        )
+        );
     }
 
     [Fact]
@@ -459,7 +474,8 @@ public sealed class ArchitectureBoundaryAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync("TKingEngine.Modules", source);
 
         Assert.Contains(diagnostics, diagnostic =>
-            diagnostic.Id == ArchitectureBoundaryAnalyzer.ForeignResourceCleanupId);
+            diagnostic.Id == ArchitectureBoundaryAnalyzer.ForeignResourceCleanupId
+        );
     }
 
     [Fact]
@@ -478,10 +494,12 @@ public sealed class ArchitectureBoundaryAnalyzerTests
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.GameBoundaryId
-            && diagnostic.GetMessage().Contains("EngineBootstrap", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("EngineBootstrap", StringComparison.Ordinal)
+        );
         Assert.DoesNotContain(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.GameBoundaryId
-            && diagnostic.GetMessage().Contains("EngineIgniter", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("EngineIgniter", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -496,12 +514,14 @@ public sealed class ArchitectureBoundaryAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(
             "CyA",
             source,
-            References("CyA").Add(MetadataReference.CreateFromFile(corePath)));
+            References("CyA").Add(MetadataReference.CreateFromFile(corePath))
+            );
 
         Assert.Contains(diagnostics, diagnostic =>
             diagnostic.Id == ArchitectureBoundaryAnalyzer.GameBoundaryId
             && diagnostic.Location == Location.None
-            && diagnostic.GetMessage().Contains("TKingEngine.Core", StringComparison.Ordinal));
+            && diagnostic.GetMessage().Contains("TKingEngine.Core", StringComparison.Ordinal)
+        );
     }
 
     [Fact]
@@ -541,28 +561,38 @@ public sealed class ArchitectureBoundaryAnalyzerTests
         ImmutableArray<Diagnostic> gameDiagnostics = await AnalyzeAsync(
             "CyA",
             gameLeak,
-            References("CyA").Add(MetadataReference.CreateFromFile(silkPath)));
+            References("CyA").Add(MetadataReference.CreateFromFile(silkPath))
+            );
         Assert.Contains(gameDiagnostics, diagnostic => diagnostic.Id == ArchitectureBoundaryAnalyzer.BackendLeakId);
     }
 
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string assemblyName, string source)
-        => await AnalyzeAsync(assemblyName, source, References(assemblyName));
+        => await AnalyzeAsync(
+            assemblyName,
+            source,
+            References(assemblyName)
+            );
 
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(
-        string assemblyName,
-        string source,
-        ImmutableArray<MetadataReference> references)
+        string                            assemblyName,
+        string                            source,
+        ImmutableArray<MetadataReference> references
+        )
     {
         CSharpCompilation compilation = CSharpCompilation.Create(
             assemblyName,
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))],
             references,
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable));
+                nullableContextOptions: NullableContextOptions.Enable
+            )
+            );
 
         var analyzers = ImmutableArray.Create<DiagnosticAnalyzer>(
             new ModuleBoundaryAnalyzer(),
-            new ArchitectureBoundaryAnalyzer());
+            new ArchitectureBoundaryAnalyzer()
+            );
+
         return await compilation.WithAnalyzers(analyzers).GetAnalyzerDiagnosticsAsync();
     }
 
@@ -575,13 +605,16 @@ public sealed class ArchitectureBoundaryAnalyzerTests
                 try
                 {
                     string name = AssemblyName.GetAssemblyName(path).Name ?? string.Empty;
+
                     return !name.StartsWith("TKingEngine.", StringComparison.Ordinal);
                 }
+
                 catch (BadImageFormatException)
                 {
                     return false;
                 }
-            })
+            }
+            )
             ?? [typeof(object).Assembly.Location];
         bool gameCompilation = !targetAssembly.StartsWith("TKingEngine.", StringComparison.Ordinal);
         IEnumerable<string> localPaths = Directory.EnumerateFiles(AppContext.BaseDirectory, "*.dll")
@@ -593,14 +626,17 @@ public sealed class ArchitectureBoundaryAnalyzerTests
                     if (name == targetAssembly
                         || name is "TKingEngine.Modules" or "TKingEngine.Tests")
                         return false;
+
                     return !gameCompilation
                         || name is "TKingEngine.API" or "TKingEngine.Mathematics" or "TKingEngine.Root";
                 }
+
                 catch (BadImageFormatException)
                 {
                     return false;
                 }
-            });
+            }
+            );
 
         return platformPaths.Concat(localPaths)
             .Distinct(StringComparer.OrdinalIgnoreCase)
@@ -677,10 +713,12 @@ public sealed class ArchitectureBoundaryAnalyzerTests
             "TKingEngine.Modules",
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.Preview))],
             References("TKingEngine.Modules"),
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)
+            );
         using var stream = new MemoryStream();
         EmitResult result = compilation.Emit(stream);
         Assert.True(result.Success, string.Join(Environment.NewLine, result.Diagnostics));
+
         return stream.ToArray();
     }
 }

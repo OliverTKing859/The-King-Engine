@@ -42,14 +42,14 @@ namespace TKingEngine.Internal.Assets
                 throw new ArgumentException(
                     $"The asset path '{fullPath}' contains an empty mount identifier.",
                     "path"
-                );
+                    );
 
             foreach (char c in mountId)
                 if (!char.IsLetterOrDigit(c) && c != '-' && c != '_')
                     throw new ArgumentException(
                         $"The asset path '{fullPath}' contains an invalid mount identifier '{mountId}'. " +
                         "Mount identifiers must use only letters, digits, hyphens, or underscores.", "path"
-                    );
+                        );
         }
 
         private static void ValidateRelativePath(string normalizedPath, string originalPath)
@@ -58,18 +58,18 @@ namespace TKingEngine.Internal.Assets
                 throw new ArgumentException(
                     $"The asset path '{originalPath}' has an empty relative component.",
                     "path"
-                );
+                    );
 
             if (normalizedPath.Contains(':'))
                 throw new ArgumentException(
                     $"The asset path '{originalPath}' contains an illegal colon character in the relative path component.", "path"
-                );
+                    );
 
             foreach (string segment in normalizedPath.Split('/'))
                 if (segment == "..")
                     throw new ArgumentException(
                         $"The asset path '{originalPath}' contains illegal directory traversal '..'.", "path"
-                    );
+                        );
         }
     }
 

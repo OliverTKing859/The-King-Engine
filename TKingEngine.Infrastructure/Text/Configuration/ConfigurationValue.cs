@@ -17,7 +17,7 @@ namespace TKingEngine.Infrastructure.Text.Configuration
                 throw new ArgumentException(
                     $"Type '{Value.GetType().FullName}' is not a supported configuration scalar.",
                     nameof(Value)
-                );
+                    );
 
             this.Value = Value;
         }
@@ -61,7 +61,7 @@ namespace TKingEngine.Infrastructure.Text.Configuration
 
             Values = new ReadOnlyDictionary<string, ConfigurationValue>(
                 new Dictionary<string, ConfigurationValue>(values)
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

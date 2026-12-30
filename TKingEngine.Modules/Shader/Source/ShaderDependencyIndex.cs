@@ -25,7 +25,7 @@ internal sealed class ShaderDependencyIndex
         var snapshot = new RootSnapshot(
             rootLogicalPath,
             graph.Nodes.Select(static node => Normalize(node.LogicalPath)).ToHashSet(StringComparer.OrdinalIgnoreCase)
-        );
+            );
 
         lock (_sync)
         {
@@ -38,7 +38,7 @@ internal sealed class ShaderDependencyIndex
                         reverse,
                         dependency,
                         rootLogicalPath
-                    );
+                        );
             }
 
             roots[rootLogicalPath] = snapshot;
@@ -87,7 +87,7 @@ internal sealed class ShaderDependencyIndex
                     reverse,
                     dependency,
                     rootLogicalPath
-                );
+                    );
             _roots = roots;
             _reverse = reverse;
         }
@@ -103,7 +103,7 @@ internal sealed class ShaderDependencyIndex
             static pair => pair.Key,
             static pair => new HashSet<string>(pair.Value, StringComparer.OrdinalIgnoreCase),
             StringComparer.OrdinalIgnoreCase
-        );
+            );
 
     private static void RemoveReverse(
         IDictionary<string, HashSet<string>> reverse,

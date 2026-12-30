@@ -16,7 +16,7 @@ public sealed record OverlayOptions(
     bool                                         ShowRightWing,
     float                                        Scale,
     IReadOnlyList<(string Label, string Value)>? GamePanelRows
-);
+    );
 
 public interface IOverlayBackend : IDisposable
 {

@@ -11,4 +11,4 @@ public sealed record ShaderTypeMember(
     int?                          MatrixStride = null,
     bool?                         RowMajor = null,
     ShaderInformationAvailability Availability = ShaderInformationAvailability.Known
-);
+    );

@@ -77,7 +77,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
             VulkanMemoryAllocator    allocator,
             GraphicsBufferDescriptor descriptor,
             ILogger                  logger
-        )
+            )
         {
             ArgumentNullException.ThrowIfNull(descriptor);
             ArgumentNullException.ThrowIfNull(logger);
@@ -105,19 +105,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
             GraphicsBufferDescriptor descriptor,
             ReadOnlySpan<byte>       data,
             ILogger                  logger
-        )
+            )
             : this(vkApi, vkDevice, allocator, descriptor, logger)
         {
             if ((ulong)data.Length != descriptor.SizeInBytes)
                 throw new ArgumentException(
                     "Data length must match the descriptor size.", nameof(data)
-                );
+                    );
 
             if (!_suballocation.IsHostVisible)
                 throw new InvalidOperationException(
                     $"VulkanBuffer: Cannot map-upload to device-local buffer (usage={descriptor.Usage}). " +
                     $"Use a GraphicsTransferBatch instead."
-                );
+                    );
 
             fixed (byte* src = data)
                 System.Buffer.MemoryCopy(
@@ -125,7 +125,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
                     _suballocation.MappedPointer,
                     (long)_suballocation.Size,
                     data.Length
-                );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -153,7 +153,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
                     _vkDevice,
                     Handle,
                     null
-                );
+                    );
                 Handle = default;
             }
 
@@ -180,11 +180,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
                 ref createInfo,
                 null,
                 out Buffer buffer
-            );
+                );
             if (bufferResult != Result.Success)
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create buffer: {bufferResult}"
-                );
+                    );
 
             Handle = buffer;
 
@@ -192,7 +192,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
                 _vkDevice,
                 Handle,
                 out MemoryRequirements requirements
-            );
+                );
 
             bool hostVisible = UsesHostVisibleMemory(Descriptor);
             MemoryPropertyFlags memFlags = hostVisible
@@ -204,18 +204,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
 
             Result bindResult = _vkApi.BindBufferMemory(
                 _vkDevice, Handle, _suballocation.Memory, _suballocation.Offset
-            );
+                );
 
             if (bindResult != Result.Success)
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to bind buffer memory: {bindResult}"
-                );
+                    );
 
             _logger.Debug(
                 LogCategory, LogContext,
                 $"Created VulkanBuffer | Usage={Descriptor.Usage} | Size={Descriptor.SizeInBytes} B " +
                 $"| HostVisible={hostVisible}"
-            );
+                );
         }
 
         private static BufferUsageFlags GetBufferUsage(GraphicsBufferUsage usage)

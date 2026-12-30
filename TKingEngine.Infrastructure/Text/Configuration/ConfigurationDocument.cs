@@ -6,5 +6,5 @@ namespace TKingEngine.Infrastructure.Text.Configuration
     public sealed record ConfigurationDocument(
         ConfigurationSource Source,
         ConfigurationTable  Root
-    );
+        );
 }

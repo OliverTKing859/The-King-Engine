@@ -50,7 +50,7 @@ namespace TKingEngine.Modules.Material.Manager
                 LogCategory,
                 LogContext,
                 $"Material '{name}' created."
-            );
+                );
 
             return material;
         }
@@ -123,7 +123,7 @@ namespace TKingEngine.Modules.Material.Manager
                 LogCategory,
                 LogContext,
                 "Material manager disposed."
-            );
+                );
         }
     }
 }

@@ -11,7 +11,7 @@ public readonly record struct ShaderSourceAssetId
             throw new ArgumentException(
                 "An asset identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }
@@ -29,7 +29,7 @@ public readonly record struct ShaderSourceUnitId
             throw new ArgumentException(
                 "A source-unit identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }
@@ -47,7 +47,7 @@ public readonly record struct ShaderCompilationRequestId
             throw new ArgumentException(
                 "A compilation-request identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }
@@ -65,7 +65,7 @@ public readonly record struct ShaderArtifactId
             throw new ArgumentException(
                 "An artifact identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }
@@ -90,7 +90,7 @@ public readonly record struct ShaderProgramDomainId
             throw new ArgumentException(
                 "A program identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }
@@ -108,7 +108,7 @@ public readonly record struct ShaderVariantId
             throw new ArgumentException(
                 "A variant identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }
@@ -133,7 +133,7 @@ public readonly record struct ShaderProgramVariantDomainId
             throw new ArgumentException(
                 "A program-variant identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }
@@ -151,7 +151,7 @@ public readonly record struct ShaderPipelineId
             throw new ArgumentException(
                 "A pipeline identity must not be empty.",
                 nameof(value)
-            );
+                );
 
         Value = value;
     }

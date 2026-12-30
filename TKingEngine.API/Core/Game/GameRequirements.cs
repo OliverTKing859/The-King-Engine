@@ -7,6 +7,10 @@ namespace TKingEngine.API.Core.Game
 
         public IReadOnlySet<GameCapability> Capabilities => _capabilities;
 
+        public static GameRequirements FullRuntime { get; } = new(
+            Enum.GetValues<GameCapability>()
+            );
+
         public GameRequirements(IEnumerable<GameCapability> capabilities)
         {
             ArgumentNullException.ThrowIfNull(capabilities);
@@ -15,9 +19,5 @@ namespace TKingEngine.API.Core.Game
 
         public bool Requires(GameCapability capability)
             => _capabilities.Contains(capability);
-
-        public static GameRequirements FullRuntime { get; } = new(
-            Enum.GetValues<GameCapability>()
-        );
     }
 }

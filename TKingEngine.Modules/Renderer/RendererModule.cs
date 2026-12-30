@@ -86,7 +86,7 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             Manager = new RendererManager(_logger);
             Facade  = new RendererFacade(Manager);
@@ -97,13 +97,13 @@ namespace TKingEngine.Modules.Renderer
             if (Settings.Hz < 0 || double.IsNaN(Settings.Hz) || double.IsInfinity(Settings.Hz))
                 throw new InvalidOperationException(
                     "Renderer.Hz must be zero or a finite positive value."
-                );
+                    );
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Config skipped"
-            );
+                );
         }
 
         public void Wire(IModuleContext modules, IServiceContext services)
@@ -112,7 +112,7 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             ArgumentNullException.ThrowIfNull(services);
 
@@ -120,16 +120,16 @@ namespace TKingEngine.Modules.Renderer
             Manager.Attach(modules.Get<TKingEngine.Modules.Graphics.GraphicsModule>().Manager);
             Manager.AttachMeshDataCapture(
                 modules.GetContract<IMeshRenderDataProvider>().CaptureRenderData
-            );
+                );
             Manager.AttachMeshBindingFactory(
                 modules.GetContract<IMeshRenderDataProvider>().CreateBinding
-            );
+                );
             Manager.AttachTextureDataCapture(
                 modules.GetContract<ITextureRenderDataProvider>().CaptureRenderData
-            );
+                );
             Manager.AttachMaterialResourceSetFactory(
                 modules.GetContract<ITextureRenderDataProvider>().CreateResourceSet
-            );
+                );
             IShaderBinarySource shaderSource = modules.GetContract<IShaderBinarySource>();
             Manager.AttachShaderArtifactResolver(shaderSource.Require);
             Manager.AttachShaderArtifactIdResolver(id =>
@@ -139,13 +139,13 @@ namespace TKingEngine.Modules.Renderer
             IGraphicsDebugState graphics = modules.GetContract<IGraphicsDebugState>();
             Manager.AttachVertexDebugSource(
                 () => graphics.VerticesEnabled
-            );
+                );
             Manager.AttachIndexDebugSource(
                 () => graphics.IndicesEnabled
-            );
+                );
             Manager.AttachTextureStateSource(
                 () => graphics.TexturesEnabled
-            );
+                );
 
             _engineAssets = modules.GetContract<IAssetsContract>().Assets;
             Manager.AttachDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
@@ -155,7 +155,7 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Wire completed"
-            );
+                );
         }
 
         public void Validate()
@@ -164,17 +164,17 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Validating renderer module."
-            );
+                );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "The renderer module was not built."
-                );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "The renderer facade was not built."
-                );
+                    );
         }
 
         public void Activate()
@@ -183,7 +183,7 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Renderer activation delegated to Graphics."
-            );
+                );
 
             LoadEngineOverlayShaders();
         }
@@ -196,7 +196,7 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Runtime started"
-            );
+                );
 
             registry.RegisterRender(Manager);
             registry.RegisterFramePreparer(Manager);
@@ -211,7 +211,7 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             Manager?.Dispose();
             Manager = null!;
@@ -222,7 +222,7 @@ namespace TKingEngine.Modules.Renderer
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -259,7 +259,7 @@ namespace TKingEngine.Modules.Renderer
                     LogCategory,
                     LogContext,
                     "Engine overlay shaders loaded."
-                );
+                    );
             }
 
             catch (FileNotFoundException ex)

@@ -82,7 +82,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Vulkan command pool created successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -115,7 +115,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Destroyed Vulkan command pool."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -148,7 +148,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 &commandPoolCreateInfo,
                 null,
                 &commandPool
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -156,11 +156,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                     LogCategory,
                     LogContext,
                     $"Failed to create command pool. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create Vulkan command pool. Vulkan result: {result}"
-                );
+                    );
             }
 
             // ═══ Store the successfully created native command pool handle
@@ -170,7 +170,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 $"VkCommandPool created | QueueFamilyIndex: {graphicsFamilyIndex}"
-            );
+                );
         }
     }
 }

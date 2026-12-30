@@ -22,19 +22,19 @@ namespace TKingEngine.Internal.Mesh.Data
             ReadOnlyMemory<byte> vertexData,
             ReadOnlyMemory<byte> indexData,
             MeshVertexLayout     layout
-        )
+            )
         {
             if (string.IsNullOrWhiteSpace(name))
                 throw new ArgumentException(
                     "Mesh name cannot be null or whitespace.",
                     nameof(name)
-                );
+                    );
 
             if (vertexData.IsEmpty)
                 throw new ArgumentException(
                     "Mesh vertex data cannot be empty.",
                     nameof(vertexData)
-                );
+                    );
 
             ArgumentNullException.ThrowIfNull(layout);
 

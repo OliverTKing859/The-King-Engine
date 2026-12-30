@@ -55,7 +55,7 @@ namespace TKingEngine.Internal.Mesh.Data
                 throw new ArgumentException(
                     "A mesh vertex layout must contain at least one element.",
                     nameof(elements)
-                );
+                    );
 
             this._elements = [.. elements];
             Validate(this._elements);
@@ -82,7 +82,7 @@ namespace TKingEngine.Internal.Mesh.Data
                 throw new ArgumentException(
                     "A mesh vertex layout must contain at least one element.",
                     nameof(elements)
-                );
+                    );
 
             if (explicitStride <= 0)
                 throw new ArgumentOutOfRangeException(nameof(explicitStride),
@@ -114,15 +114,15 @@ namespace TKingEngine.Internal.Mesh.Data
                     MeshVertexElementFormat.Float32,
                     0,
                     0
-                ),
+                    ),
                 new MeshVertexElement(
                     "COLOR",
                     3,
                     MeshVertexElementFormat.Float32,
                     8,
                     1
-                )
-            );
+                    )
+                );
 
         public static MeshVertexLayout CreatePositionUv()
             => new(
@@ -132,15 +132,15 @@ namespace TKingEngine.Internal.Mesh.Data
                     MeshVertexElementFormat.Float32,
                     0,
                     0
-                ),
+                    ),
                 new MeshVertexElement(
                     "UV",
                     2,
                     MeshVertexElementFormat.Float32,
                     8,
                     1
-                )
-            );
+                    )
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY
@@ -198,7 +198,7 @@ namespace TKingEngine.Internal.Mesh.Data
                     throw new ArgumentException(
                         "Vertex element locations must be unique.",
                         nameof(elements)
-                    );
+                        );
             }
         }
     }

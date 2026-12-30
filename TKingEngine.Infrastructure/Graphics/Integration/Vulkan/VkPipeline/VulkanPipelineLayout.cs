@@ -24,7 +24,7 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
         Vk                        vk,
         VkDeviceHandle            device,
         PipelineLayoutDescription description
-    )
+        )
     {
         _vk     = vk;
         _device = device;
@@ -54,7 +54,7 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                 _device,
                 Layout,
                 null
-            );
+                );
         DestroySetLayouts();
     }
 
@@ -102,7 +102,7 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                     &createInfo,
                     null,
                     out result[set]
-                ),
+                    ),
                     $"Failed to create Vulkan descriptor set layout {set}."
                 );
             }
@@ -121,7 +121,7 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                 StageFlags = range.Visibility.Aggregate(
                     ShaderStageFlags.None,
                     (flags, stage) => flags | VulkanShaderStageTranslation.ToFlags(stage)
-                )
+                    )
             }
             )
             .OrderBy(static range => range.Offset)
@@ -143,7 +143,7 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                     &createInfo,
                     null,
                     out PipelineLayout layout
-                ),
+                    ),
                 "Failed to create Vulkan pipeline layout."
                 );
 
@@ -159,7 +159,7 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
                     _device,
                     layout,
                     null
-                );
+                    );
     }
 
     private static void Check(Result result, string message)
@@ -167,6 +167,6 @@ internal sealed unsafe class VulkanPipelineLayout : IDisposable
         if (result != Result.Success)
             throw new InvalidOperationException(
                 $"{message} Vulkan result: {result}"
-            );
+                );
     }
 }

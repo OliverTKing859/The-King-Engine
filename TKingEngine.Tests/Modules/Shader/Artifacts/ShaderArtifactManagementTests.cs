@@ -1,6 +1,8 @@
+using Xunit;
+
+using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Artifacts;
 using TKingEngine.Internal.Shader.Source.Dependencies;
 using TKingEngine.Internal.Shader.Source.Diagnostics;
 using TKingEngine.Internal.Shader.Source.Results;
@@ -10,8 +12,6 @@ using TKingEngine.Modules.Shader.Artifacts;
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Registry;
 using TKingEngine.Modules.Shader.Source;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Artifacts;
 
@@ -26,8 +26,16 @@ public sealed class ShaderArtifactManagementTests
         var manager = new ShaderArtifactManager(registry);
         ShaderCompilerIdentity compiler = Compiler("test", "1.0");
 
-        ShaderArtifact firstArtifact = manager.Publish(first.Request, Success(first.Request, compiler), first.Processing);
-        ShaderArtifact secondArtifact = manager.Publish(second.Request, Success(second.Request, compiler), second.Processing);
+        ShaderArtifact firstArtifact = manager.Publish(
+            first.Request,
+            Success(first.Request, compiler),
+            first.Processing
+            );
+        ShaderArtifact secondArtifact = manager.Publish(
+            second.Request,
+            Success(second.Request, compiler),
+            second.Processing
+            );
 
         Assert.Equal(firstArtifact.Id, secondArtifact.Id);
         Assert.Single(registry.FindByStage(ShaderStage.Vertex));
@@ -38,14 +46,30 @@ public sealed class ShaderArtifactManagementTests
     [Fact]
     public void Finalization_ChangesIdentityWhenProcessedContentChanges()
     {
-        var first = CreateInput("game://shader.vert", "request:first", "void main(){}");
-        var second = CreateInput("game://shader.vert", "request:second", "void main(){ int x = 1; }");
+        var first = CreateInput(
+            "game://shader.vert",
+            "request:first",
+            "void main(){}"
+            );
+        var second = CreateInput(
+            "game://shader.vert",
+            "request:second",
+            "void main(){ int x = 1; }"
+            );
         var registry = new ShaderRegistry(new ShaderManager());
         var manager = new ShaderArtifactManager(registry);
         ShaderCompilerIdentity compiler = Compiler("test", "1.0");
 
-        ShaderArtifact firstArtifact = manager.Publish(first.Request, Success(first.Request, compiler), first.Processing);
-        ShaderArtifact secondArtifact = manager.Publish(second.Request, Success(second.Request, compiler), second.Processing);
+        ShaderArtifact firstArtifact = manager.Publish(
+            first.Request,
+            Success(first.Request, compiler),
+            first.Processing
+            );
+        ShaderArtifact secondArtifact = manager.Publish(
+            second.Request,
+            Success(second.Request, compiler),
+            second.Processing
+            );
 
         Assert.NotEqual(firstArtifact.Id, secondArtifact.Id);
         Assert.Equal(2, registry.FindByStage(ShaderStage.Vertex).Count);
@@ -63,7 +87,12 @@ public sealed class ShaderArtifactManagementTests
         };
         ShaderCompilationResult failed = ShaderCompilationResult.Failure(diagnostics, input.Request.Id);
 
-        Assert.Throws<InvalidOperationException>(() => manager.Publish(input.Request, failed, input.Processing));
+        Assert.Throws<InvalidOperationException>(() => manager.Publish(
+            input.Request,
+            failed,
+            input.Processing
+            )
+        );
         Assert.Empty(registry.FindByStage(ShaderStage.Vertex));
     }
 
@@ -83,46 +112,74 @@ public sealed class ShaderArtifactManagementTests
                     new ShaderSourceAssetId("game://dep.glsl"),
                     "game://dep.glsl",
                     "sha256:test",
-                    ShaderDependencyResolutionStatus.Resolved)
-            });
+                    ShaderDependencyResolutionStatus.Resolved
+                    )
+            }
+            );
         var artifact = new ShaderArtifact(
             new ShaderArtifactId("artifact:test"), null, ShaderStage.Vertex, "main",
-            new ShaderArtifactFormat("SPIR-V"), new byte[] { 1 }, metadata);
+            new ShaderArtifactFormat("SPIR-V"), new byte[] { 1 }, metadata
+            );
 
         options.Defines.ToString();
         Assert.Single(artifact.Metadata.Dependencies);
         Assert.False(artifact.Metadata.IsLegacy);
-        Assert.True(new CompiledShaderArtifact(ShaderStage.Vertex, new byte[] { 1 }, "legacy.vert").Metadata.IsLegacy);
+        Assert.True(new CompiledShaderArtifact(
+            ShaderStage.Vertex,
+            new byte[] { 1 },
+            "legacy.vert"
+            ).Metadata.IsLegacy
+        );
     }
 
     private static ShaderCompilationResult Success(
         ShaderCompilationRequest request,
-        ShaderCompilerIdentity compiler)
+        ShaderCompilerIdentity   compiler
+        )
         => ShaderCompilationResult.Success(
             new ShaderArtifact(
                 new ShaderArtifactId("compiler-output"), request.Id, request.Stage, request.EntryPoint,
-                new ShaderArtifactFormat("SPIR-V"), new byte[] { 1, 2, 3 }),
+                new ShaderArtifactFormat("SPIR-V"), new byte[] { 1, 2, 3 }
+                ),
             request: request.Id,
-            compiler: compiler);
+            compiler: compiler
+            );
 
     private static (ShaderCompilationRequest Request, ShaderSourceProcessingResult Processing) CreateInput(
         string path,
         string requestId,
-        string content = "void main(){}")
+        string content = "void main(){}"
+        )
     {
-        var asset = new ShaderSourceAsset(new ShaderSourceAssetId(path), path, "GLSL", "test");
-        var raw = new ShaderSourceUnit(new ShaderSourceUnitId($"raw:{path}"), asset.Id, "GLSL", content);
+        var asset = new ShaderSourceAsset(
+            new ShaderSourceAssetId(path),
+            path,
+            "GLSL",
+            "test"
+            );
+        var raw = new ShaderSourceUnit(
+            new ShaderSourceUnitId($"raw:{path}"),
+            asset.Id,
+            "GLSL",
+            content
+            );
         var processed = new ShaderSourceUnit(
             new ShaderSourceUnitId($"processed:{path}"), asset.Id, "GLSL", content,
-            languageVersion: "450", declaredStage: ShaderStage.Vertex, kind: ShaderSourceUnitKind.Processed);
+            languageVersion: "450", declaredStage: ShaderStage.Vertex, kind: ShaderSourceUnitKind.Processed
+            );
         var graph = new ShaderDependencyGraph();
         graph.AddNode(new ShaderSourceDependencyNode(
-            processed.Id, asset.Id, path, "GLSL", "test", ShaderDependencyResolutionStatus.Resolved));
+            processed.Id, asset.Id, path, "GLSL", "test", ShaderDependencyResolutionStatus.Resolved
+            )
+        );
         var processing = new ShaderSourceProcessingResult(
-            asset, raw, processed, graph, Array.Empty<ShaderSourceDiagnostic>());
+            asset, raw, processed, graph, Array.Empty<ShaderSourceDiagnostic>()
+            );
         var request = new ShaderCompilationRequest(
             new ShaderCompilationRequestId(requestId), processed, ShaderStage.Vertex, "main",
-            new ShaderCompilationTarget("Vulkan", "SPIR-V"));
+            new ShaderCompilationTarget("Vulkan", "SPIR-V")
+            );
+
         return (request, processing);
     }
 

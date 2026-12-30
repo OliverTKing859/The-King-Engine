@@ -132,7 +132,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                     LogCategory,
                     LogContext,
                     "Mouse not detected"
-                );
+                    );
 
                 return;
             }
@@ -143,7 +143,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                 LogCategory,
                 LogContext,
                 $"Mouse initialized: (backend attached)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -158,7 +158,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                     LogCategory,
                     LogContext,
                     "Mouse event registration skipped (no device)"
-                );
+                    );
 
                 return;
             }
@@ -175,7 +175,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                 LogCategory,
                 LogContext,
                 "Mouse events registered"
-            );
+                );
         }
 
         /// <inheritdoc />
@@ -196,7 +196,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                 LogCategory,
                 LogContext,
                 "Mouse events unregistered"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -274,13 +274,13 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                     new Vec2F<double>(
                         position.X,
                         position.Y
-                    ),
+                        ),
 
                     new Vec2F<double>(
                         0,
                         0
-                    )
-                );
+                        )
+                    );
 
                 return;
             }
@@ -288,7 +288,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             var current = new Vec2F<double>(
                 position.X,
                 position.Y
-            );
+                );
 
             // ═══ Skip delta once after cursor mode changes to prevent input spikes
             if (_skipNextDelta)
@@ -299,7 +299,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                 sink.OnMouseMove(
                     current,
                     new Vec2F<double>(0, 0)
-                );
+                    );
 
                 return;
             }
@@ -311,7 +311,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
             var delta = new Vec2F<double>(
                 deltaVector.X,
                 deltaVector.Y
-            );
+                );
 
             sink.OnMouseMove(current, delta);
         }
@@ -329,8 +329,8 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse
                 new Vec2F<double>(
                     scroll.X,
                     scroll.Y
-                )
-            );
+                    )
+                );
         }
     }
 }

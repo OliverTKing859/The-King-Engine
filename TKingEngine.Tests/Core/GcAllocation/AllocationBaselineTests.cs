@@ -1,19 +1,19 @@
+using Xunit;
+using Xunit.Abstractions;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
-
-using TKingEngine.Core.Threading;
 
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Frame;
 using TKingEngine.Internal.Core.Threading;
 
+using TKingEngine.Core.Threading;
+
 using TKingEngine.Infrastructure.Logger;
 
 using TKingEngine.Modules.Renderer.Submission;
-
-using Xunit;
-using Xunit.Abstractions;
 
 namespace TKingEngine.Tests.Core.GcAllocation;
 
@@ -33,9 +33,6 @@ public sealed class AllocationBaselineTests
         _output = output;
     }
 
-    private void Report(string label, long bytes)
-        => _output.WriteLine($"{label}: {bytes} bytes/call");
-
     // ══════════════════════════════════════════════════════════════════════════════════
     // DIAGNOSTICS STORE PUBLISH BASELINES
     // ══════════════════════════════════════════════════════════════════════════════════
@@ -45,10 +42,28 @@ public sealed class AllocationBaselineTests
     public void Measure_DiagnosticsStore_PublishRender()
     {
         var store = new EngineDiagnosticsStore_Accessor();
-        var diag  = new RenderDiagnostics(1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1920, 1080, 0, 0, 0);
+        var diag  = new RenderDiagnostics(
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1920,
+            1080,
+            0,
+            0,
+            0
+            );
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => store.PublishRender(diag));
+            () => store.PublishRender(diag)
+            );
 
         Report("[DiagnosticsStore.PublishRender]", bytes);
     }
@@ -57,10 +72,20 @@ public sealed class AllocationBaselineTests
     public void Measure_DiagnosticsStore_PublishGame()
     {
         var store = new EngineDiagnosticsStore_Accessor();
-        var diag  = new GameDiagnostics(1, 0.016, 1.0, 1, 0.5, 0, 16.6, 14.0);
+        var diag  = new GameDiagnostics(
+            1,
+            0.016,
+            1.0,
+            1,
+            0.5,
+            0,
+            16.6,
+            14.0
+            );
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => store.PublishGame(diag));
+            () => store.PublishGame(diag)
+            );
 
         Report("[DiagnosticsStore.PublishGame]", bytes);
     }
@@ -69,10 +94,21 @@ public sealed class AllocationBaselineTests
     public void Measure_DiagnosticsStore_PublishPlatform()
     {
         var store = new EngineDiagnosticsStore_Accessor();
-        var diag  = new PlatformDiagnostics(1, 16.0, 1.0, 1, 16.0, 3.0, 0, 1920, 1080);
+        var diag  = new PlatformDiagnostics(
+            1,
+            16.0,
+            1.0,
+            1,
+            16.0,
+            3.0,
+            0,
+            1920,
+            1080
+            );
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => store.PublishPlatform(diag));
+            () => store.PublishPlatform(diag)
+            );
 
         Report("[DiagnosticsStore.PublishPlatform]", bytes);
     }
@@ -83,15 +119,32 @@ public sealed class AllocationBaselineTests
         var sink = new EngineDiagnosticsSink();
         // ═══ Prime with an initial render snapshot so PublishRenderSchedule has a
         // ═══ previous value to merge into.
-        sink.PublishRender(1, 0, 0, 0, 0, 0, 0, false, 0, double.NaN);
+        sink.PublishRender(
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            false,
+            0,
+            double.NaN
+            );
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => sink.PublishRenderSchedule(1, 16.0, 14.0, 2.0));
+            () => sink.PublishRenderSchedule(
+                1,
+                16.0,
+                14.0,
+                2.0
+                )
+            );
 
         Report("[DiagnosticsSink.PublishRenderSchedule]", bytes);
     }
 
-    // ═══ EngineThreadingContext.EnterRole — Confirmed-10.
+    // ═══ EngineThreadingContext. EnterRole — Confirmed-10.
 
     [Fact]
     public void Measure_EnterRole_Platform()
@@ -100,17 +153,20 @@ public sealed class AllocationBaselineTests
         threading.Start();
 
         // ═══ Prime: ensure the thread is the Platform owner.
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             using IDisposable scope = threading.EnterRole(ThreadRole.Platform);
-        });
+        }
+        );
 
         Report("[EnterRole(Platform)] (RoleFrame + RoleScope)", bytes);
     }
 
-    // ═══ FrameContextSnapshot.Capture — Confirmed-03.
+    // ═══ FrameContextSnapshot. Capture — Confirmed-03.
 
     [Fact]
     public void Measure_FrameContextSnapshot_Capture()
@@ -122,7 +178,8 @@ public sealed class AllocationBaselineTests
         };
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => FrameContextSnapshot.Capture(frame));
+            () => FrameContextSnapshot.Capture(frame)
+            );
 
         Report("[FrameContextSnapshot.Capture]", bytes);
     }
@@ -139,7 +196,8 @@ public sealed class AllocationBaselineTests
                 UpdateSequence = 1, DeltaTime = 0.016, Alpha = 0.5,
                 Width = 1920, Height = 1080
             };
-        });
+        }
+        );
 
         Report("[new FrameContext()]", bytes);
     }
@@ -151,13 +209,15 @@ public sealed class AllocationBaselineTests
     {
         // ═══ Raw T[] is passed directly; T[] implements IReadOnlyList<T> so no wrapper is needed.
         var snapshot = FrameContextSnapshot.Capture(new FrameContext
-            { UpdateSequence = 1, DeltaTime = 0.016, Width = 1920, Height = 1080 });
+            { UpdateSequence = 1, DeltaTime = 0.016, Width = 1920, Height = 1080 }
+        );
         var submissions = Array.Empty<RenderSubmission>();
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             _ = new RenderFrame(snapshot, submissions);
-        });
+        }
+        );
 
         Report("[new RenderFrame()]", bytes);
     }
@@ -170,7 +230,8 @@ public sealed class AllocationBaselineTests
         var array = new int[] { 1, 2, 3 };
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => Array.AsReadOnly(array));
+            () => Array.AsReadOnly(array)
+            );
 
         Report("[Array.AsReadOnly(array)] (ReadOnlyCollection<T> wrapper)", bytes);
     }
@@ -183,13 +244,14 @@ public sealed class AllocationBaselineTests
     [Fact]
     public void Measure_LoggerBase_IsEnabled_Trace_WhenMinLevelIsInfo()
     {
-        // ═══ LoggerBase.IsEnabled with MinimumLevel=Info and a Trace query:
+        // ═══ LoggerBase. IsEnabled with MinimumLevel=Info and a Trace query:
         // ═══ early exit before ToCategoryString → should be 0 bytes.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Info };
         ILogger ilogger = logger;
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Trace));
+            () => ilogger.IsEnabled(LogCategory.Core, LogLevel.Trace)
+            );
 
         Report("[LoggerBase.IsEnabled(Trace) with MinLevel=Info]", bytes);
     }
@@ -197,13 +259,14 @@ public sealed class AllocationBaselineTests
     [Fact]
     public void Measure_LoggerBase_IsEnabled_Trace_WhenMinLevelIsTrace()
     {
-        // ═══ LoggerBase.IsEnabled with MinimumLevel=Trace and a Trace query:
+        // ═══ LoggerBase. IsEnabled with MinimumLevel=Trace and a Trace query:
         // ═══ proceeds to IsBlocked → calls ToCategoryString → allocates.
         var logger = new NullLoggerBase { MinimumLevel = LogLevel.Trace };
         ILogger ilogger = logger;
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(
-            () => ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace));
+            () => ilogger.IsEnabled(LogCategory.Vulkan, LogLevel.Trace)
+            );
 
         Report("[LoggerBase.IsEnabled(Trace) with MinLevel=Trace]", bytes);
     }
@@ -239,8 +302,10 @@ public sealed class AllocationBaselineTests
             ilogger.Trace(LogCategory.Vulkan, "Renderer",
                 $"DIAGNOSTIC ACQUIRE | Timestamp={timestamp} | FrameId={frameId} | Slot={slot} | " +
                 $"ImageIndex={image} | Result=Success | " +
-                $"Thread={System.Threading.Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={System.Environment.CurrentManagedThreadId}");
-        });
+                $"Thread={System.Threading.Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={System.Environment.CurrentManagedThreadId}"
+            );
+        }
+        );
 
         Report("[3-part concat Trace when MinLevel=Info]", bytes);
     }
@@ -257,8 +322,10 @@ public sealed class AllocationBaselineTests
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             ilogger.Trace(LogCategory.Vulkan, "Renderer",
-                $"STEP 9 | Presenting image. ImageIndex: {imageIndex}");
-        });
+                $"STEP 9 | Presenting image. ImageIndex: {imageIndex}"
+            );
+        }
+        );
 
         Report("[single $\"...\" Trace when MinLevel=Info]", bytes);
     }
@@ -275,13 +342,15 @@ public sealed class AllocationBaselineTests
         // ═══ Helper mimicking LogDiagnosticTiming signature.
         void LogTiming(string stage) =>
             ilogger.Trace(LogCategory.Vulkan, "Renderer",
-                $"DIAGNOSTIC FRAME TIMING | Stage={stage}");
+                $"DIAGNOSTIC FRAME TIMING | Stage={stage}"
+            );
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             // ═══ $"..." stage arg: materializes before LogTiming is called.
             LogTiming($"FenceWait slot={currentFrame}");
-        });
+        }
+        );
 
         Report("[LogDiagnosticTiming with $\"...\" stage when MinLevel=Info]", bytes);
     }
@@ -297,16 +366,20 @@ public sealed class AllocationBaselineTests
         var indices  = new System.Collections.Generic.List<ushort>(capacity: 512);
         var commands = new System.Collections.Generic.List<int>(capacity: 16);
 
-        for (int i = 0; i < 200; i++) vertices.Add(i);
-        for (int i = 0; i < 300; i++) indices.Add((ushort)i);
-        for (int i = 0; i < 8;   i++) commands.Add(i);
+        for (int i = 0; i < 200; i++)
+            vertices.Add(i);
+        for (int i = 0; i < 300; i++)
+            indices.Add((ushort)i);
+        for (int i = 0; i < 8;   i++)
+            commands.Add(i);
 
         long bytes = AllocationMeasurementHelper.MeasureBytesPerCall(() =>
         {
             var _ = vertices.ToArray();
             var __ = indices.ToArray();
             var ___ = commands.ToArray();
-        });
+        }
+        );
 
         Report("[ImGui-like 3×ToArray (200v/300i/8c)]", bytes);
     }
@@ -317,14 +390,64 @@ public sealed class AllocationBaselineTests
 
     private sealed class NullLoggerBase : LoggerBase
     {
-        public override void Trace(LogCategory c, string ctx, string m) { }
-        public override void Debug(LogCategory c, string ctx, string m) { }
-        public override void Info(LogCategory c,  string ctx, string m) { }
-        public override void Warn(LogCategory c,  string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m, Exception e) { }
-        public override void Fatal(LogCategory c, string ctx, string m) { }
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
     }
 
     // ═══ Internal accessor for EngineDiagnosticsStore (internal type).
@@ -336,4 +459,7 @@ public sealed class AllocationBaselineTests
         public void PublishGame(GameDiagnostics d)        => _store.PublishGame(d);
         public void PublishPlatform(PlatformDiagnostics d) => _store.PublishPlatform(d);
     }
+
+    private void Report(string label, long bytes)
+        => _output.WriteLine($"{label}: {bytes} bytes/call");
 }

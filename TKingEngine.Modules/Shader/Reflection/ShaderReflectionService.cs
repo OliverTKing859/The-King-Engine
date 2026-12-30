@@ -14,7 +14,7 @@ internal interface IShaderReflectionService
     ShaderReflectionResult Reflect(
         IShaderArtifact   artifact,
         CancellationToken cancellationToken = default
-    );
+        );
 }
 
 internal sealed class ShaderReflectionService : IShaderReflectionService
@@ -60,7 +60,7 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
                     "none",
                     "none",
                     "0"
-                )
+                    )
                 ),
                 artifact.Id,
                 new ShaderReflectionSchemaVersion(1, 0),
@@ -68,7 +68,7 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
                     "none",
                     "none",
                     "0"
-                ),
+                    ),
                 ShaderReflectionStatus.Unsupported,
                 Array.Empty<ShaderEntryPointReflection>(),
                 new[]
@@ -78,9 +78,9 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
                         "NoReflector",
                         $"No reflector supports artifact format '{artifact.Format.Value}'.",
                         Artifact: artifact.Id
-                    )
+                        )
                 }
-            );
+                );
             _registry.Publish(unsupported);
 
             return unsupported;
@@ -95,7 +95,7 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
             raw.Status,
             raw.EntryPoints,
             raw.Diagnostics
-        );
+            );
         _registry.Publish(result);
 
         return result;
@@ -113,7 +113,7 @@ internal sealed class ShaderReflectionService : IShaderReflectionService
 
         return new ShaderReflectionResultId(
             $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input))).ToLowerInvariant()}"
-        );
+            );
     }
 }
 

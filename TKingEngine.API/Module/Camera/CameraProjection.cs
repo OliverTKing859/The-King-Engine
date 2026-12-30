@@ -101,7 +101,7 @@ namespace TKingEngine.API.Module.Camera
                 aspectRatio,
                 nearPlane,
                 farPlane
-            );
+                );
 
         public static CameraProjection Orthographic(
             float left,
@@ -118,7 +118,7 @@ namespace TKingEngine.API.Module.Camera
                 top,
                 nearPlane,
                 farPlane
-            );
+                );
 
         public static CameraProjection Default
             => new(MathF.PI / 3f,

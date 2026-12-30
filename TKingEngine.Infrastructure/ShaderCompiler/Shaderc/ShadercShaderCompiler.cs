@@ -40,11 +40,11 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         SupportsExplicitEntryPoint: true,
                         SupportsArbitraryNames: true,
                         RequiresExplicitEntryPoint: true
-                    ),
+                        ),
                      new HashSet<ShaderCompilerOptionKind> { ShaderCompilerOptionKind.Defines }
-                )
+                    )
             }
-        );
+            );
 
     public ShaderCompilerDescriptor Descriptor
     {
@@ -71,10 +71,10 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     "Shaderc",
                     "Shaderc via Silk.NET",
                     typeof(ShadercShaderCompiler).Assembly.GetName().Version?.ToString() ?? "unknown"
-                ),
+                    ),
                 available,
                 message
-            );
+                );
         }
     }
 
@@ -83,7 +83,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
     public ShaderCompilationResult Compile(
         IShaderCompilationRequest request,
         CancellationToken         cancellationToken = default
-    )
+        )
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -101,16 +101,16 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         Code: issue.Kind.ToString(),
                         Context: issue.Capability,
                         Origin: ShaderDiagnosticOrigin.Capability
-                    )
+                        )
                     ),
                     request.Id
-                );
+                    );
             }
 
             IShaderSourceUnit sourceUnit = request.SourceUnit
                 ?? throw new InvalidOperationException(
                     "The compilation request has no source unit."
-                );
+                    );
 
             // A compiler/options pair is deliberately owned by this invocation.
             // Shaderc does not provide a portable managed thread-safety contract for
@@ -127,7 +127,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         request,
                         "Shaderc compiler initialization failed.",
                         "CompilerInitialize"
-                    );
+                        );
 
                 options = shaderc.CompileOptionsInitialize();
                 if (options is null)
@@ -135,7 +135,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         request,
                         "Shaderc compile options initialization failed.",
                         "CompileOptionsInitialize"
-                    );
+                        );
 
                 shaderc.CompileOptionsSetSourceLanguage(options, SourceLanguage.Glsl);
                 foreach ((string name, string value) in request.Options.Defines)
@@ -146,7 +146,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         (nuint)Encoding.UTF8.GetByteCount(name),
                         value,
                         (nuint)Encoding.UTF8.GetByteCount(value)
-                    );
+                        );
                 }
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -158,7 +158,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     sourceUnit.SourceAsset.Value,
                     request.EntryPoint,
                     options
-                );
+                    );
 
                 if (result is null)
                 {
@@ -166,7 +166,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         request,
                         "Shaderc returned no compilation result.",
                         "CompileIntoSpv"
-                    );
+                        );
                 }
 
                 CompilationStatus status = shaderc.ResultGetCompilationStatus(result);
@@ -179,7 +179,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         request,
                         diagnostic,
                         status.ToString()
-                    );
+                        );
                 }
 
                 nuint length = shaderc.ResultGetLength(result);
@@ -195,7 +195,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     request.EntryPoint,
                     new ShaderArtifactFormat(TargetFormat),
                     bytecode
-                );
+                    );
 
                 return ShaderCompilationResult.Success(artifact);
             }
@@ -227,9 +227,9 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                         exception.Message,
                         Code: exception.GetType().Name,
                         Context: "Shaderc"
-                    )
+                        )
                 }
-            );
+                );
         }
     }
 
@@ -237,7 +237,7 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
         IShaderCompilationRequest request,
         string                    message,
         string                    code
-    )
+        )
         => ShaderCompilationResult.Failure(
             new[]
             {
@@ -247,9 +247,9 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
                     SourceName: request.SourceUnit?.SourceAsset.Value,
                     Code: code,
                     Context: "Shaderc"
-                )
+                    )
             }
-        );
+            );
 
     private static ShaderKind ToShaderKind(ShaderStage stage)
         => stage switch
@@ -258,6 +258,6 @@ internal unsafe sealed class ShadercShaderCompiler : IShaderCompiler
             ShaderStage.Fragment => ShaderKind.FragmentShader,
             _ => throw new NotSupportedException(
                 $"Shaderc compilation for stage '{stage}' is not configured."
-            )
+                )
         };
 }

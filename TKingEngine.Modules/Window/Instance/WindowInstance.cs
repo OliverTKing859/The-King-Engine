@@ -70,11 +70,11 @@ namespace TKingEngine.Modules.Window.Instance
                         resource.Device.ClientExtent,
                         state.Mode,
                         resource.Device.IsResizable
-                    );
+                        );
                     PublishSnapshot();
                     presentationChanged?.Invoke(state);
                 }
-            );
+                );
             resource.Device.Resized += _resizedHandler;
             resource.Device.FocusChanged += _focusChangedHandler;
             Facade = new WindowFacade(() => Snapshot);
@@ -131,7 +131,7 @@ namespace TKingEngine.Modules.Window.Instance
                 _resource.Device.ClientExtent,
                 RuntimeState.Mode,
                 _resource.Device.IsResizable
-            );
+                );
 
         private WindowSnapshot CaptureSnapshot()
             => new(
@@ -139,7 +139,7 @@ namespace TKingEngine.Modules.Window.Instance
                 RuntimeState.Mode,
                 _resource.Device.IsFocused,
                 _resource.Device.IsMinimized
-            );
+                );
 
         private void PublishSnapshot()
             => Volatile.Write(ref _snapshot, CaptureSnapshot());
@@ -149,6 +149,6 @@ namespace TKingEngine.Modules.Window.Instance
                 _resource.Device.Position,
                 _resource.Device.ClientExtent,
                 _resource.Device.IsResizable
-            );
+                );
     }
 }

@@ -29,8 +29,23 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
     {
         /// <summary>📦 The X Component - Horizontal position component value.</summary>
         public float X;
+
         /// <summary>📦 The Y Component - Vertical position component value.</summary>
         public float Y;
+
+        /// <summary>🚀 Gets a vector instance with both components set to zero.</summary>
+        public static Vec2 Zero
+            => new(
+                0f,
+                0f
+                );
+
+        /// <summary>🚀 Gets a vector instance with both components set to one.</summary>
+        public static Vec2 One
+            => new(
+                1f,
+                1f
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -49,20 +64,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             X = x;
             Y = y;
         }
-
-        /// <summary>🚀 Gets a vector instance with both components set to zero.</summary>
-        public static Vec2 Zero
-            => new(
-                0f,
-                0f
-        );
-
-        /// <summary>🚀 Gets a vector instance with both components set to one.</summary>
-        public static Vec2 One
-            => new(
-                1f,
-                1f
-        );
 
         /// <inheritdoc/>
         public override readonly string ToString()

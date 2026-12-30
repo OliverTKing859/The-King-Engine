@@ -148,8 +148,11 @@ public sealed class CodeArchitectureAnalyzerTests
     }
 
     [Fact]
-    public async Task ClosingParenthesisIndentedFourSpacesLeftIsAccepted()
+    public async Task ClosingParenthesisIndentedFourSpacesLeftIsFlagged()
     {
+        // ═══ The legacy "one indent level left" position is no longer valid: when the
+        // ═══ parameters occupy their own lines, the closing parenthesis must sit at the
+        // ═══ parameter column. The alignment is deterministic — one correct column.
         const string source = """
             internal sealed class Sample
             {
@@ -164,7 +167,7 @@ public sealed class CodeArchitectureAnalyzerTests
 
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
 
-        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ClosingParenthesisRuleId);
+        Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ClosingParenthesisRuleId);
     }
 
     [Fact]
@@ -204,6 +207,59 @@ public sealed class CodeArchitectureAnalyzerTests
         ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
 
         Assert.Contains(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ClosingParenthesisRuleId);
+    }
+
+    [Fact]
+    public async Task ClosingParenthesisOfNestedCallInsideConditionalIsAccepted()
+    {
+        // ═══ A nested call whose argument list opens mid-line: the closing parenthesis
+        // ═══ sits at the argument column. The doubly-closed line is valid because only
+        // ═══ the argument list's parenthesis is analyzed — not the enclosing `if`.
+        const string source = """
+            internal sealed class Sample
+            {
+                internal void Validate(string existing, string value)
+                {
+                    if (!string.Equals(
+                        existing,
+                        value,
+                        StringComparison.Ordinal
+                        ))
+                    {
+                    }
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ClosingParenthesisRuleId);
+    }
+
+    [Fact]
+    public async Task ClosingParenthesisOfNestedConstructorCallIsAccepted()
+    {
+        // ═══ Nested constructor call: the inner list closes at its argument column, the
+        // ═══ outer invocation closes at the structural column of its opening line.
+        const string source = """
+            internal sealed class Sample
+            {
+                private readonly List<string> _items = [];
+
+                internal void Add()
+                {
+                    _items.Add(new string(
+                        'a',
+                        3
+                        )
+                    );
+                }
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.ClosingParenthesisRuleId);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════

@@ -20,7 +20,7 @@ internal sealed class EngineDiagnosticsStore
                 ref _snapshot,
                 next,
                 current
-            ), current
+                ), current
             ))
                 return;
         }
@@ -36,7 +36,7 @@ internal sealed class EngineDiagnosticsStore
                 ref _snapshot,
                 next,
                 current
-            ), current
+                ), current
             ))
                 return;
         }
@@ -52,7 +52,7 @@ internal sealed class EngineDiagnosticsStore
                 ref _snapshot,
                 next,
                 current
-            ), current
+                ), current
             ))
                 return;
         }

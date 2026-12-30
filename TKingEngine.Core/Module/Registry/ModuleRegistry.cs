@@ -25,12 +25,12 @@ public sealed class ModuleRegistry : IModuleRegistry
         if (_byType.ContainsKey(moduleType))
             throw new InvalidOperationException(
                 $"A module of type '{moduleType.FullName}' is already registered."
-            );
+                );
 
         if (_names.Contains(module.Name))
             throw new InvalidOperationException(
                 $"A module named '{module.Name}' is already registered."
-            );
+                );
 
         KeyValuePair<Type, ModuleContractPolicyAttribute>[] contracts = moduleType.GetInterfaces()
             .Select(contract => (Contract: contract, Policy: contract.GetCustomAttribute<ModuleContractPolicyAttribute>()))
@@ -44,15 +44,15 @@ public sealed class ModuleRegistry : IModuleRegistry
                 policy.Provider,
                 GetPolicyModuleName(module),
                 StringComparison.Ordinal
-            )
+                )
                 && !string.Equals(
                     policy.Provider,
                     "Composition",
                     StringComparison.Ordinal
-                ))
+                    ))
                 throw new InvalidOperationException(
                     $"Module '{module.Name}' cannot register '{contractType.FullName}' owned by '{policy.Provider}'."
-                );
+                    );
         }
 
         _names.Add(module.Name);
@@ -71,7 +71,7 @@ public sealed class ModuleRegistry : IModuleRegistry
                 contractType,
                 module,
                 policy
-            )
+                )
             );
         }
     }

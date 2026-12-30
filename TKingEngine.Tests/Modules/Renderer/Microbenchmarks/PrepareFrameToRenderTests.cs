@@ -1,4 +1,13 @@
+using Xunit;
+using Xunit.Abstractions;
+
 using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Frame;
+using TKingEngine.Internal.Core.Threading;
 
 using TKingEngine.Core.Context;
 using TKingEngine.Core.Events;
@@ -8,19 +17,10 @@ using TKingEngine.Core.Threading;
 
 using TKingEngine.Infrastructure.Logger;
 
-using TKingEngine.Internal.Core.Diagnostics;
-using TKingEngine.Internal.Core.Frame;
-using TKingEngine.Internal.Core.Threading;
-
-using TKingEngine.Mathematics.Albredo.Vector2;
-
 using TKingEngine.Modules.Renderer.Manager;
 using TKingEngine.Modules.Time.State;
 
 using TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
-
-using Xunit;
-using Xunit.Abstractions;
 
 namespace TKingEngine.Tests.Modules.Renderer.Microbenchmarks;
 
@@ -42,7 +42,9 @@ public sealed class PrepareFrameToRenderTests
     public void NewFrame_HandoffLatencyMs_IsRecordedOnFirstRender()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         var diag    = new RecordingDiagnosticsSink();
@@ -61,9 +63,11 @@ public sealed class PrepareFrameToRenderTests
             Assert.False(double.IsNaN(d.HandoffLatencyMs), "New frame must have a real HandoffLatencyMs.");
             Assert.True(d.HandoffLatencyMs >= 0.0);
         }
+
         finally
         {
-            using (threading.EnterRole(ThreadRole.Render)) manager.Dispose();
+            using (threading.EnterRole(ThreadRole.Render))
+                manager.Dispose();
             threading.Dispose();
         }
     }
@@ -72,7 +76,9 @@ public sealed class PrepareFrameToRenderTests
     public void RepeatedRender_HandoffLatencyMs_IsNaN()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         var diag    = new RecordingDiagnosticsSink();
@@ -83,16 +89,20 @@ public sealed class PrepareFrameToRenderTests
             using (threading.EnterRole(ThreadRole.Game))
                 manager.PrepareFrame(MakeFrame(1));
 
-            using (threading.EnterRole(ThreadRole.Render)) manager.Render();  // first
-            using (threading.EnterRole(ThreadRole.Render)) manager.Render();  // repeat
+            using (threading.EnterRole(ThreadRole.Render))
+                manager.Render();  // first
+            using (threading.EnterRole(ThreadRole.Render))
+                manager.Render();  // repeat
 
             RenderDiagnostics d = diag.Snapshot.Render;
             Assert.True(d.IsRepeatedFrame);
             Assert.True(double.IsNaN(d.HandoffLatencyMs), "Repeated render must have NaN HandoffLatencyMs.");
         }
+
         finally
         {
-            using (threading.EnterRole(ThreadRole.Render)) manager.Dispose();
+            using (threading.EnterRole(ThreadRole.Render))
+                manager.Dispose();
             threading.Dispose();
         }
     }
@@ -101,7 +111,9 @@ public sealed class PrepareFrameToRenderTests
     public void NewFrame_FrameAgeMs_ReflectsActualGameFrameAge()
     {
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         var diag    = new RecordingDiagnosticsSink();
@@ -119,11 +131,14 @@ public sealed class PrepareFrameToRenderTests
 
             RenderDiagnostics d = diag.Snapshot.Render;
             Assert.True(d.FrameAgeMs >= 4.0,
-                $"FrameAgeMs should be ≥4ms after a 5ms delay, got {d.FrameAgeMs:F3}ms.");
+                $"FrameAgeMs should be ≥4ms after a 5ms delay, got {d.FrameAgeMs:F3}ms."
+            );
         }
+
         finally
         {
-            using (threading.EnterRole(ThreadRole.Render)) manager.Dispose();
+            using (threading.EnterRole(ThreadRole.Render))
+                manager.Dispose();
             threading.Dispose();
         }
     }
@@ -143,7 +158,9 @@ public sealed class PrepareFrameToRenderTests
         };
 
         using var threading = new EngineThreadingContext();
-        using (threading.EnterRole(ThreadRole.Platform)) { }
+        using (threading.EnterRole(ThreadRole.Platform))
+        {
+        }
         threading.Start();
 
         var lifecycle = new EngineLifecycle(new NullLogger());
@@ -154,14 +171,36 @@ public sealed class PrepareFrameToRenderTests
         lifecycle.RegisterFramePreparer(manager);
 
         var time      = new TimeState(1.0 / 500.0);
-        var context   = new EngineContext(new EventBus(), time, time, time);
-        using var gameRuntime = new GameThreadRuntime(threading, lifecycle, context, time, new NullLogger(), diag);
-        using var renderRuntime = new RenderThreadRuntime(threading, lifecycle, new NullLogger(), diag);
+        var context   = new EngineContext(
+            new EventBus(),
+            time,
+            time,
+            time
+            );
+        using var gameRuntime = new GameThreadRuntime(
+            threading,
+            lifecycle,
+            context,
+            time,
+            new NullLogger(),
+            diag
+            );
+        using var renderRuntime = new RenderThreadRuntime(
+            threading,
+            lifecycle,
+            new NullLogger(),
+            diag
+            );
 
         renderRuntime.BindPresentationHandler(_ => { });
         renderRuntime.Configure(manager.Dispose);
         renderRuntime.ConfigureRate(500.0);
-        gameRuntime.Configure(() => { }, _ => { }, _ => { }, () => { });
+        gameRuntime.Configure(
+            () => { },
+            _ => { },
+            _ => { },
+            () => { }
+            );
 
         try
         {
@@ -176,6 +215,7 @@ public sealed class PrepareFrameToRenderTests
             bool completed = readySignal.Wait(TimeSpan.FromSeconds(30));
             Assert.True(completed, "Pipeline did not collect enough handoff samples within 30 seconds.");
         }
+
         finally
         {
             threading.BeginShutdown();
@@ -185,7 +225,9 @@ public sealed class PrepareFrameToRenderTests
 
         var report = handoffCollector.ComputeReport(WarmupSamples);
         _output.WriteLine(report.Format(
-            "PrepareFrame→Render HandoffLatency (elapsed ms) SYNTHETIC — net10.0 Release x64"));
+            "PrepareFrame→Render HandoffLatency (elapsed ms) SYNTHETIC — net10.0 Release x64"
+            )
+        );
         _output.WriteLine($"  Budget: INFORMATIONAL (see PipelineLatencyBudgets.HandoffLatencyP99Ms)");
 
         Assert.False(report.IsInsufficient);
@@ -208,18 +250,69 @@ public sealed class PrepareFrameToRenderTests
         manager.AttachMeshBindingFactory(_ => null!);
         manager.AttachTextureDataCapture(_ => null!);
         manager.AttachDiagnosticsSink(diag);
+
         return manager;
     }
 
     private sealed class NullLogger : LoggerBase
     {
-        public override void Trace(LogCategory c, string ctx, string m) { }
-        public override void Debug(LogCategory c, string ctx, string m) { }
-        public override void Info(LogCategory c,  string ctx, string m) { }
-        public override void Warn(LogCategory c,  string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m) { }
-        public override void Error(LogCategory c, string ctx, string m, Exception e) { }
-        public override void Fatal(LogCategory c, string ctx, string m) { }
-        public override void Fatal(LogCategory c, string ctx, string m, Exception e) { }
+        public override void Trace(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Debug(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Info(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Warn(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Error(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m
+            )
+        {
+        }
+        public override void Fatal(
+            LogCategory c,
+            string      ctx,
+            string      m,
+            Exception   e
+            )
+        {
+        }
     }
 }

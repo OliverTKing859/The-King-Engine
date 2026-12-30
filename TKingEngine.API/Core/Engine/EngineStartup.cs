@@ -48,10 +48,11 @@ namespace TKingEngine.API.Core.Engine
             if (!File.Exists(rootPath))
                 throw new InvalidOperationException(
                     $"The engine runtime '{RuntimeAssemblyName}.dll' was not found in '{AppContext.BaseDirectory}'. " +
-                    "Ensure the engine runtime is deployed alongside the game.");
+                    "Ensure the engine runtime is deployed alongside the game."
+                    );
 
             // ═══ The engine closure is deployed as loose assemblies outside the game's
-            // ═══ deps.json; resolve them from the application base on demand.
+            // ═══ deps. json; resolve them from the application base on demand.
             AssemblyLoadContext.Default.Resolving -= ResolveEngineAssembly;
             AssemblyLoadContext.Default.Resolving += ResolveEngineAssembly;
 
@@ -60,11 +61,13 @@ namespace TKingEngine.API.Core.Engine
                 typeof(IEngineStartup).IsAssignableFrom(type)
                 && type.IsClass
                 && !type.IsAbstract
-                && type.GetConstructor(Type.EmptyTypes) is not null);
+                && type.GetConstructor(Type.EmptyTypes) is not null
+            );
 
             if (startupType is null)
                 throw new InvalidOperationException(
-                    $"No public {nameof(IEngineStartup)} implementation was found in '{RuntimeAssemblyName}'.");
+                    $"No public {nameof(IEngineStartup)} implementation was found in '{RuntimeAssemblyName}'."
+                    );
 
             return (IEngineStartup)Activator.CreateInstance(startupType)!;
         }
@@ -72,6 +75,7 @@ namespace TKingEngine.API.Core.Engine
         private static Assembly? ResolveEngineAssembly(AssemblyLoadContext context, AssemblyName name)
         {
             string path = Path.Combine(AppContext.BaseDirectory, (name.Name ?? string.Empty) + ".dll");
+
             return File.Exists(path) ? context.LoadFromAssemblyPath(path) : null;
         }
     }

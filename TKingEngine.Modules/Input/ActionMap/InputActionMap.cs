@@ -94,7 +94,7 @@ namespace TKingEngine.Modules.Input.Map
             int     priority,
             ulong   creationIndex,
             ILogger logger
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             ArgumentNullException.ThrowIfNull(logger);
@@ -109,7 +109,7 @@ namespace TKingEngine.Modules.Input.Map
                 LogCategory,
                 LogContext,
                 $"ActionMap '{Name}' created with priority {Priority}."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -131,7 +131,7 @@ namespace TKingEngine.Modules.Input.Map
         public IInputAction Register(
             string          actionName,
             InputActionType actionType
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
@@ -145,13 +145,13 @@ namespace TKingEngine.Modules.Input.Map
                         LogContext,
                         $"Action '{actionName}' already exists in map '{Name}' with type '{existing.Type}'. " +
                         $"Requested type '{actionType}' is ignored; add bindings to the existing action instead."
-                    );
+                        );
                 else
                     _logger.Warn(
                         LogCategory,
                         LogContext,
                         $"Action '{actionName}' already exists in map '{Name}'."
-                    );
+                        );
 
                 return existing;
             }
@@ -185,7 +185,7 @@ namespace TKingEngine.Modules.Input.Map
 
             throw new KeyNotFoundException(
                 $"Input action '{actionName}' does not exist in map '{Name}'."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -235,7 +235,7 @@ namespace TKingEngine.Modules.Input.Map
                 LogCategory,
                 LogContext,
                 $"ActionMap '{Name}' destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -266,7 +266,7 @@ namespace TKingEngine.Modules.Input.Map
 
             throw new InvalidOperationException(
                 $"Cannot modify destroyed input map '{Name}'."
-            );
+                );
         }
     }
 }

@@ -113,14 +113,14 @@ internal sealed class ShaderCompilationRequestValidator : IShaderCompilationRequ
                         diagnostics,
                         "InvalidDefine",
                         "Compilation define names must not be empty."
-                    );
+                        );
 
                 if (value is null)
                     Add(
                         diagnostics,
                         "InvalidDefine",
                         $"Compilation define '{key}' has no value."
-                    );
+                        );
             }
         }
 

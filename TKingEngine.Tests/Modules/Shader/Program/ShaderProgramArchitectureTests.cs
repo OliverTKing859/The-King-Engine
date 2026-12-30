@@ -1,11 +1,11 @@
+using Xunit;
+
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Modules.Shader.Manager;
 using TKingEngine.Modules.Shader.Program;
 using TKingEngine.Modules.Shader.Registry;
-
-using Xunit;
 
 namespace TKingEngine.Tests.Modules.Shader.Program;
 
@@ -17,11 +17,13 @@ public sealed class ShaderProgramArchitectureTests
         var artifacts = CreateArtifacts(
             (ShaderStage.Vertex, "vertex"),
             (ShaderStage.Fragment, "fragment"),
-            (ShaderStage.Geometry, "geometry"));
+            (ShaderStage.Geometry, "geometry")
+            );
         var composer = CreateComposer(artifacts.Registry, out _);
         var definition = new GraphicsShaderProgramArtifactDefinition(
             new ShaderProgramDomainId("program:graphics"),
-            artifacts.Artifacts.Select(static item => new ShaderProgramArtifactReference(item.Stage, item.Id)));
+            artifacts.Artifacts.Select(static item => new ShaderProgramArtifactReference(item.Stage, item.Id))
+            );
 
         ShaderProgramCompositionResult result = composer.Compose(definition);
 
@@ -39,11 +41,13 @@ public sealed class ShaderProgramArchitectureTests
             (ShaderStage.Vertex, "vertex"),
             (ShaderStage.Fragment, "fragment"),
             (ShaderStage.TessellationControl, "control"),
-            (ShaderStage.Compute, "compute"));
+            (ShaderStage.Compute, "compute")
+            );
         var composer = CreateComposer(artifacts.Registry, out _);
         var definition = new GraphicsShaderProgramArtifactDefinition(
             new ShaderProgramDomainId("program:invalid-graphics"),
-            artifacts.Artifacts.Select(static item => new ShaderProgramArtifactReference(item.Stage, item.Id)));
+            artifacts.Artifacts.Select(static item => new ShaderProgramArtifactReference(item.Stage, item.Id))
+            );
 
         ShaderProgramCompositionResult result = composer.Compose(definition);
 
@@ -60,7 +64,8 @@ public sealed class ShaderProgramArchitectureTests
         var composer = CreateComposer(artifacts.Registry, out _);
         var definition = new ComputeShaderProgramArtifactDefinition(
             new ShaderProgramDomainId("program:compute"),
-            artifacts.Artifacts.Select(static item => new ShaderProgramArtifactReference(item.Stage, item.Id)));
+            artifacts.Artifacts.Select(static item => new ShaderProgramArtifactReference(item.Stage, item.Id))
+            );
 
         ShaderProgramCompositionResult result = composer.Compose(definition);
 
@@ -79,9 +84,13 @@ public sealed class ShaderProgramArchitectureTests
             .ToArray();
 
         ShaderProgramCompositionResult first = composer.Compose(new GraphicsShaderProgramArtifactDefinition(
-            new ShaderProgramDomainId("program:first"), references));
+            new ShaderProgramDomainId("program:first"), references
+            )
+        );
         ShaderProgramCompositionResult second = composer.Compose(new GraphicsShaderProgramArtifactDefinition(
-            new ShaderProgramDomainId("program:second"), references));
+            new ShaderProgramDomainId("program:second"), references
+            )
+        );
 
         Assert.True(first.Succeeded);
         Assert.True(second.Succeeded);
@@ -97,7 +106,8 @@ public sealed class ShaderProgramArchitectureTests
         var composer = new ShaderProgramComposer(artifacts.Registry, programRegistry);
         var definition = new GraphicsShaderProgramArtifactDefinition(
             new ShaderProgramDomainId("program:missing-fragment"),
-            new[] { new ShaderProgramArtifactReference(ShaderStage.Vertex, artifacts.Artifacts[0].Id) });
+            new[] { new ShaderProgramArtifactReference(ShaderStage.Vertex, artifacts.Artifacts[0].Id) }
+            );
 
         ShaderProgramCompositionResult result = composer.Compose(definition);
 
@@ -106,10 +116,12 @@ public sealed class ShaderProgramArchitectureTests
     }
 
     private static ShaderProgramComposer CreateComposer(
-        ShaderRegistry registry,
-        out ShaderProgramRegistry programs)
+        ShaderRegistry            registry,
+        out ShaderProgramRegistry programs
+        )
     {
         programs = new ShaderProgramRegistry();
+
         return new ShaderProgramComposer(registry, programs);
     }
 
@@ -122,7 +134,8 @@ public sealed class ShaderProgramArchitectureTests
         {
             var artifact = new ShaderArtifact(
                 new ShaderArtifactId($"artifact:{name}"), null, stage, "main",
-                new ShaderArtifactFormat("SPIR-V"), new byte[] { 1, 2, 3 });
+                new ShaderArtifactFormat("SPIR-V"), new byte[] { 1, 2, 3 }
+                );
             registry.Publish(artifact);
             result.Add((stage, artifact.Id));
         }

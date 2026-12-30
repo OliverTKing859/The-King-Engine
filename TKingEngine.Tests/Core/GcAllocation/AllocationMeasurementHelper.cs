@@ -42,9 +42,17 @@ internal static class AllocationMeasurementHelper
     {
         // ═══ Warmup: ensure JIT compilation and static initializers fire before measuring.
         action();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
         GC.WaitForPendingFinalizers();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
 
         long before = GC.GetAllocatedBytesForCurrentThread();
 
@@ -64,12 +72,21 @@ internal static class AllocationMeasurementHelper
     public static long MeasureSingleCallBytes(Action action)
     {
         action();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
         GC.WaitForPendingFinalizers();
-        GC.Collect(2, GCCollectionMode.Forced, blocking: true);
+        GC.Collect(
+            2,
+            GCCollectionMode.Forced,
+            blocking: true
+            );
 
         long before = GC.GetAllocatedBytesForCurrentThread();
         action();
+
         return GC.GetAllocatedBytesForCurrentThread() - before;
     }
 }

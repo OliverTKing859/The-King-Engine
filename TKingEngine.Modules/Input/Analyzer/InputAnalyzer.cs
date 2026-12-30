@@ -153,7 +153,7 @@ namespace TKingEngine.Modules.Input.Analyzer
                 LogCategory,
                 LogContext,
                 "InputAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════

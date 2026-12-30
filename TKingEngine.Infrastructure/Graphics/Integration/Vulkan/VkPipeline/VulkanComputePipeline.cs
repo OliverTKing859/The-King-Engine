@@ -28,7 +28,7 @@ internal sealed unsafe class VulkanComputePipeline : IDisposable
         ComputePipelineDescription description,
         VulkanShaderBinary         shaderModule,
         PipelineLayout             layout
-    )
+        )
     {
         _vk     = vk;
         _device = device;
@@ -38,13 +38,13 @@ internal sealed unsafe class VulkanComputePipeline : IDisposable
             throw new ArgumentException(
                 "The compute pipeline description must contain a compute shader.",
                 nameof(description)
-            );
+                );
 
         if (shaderModule.Stage != ShaderStage.Compute)
             throw new ArgumentException(
                 "The supplied shader module is not a compute shader.",
                 nameof(shaderModule)
-            );
+                );
 
         byte* entryPoint = (byte*)SilkMarshal.StringToPtr(shaderModule.EntryPoint);
         try
@@ -69,7 +69,7 @@ internal sealed unsafe class VulkanComputePipeline : IDisposable
                 &createInfo,
                 null,
                 out VulkanPipeline pipeline
-            ),
+                ),
                 "Failed to create Vulkan compute pipeline."
             );
             Handle = pipeline;
@@ -93,7 +93,7 @@ internal sealed unsafe class VulkanComputePipeline : IDisposable
                 _device,
                 Handle,
                 null
-            );
+                );
         Handle = default;
     }
 
@@ -102,6 +102,6 @@ internal sealed unsafe class VulkanComputePipeline : IDisposable
         if (result != Result.Success)
             throw new InvalidOperationException(
                 $"{message} Vulkan result: {result}"
-            );
+                );
     }
 }

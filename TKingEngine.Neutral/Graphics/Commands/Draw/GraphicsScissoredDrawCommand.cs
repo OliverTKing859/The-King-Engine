@@ -13,5 +13,6 @@ namespace TKingEngine.Neutral.Graphics.Commands.Draw
         GraphicsBufferBinding       Geometry,
         GraphicsResourceSet?        Resources,
         GraphicsPipelineDescription Pipeline,
-        GraphicsDrawRange           Range);
+        GraphicsDrawRange           Range
+        );
 }

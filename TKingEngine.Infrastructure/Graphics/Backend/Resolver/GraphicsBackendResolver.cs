@@ -101,7 +101,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Resolving graphics backend provider: '{settings.Provider}'"
-            );
+                );
 
             IGraphicsBackend backend = settings.Provider switch
             {
@@ -111,7 +111,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
                         _context.Config,
                         new VulkanSettings(),
                         _logger
-                    ),
+                        ),
 
                 _ => ThrowUnsupportedSettings(settings.Provider)
             };
@@ -120,7 +120,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
                 LogCategory,
                 LogContext,
                 $"Graphics backend resolved: '{backend.GetType().Name}'"
-            );
+                );
 
             return backend;
         }
@@ -145,11 +145,11 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Resolver
                 LogCategory,
                 LogContext,
                 message
-            );
+                );
 
             throw new NotSupportedException(
                 $"{LogCategory}:{LogContext} {message}"
-            );
+                );
         }
     }
 }

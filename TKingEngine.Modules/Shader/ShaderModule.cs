@@ -148,11 +148,11 @@ namespace TKingEngine.Modules.Shader
         internal ShaderProgramDefinitionRegistry ProgramDefinitions => _programDefinitions
             ?? throw new InvalidOperationException(
                 "Shader program definitions are not initialized."
-            );
+                );
         internal ShaderProgramVariantDefinitionRegistry VariantDefinitions => _variantDefinitions
             ?? throw new InvalidOperationException(
                 "Shader variant definitions are not initialized."
-            );
+                );
         public IShaderReflectionRegistry ReflectionRegistry { get; private set; } = null!;
         public IShaderReflectionService ReflectionService { get; private set; } = null!;
 
@@ -211,7 +211,7 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             Manager  = new ShaderManager();
             Registry = new ShaderRegistry(Manager);
@@ -230,13 +230,13 @@ namespace TKingEngine.Modules.Shader
                 interfaceValidator,
                 _runtimeState,
                 _programDefinitions
-            );
+                );
             VariantRegistry = new ShaderVariantRegistry();
             ProgramVariantRegistry = new ShaderProgramVariantRegistry();
             ProgramVariantComposer = new ShaderProgramVariantComposer(
                 ProgramRegistry, VariantRegistry, Registry, ProgramVariantRegistry, interfaceValidator, _runtimeState,
                 _variantDefinitions
-            );
+                );
         }
 
         public void Configure()
@@ -245,7 +245,7 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Configure skipped; compiler wiring is deferred to Wire"
-            );
+                );
         }
 
         /// <inheritdoc />
@@ -263,7 +263,7 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
             IShaderCompilerServices shaderServices = services.Get<IShaderCompilerServices>();
             _compiler = shaderServices.CreateCompiler();
@@ -283,16 +283,16 @@ namespace TKingEngine.Modules.Shader
                     new ShaderSourceResolver(assetLoader),
                     new ShaderSourceProcessorRegistry(
                         new IShaderSourceProcessor[] { new GlslShaderSourceProcessor() }
-                    )
-                ),
+                        )
+                    ),
                 new ShaderCompilationService(
                     new ShaderCompilationRequestValidator(),
                     new ShaderCompilerResolver(
                         new ShaderCompilerRegistry(new[] { _compiler })
-                    )
-                ),
+                        )
+                    ),
                 _dependencyIndex
-            );
+                );
 
             Facade = new ShaderFacade(
                 Loader,
@@ -304,14 +304,14 @@ namespace TKingEngine.Modules.Shader
                 ProgramVariantComposer,
                 _runtimeState!,
                 ReflectionService
-            );
+                );
             _recomposition = new ShaderRuntimeRecompositionCoordinator(
                 ProgramComposer,
                 ProgramVariantComposer,
                 _programDefinitions!,
                 _variantDefinitions!,
                 _runtimeState!
-            );
+                );
 
             _hotReload = new ShaderHotReloadCoordinator(
                 _logger,
@@ -321,7 +321,7 @@ namespace TKingEngine.Modules.Shader
                 services.Get<IEngineThreadingContext>().CancellationToken,
                 _dependencyIndex,
                 _reloadGenerations
-            );
+                );
             _hotReload.AttachRuntimeState(
                 _runtimeState!,
                 (path, stage) => Registry.Require(path, stage).Id,
@@ -331,7 +331,7 @@ namespace TKingEngine.Modules.Shader
                     _recomposition.Publish(result);
                     Facade.RefreshRuntime(result);
                 }
-            );
+                );
         }
 
         /// <inheritdoc />
@@ -345,29 +345,29 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Validate shader module"
-            );
+                );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Shader manager is not initialized."
-                );
+                    );
 
             if (Registry is null)
                 throw new InvalidOperationException(
                     "Shader registry is not initialized."
-                );
+                    );
 
             if (ProgramRegistry is null || ProgramComposer is null
                 || VariantRegistry is null || ProgramVariantRegistry is null || ProgramVariantComposer is null
                 || ReflectionRegistry is null || ReflectionService is null)
                 throw new InvalidOperationException(
                     "Shader program management is not initialized."
-                );
+                    );
 
             if (Loader is null)
                 throw new InvalidOperationException(
                     "Shader loader is not initialized."
-                );
+                    );
         }
 
         /// <inheritdoc />
@@ -378,21 +378,21 @@ namespace TKingEngine.Modules.Shader
             if (_hotReload is null)
                 throw new InvalidOperationException(
                     "Shader hot-reload coordinator is not initialized."
-                );
+                    );
 
             IAssetLoader assetLoader = _assetLoader
                 ?? throw new InvalidOperationException(
                     "Asset loader is not wired."
-                );
+                    );
 
             IServiceContext services = _services
                 ?? throw new InvalidOperationException(
                     "Shader services are not wired."
-                );
+                    );
             _hotReload.AttachWorkerRuntime(
                 services.Get<IEngineWorkerPool>(),
                 services.Get<IEngineGameThreadServices>().PostAction
-            );
+                );
 
             foreach (string root in assetLoader.GetMountRoots(AssetMountIds.Engine))
                 _hotReload.Watch(root);
@@ -403,7 +403,7 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Activate skipped"
-            );
+                );
         }
 
         /// <inheritdoc />
@@ -420,7 +420,7 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Runtime skipped"
-            );
+                );
         }
 
         /// <inheritdoc />
@@ -437,7 +437,7 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             _hotReload?.Dispose();
             _hotReload = null;
@@ -470,7 +470,7 @@ namespace TKingEngine.Modules.Shader
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
 
         public void RegisterAssetTypes(IAssetTypeRegistry registry)

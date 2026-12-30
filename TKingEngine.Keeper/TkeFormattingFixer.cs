@@ -101,55 +101,6 @@ public static class TkeFormattingFixer
         return root.ReplaceNode(typeDeclaration, updated);
     }
 
-    private static int CategorizeMember(MemberDeclarationSyntax member) => member switch
-    {
-        FieldDeclarationSyntax => 0,
-        PropertyDeclarationSyntax property => IsPrivateComputedProperty(property) ? 5 : 1,
-        IndexerDeclarationSyntax => 1,
-        EventFieldDeclarationSyntax or EventDeclarationSyntax => 2,
-        ConstructorDeclarationSyntax => 3,
-        MethodDeclarationSyntax method => IsPrivateMethod(method) ? 5 : 4,
-        ConversionOperatorDeclarationSyntax or OperatorDeclarationSyntax => 4,
-        _ => -1
-    };
-
-    private static bool IsPrivateMethod(MethodDeclarationSyntax method)
-    {
-        foreach (SyntaxToken modifier in method.Modifiers)
-        {
-            if (modifier.IsKind(SyntaxKind.PublicKeyword)
-                || modifier.IsKind(SyntaxKind.ProtectedKeyword)
-                || modifier.IsKind(SyntaxKind.InternalKeyword)
-                || modifier.Text == "protected internal")
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    private static bool IsPrivateComputedProperty(PropertyDeclarationSyntax property)
-    {
-        // ═══ An expression-bodied property is always a get-only computed accessor;
-        // ═══ a setter cannot be attached to the "=>" form.
-        if (property.ExpressionBody is null)
-            return false;
-
-        foreach (SyntaxToken modifier in property.Modifiers)
-        {
-            if (modifier.IsKind(SyntaxKind.PublicKeyword)
-                || modifier.IsKind(SyntaxKind.ProtectedKeyword)
-                || modifier.IsKind(SyntaxKind.InternalKeyword)
-                || modifier.Text == "protected internal")
-            {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
     // ════════════════════════════════════════════════════════════════════════════════
     // TKE031 — CLOSING PARENTHESIS
     // ════════════════════════════════════════════════════════════════════════════════
@@ -177,7 +128,23 @@ public static class TkeFormattingFixer
         };
 
         string text = root.SyntaxTree.ToString();
-        int target = FirstNonWhitespaceColumn(text, openParen.SpanStart);
+        int structuralColumn = FirstNonWhitespaceColumn(text, openParen.SpanStart);
+
+        // ═══ The parenthesis target mirrors the analyzer: the first item's column when
+        // ═══ the first item occupies its own line (the common multiline list); otherwise
+        // ═══ the structural column of the line that opens the list.
+        SyntaxToken firstItemToken = listParent switch
+        {
+            ArgumentListSyntax argumentList when argumentList.Arguments.Count > 0 =>
+                argumentList.Arguments[0].GetFirstToken(),
+            ParameterListSyntax parameterList when parameterList.Parameters.Count > 0 =>
+                parameterList.Parameters[0].GetFirstToken(),
+            _ => openParen
+        };
+
+        int target = IsPositionOnOwnLine(text, firstItemToken.SpanStart)
+            ? GetColumn(text, firstItemToken.SpanStart)
+            : structuralColumn;
         string newline = GetNewline(text);
 
         List<(SyntaxToken Old, SyntaxToken New)> replacements = [];
@@ -374,7 +341,13 @@ public static class TkeFormattingFixer
         foreach (FieldDeclarationSyntax candidate in block)
         {
             int fieldPad = modifierDeltas.GetValueOrDefault(candidate);
-            int prefixEndColumn = GetEffectivePrefixEndColumn(text, tree, candidate, targetModifierEndColumn, fieldPad);
+            int prefixEndColumn = GetEffectivePrefixEndColumn(
+                text,
+                tree,
+                candidate,
+                targetModifierEndColumn,
+                fieldPad
+                );
 
             foreach (VariableDeclaratorSyntax variable in candidate.Declaration.Variables)
             {
@@ -386,7 +359,13 @@ public static class TkeFormattingFixer
         foreach (FieldDeclarationSyntax candidate in block)
         {
             int fieldPad = modifierDeltas.GetValueOrDefault(candidate);
-            int prefixEndColumn = GetEffectivePrefixEndColumn(text, tree, candidate, targetModifierEndColumn, fieldPad);
+            int prefixEndColumn = GetEffectivePrefixEndColumn(
+                text,
+                tree,
+                candidate,
+                targetModifierEndColumn,
+                fieldPad
+                );
             SeparatedSyntaxList<VariableDeclaratorSyntax> variables = candidate.Declaration.Variables;
 
             for (int v = 0; v < variables.Count; v++)
@@ -416,28 +395,6 @@ public static class TkeFormattingFixer
         }
 
         return ReplaceTokens(root, replacements);
-    }
-
-    private static int GetEffectivePrefixEndColumn(
-        string text,
-        SyntaxTree tree,
-        FieldDeclarationSyntax field,
-        int targetModifierEndColumn,
-        int fieldPad)
-    {
-        VariableDeclarationSyntax declaration = field.Declaration;
-        FileLinePositionSpan typeSpan = tree.GetLineSpan(declaration.Type.Span);
-
-        bool singleLineType = typeSpan.StartLinePosition.Line == typeSpan.EndLinePosition.Line;
-
-        if (field.Modifiers.Count > 0 && singleLineType)
-        {
-            // ═══ The type starts one column behind the widest padded modifier.
-            int typeWidth = declaration.Type.Span.Length;
-            return targetModifierEndColumn + 1 + typeWidth + fieldPad;
-        }
-
-        return GetColumn(text, declaration.Type.Span.End) + fieldPad;
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -523,7 +480,8 @@ public static class TkeFormattingFixer
             replacements.Add((leftLast, leftLast.WithTrailingTrivia(Whitespace(gap))));
             replacements.Add((equalsToken, equalsToken
                 .WithLeadingTrivia((SyntaxTriviaList)default)
-                .WithTrailingTrivia(SyntaxFactory.Space)));
+                .WithTrailingTrivia(SyntaxFactory.Space))
+            );
         }
 
         // ═══ The first binary operator of the right-hand side shares one column.
@@ -547,10 +505,12 @@ public static class TkeFormattingFixer
         {
             bool allSingleLine = binaries.All(binary =>
             {
-                int leftStartLine = root.SyntaxTree.GetLineSpan(binary.Left.Span).StartLinePosition.Line;
-                int leftEndLine = root.SyntaxTree.GetLineSpan(binary.Left.Span).EndLinePosition.Line;
-                return leftStartLine == leftEndLine;
-            });
+                    int leftStartLine = root.SyntaxTree.GetLineSpan(binary.Left.Span).StartLinePosition.Line;
+                    int leftEndLine = root.SyntaxTree.GetLineSpan(binary.Left.Span).EndLinePosition.Line;
+
+                    return leftStartLine == leftEndLine;
+            }
+            );
 
             if (allSingleLine)
             {
@@ -608,6 +568,7 @@ public static class TkeFormattingFixer
                 run++;
                 hasRun |= run >= 2;
             }
+
             else
             {
                 run = 0;
@@ -628,6 +589,7 @@ public static class TkeFormattingFixer
                 if (run <= 1)
                     collapsed.Add(trivia);
             }
+
             else
             {
                 run = 0;
@@ -636,6 +598,7 @@ public static class TkeFormattingFixer
         }
 
         SyntaxToken updated = token.WithLeadingTrivia(MakeTriviaList(collapsed));
+
         return root.ReplaceToken(token, updated);
     }
 
@@ -656,6 +619,7 @@ public static class TkeFormattingFixer
         newLeading.AddRange(token.LeadingTrivia);
 
         SyntaxToken updated = token.WithLeadingTrivia(MakeTriviaList(newLeading));
+
         return root.ReplaceToken(token, updated);
     }
 
@@ -766,7 +730,11 @@ public static class TkeFormattingFixer
         string text = root.SyntaxTree.ToString();
         int target = FirstNonWhitespaceColumn(text, creation.SpanStart);
 
-        return SplitArguments(root, creation.ArgumentList, target);
+        return SplitArguments(
+            root,
+            creation.ArgumentList,
+            target
+            );
     }
 
     /// <summary>
@@ -792,13 +760,15 @@ public static class TkeFormattingFixer
                 return SplitArguments(
                     root,
                     invocation.ArgumentList,
-                    FirstNonWhitespaceColumn(root.SyntaxTree.ToString(), invocation.SpanStart));
+                    FirstNonWhitespaceColumn(root.SyntaxTree.ToString(), invocation.SpanStart)
+                    );
 
             case ObjectCreationExpressionSyntax creation when creation.ArgumentList is not null:
                 return SplitArguments(
                     root,
                     creation.ArgumentList,
-                    FirstNonWhitespaceColumn(root.SyntaxTree.ToString(), creation.SpanStart));
+                    FirstNonWhitespaceColumn(root.SyntaxTree.ToString(), creation.SpanStart)
+                    );
 
             case ParameterListSyntax parameterList:
                 return SplitDeclarationParameters(root, parameterList);
@@ -807,208 +777,6 @@ public static class TkeFormattingFixer
                 return root;
         }
     }
-
-    private static SyntaxNode SplitDeclarationParameters(SyntaxNode root, ParameterListSyntax parameterList)
-    {
-        int target = FirstNonWhitespaceColumn(root.SyntaxTree.ToString(), parameterList.OpenParenToken.SpanStart);
-
-        // ═══ A block-bodied declaration additionally moves its opening brace onto its
-        // ═══ own line at the structural column.
-        bool hasBlockBody = parameterList.Parent switch
-        {
-            MethodDeclarationSyntax method => method.Body is not null,
-            ConstructorDeclarationSyntax constructor => constructor.Body is not null,
-            LocalFunctionStatementSyntax local => local.Body is not null,
-            _ => false
-        };
-
-        return SplitParameters(root, parameterList, target, keepParenthesisTrailing: hasBlockBody);
-    }
-
-    // ═══ Argument-list splitter used by TKE039 and TKE041.
-    private static SyntaxNode SplitArguments(SyntaxNode root, ArgumentListSyntax argumentList, int target)
-    {
-        string newline = GetNewline(root.SyntaxTree.ToString());
-        List<(SyntaxToken, SyntaxToken)> replacements = [];
-
-        // ═══ Open parenthesis: the first argument starts on the next line.
-        SyntaxTriviaList keptOpen = argumentList.OpenParenToken.TrailingTrivia
-            .Where(trivia => IsLayoutTrivia(trivia))
-            .ToSyntaxTriviaList();
-
-        List<SyntaxTrivia> openTrivia = [.. keptOpen];
-        openTrivia.Add(SyntaxFactory.EndOfLine(newline));
-
-        replacements.Add((argumentList.OpenParenToken, argumentList.OpenParenToken.WithTrailingTrivia(MakeTriviaList(openTrivia))));
-
-        SeparatedSyntaxList<ArgumentSyntax> arguments = argumentList.Arguments;
-
-        for (int i = 0; i < arguments.Count; i++)
-        {
-            ArgumentSyntax argument = arguments[i];
-
-            SyntaxToken first = argument.GetFirstToken();
-            SyntaxTriviaList keptLeading = first.LeadingTrivia
-                .Where(trivia => IsLayoutTrivia(trivia))
-                .ToSyntaxTriviaList();
-
-            List<SyntaxTrivia> leading = [Whitespace(target + 4)];
-            leading.AddRange(keptLeading);
-
-            if (keptLeading.Count > 0)
-                leading.Add(SyntaxFactory.Space);
-
-            SyntaxToken newFirst = first.WithLeadingTrivia(MakeTriviaList(leading));
-
-            if (i == arguments.Count - 1)
-            {
-                SyntaxToken last = argument.GetLastToken();
-
-                SyntaxTriviaList keptTrailing = last.TrailingTrivia
-                    .Where(trivia => IsLayoutTrivia(trivia))
-                    .ToSyntaxTriviaList();
-
-                List<SyntaxTrivia> trailing = [.. keptTrailing];
-                trailing.Add(SyntaxFactory.EndOfLine(newline));
-
-                if (last.SpanStart != first.SpanStart)
-                    replacements.Add((last, last.WithTrailingTrivia(MakeTriviaList(trailing))));
-                else
-                    newFirst = newFirst.WithTrailingTrivia(MakeTriviaList(trailing));
-            }
-
-            replacements.Add((first, newFirst));
-
-            if (i < arguments.Count - 1)
-            {
-                SyntaxToken separator = arguments.GetSeparator(i);
-                SyntaxTriviaList keptSeparator = separator.TrailingTrivia
-                    .Where(trivia => IsLayoutTrivia(trivia))
-                    .ToSyntaxTriviaList();
-
-                List<SyntaxTrivia> separatorTrivia = [.. keptSeparator];
-                separatorTrivia.Add(SyntaxFactory.EndOfLine(newline));
-
-                replacements.Add((separator, separator.WithTrailingTrivia(MakeTriviaList(separatorTrivia))));
-            }
-        }
-
-        AddCloseParenthesisReplacement(replacements, argumentList.CloseParenToken, target);
-
-        return ReplaceTokens(root, replacements);
-    }
-
-    // ═══ Parameter-list splitter used by TKE041 declarations.
-    private static SyntaxNode SplitParameters(
-        SyntaxNode root,
-        ParameterListSyntax parameterList,
-        int target,
-        bool keepParenthesisTrailing)
-    {
-        string newline = GetNewline(root.SyntaxTree.ToString());
-        List<(SyntaxToken, SyntaxToken)> replacements = [];
-
-        replacements.Add((parameterList.OpenParenToken, parameterList.OpenParenToken.WithTrailingTrivia(
-            MakeTriviaList([SyntaxFactory.EndOfLine(newline)]))));
-
-        SeparatedSyntaxList<ParameterSyntax> parameters = parameterList.Parameters;
-
-        for (int i = 0; i < parameters.Count; i++)
-        {
-            ParameterSyntax parameter = parameters[i];
-
-            SyntaxToken first = parameter.GetFirstToken();
-            SyntaxTriviaList keptLeading = first.LeadingTrivia
-                .Where(trivia => IsLayoutTrivia(trivia))
-                .ToSyntaxTriviaList();
-
-            List<SyntaxTrivia> leading = [Whitespace(target + 4)];
-            leading.AddRange(keptLeading);
-
-            if (keptLeading.Count > 0)
-                leading.Add(SyntaxFactory.Space);
-
-            SyntaxToken newFirst = first.WithLeadingTrivia(MakeTriviaList(leading));
-
-            if (i == parameters.Count - 1)
-            {
-                SyntaxToken last = parameter.GetLastToken();
-
-                SyntaxTriviaList keptTrailing = last.TrailingTrivia
-                    .Where(trivia => IsLayoutTrivia(trivia))
-                    .ToSyntaxTriviaList();
-
-                List<SyntaxTrivia> trailing = [.. keptTrailing];
-                trailing.Add(SyntaxFactory.EndOfLine(newline));
-
-                if (last.SpanStart != first.SpanStart)
-                    replacements.Add((last, last.WithTrailingTrivia(MakeTriviaList(trailing))));
-                else
-                    newFirst = newFirst.WithTrailingTrivia(MakeTriviaList(trailing));
-            }
-
-            replacements.Add((first, newFirst));
-
-            if (i < parameters.Count - 1)
-            {
-                SyntaxToken separator = parameters.GetSeparator(i);
-
-                replacements.Add((separator, separator.WithTrailingTrivia(
-                    MakeTriviaList([SyntaxFactory.EndOfLine(newline)]))));
-            }
-        }
-
-        // ═══ The closing parenthesis stands on its own line at the structural column.
-        // ═══ For block-bodied declarations the line break in front of the opening
-        // ═══ brace moves into the parenthesis' trailing trivia.
-        SyntaxToken closeParen = parameterList.CloseParenToken;
-        SyntaxToken updatedCloseParen = closeParen.WithLeadingTrivia(LeadingFor(target));
-
-        if (keepParenthesisTrailing)
-        {
-            SyntaxTriviaList keptTrailing = closeParen.TrailingTrivia
-                .Where(trivia => IsLayoutTrivia(trivia))
-                .ToSyntaxTriviaList();
-
-            List<SyntaxTrivia> trailing = [.. keptTrailing];
-            trailing.Add(SyntaxFactory.EndOfLine(newline));
-
-            updatedCloseParen = updatedCloseParen.WithTrailingTrivia(MakeTriviaList(trailing));
-        }
-
-        replacements.Add((closeParen, updatedCloseParen));
-
-        // ═══ The opening brace of a block body stands on its own line at the target column.
-        if (keepParenthesisTrailing && parameterList.Parent is MethodDeclarationSyntax or ConstructorDeclarationSyntax or LocalFunctionStatementSyntax)
-        {
-            SyntaxNode declaration = parameterList.Parent;
-            SyntaxToken? openBrace = declaration switch
-            {
-                MethodDeclarationSyntax method => method.Body?.OpenBraceToken,
-                ConstructorDeclarationSyntax constructor => constructor.Body?.OpenBraceToken,
-                LocalFunctionStatementSyntax local => local.Body?.OpenBraceToken,
-                _ => null
-            };
-
-            if (openBrace is SyntaxToken brace)
-                replacements.Add((brace, brace.WithLeadingTrivia(Whitespace(target))));
-        }
-
-        return ReplaceTokens(root, replacements);
-    }
-
-    private static void AddCloseParenthesisReplacement(
-        List<(SyntaxToken, SyntaxToken)> replacements,
-        SyntaxToken closeParen,
-        int target)
-    {
-        // ═══ The parenthesis stands on its own line at the structural column; its
-        // ═══ trailing trivia (for example the semicolon) stays untouched.
-        replacements.Add((closeParen, closeParen.WithLeadingTrivia(LeadingFor(target))));
-    }
-
-    private static SyntaxTrivia LeadingFor(int column)
-        => column > 0 ? Whitespace(column) : default;
 
     // ════════════════════════════════════════════════════════════════════════════════
     // TKE042 — COMMA SPACING
@@ -1118,33 +886,16 @@ public static class TkeFormattingFixer
         return root.ReplaceToken(token, updated);
     }
 
-    private static (SyntaxTriviaList, int, int)? FindTriviaContaining(SyntaxToken token, int position)
-    {
-        SyntaxTriviaList leading = token.LeadingTrivia;
-
-        for (int i = 0; i < leading.Count; i++)
-        {
-            if (position >= leading[i].SpanStart && position < leading[i].SpanStart + leading[i].FullSpan.Length)
-                return (leading, i, position - leading[i].SpanStart);
-        }
-
-        SyntaxTriviaList trailing = token.TrailingTrivia;
-
-        for (int i = 0; i < trailing.Count; i++)
-        {
-            if (position >= trailing[i].SpanStart && position < trailing[i].SpanStart + trailing[i].FullSpan.Length)
-                return (trailing, i, position - trailing[i].SpanStart);
-        }
-
-        return null;
-    }
-
     // ════════════════════════════════════════════════════════════════════════════════
     // TKE044 — STATEMENT INDENTATION
     // ════════════════════════════════════════════════════════════════════════════════
 
     /// <summary>Reindents the first token of a statement to the expected column.</summary>
-    public static SyntaxNode FixIndentation(SyntaxNode root, TextSpan span, int expectedColumn)
+    public static SyntaxNode FixIndentation(
+        SyntaxNode root,
+        TextSpan   span,
+        int        expectedColumn
+        )
     {
         SyntaxToken token = root.FindToken(span.Start);
         SyntaxTriviaList leading = token.LeadingTrivia;
@@ -1174,7 +925,7 @@ public static class TkeFormattingFixer
         if (lastLineBreak >= 0)
             newTrivia.AddRange(leading.Take(lastLineBreak + 1));
         else if (sameLine)
-            newTrivia.Add(SyntaxFactory.EndOfLine(GetNewline(text)));
+                newTrivia.Add(SyntaxFactory.EndOfLine(GetNewline(text)));
 
         newTrivia.AddRange(leading.Skip(lastLineBreak + 1).Where(trivia => !IsIgnorable(trivia)));
 
@@ -1208,21 +959,6 @@ public static class TkeFormattingFixer
         replacements.Add((token, token.WithLeadingTrivia(MakeTriviaList(newTrivia))));
 
         return ReplaceTokens(root, replacements);
-    }
-
-    private static SyntaxTriviaList StripTrailingWhitespace(SyntaxTriviaList trivia)
-    {
-        List<SyntaxTrivia> list = [.. trivia];
-
-        while (list.Count > 0 && list[^1].IsKind(SyntaxKind.WhitespaceTrivia))
-            list.RemoveAt(list.Count - 1);
-
-        SyntaxTriviaList result = default;
-
-        foreach (SyntaxTrivia item in list)
-            result = result.Add(item);
-
-        return result;
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -1405,7 +1141,8 @@ public static class TkeFormattingFixer
                 return comparison;
 
             return string.CompareOrdinal(left.Key, right.Key);
-        });
+        }
+        );
 
         List<UsingDirectiveSyntax> ordered = [];
 
@@ -1429,6 +1166,7 @@ public static class TkeFormattingFixer
                 items.Add(SyntaxFactory.Whitespace(new string(' ', indent)));
                 leading = MakeTriviaList(items);
             }
+
             else
             {
                 bool startsNewGroup = classified[i].Order != classified[i - 1].Order
@@ -1472,6 +1210,336 @@ public static class TkeFormattingFixer
         return ReferenceEquals(owner, root)
             ? updatedOwner
             : root.ReplaceNode(owner, updatedOwner);
+    }
+
+    private static int CategorizeMember(MemberDeclarationSyntax member) => member switch
+    {
+        FieldDeclarationSyntax => 0,
+        PropertyDeclarationSyntax property => IsPrivateComputedProperty(property) ? 5 : 1,
+        IndexerDeclarationSyntax => 1,
+        EventFieldDeclarationSyntax or EventDeclarationSyntax => 2,
+        ConstructorDeclarationSyntax => 3,
+        MethodDeclarationSyntax method => IsPrivateMethod(method) ? 5 : 4,
+        ConversionOperatorDeclarationSyntax or OperatorDeclarationSyntax => 4,
+        _ => -1
+    };
+
+    private static bool IsPrivateMethod(MethodDeclarationSyntax method)
+    {
+        foreach (SyntaxToken modifier in method.Modifiers)
+        {
+            if (modifier.IsKind(SyntaxKind.PublicKeyword)
+                || modifier.IsKind(SyntaxKind.ProtectedKeyword)
+                || modifier.IsKind(SyntaxKind.InternalKeyword)
+                || modifier.Text == "protected internal")
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool IsPrivateComputedProperty(PropertyDeclarationSyntax property)
+    {
+        // ═══ An expression-bodied property is always a get-only computed accessor;
+        // ═══ a setter cannot be attached to the "=>" form.
+        if (property.ExpressionBody is null)
+            return false;
+
+        foreach (SyntaxToken modifier in property.Modifiers)
+        {
+            if (modifier.IsKind(SyntaxKind.PublicKeyword)
+                || modifier.IsKind(SyntaxKind.ProtectedKeyword)
+                || modifier.IsKind(SyntaxKind.InternalKeyword)
+                || modifier.Text == "protected internal")
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static int GetEffectivePrefixEndColumn(
+        string                 text,
+        SyntaxTree             tree,
+        FieldDeclarationSyntax field,
+        int                    targetModifierEndColumn,
+        int                    fieldPad
+        )
+    {
+        VariableDeclarationSyntax declaration = field.Declaration;
+        FileLinePositionSpan typeSpan = tree.GetLineSpan(declaration.Type.Span);
+
+        bool singleLineType = typeSpan.StartLinePosition.Line == typeSpan.EndLinePosition.Line;
+
+        if (field.Modifiers.Count > 0 && singleLineType)
+        {
+            // ═══ The type starts one column behind the widest padded modifier.
+            int typeWidth = declaration.Type.Span.Length;
+
+            return targetModifierEndColumn + 1 + typeWidth + fieldPad;
+        }
+
+        return GetColumn(text, declaration.Type.Span.End) + fieldPad;
+    }
+
+    private static SyntaxNode SplitDeclarationParameters(SyntaxNode root, ParameterListSyntax parameterList)
+    {
+        int target = FirstNonWhitespaceColumn(root.SyntaxTree.ToString(), parameterList.OpenParenToken.SpanStart);
+
+        // ═══ A block-bodied declaration additionally moves its opening brace onto its
+        // ═══ own line at the structural column.
+        bool hasBlockBody = parameterList.Parent switch
+        {
+            MethodDeclarationSyntax method => method.Body is not null,
+            ConstructorDeclarationSyntax constructor => constructor.Body is not null,
+            LocalFunctionStatementSyntax local => local.Body is not null,
+            _ => false
+        };
+
+        return SplitParameters(
+            root,
+            parameterList,
+            target,
+            keepParenthesisTrailing: hasBlockBody
+            );
+    }
+
+    // ═══ Argument-list splitter used by TKE039 and TKE041.
+    private static SyntaxNode SplitArguments(
+        SyntaxNode         root,
+        ArgumentListSyntax argumentList,
+        int                target
+        )
+    {
+        string newline = GetNewline(root.SyntaxTree.ToString());
+        List<(SyntaxToken, SyntaxToken)> replacements = [];
+
+        // ═══ Open parenthesis: the first argument starts on the next line.
+        SyntaxTriviaList keptOpen = argumentList.OpenParenToken.TrailingTrivia
+            .Where(trivia => IsLayoutTrivia(trivia))
+            .ToSyntaxTriviaList();
+
+        List<SyntaxTrivia> openTrivia = [.. keptOpen];
+        openTrivia.Add(SyntaxFactory.EndOfLine(newline));
+
+        replacements.Add((argumentList.OpenParenToken, argumentList.OpenParenToken.WithTrailingTrivia(MakeTriviaList(openTrivia))));
+
+        SeparatedSyntaxList<ArgumentSyntax> arguments = argumentList.Arguments;
+
+        for (int i = 0; i < arguments.Count; i++)
+        {
+            ArgumentSyntax argument = arguments[i];
+
+            SyntaxToken first = argument.GetFirstToken();
+            SyntaxTriviaList keptLeading = first.LeadingTrivia
+                .Where(trivia => IsLayoutTrivia(trivia))
+                .ToSyntaxTriviaList();
+
+            List<SyntaxTrivia> leading = [Whitespace(target + 4)];
+            leading.AddRange(keptLeading);
+
+            if (keptLeading.Count > 0)
+                leading.Add(SyntaxFactory.Space);
+
+            SyntaxToken newFirst = first.WithLeadingTrivia(MakeTriviaList(leading));
+
+            if (i == arguments.Count - 1)
+            {
+                SyntaxToken last = argument.GetLastToken();
+
+                SyntaxTriviaList keptTrailing = last.TrailingTrivia
+                    .Where(trivia => IsLayoutTrivia(trivia))
+                    .ToSyntaxTriviaList();
+
+                List<SyntaxTrivia> trailing = [.. keptTrailing];
+                trailing.Add(SyntaxFactory.EndOfLine(newline));
+
+                if (last.SpanStart != first.SpanStart)
+                    replacements.Add((last, last.WithTrailingTrivia(MakeTriviaList(trailing))));
+                else
+                    newFirst = newFirst.WithTrailingTrivia(MakeTriviaList(trailing));
+            }
+
+            replacements.Add((first, newFirst));
+
+            if (i < arguments.Count - 1)
+            {
+                SyntaxToken separator = arguments.GetSeparator(i);
+                SyntaxTriviaList keptSeparator = separator.TrailingTrivia
+                    .Where(trivia => IsLayoutTrivia(trivia))
+                    .ToSyntaxTriviaList();
+
+                List<SyntaxTrivia> separatorTrivia = [.. keptSeparator];
+                separatorTrivia.Add(SyntaxFactory.EndOfLine(newline));
+
+                replacements.Add((separator, separator.WithTrailingTrivia(MakeTriviaList(separatorTrivia))));
+            }
+        }
+
+        AddCloseParenthesisReplacement(
+            replacements,
+            argumentList.CloseParenToken,
+            target
+            );
+
+        return ReplaceTokens(root, replacements);
+    }
+
+    // ═══ Parameter-list splitter used by TKE041 declarations.
+    private static SyntaxNode SplitParameters(
+        SyntaxNode          root,
+        ParameterListSyntax parameterList,
+        int                 target,
+        bool                keepParenthesisTrailing
+        )
+    {
+        string newline = GetNewline(root.SyntaxTree.ToString());
+        List<(SyntaxToken, SyntaxToken)> replacements = [];
+
+        replacements.Add((parameterList.OpenParenToken, parameterList.OpenParenToken.WithTrailingTrivia(
+            MakeTriviaList([SyntaxFactory.EndOfLine(newline)])
+            ))
+        );
+
+        SeparatedSyntaxList<ParameterSyntax> parameters = parameterList.Parameters;
+
+        for (int i = 0; i < parameters.Count; i++)
+        {
+            ParameterSyntax parameter = parameters[i];
+
+            SyntaxToken first = parameter.GetFirstToken();
+            SyntaxTriviaList keptLeading = first.LeadingTrivia
+                .Where(trivia => IsLayoutTrivia(trivia))
+                .ToSyntaxTriviaList();
+
+            List<SyntaxTrivia> leading = [Whitespace(target + 4)];
+            leading.AddRange(keptLeading);
+
+            if (keptLeading.Count > 0)
+                leading.Add(SyntaxFactory.Space);
+
+            SyntaxToken newFirst = first.WithLeadingTrivia(MakeTriviaList(leading));
+
+            if (i == parameters.Count - 1)
+            {
+                SyntaxToken last = parameter.GetLastToken();
+
+                SyntaxTriviaList keptTrailing = last.TrailingTrivia
+                    .Where(trivia => IsLayoutTrivia(trivia))
+                    .ToSyntaxTriviaList();
+
+                List<SyntaxTrivia> trailing = [.. keptTrailing];
+                trailing.Add(SyntaxFactory.EndOfLine(newline));
+
+                if (last.SpanStart != first.SpanStart)
+                    replacements.Add((last, last.WithTrailingTrivia(MakeTriviaList(trailing))));
+                else
+                    newFirst = newFirst.WithTrailingTrivia(MakeTriviaList(trailing));
+            }
+
+            replacements.Add((first, newFirst));
+
+            if (i < parameters.Count - 1)
+            {
+                SyntaxToken separator = parameters.GetSeparator(i);
+
+                replacements.Add((separator, separator.WithTrailingTrivia(
+                    MakeTriviaList([SyntaxFactory.EndOfLine(newline)])
+                    ))
+                );
+            }
+        }
+
+        // ═══ The closing parenthesis stands on its own line at the structural column.
+        // ═══ For block-bodied declarations the line break in front of the opening
+        // ═══ brace moves into the parenthesis' trailing trivia.
+        SyntaxToken closeParen = parameterList.CloseParenToken;
+        SyntaxToken updatedCloseParen = closeParen.WithLeadingTrivia(LeadingFor(target));
+
+        if (keepParenthesisTrailing)
+        {
+            SyntaxTriviaList keptTrailing = closeParen.TrailingTrivia
+                .Where(trivia => IsLayoutTrivia(trivia))
+                .ToSyntaxTriviaList();
+
+            List<SyntaxTrivia> trailing = [.. keptTrailing];
+            trailing.Add(SyntaxFactory.EndOfLine(newline));
+
+            updatedCloseParen = updatedCloseParen.WithTrailingTrivia(MakeTriviaList(trailing));
+        }
+
+        replacements.Add((closeParen, updatedCloseParen));
+
+        // ═══ The opening brace of a block body stands on its own line at the target column.
+        if (keepParenthesisTrailing && parameterList.Parent is MethodDeclarationSyntax or ConstructorDeclarationSyntax or LocalFunctionStatementSyntax)
+        {
+            SyntaxNode declaration = parameterList.Parent;
+            SyntaxToken? openBrace = declaration switch
+            {
+                MethodDeclarationSyntax method => method.Body?.OpenBraceToken,
+                ConstructorDeclarationSyntax constructor => constructor.Body?.OpenBraceToken,
+                LocalFunctionStatementSyntax local => local.Body?.OpenBraceToken,
+                _ => null
+            };
+
+            if (openBrace is SyntaxToken brace)
+                replacements.Add((brace, brace.WithLeadingTrivia(Whitespace(target))));
+        }
+
+        return ReplaceTokens(root, replacements);
+    }
+
+    private static void AddCloseParenthesisReplacement(
+        List<(SyntaxToken, SyntaxToken)> replacements,
+        SyntaxToken                      closeParen,
+        int                              target
+        )
+    {
+        // ═══ The parenthesis stands on its own line at the structural column; its
+        // ═══ trailing trivia (for example the semicolon) stays untouched.
+        replacements.Add((closeParen, closeParen.WithLeadingTrivia(LeadingFor(target))));
+    }
+
+    private static SyntaxTrivia LeadingFor(int column)
+        => column > 0 ? Whitespace(column) : default;
+
+    private static (SyntaxTriviaList, int, int)? FindTriviaContaining(SyntaxToken token, int position)
+    {
+        SyntaxTriviaList leading = token.LeadingTrivia;
+
+        for (int i = 0; i < leading.Count; i++)
+        {
+            if (position >= leading[i].SpanStart && position < leading[i].SpanStart + leading[i].FullSpan.Length)
+                return (leading, i, position - leading[i].SpanStart);
+        }
+
+        SyntaxTriviaList trailing = token.TrailingTrivia;
+
+        for (int i = 0; i < trailing.Count; i++)
+        {
+            if (position >= trailing[i].SpanStart && position < trailing[i].SpanStart + trailing[i].FullSpan.Length)
+                return (trailing, i, position - trailing[i].SpanStart);
+        }
+
+        return null;
+    }
+
+    private static SyntaxTriviaList StripTrailingWhitespace(SyntaxTriviaList trivia)
+    {
+        List<SyntaxTrivia> list = [.. trivia];
+
+        while (list.Count > 0 && list[^1].IsKind(SyntaxKind.WhitespaceTrivia))
+            list.RemoveAt(list.Count - 1);
+
+        SyntaxTriviaList result = default;
+
+        foreach (SyntaxTrivia item in list)
+            result = result.Add(item);
+
+        return result;
     }
 
     private static bool SequenceEqual(List<SyntaxTrivia> left, SyntaxTriviaList right)
@@ -1534,7 +1602,8 @@ public static class TkeFormattingFixer
 
     private static List<AssignmentExpressionSyntax> GetAssignmentBlock(
         ConstructorDeclarationSyntax constructor,
-        AssignmentExpressionSyntax reference)
+        AssignmentExpressionSyntax   reference
+        )
     {
         List<AssignmentExpressionSyntax> current = [];
 
@@ -1561,6 +1630,7 @@ public static class TkeFormattingFixer
 
                 current.Add(assignmentExpression);
             }
+
             else if (current.Count > 0)
             {
                 if (current.Contains(reference))
@@ -1577,6 +1647,7 @@ public static class TkeFormattingFixer
     {
         int previousEndLine = previous.SyntaxTree.GetLineSpan(previous.Span).EndLinePosition.Line;
         int nextStartLine = next.SyntaxTree.GetLineSpan(next.Span).StartLinePosition.Line;
+
         return nextStartLine - previousEndLine >= 2;
     }
 
@@ -1657,10 +1728,18 @@ public static class TkeFormattingFixer
             return 0;
 
         int lineBreak = text.LastIndexOf('\n', position - 1);
+
         return lineBreak + 1;
     }
 
     private static int GetColumn(string text, int position) => position - GetLineStart(text, position);
+
+    private static bool IsPositionOnOwnLine(string text, int position)
+    {
+        int lineStart = GetLineStart(text, position);
+
+        return string.IsNullOrWhiteSpace(text[lineStart..position]);
+    }
 
     private static int FirstNonWhitespaceColumn(string text, int position)
     {

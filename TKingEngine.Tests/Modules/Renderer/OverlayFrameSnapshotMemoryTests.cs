@@ -1,8 +1,8 @@
 using System.Runtime.InteropServices;
 
-using TKingEngine.Internal.Core.Overlay;
-
 using Xunit;
+
+using TKingEngine.Internal.Core.Overlay;
 
 namespace TKingEngine.Tests.Modules.Renderer
 {
@@ -24,7 +24,8 @@ namespace TKingEngine.Tests.Modules.Renderer
                 FontAtlasRgba: Array.Empty<byte>(),
                 FontAtlasWidth: 0,
                 FontAtlasHeight: 0,
-                FontAtlasGeneration: 0);
+                FontAtlasGeneration: 0
+                );
 
             Assert.Equal(0, snapshot.Vertices.Length);
             Assert.Equal(0, snapshot.Indices.Length);
@@ -45,7 +46,8 @@ namespace TKingEngine.Tests.Modules.Renderer
                 Indices: Array.Empty<ushort>(),
                 Commands: [],
                 FontAtlasRgba: Array.Empty<byte>(),
-                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 0);
+                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 0
+                );
 
             ReadOnlySpan<OverlayVertex> span = snapshot.Vertices.Span;
             Assert.Equal(2, span.Length);
@@ -64,7 +66,8 @@ namespace TKingEngine.Tests.Modules.Renderer
                 Indices: indices,
                 Commands: [],
                 FontAtlasRgba: Array.Empty<byte>(),
-                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 0);
+                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 0
+                );
 
             ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes(snapshot.Indices.Span);
             Assert.Equal(indices.Length * sizeof(ushort), bytes.Length);
@@ -81,7 +84,8 @@ namespace TKingEngine.Tests.Modules.Renderer
                 Indices: Array.Empty<ushort>(),
                 Commands: [],
                 FontAtlasRgba: Array.Empty<byte>(),
-                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 0);
+                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 0
+                );
 
             ReadOnlySpan<byte> bytes = MemoryMarshal.AsBytes(snapshot.Vertices.Span);
             Assert.Equal(vertices.Length * Marshal.SizeOf<OverlayVertex>(), bytes.Length);
@@ -93,7 +97,13 @@ namespace TKingEngine.Tests.Modules.Renderer
             var commands = new[]
             {
                 new OverlayDrawCommand(6, 0, 0, OverlayTextureHandle.FontAtlas,
-                    new OverlayClipRect(0, 0, 100, 100))
+                    new OverlayClipRect(
+                        0,
+                        0,
+                        100,
+                        100
+                        )
+                )
             };
 
             var snapshot = new OverlayFrameSnapshot(
@@ -102,7 +112,8 @@ namespace TKingEngine.Tests.Modules.Renderer
                 Indices: Array.Empty<ushort>(),
                 Commands: commands,
                 FontAtlasRgba: Array.Empty<byte>(),
-                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 1);
+                FontAtlasWidth: 0, FontAtlasHeight: 0, FontAtlasGeneration: 1
+                );
 
             Assert.Single(snapshot.Commands);
             Assert.Equal(OverlayTextureHandle.FontAtlas, snapshot.Commands[0].Texture);

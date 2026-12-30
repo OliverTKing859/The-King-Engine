@@ -23,7 +23,7 @@ public readonly record struct RenderDiagnostics(
     bool   IsRepeatedFrame,
     long   SkippedGameFrames,
     double HandoffLatencyMs
-)
+    )
 {
     /// <summary>Backward-compatible constructor that defaults the new and optional fields.</summary>
     public RenderDiagnostics(
@@ -57,5 +57,5 @@ public readonly record struct RenderDiagnostics(
         0, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
         double.NaN, double.NaN, double.NaN, 0, 0, 0L, 0L, 0, 0,
         double.NaN, double.NaN, double.NaN, false, 0, double.NaN
-    );
+        );
 }

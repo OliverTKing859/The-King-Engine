@@ -21,7 +21,7 @@ namespace TKingEngine.Tests.Core.Microbenchmarks.Pipeline;
 internal sealed class FrameLatencySampleCollector
 {
     private readonly long[] _samples;
-    private int _writeIndex;    // written only by writer thread; read by reader after writer stops
+    private          int    _writeIndex;    // written only by writer thread; read by reader after writer stops
 
     /// <summary>
     ///     Optional action invoked exactly once from the writer thread when capacity is first
@@ -29,13 +29,6 @@ internal sealed class FrameLatencySampleCollector
     ///     the test thread knows collection is complete.
     /// </summary>
     public Action? OnFull { get; set; }
-
-    public FrameLatencySampleCollector(int capacity)
-    {
-        if (capacity <= 0)
-            throw new ArgumentOutOfRangeException(nameof(capacity), "Capacity must be positive.");
-        _samples = new long[capacity];
-    }
 
     public int Capacity => _samples.Length;
 
@@ -51,6 +44,17 @@ internal sealed class FrameLatencySampleCollector
     /// <summary>True when the sample buffer is full.</summary>
     public bool IsFull => Volatile.Read(ref _writeIndex) >= _samples.Length;
 
+    public FrameLatencySampleCollector(int capacity)
+    {
+        if (capacity <= 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(capacity),
+                "Capacity must be positive."
+                );
+
+        _samples = new long[capacity];
+    }
+
     /// <summary>
     ///     Records one nanosecond sample. No allocation, no locking.
     ///     Returns true if stored; false if capacity was already reached.
@@ -61,13 +65,16 @@ internal sealed class FrameLatencySampleCollector
         if (idx >= _samples.Length)
         {
             Volatile.Write(ref _writeIndex, idx + 1);   // track overflow
+
             return false;
         }
+
         _samples[idx] = nanoseconds;
         int next = idx + 1;
         Volatile.Write(ref _writeIndex, next);           // release fence: sample visible before index
         if (next == _samples.Length)
             OnFull?.Invoke();                            // exact capacity reached — fire once
+
         return true;
     }
 
@@ -83,29 +90,39 @@ internal sealed class FrameLatencySampleCollector
 
         if (recorded == 0)
             return LatencyReport.Insufficient(recorded, warmupCount, overflow,
-                "No samples were recorded.");
+                "No samples were recorded."
+            );
 
         int usable = recorded - warmupCount;
         if (usable <= 0)
             return LatencyReport.Insufficient(recorded, warmupCount, overflow,
                 $"All {recorded} recorded samples were consumed by warm-up ({warmupCount} requested). " +
-                "Increase sample capacity or reduce warm-up count.");
+                "Increase sample capacity or reduce warm-up count."
+            );
 
         // ═══ Sort a temporary copy — never mutate _samples.
         long[] working = new long[usable];
-        Array.Copy(_samples, warmupCount, working, 0, usable);
+        Array.Copy(
+            _samples,
+            warmupCount,
+            working,
+            0,
+            usable
+            );
         Array.Sort(working);
 
         long min = working[0];
         long max = working[usable - 1];
         double mean = 0;
-        for (int i = 0; i < usable; i++) mean += working[i];
+        for (int i = 0; i < usable; i++)
+            mean += working[i];
         mean /= usable;
 
         static long Percentile(long[] sorted, double pct)
         {
             int idx = (int)Math.Ceiling(pct * sorted.Length) - 1;
             idx = Math.Max(0, Math.Min(idx, sorted.Length - 1));
+
             return sorted[idx];
         }
 

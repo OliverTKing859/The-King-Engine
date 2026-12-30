@@ -40,7 +40,7 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
         ILogger                 logger,
         int                     workerCount,
         int                     resultCapacity = WorkCapacity
-    )
+        )
     {
         this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
         this._logger    = logger    ?? throw new ArgumentNullException(nameof(logger));
@@ -56,13 +56,13 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
             ThreadRole.Game,
             ThreadRole.Worker,
             WorkCapacity
-        );
+            );
         _results = new BoundedMessageQueue<WorkerResult>(
             threading,
             ThreadRole.Worker,
             ThreadRole.Game,
             resultCapacity
-        );
+            );
 
         _workers                  = new Thread[workerCount];
         _workerWakes              = Enumerable.Range(0, workerCount)
@@ -82,12 +82,12 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
                 ref _state,
                 (int)ThreadingLifecycleState.Starting,
                 (int)ThreadingLifecycleState.Created
-        )
+                )
             != (int)ThreadingLifecycleState.Created)
         {
             throw new InvalidOperationException(
                 $"Cannot start Worker pool in state {State}."
-            );
+                );
         }
 
         for (int i = 0; i < _workers.Length; i++)
@@ -112,7 +112,7 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
         ulong                      generation = 0,
         CancellationToken          cancellationToken = default,
         Action<WorkerResult>?      completed = null
-    )
+        )
     {
         _threading.RequireRole(ThreadRole.Game);
         ArgumentNullException.ThrowIfNull(work);
@@ -124,19 +124,19 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
         CancellationTokenSource cancellation = CancellationTokenSource.CreateLinkedTokenSource(
             _threading.CancellationToken,
             cancellationToken
-        );
+            );
         var job = new WorkerJob(
             unchecked((ulong)Interlocked.Increment(ref _nextJobId)),
             generation,
             cancellation
-        );
+            );
         job.Completed = completed;
 
         _jobs[job.Id] = job;
         if (!this._work.TryWrite(new WorkItem(
                 job,
                 token => work(token)
-        )
+                )
         ) )
         {
             _jobs.TryRemove(job.Id, out _);
@@ -260,13 +260,13 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
         ulong                        generation,
         CancellationToken            cancellationToken,
         Action<IEngineWorkerResult>? completed
-    )
+        )
         => Submit(
             work,
             generation,
             cancellationToken,
             completed is null ? null : result => completed(result)
-        );
+            );
 
     bool IEngineWorkerPool.TryReadResult(out IEngineWorkerResult result)
     {
@@ -316,14 +316,14 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
                 ref _failure,
                 ExceptionDispatchInfo.Capture(exception),
                 null
-            );
+                );
 
             _logger.Error(
                 LogCategory.Core,
                 nameof(WorkerPool),
                 $"WORKER FAILURE\nWorker: {workerIndex + 1:00}\nThreadId: {Environment.CurrentManagedThreadId}\nThreadRole: {ThreadRole.Worker}\nException: {exception}\nStackTrace: {exception.StackTrace}",
                 exception
-            );
+                );
         }
 
         finally
@@ -348,7 +348,7 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
                     WorkerWorkStatus.Cancelled,
                     null,
                     null
-                );
+                    );
             }
 
             else
@@ -359,7 +359,7 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
                     WorkerWorkStatus.Completed,
                     item.Execute(item.Job.Token),
                     null
-                );
+                    );
             }
         }
 
@@ -371,7 +371,7 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
                 WorkerWorkStatus.Cancelled,
                 null,
                 null
-            );
+                );
         }
 
         catch (Exception exception)
@@ -382,7 +382,7 @@ internal sealed class WorkerPool : IDisposable, IEngineWorkerPool
                 WorkerWorkStatus.Failed,
                 null,
                 exception
-            );
+                );
         }
 
         if (!_results.TryWrite(result))

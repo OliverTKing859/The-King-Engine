@@ -159,7 +159,7 @@ namespace TKingEngine.Core.Orchestrator
                 logger,
                 serviceContext,
                 serviceRegistry
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -186,7 +186,7 @@ namespace TKingEngine.Core.Orchestrator
             if (_phase != OrchestrationPhase.Created)
                 throw new InvalidOperationException(
                     "Modules can only be registered before Build begins."
-                );
+                    );
 
             _moduleRegistry.Register(module);
 
@@ -194,7 +194,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 $"Registered module: {module.Name} ({_moduleRegistry.OrderedModules.Count} total)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -216,14 +216,14 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module build phase"
-            );
+                );
 
             RunPhase(
                 OrchestrationPhase.Created,
                 OrchestrationPhase.Built,
                 "Build",
                 module => module.Build()
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -242,7 +242,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module config phase"
-            );
+                );
 
             RunPhase(OrchestrationPhase.Built, OrchestrationPhase.Configured,
                 "Configure", module => module.Configure()
@@ -271,7 +271,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module wire phase"
-            );
+                );
 
             RunPhase(OrchestrationPhase.Configured, OrchestrationPhase.Wired,
                 "Wire", module => module.Wire(new ModuleContext(_moduleRegistry, module), _serviceContext)
@@ -294,7 +294,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module validate phase"
-            );
+                );
 
             RunPhase(OrchestrationPhase.Wired, OrchestrationPhase.Validated,
                 "Validate", module => module.Validate()
@@ -317,7 +317,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module activate phase"
-            );
+                );
 
             RunPhase(OrchestrationPhase.Validated, OrchestrationPhase.Activated,
                 "Activate", module => module.Activate()
@@ -349,7 +349,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module runtime phase"
-            );
+                );
 
             RunPhase(OrchestrationPhase.Activated, OrchestrationPhase.Runtime,
                 "Runtime", module => module.Runtime(registry)
@@ -367,7 +367,7 @@ namespace TKingEngine.Core.Orchestrator
             if (_phase is not (OrchestrationPhase.Runtime or OrchestrationPhase.Faulted))
                 throw new InvalidOperationException(
                     $"Shutdown cannot run while orchestration is in phase {_phase}."
-                );
+                    );
 
             _phase = OrchestrationPhase.Shutdown;
 
@@ -375,7 +375,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module shutdown phase (reverse order)"
-            );
+                );
             var failures = new List<Exception>();
 
             for (int i = _order.Count - 1; i >= 0; i--)
@@ -399,7 +399,7 @@ namespace TKingEngine.Core.Orchestrator
                         failures.Add(new InvalidOperationException(
                             $"Module shutdown failed: {_order[i].Name}.",
                             exception
-                        )
+                            )
                         );
                     }
                 }
@@ -409,7 +409,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Module shutdown phase completed"
-            );
+                );
 
             if (failures.Count == 1)
                 ExceptionDispatchInfo.Capture(failures[0]).Throw();
@@ -418,7 +418,7 @@ namespace TKingEngine.Core.Orchestrator
                 throw new AggregateException(
                     "One or more module shutdown operations failed.",
                     failures
-                );
+                    );
         }
 
         public void AcknowledgeRuntimeShutdownComplete()
@@ -426,17 +426,17 @@ namespace TKingEngine.Core.Orchestrator
             if (Volatile.Read(ref _shutdownStarted) == 0)
                 throw new InvalidOperationException(
                     "Runtime shutdown cannot complete before shutdown has started."
-                );
+                    );
 
             if (_disposed)
                 throw new InvalidOperationException(
                     "Runtime shutdown cannot complete after module disposal."
-                );
+                    );
 
             if (_phase != OrchestrationPhase.Shutdown)
                 throw new InvalidOperationException(
                     "Runtime shutdown completion requires the Shutdown phase."
-                );
+                    );
 
             _runtimeShutdownComplete = true;
         }
@@ -461,12 +461,12 @@ namespace TKingEngine.Core.Orchestrator
             if (!_runtimeShutdownComplete)
                 throw new InvalidOperationException(
                     "Module disposal requires verified runtime shutdown completion."
-                );
+                    );
 
             if (_phase != OrchestrationPhase.Shutdown)
                 throw new InvalidOperationException(
                     $"Disposed cannot run while orchestration is in phase {_phase}."
-                );
+                    );
 
             RequireRoleIfAvailable(ThreadRole.Platform);
 
@@ -474,7 +474,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Running module Disposed phase (reverse order)"
-            );
+                );
 
             var failures = new List<Exception>();
 
@@ -501,7 +501,7 @@ namespace TKingEngine.Core.Orchestrator
                     failures.Add(new InvalidOperationException(
                         $"Module disposal failed: {module.Name}.",
                         exception
-                    )
+                        )
                     );
                 }
             }
@@ -516,7 +516,7 @@ namespace TKingEngine.Core.Orchestrator
                     : new AggregateException(
                         "One or more module disposal operations failed.",
                         failures
-                    );
+                        );
 
                 throw failure;
             }
@@ -525,7 +525,7 @@ namespace TKingEngine.Core.Orchestrator
                 LogCategory,
                 LogContext,
                 "Module Disposed phase completed"
-            );
+                );
         }
 
         /// <summary>Rolls back a failed, not-yet-activated composition on the composing thread.</summary>
@@ -537,7 +537,7 @@ namespace TKingEngine.Core.Orchestrator
             if (_phase >= OrchestrationPhase.Activated && _phase != OrchestrationPhase.Faulted)
                 throw new InvalidOperationException(
                     "An activated composition must be stopped through the runtime shutdown coordinator."
-                );
+                    );
 
             _phase = OrchestrationPhase.Faulted;
             List<Exception> failures = RollbackAfterFailure(activeModule: null, disposeImmediately: true);
@@ -547,7 +547,7 @@ namespace TKingEngine.Core.Orchestrator
                 throw new AggregateException(
                     "Composition rollback failed.",
                     failures
-                );
+                    );
         }
 
         /// <summary>Disposes Render-affine modules while the Render thread is still alive.</summary>
@@ -572,7 +572,7 @@ namespace TKingEngine.Core.Orchestrator
                 {
                     failures.Add(new InvalidOperationException(
                         $"Render-affine module disposal failed: {module.Name}.", exception
-                    )
+                        )
                     );
                 }
             }
@@ -583,7 +583,7 @@ namespace TKingEngine.Core.Orchestrator
                 throw new AggregateException(
                     "One or more Render-affine module disposals failed.",
                     failures
-                );
+                    );
         }
         private IReadOnlyList<IModule> _order => _moduleRegistry.OrderedModules;
 
@@ -592,12 +592,12 @@ namespace TKingEngine.Core.Orchestrator
             OrchestrationPhase completed,
             string             phaseName,
             Action<IModule>    execute
-        )
+            )
         {
             if (_phase != expected)
                 throw new InvalidOperationException(
                     $"The {phaseName} phase requires orchestration phase {expected}; current phase is {_phase}."
-                );
+                    );
 
             IModule? activeModule = null;
             try
@@ -616,17 +616,17 @@ namespace TKingEngine.Core.Orchestrator
                 List<Exception> rollbackFailures = RollbackAfterFailure(
                     activeModule,
                     disposeImmediately: completed < OrchestrationPhase.Activated
-                );
+                    );
                 if (rollbackFailures.Count == 0)
                     ExceptionDispatchInfo.Capture(phaseFailure).Throw();
 
                 rollbackFailures.Insert(0, new InvalidOperationException(
                     $"The {phaseName} phase failed.", phaseFailure
-                )
+                    )
                 );
                 throw new AggregateException(
                     $"The {phaseName} phase failed and rollback reported errors.", rollbackFailures
-                );
+                    );
             }
         }
 
@@ -651,7 +651,7 @@ namespace TKingEngine.Core.Orchestrator
                 {
                     failures.Add(new InvalidOperationException(
                         $"Rollback shutdown failed: {module.Name}.", exception
-                    )
+                        )
                     );
                 }
             }
@@ -673,7 +673,7 @@ namespace TKingEngine.Core.Orchestrator
                     // started yet, report that this resource could not be safely released.
                     failures.Add(new InvalidOperationException(
                         $"Rollback could not dispose Render-affine module '{module.Name}' before the Render runtime existed."
-                    )
+                        )
                     );
                     continue;
                 }
@@ -688,7 +688,7 @@ namespace TKingEngine.Core.Orchestrator
                 {
                     failures.Add(new InvalidOperationException(
                         $"Rollback disposal failed: {module.Name}.", exception
-                    )
+                        )
                     );
                 }
             }
