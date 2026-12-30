@@ -816,7 +816,13 @@ public sealed class TkeFormattingFixerTests
 
         string fixedSource = await FixUntilStableAsync(source);
 
-        Assert.Empty(await AnalyzeIdsAsync(fixedSource));
+        // ═══ The snippet deliberately declares two top-level types; TKE050 is a
+        // ═══ structural rule without a code fix, so only fixable rules must be absent.
+        ImmutableArray<string> remaining = await AnalyzeIdsAsync(fixedSource);
+
+        Assert.Empty(remaining.Where(static id =>
+            id != CodeArchitectureAnalyzer.NestedTypeSeparationRuleId
+            && id != CodeArchitectureAnalyzer.TopLevelTypeSeparationRuleId));
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -1252,8 +1258,10 @@ public sealed class TkeFormattingFixerTests
     // ════════════════════════════════════════════════════════════════════════════════
 
     /// <summary>
-    ///     Applies the analyzer and the matching fixes until no diagnostic remains.
-    ///     Mirrors the fix mapping of CodeArchitectureCodeFixer.
+    ///     Applies the analyzer and the matching fixes until no fixable diagnostic remains.
+    ///     Mirrors the fix mapping of CodeArchitectureCodeFixer. Structural rules without a
+    ///     code fix (TKE049 nested types, TKE050 top-level types) are skipped: they require
+    ///     manual restructuring and can never be resolved by an automatic fix.
     /// </summary>
     private static async Task<string> FixUntilStableAsync(string source)
     {
@@ -1266,17 +1274,19 @@ public sealed class TkeFormattingFixerTests
                 .WithAnalyzers(ImmutableArray.Create<DiagnosticAnalyzer>(analyzer))
                 .GetAnalyzerDiagnosticsAsync();
 
-            if (diagnostics.Length == 0)
+            Diagnostic diagnostic = diagnostics
+                .Where(static d =>
+                    d.Id != CodeArchitectureAnalyzer.NestedTypeSeparationRuleId
+                    && d.Id != CodeArchitectureAnalyzer.TopLevelTypeSeparationRuleId)
+                .OrderBy(d => d.Location.SourceSpan.Start)
+                .ThenBy(d => d.Id, StringComparer.Ordinal)
+                .FirstOrDefault();
+
+            if (diagnostic is null)
                 break;
 
             SyntaxTree tree = compilation.SyntaxTrees[0];
             SyntaxNode root = tree.GetRoot();
-
-            // ═══ Deterministic order: by span, then by rule id.
-            Diagnostic diagnostic = diagnostics
-                .OrderBy(d => d.Location.SourceSpan.Start)
-                .ThenBy(d => d.Id, StringComparer.Ordinal)
-                .First();
 
             SyntaxNode? newRoot = ApplyFix(root, diagnostic);
 

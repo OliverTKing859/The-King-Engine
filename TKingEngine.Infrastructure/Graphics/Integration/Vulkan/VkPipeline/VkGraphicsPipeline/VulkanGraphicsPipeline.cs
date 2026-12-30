@@ -7,7 +7,7 @@ using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkVertex;
 
 using TKingEngine.Neutral.Graphics.Pipeline;
-using TKingEngine.Neutral.Graphics.Shader.Pipeline;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline.State;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VulkanPipeline = Silk.NET.Vulkan.Pipeline;

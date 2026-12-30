@@ -47,13 +47,4 @@ namespace TKingEngine.Modules.Renderer.Queue
         public void Clear()
             => _objects.Clear();
     }
-
-    internal readonly record struct RenderObject(
-        GraphicsBufferBinding       Geometry,
-        uint                        VertexCount,
-        uint                        IndexCount,
-        GraphicsResourceSet?        Resources,
-        GraphicsPipelineDescription Pipeline,
-        Mat4x4<float>               Model
-        );
 }

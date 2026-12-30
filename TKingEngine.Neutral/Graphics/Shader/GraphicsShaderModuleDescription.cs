@@ -50,14 +50,3 @@ public sealed class GraphicsShaderModuleDescription
         EntryPoint = entryPoint;
     }
 }
-
-// ════════════════════════════════════════════════════════════════════════════════
-// PROGRAMM REFERENCE
-// ════════════════════════════════════════════════════════════════════════════════
-public readonly record struct GraphicsProgramReference(
-    ShaderProgramDomainId Program,
-    string                CompositionFingerprint
-    )
-{
-    public bool IsValid => Program.IsValid && !string.IsNullOrWhiteSpace(CompositionFingerprint);
-}

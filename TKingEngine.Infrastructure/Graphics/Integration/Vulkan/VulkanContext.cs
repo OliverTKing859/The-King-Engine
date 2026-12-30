@@ -24,6 +24,7 @@ using TKingEngine.Neutral.Graphics.Presentation;
 using TKingEngine.Neutral.Graphics.Primitives;
 using TKingEngine.Neutral.Graphics.Shader;
 using TKingEngine.Neutral.Graphics.Shader.Pipeline;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline.State;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan
 {

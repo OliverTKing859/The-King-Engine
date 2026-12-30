@@ -37,3 +37,5 @@ https://github.com/dotnet/roslyn
 ## TKE046 - 🔤 Using Order
 ## TKE047 - 📋 Multiline Base List
 ## TKE048 - 📄 Blank Line Before Documentation
+## TKE049 - 🧩 Nested Type Separation
+## TKE050 - 🧱 Top-Level Type Separation

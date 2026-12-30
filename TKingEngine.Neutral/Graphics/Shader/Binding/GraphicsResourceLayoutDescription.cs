@@ -1,6 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
-
 namespace TKingEngine.Neutral.Graphics.Shader.Binding;
 
 /// <summary>Immutable logical resource layout used by a backend-neutral pipeline contract.</summary>
@@ -13,9 +10,6 @@ public sealed class GraphicsResourceLayoutDescription
     public int?   LogicalSet  { get; }
     public string Fingerprint { get; }
 
-    // ════════════════════════════════════════════════════════════════════════════════
-    // RESOURCE BINDING DESCRIPTION 1
-    // ════════════════════════════════════════════════════════════════════════════════
     public IReadOnlyList<GraphicsResourceBindingDescription> Bindings { get; }
     public IReadOnlyList<GraphicsPushConstantRequirement> PushConstants { get; }
 
@@ -29,6 +23,7 @@ public sealed class GraphicsResourceLayoutDescription
         )
     {
         ArgumentNullException.ThrowIfNull(bindings);
+
         GraphicsResourceBindingDescription[] values = bindings
             .GroupBy(static binding => binding.Key)
             .Select(MergeBindingGroup)
@@ -50,6 +45,7 @@ public sealed class GraphicsResourceLayoutDescription
             LogicalSet = null;
         else
             LogicalSet    = logicalSet ?? Bindings.Select(static binding => (int?)binding.Key.LogicalSet).FirstOrDefault();
+
         PushConstants = (pushConstants ?? Enumerable.Empty<GraphicsPushConstantRequirement>()).ToArray();
 
         if (PushConstants.Any(static range => !range.IsValid))
@@ -60,15 +56,11 @@ public sealed class GraphicsResourceLayoutDescription
             throw new ArgumentException("Push-constant ranges must not overlap.", nameof(pushConstants)
             );
 
-        Fingerprint = CalculateFingerprint(
-            LogicalSet,
-            Bindings,
-            PushConstants
-            );
+        Fingerprint = CalculateFingerprint();
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // RESOURCE BINDING DESCRIPTION 2
+    // MERGE BINDING GROUP
     // ════════════════════════════════════════════════════════════════════════════════
     private static GraphicsResourceBindingDescription MergeBindingGroup(
         IGrouping<GraphicsResourceBindingKey,
@@ -102,62 +94,54 @@ public sealed class GraphicsResourceLayoutDescription
             );
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // OVERLAPPING PUSH CONSTANTS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static bool HasOverlappingPushConstants(IReadOnlyList<GraphicsPushConstantRequirement> ranges)
     {
         for (int left  = 0; left < ranges.Count;            left++)
             for (int right =    left + 1; right < ranges.Count; right++)
             {
-                int leftEnd  = ranges[left].Offset  + ranges[left].Size;
-                int rightEnd = ranges[right].Offset + ranges[right].Size;
-
-                if (ranges[left].Offset < rightEnd && ranges[right].Offset < leftEnd)
+                if (ranges[left].OverlapsWith(ranges[right]))
                     return true;
             }
 
         return false;
     }
 
-    private static string CalculateFingerprint(
-        int?                                              logicalSet,
-        IReadOnlyList<GraphicsResourceBindingDescription> bindings,
-        IReadOnlyList<GraphicsPushConstantRequirement>    pushConstants
-        )
-    {
-        using  var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(
-            stream,
-            Encoding.UTF8,
-            leaveOpen: true
-            ))
-        {
-            writer.Write(logicalSet ?? (bindings.Count == 0 ? -1 : bindings[0].Key.LogicalSet));
-            writer.Write(bindings.Count);
-
-            foreach (GraphicsResourceBindingDescription binding in bindings)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CALCULATE FINGERPRINT
+    // ════════════════════════════════════════════════════════════════════════════════
+    private string CalculateFingerprint()
+        => GraphicsContractFingerprint.Compute(
+            writer =>
             {
-                writer.Write(binding.Key.LogicalSet);
-                writer.Write(binding.Key.Binding);
-                writer.Write((int)binding.Kind);
-                writer.Write((int)binding.Access);
-                writer.Write(binding.ArrayCount ?? 0);
-                writer.Write(binding.RuntimeArray);
+                writer.Write(LogicalSet ?? (Bindings.Count == 0 ? -1 : Bindings[0].Key.LogicalSet));
+                writer.Write(Bindings.Count);
 
-                foreach (var stage in binding.Visibility.OrderBy(static stage => stage))
-                    writer.Write((int)stage);
+                foreach (GraphicsResourceBindingDescription binding in Bindings)
+                {
+                    writer.Write(binding.Key.LogicalSet);
+                    writer.Write(binding.Key.Binding);
+                    writer.Write((int)binding.Kind);
+                    writer.Write((int)binding.Access);
+                    writer.Write(binding.ArrayCount ?? 0);
+                    writer.Write(binding.RuntimeArray);
+
+                    foreach (var stage in binding.Visibility.OrderBy(static stage => stage))
+                        writer.Write((int)stage);
+                }
+
+                writer.Write(PushConstants.Count);
+
+                foreach (GraphicsPushConstantRequirement range in PushConstants.OrderBy(static range => range.Offset))
+                {
+                    writer.Write(range.Offset);
+                    writer.Write(range.Size);
+
+                    foreach (var stage in range.Visibility.OrderBy(static stage => stage))
+                        writer.Write((int)stage);
+                }
             }
-
-            writer.Write(pushConstants.Count);
-
-            foreach (GraphicsPushConstantRequirement range in pushConstants.OrderBy(static range => range.Offset))
-            {
-                writer.Write(range.Offset);
-                writer.Write(range.Size);
-
-                foreach (var stage in range.Visibility.OrderBy(static stage => stage))
-                    writer.Write((int)stage);
-            }
-        }
-
-        return $"sha256:{Convert.ToHexString(SHA256.HashData(stream.ToArray())).ToLowerInvariant()}";
-    }
+            );
 }

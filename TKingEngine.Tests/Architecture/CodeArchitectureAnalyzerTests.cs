@@ -2171,6 +2171,68 @@ public sealed class CodeArchitectureAnalyzerTests
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
+    // TKE050 — TOP-LEVEL TYPE SEPARATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    [Fact]
+    public async Task MultipleTopLevelTypesInOneFileAreFlagged()
+    {
+        const string source = """
+            internal sealed class Contract
+            {
+            }
+
+            internal enum ContractStatus
+            {
+                A,
+                B
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Diagnostic diagnostic = Assert.Single(
+            diagnostics,
+            d => d.Id == CodeArchitectureAnalyzer.TopLevelTypeSeparationRuleId
+            );
+
+        Assert.Contains("ContractStatus", diagnostic.GetMessage(), StringComparison.Ordinal);
+        Assert.Contains("Contract", diagnostic.GetMessage(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ExtraTypesInsideNamespaceBlocksAreFlagged()
+    {
+        const string source = """
+            namespace Sample.Contracts
+            {
+                internal sealed class First
+                {
+                }
+
+                internal sealed record Second(int Value);
+            }
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.Single(diagnostics, d => d.Id == CodeArchitectureAnalyzer.TopLevelTypeSeparationRuleId);
+    }
+
+    [Fact]
+    public async Task SingleTopLevelTypePerFileIsAccepted()
+    {
+        const string source = """
+            namespace Sample.Contracts;
+
+            internal sealed record Descriptor(string Value);
+            """;
+
+        ImmutableArray<Diagnostic> diagnostics = await AnalyzeAsync(source);
+
+        Assert.DoesNotContain(diagnostics, d => d.Id == CodeArchitectureAnalyzer.TopLevelTypeSeparationRuleId);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════════════
     // HELPERS
     // ════════════════════════════════════════════════════════════════════════════════
     private static async Task<ImmutableArray<Diagnostic>> AnalyzeAsync(string source)

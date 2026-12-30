@@ -1,5 +1,3 @@
-using TKingEngine.Mathematics.Albredo.Vector2;
-
 using TKingEngine.Internal.Window.Context.Handle;
 
 namespace TKingEngine.Internal.Window.Platform
@@ -20,7 +18,4 @@ namespace TKingEngine.Internal.Window.Platform
         void SetMonitorBounds();
         bool TryCenter();
     }
-
-    /// <summary>Platform-neutral window geometry returned by Infrastructure.</summary>
-    public sealed record WindowBounds(Vec2I<int> Position, Vec2I<int> Size);
 }

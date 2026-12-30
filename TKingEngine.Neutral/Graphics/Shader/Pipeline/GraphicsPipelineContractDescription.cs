@@ -1,12 +1,14 @@
-using System.Security.Cryptography;
-using System.Text;
-
 using TKingEngine.Internal.Shader.Stage;
 
 using TKingEngine.Neutral.Graphics.Pipeline;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline.State;
 
 namespace TKingEngine.Neutral.Graphics.Shader.Pipeline;
 
+/// <summary>
+///     Immutable backend-neutral graphics pipeline contract: program, layout, shader modules
+///     and the fixed-function rasterization, depth, multisample and blend state.
+/// </summary>
 public sealed record class GraphicsPipelineContractDescription : GraphicsPipelineDescription
 {
     // ════════════════════════════════════════════════════════════════════════════════
@@ -25,7 +27,7 @@ public sealed record class GraphicsPipelineContractDescription : GraphicsPipelin
     public GraphicsAttachmentRequirements?                Attachments              { get; }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // RESOURCE BINDING DESCRIPTION 1
+    // RESOURCE BINDING DESCRIPTION
     // ════════════════════════════════════════════════════════════════════════════════
     public GraphicsPipelineContractDescription(
         GraphicsProgramReference                     program,
@@ -82,120 +84,53 @@ public sealed record class GraphicsPipelineContractDescription : GraphicsPipelin
     // CALCULATE FINGERPRINT
     // ════════════════════════════════════════════════════════════════════════════════
     private string CalculateFingerprint()
-    {
-        using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(
-            stream,
-            Encoding.UTF8,
-            leaveOpen: true
-            ))
-        {
-            writer.Write(Program.Program.Value);
-            writer.Write(Program.CompositionFingerprint);
-            writer.Write(Layout.Fingerprint);
-
-            foreach (GraphicsShaderModuleDescription module in ShaderModules)
+        => GraphicsContractFingerprint.Compute(
+            writer =>
             {
-                writer.Write((int)module.Stage);
-                writer.Write(module.Artifact.Value);
-                writer.Write(module.Format.Value);
-                writer.Write(module.EntryPoint);
+                writer.Write(Program.Program.Value);
+                writer.Write(Program.CompositionFingerprint);
+                writer.Write(Layout.Fingerprint);
+
+                foreach (GraphicsShaderModuleDescription module in ShaderModules)
+                {
+                    writer.Write((int)module.Stage);
+                    writer.Write(module.Artifact.Value);
+                    writer.Write(module.Format.Value);
+                    writer.Write(module.EntryPoint);
+                }
+
+                writer.Write((int)Topology);
+                writer.Write((int)Rasterization.CullMode);
+                writer.Write((int)Rasterization.FrontFace);
+                writer.Write((int)Rasterization.PolygonMode);
+                writer.Write(DepthStencil.DepthTestEnabled);
+                writer.Write(DepthStencil.DepthWriteEnabled);
+                writer.Write((int)DepthStencil.DepthCompare);
+                writer.Write(DepthStencil.StencilTestEnabled);
+                writer.Write(Multisample.SampleCount);
+                writer.Write(Multisample.AlphaToCoverageEnabled);
+                writer.Write(Blend.Attachments.Count);
+
+                foreach (GraphicsBlendAttachmentState attachment in Blend.Attachments)
+                {
+                    writer.Write(attachment.Enabled);
+                    writer.Write((int)attachment.SourceColor);
+                    writer.Write((int)attachment.DestinationColor);
+                    writer.Write((int)attachment.ColorOperation);
+                    writer.Write((int)attachment.SourceAlpha);
+                    writer.Write((int)attachment.DestinationAlpha);
+                    writer.Write((int)attachment.AlphaOperation);
+                    writer.Write((int)attachment.WriteMask);
+                }
+
+                if (Attachments is not null)
+                {
+                    foreach (string format in Attachments.ColorFormats)
+                        writer.Write(format);
+                    writer.Write(Attachments.DepthFormat ?? string.Empty);
+                    writer.Write(Attachments.StencilFormat ?? string.Empty);
+                    writer.Write(Attachments.SampleCount);
+                }
             }
-
-            writer.Write((int)Topology);
-            writer.Write((int)Rasterization.CullMode);
-            writer.Write((int)Rasterization.FrontFace);
-            writer.Write((int)Rasterization.PolygonMode);
-            writer.Write(DepthStencil.DepthTestEnabled);
-            writer.Write(DepthStencil.DepthWriteEnabled);
-            writer.Write((int)DepthStencil.DepthCompare);
-            writer.Write(DepthStencil.StencilTestEnabled);
-            writer.Write(Multisample.SampleCount);
-            writer.Write(Multisample.AlphaToCoverageEnabled);
-            writer.Write(Blend.Attachments.Count);
-
-            foreach (GraphicsBlendAttachmentState attachment in Blend.Attachments)
-            {
-                writer.Write(attachment.Enabled);
-                writer.Write((int)attachment.SourceColor);
-                writer.Write((int)attachment.DestinationColor);
-                writer.Write((int)attachment.ColorOperation);
-                writer.Write((int)attachment.SourceAlpha);
-                writer.Write((int)attachment.DestinationAlpha);
-                writer.Write((int)attachment.AlphaOperation);
-                writer.Write((int)attachment.WriteMask);
-            }
-
-            if (Attachments is not null)
-            {
-                foreach (string format in Attachments.ColorFormats)
-                    writer.Write(format);
-                writer.Write(Attachments.DepthFormat ?? string.Empty);
-                writer.Write(Attachments.StencilFormat ?? string.Empty);
-                writer.Write(Attachments.SampleCount);
-            }
-        }
-
-        return $"sha256:{Convert.ToHexString(SHA256.HashData(stream.ToArray())).ToLowerInvariant()}";
-    }
-}
-
-// ════════════════════════════════════════════════════════════════════════════════
-// COMPUTE PIPELINE DESCRIPTION
-// ════════════════════════════════════════════════════════════════════════════════
-/// <summary>Backend-neutral compute pipeline description; it contains no graphics-only state.</summary>
-public sealed class ComputePipelineDescription
-{
-    public GraphicsProgramReference        Program                  { get; }
-    public PipelineLayoutDescription       Layout                   { get; }
-    public GraphicsShaderModuleDescription ShaderModule             { get; }
-    public GraphicsWorkgroupRequirements?  Workgroup                { get; }
-    public string                          ConfigurationFingerprint { get; }
-
-    public ComputePipelineDescription(
-        GraphicsProgramReference        program,
-        PipelineLayoutDescription       layout,
-        GraphicsShaderModuleDescription shaderModule,
-        GraphicsWorkgroupRequirements?  workgroup = null
-        )
-    {
-        if (!program.IsValid)
-            throw new ArgumentException("The compute program reference is invalid.", nameof(program)
             );
-
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(shaderModule);
-
-        if (shaderModule.Stage != ShaderStage.Compute)
-            throw new ArgumentException("The shader module must represent the compute stage.", nameof(shaderModule)
-            );
-
-        Program      = program;
-        Layout       = layout;
-        ShaderModule = shaderModule;
-        Workgroup    = workgroup;
-
-        ConfigurationFingerprint =
-            $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
-            $"{program.Program.Value}\0{program.CompositionFingerprint}\0{layout.Fingerprint}\0{shaderModule.Artifact.Value}\0{shaderModule.EntryPoint}\0{workgroup}"
-            )
-            )
-            ).ToLowerInvariant()}";
-    }
-}
-
-// ════════════════════════════════════════════════════════════════════════════════
-// WORKGROUP REQUIREMENTS
-// ════════════════════════════════════════════════════════════════════════════════
-public sealed record GraphicsWorkgroupRequirements(
-    int? X,
-    int? Y,
-    int? Z,
-    bool IsSpecializationDependent = false
-    )
-{
-    public bool IsValid
-        => X is null or > 0
-        && Y is null or > 0
-        && Z is null or > 0;
 }

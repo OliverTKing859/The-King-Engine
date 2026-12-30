@@ -112,6 +112,7 @@ Die Vertragsschicht packt den Keeper zusätzlich als `analyzers/dotnet/cs` im Nu
 | **TKE021** | Dokumentationsprojekt enthält keinen Quellcode | Architekturtest | Implementiert |
 | **TKE022** | Keeper trägt keine Engine-Abhängigkeit | Architekturtest | Implementiert |
 | **TKE023** | Mathematics ist abhängigheitsfrei | Architekturtest | Implementiert |
+| **TKE050** | Pro Quelle genau ein Top-Level-Typ | Analyzer | Implementiert |
 
 > **Die IDs sind nicht lückenlos.** Zwischen Register und Compiler-Diagnose wird unterschieden: TKE008, TKE011, TKE012, TKE016 und TKE017 sind Regeln **ohne Compiler-Diagnose**, TKE009 ist zurückgestellt.
 
@@ -889,6 +890,40 @@ namespace TKingEngine.Modules.Audio.Contracts;
 
 ---
 
+## 🛡️ TKE050 — Pro Quelle genau ein Top-Level-Typ
+
+**Schutzabsicht**
+Die Unique-Class-Regel: Jede Klasse besitzt eine eigenständige, klar definierte Verantwortung und ist damit einzigartig navigierbar. Die Quelldatei ist die Einheit dieser Verantwortung — Datei = Typ = Verantwortung. Verschachtelte Typen sind bereits durch TKE049 geregelt; TKE050 schließt die Lücke bei Top-Level-Typen.
+
+**Erkannte Verletzung**
+Eine C#-Quelle deklariert mehr als einen Top-Level-Typ (Klasse, Struct, Interface, Enum, Record oder Record-Struct) — direkt in der Compilation-Unit oder in einem Namespace-Block.
+
+**Warum problematisch**
+Sammel-Dateien verstecken Verantwortungsansammlungen: Ein Typ kann scheinbar sauber wirken, während die Datei mehrere eigenständige Aufgaben trägt (historischer Fall `TKE.Neutral/Graphics/Shader`: 14 Typen in einer Datei). Solange die Regel nicht maschinell geprüft wird, existiert sie nur als Konvention und driftet wieder ein — genau das war die Ursache der nicht gesplitteten Shader-Klassen trotz bestehenden Architekturregeln.
+
+**Beispiel**
+
+```csharp
+// Verboten: zwei Top-Level-Typen in einer Datei.
+// TKingEngine.Modules/Renderer/Queue/RenderQueue.cs
+internal sealed class RenderQueue
+{
+    // ...
+}
+
+internal readonly record struct RenderObject(/* ... */);
+```
+
+**Korrekte Vorgehensweise**
+Jeder Top-Level-Typ erhält eine eigene Datei; Dateiname = Typname, Namespace = Ordnerstruktur. Der zweite Typ zieht in eigene Datei um (`RenderObject.cs` im selben Ordner und Namespace). Enums, Records und Record-Structs zählen uneingeschränkt mit.
+
+**Technische Durchsetzung**
+`CodeArchitectureAnalyzer` (`TKE050`) meldet jeden zusätzlichen Top-Level-Typ einer Quelle. Severity ist `Warning` wie in der gesamten CodeArchitecture-Familie (TKE030–TKE049): Die Korrektur ist ein manueller, struktureller Schnitt ohne sicheren Automatismus — ein CodeFix ist bewusst nicht möglich, analog zu TKE049. Der Prüfbereich umfasst jede eingebundene Engine-Assembly (Datei- und Block-Namespaces). Geprüft durch `MultipleTopLevelTypesInOneFileAreFlagged`, `ExtraTypesInsideNamespaceBlocksAreFlagged` und `SingleTopLevelTypePerFileIsAccepted` in `CodeArchitectureAnalyzerTests`.
+
+**Bekannte Drift (Ratchet):** ✅ Aufgelöst (2026-12-30): alle Bestand-Verletzungen wurden bereinigt — `TKingEngine.Neutral/Graphics/Shader` (27 Dateien, 1 Typ pro Datei), `GraphicsVertexLayout.cs`, `IRuntimeSettings.cs`, `IAssets.cs`, `IAssetLoader.cs`, `IWindowPlatform.cs`, `ConfigurationValue.cs`, `ConsoleLogger.cs`, `RenderQueue.cs`, `ShaderHotReloadCoordinator.cs`. Solution-weit ist die Regel damit aktuell verletztungsfrei.
+
+---
+
 # 🧊 Zurückgestellt
 
 ## ⚠️ TKE009 — Anforderungen bestimmen die Modulkomposition
@@ -943,6 +978,7 @@ Jede Regel folgt demselben Schema:
 TKingEngine.Keeper/ModuleBoundaryAnalyzer.cs
 TKingEngine.Keeper/ArchitectureBoundaryAnalyzer.cs
 TKingEngine.Keeper/LayerConcordanceAnalyzer.cs
+TKingEngine.Keeper/CodeArchitectureAnalyzer.cs
 TKingEngine.Keeper/TKingEngine.Keeper.csproj
 ```
 
@@ -977,6 +1013,7 @@ TKingEngine.Internal/Shader/Binary/IShaderBinarySource.cs
 TKingEngine.Tests/Architecture/ModuleBoundaryAnalyzerTests.cs
 TKingEngine.Tests/Architecture/ArchitectureBoundaryAnalyzerTests.cs
 TKingEngine.Tests/Architecture/LayerConcordanceAnalyzerTests.cs
+TKingEngine.Tests/Architecture/CodeArchitectureAnalyzerTests.cs
 TKingEngine.Tests/Architecture/KeeperArchitectureTests.cs
 TKingEngine.Tests/Architecture/ProjectPurityArchitectureTests.cs
 TKingEngine.Tests/Architecture/ModuleBoundaryArchitectureTests.cs

@@ -65,7 +65,4 @@ namespace TKingEngine.API.Module.Assets
             "Texture fallback is not supported."
             );
     }
-
-    /// <summary>A texture resolution outcome, including the original request and any failure.</summary>
-    public sealed record TextureResolution(ITexture Texture, string RequestedPath, bool IsFallback, string? Diagnostic);
 }

@@ -1,5 +1,3 @@
-﻿using System.Collections.Concurrent;
-
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 
@@ -149,52 +147,6 @@ namespace TKingEngine.Infrastructure.Logger.Console
                 $"[{level.ToString().ToUpperInvariant()}][{finalCategory}] {message}",
                 color
                 );
-        }
-    }
-
-    /// <summary>Serializes console I/O away from engine worker and render threads.</summary>
-    internal sealed class ConsoleOutputDispatcher
-    {
-        private readonly ConcurrentQueue<(string Message, ConsoleColor Color)> _pending = new();
-        private readonly AutoResetEvent                                        _wake = new(false);
-        private readonly Thread                                                _worker;
-
-        public ConsoleOutputDispatcher()
-        {
-            _worker = new Thread(Drain)
-            {
-                IsBackground = true,
-                Name = "TKE Console Logger"
-            };
-            _worker.Start();
-        }
-
-        public void Enqueue(string message, ConsoleColor color)
-        {
-            _pending.Enqueue((message, color));
-            _wake.Set();
-        }
-
-        private void Drain()
-        {
-            while (true)
-            {
-                _wake.WaitOne();
-                while (_pending.TryDequeue(out (string Message, ConsoleColor Color) entry))
-                {
-                    try
-                    {
-                        System.Console.ForegroundColor = entry.Color;
-                        System.Console.WriteLine(entry.Message);
-                        System.Console.ResetColor();
-                    }
-
-                    catch (IOException)
-                    {
-                        // Console output can disappear when the host closes its stream.
-                    }
-                }
-            }
         }
     }
 }

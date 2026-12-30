@@ -1,6 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
-
 using TKingEngine.Neutral.Graphics.Shader.Binding;
 
 namespace TKingEngine.Neutral.Graphics.Shader.Pipeline;
@@ -42,20 +39,30 @@ public sealed class PipelineLayoutDescription
             throw new ArgumentException("The pipeline layout contains an invalid push-constant range.", nameof(pushConstants)
             );
 
-        for (int left  = 0; left < PushConstants.Count;         left++)
-            for (int right = left + 1; right < PushConstants.Count; right++)
-            {
-                int leftEnd  = checked(PushConstants[left].Offset  + PushConstants[left].Size);
-                int rightEnd = checked(PushConstants[right].Offset + PushConstants[right].Size);
+        if (HasOverlappingPushConstants(PushConstants))
+            throw new ArgumentException("Pipeline push-constant ranges must not overlap.", nameof(pushConstants)
+            );
 
-                if (PushConstants[left].Offset < rightEnd && PushConstants[right].Offset < leftEnd)
-                    throw new ArgumentException("Pipeline push-constant ranges must not overlap.", nameof(pushConstants)
-                    );
-            }
-
-        Fingerprint = CalculateFingerprint(ResourceLayouts, PushConstants);
+        Fingerprint = CalculateFingerprint(
+            ResourceLayouts,
+            PushConstants
+            );
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // OVERLAPPING PUSH CONSTANTS
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static bool HasOverlappingPushConstants(IReadOnlyList<GraphicsPushConstantRequirement> ranges)
+    {
+        for (int left  = 0; left < ranges.Count;         left++)
+            for (int right = left + 1; right < ranges.Count; right++)
+            {
+                if (ranges[left].OverlapsWith(ranges[right]))
+                    return true;
+            }
+
+        return false;
+    }
 
     // ════════════════════════════════════════════════════════════════════════════════
     // CALCULATE FINGERPRINT
@@ -64,32 +71,25 @@ public sealed class PipelineLayoutDescription
         IReadOnlyList<GraphicsResourceLayoutDescription> layouts,
         IReadOnlyList<GraphicsPushConstantRequirement>   pushConstants
         )
-    {
-        using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(
-            stream,
-            Encoding.UTF8,
-            leaveOpen: true
-            ))
-        {
-            writer.Write(layouts.Count);
-
-            foreach (GraphicsResourceLayoutDescription layout in layouts)
+        => GraphicsContractFingerprint.Compute(
+            writer =>
             {
-                writer.Write(layout.LogicalSet ?? -1);
-                writer.Write(layout.Fingerprint);
+                writer.Write(layouts.Count);
+
+                foreach (GraphicsResourceLayoutDescription layout in layouts)
+                {
+                    writer.Write(layout.LogicalSet ?? -1);
+                    writer.Write(layout.Fingerprint);
+                }
+
+                foreach (GraphicsPushConstantRequirement range in pushConstants.OrderBy(static range => range.Offset))
+                {
+                    writer.Write(range.Offset);
+                    writer.Write(range.Size);
+
+                    foreach (var stage in range.Visibility.OrderBy(static stage => stage))
+                        writer.Write((int)stage);
+                }
             }
-
-            foreach (GraphicsPushConstantRequirement range in pushConstants.OrderBy(static range => range.Offset))
-            {
-                writer.Write(range.Offset);
-                writer.Write(range.Size);
-
-                foreach (var stage in range.Visibility.OrderBy(static stage => stage))
-                    writer.Write((int)stage);
-            }
-        }
-
-        return $"sha256:{Convert.ToHexString(SHA256.HashData(stream.ToArray())).ToLowerInvariant()}";
-    }
+            );
 }

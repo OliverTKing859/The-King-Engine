@@ -27,7 +27,7 @@ using TKingEngine.Neutral.Graphics.Commands.Draw;
 using TKingEngine.Neutral.Graphics.Commands.Submission;
 using TKingEngine.Neutral.Graphics.Pipeline;
 using TKingEngine.Neutral.Graphics.Resources;
-using TKingEngine.Neutral.Graphics.Shader.Pipeline;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline.State;
 
 using Semaphore = Silk.NET.Vulkan.Semaphore;
 using VkDeviceHandle = Silk.NET.Vulkan.Device;

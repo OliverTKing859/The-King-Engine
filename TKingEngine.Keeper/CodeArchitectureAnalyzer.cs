@@ -39,6 +39,7 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
     public const string MultilineBaseListRuleId         = "TKE047";
     public const string BlankLineBeforeDocCommentRuleId = "TKE048";
     public const string NestedTypeSeparationRuleId      = "TKE049";
+    public const string TopLevelTypeSeparationRuleId    = "TKE050";
 
     private const string Category = "Architecture.CodeStructure";
 
@@ -237,6 +238,15 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
         isEnabledByDefault: true
         );
 
+    private static readonly DiagnosticDescriptor TopLevelTypeSeparation = new(
+        TopLevelTypeSeparationRuleId,
+        "A source file declares exactly one top-level type",
+        "Top-level type '{0}' must live in its own file; '{1}' already occupies this file",
+        Category,
+        DiagnosticSeverity.Warning,
+        isEnabledByDefault: true
+        );
+
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics
         => ImmutableArray.Create(
             MemberOrder,
@@ -258,7 +268,8 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             UsingOrder,
             MultilineBaseList,
             BlankLineBeforeDocComment,
-            NestedTypeSeparation
+            NestedTypeSeparation,
+            TopLevelTypeSeparation
             );
 
     // ════════════════════════════════════════════════════════════════════════════════
@@ -327,6 +338,11 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             SyntaxKind.InterfaceDeclaration,
             SyntaxKind.RecordDeclaration,
             SyntaxKind.RecordStructDeclaration
+            );
+        context.RegisterSyntaxNodeAction(
+            AnalyzeTopLevelTypeSeparation,
+            SyntaxKind.CompilationUnit,
+            SyntaxKind.NamespaceDeclaration
             );
     }
 
@@ -907,6 +923,55 @@ public sealed class CodeArchitectureAnalyzer : DiagnosticAnalyzer
             );
         }
     }
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // TOP-LEVEL TYPE SEPARATION (TKE050)
+    // ════════════════════════════════════════════════════════════════════════════════
+    private static void AnalyzeTopLevelTypeSeparation(SyntaxNodeAnalysisContext context)
+    {
+        SyntaxList<MemberDeclarationSyntax> members = context.Node switch
+        {
+            CompilationUnitSyntax      compilationUnit      => compilationUnit.Members,
+            NamespaceDeclarationSyntax namespaceDeclaration => namespaceDeclaration.Members,
+            _ => default
+        };
+
+        // ═══ Only direct members of the compilation unit or a namespace declaration
+        // ═══ are top-level types; nested types belong to TKE049 and take no part here.
+        List<MemberDeclarationSyntax> topLevelTypes = [];
+
+        foreach (MemberDeclarationSyntax member in members)
+        {
+            if (member is TypeDeclarationSyntax or EnumDeclarationSyntax)
+                topLevelTypes.Add(member);
+        }
+
+        // ═══ A file that declares a single top-level type satisfies the unique-class
+        // ═══ rule; every additional type is an independent unit and must move to its
+        // ═══ own file (file name = type name, namespace = folder).
+        if (topLevelTypes.Count < 2)
+            return;
+
+        string firstTypeName = GetTopLevelTypeName(topLevelTypes[0]);
+
+        foreach (MemberDeclarationSyntax type in topLevelTypes.Skip(1))
+        {
+            context.ReportDiagnostic(Diagnostic.Create(
+                TopLevelTypeSeparation,
+                type.GetLocation(),
+                GetTopLevelTypeName(type),
+                firstTypeName
+                )
+            );
+        }
+    }
+
+    private static string GetTopLevelTypeName(MemberDeclarationSyntax type) => type switch
+    {
+        TypeDeclarationSyntax typeDeclaration => typeDeclaration.Identifier.Text,
+        EnumDeclarationSyntax enumDeclaration => enumDeclaration.Identifier.Text,
+        _ => string.Empty
+    };
 
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELD ALIGNMENT (TKE033)

@@ -14,7 +14,7 @@ using TKingEngine.Neutral.Graphics.Binding.Buffer;
 using TKingEngine.Neutral.Graphics.Buffer;
 using TKingEngine.Neutral.Graphics.Commands.Draw;
 using TKingEngine.Neutral.Graphics.Pipeline;
-using TKingEngine.Neutral.Graphics.Shader.Pipeline;
+using TKingEngine.Neutral.Graphics.Shader.Pipeline.State;
 
 namespace TKingEngine.Modules.Renderer.Manager
 {
