@@ -1,6 +1,6 @@
 ---
 Datum: 02.08.2026
-Aktualisiert: 19.12.2026 –-neutral-Assembly `TKingEngine.Neutral`; IVT nur für Tests/Keeper; Hybrid-Testarchitektur; Backend-Verträge in `TKE.Infrastructure`
+Aktualisiert: 31.12.2026 – Standard-Testarchitektur: alle Tests in `TKingEngine.Tests` bzw. `CyA.Tests`, Internals nur über die IVT-Ausnahme für Tests; davor: Neutral-Assembly `TKingEngine.Neutral`; Backend-Verträge in `TKE.Infrastructure`
 Siehe auch:
   - "[[Engine Architektur]]"
   - "[[Engine Emoji Vokabular]]"
@@ -31,11 +31,9 @@ Architektur: "6.0"
 >   `TKingEngine.Keeper` zulässig. Für sämtliche Hauptschichten gilt ein striktes
 >   gegenseitiges IVT-Verbot; interne Produktionsimplementierungen bleiben intern und
 >   werden nicht allein für Tests öffentlich gemacht.
-> - **Hybrid-Testarchitektur:** Single-Assembly-Unit-Tests kompilieren in derselben
->   Produktions-Assembly (Ordner `InternalTests`, bedingte Kompilierung über
->   `IncludeInternalTests`; ohne IVT). Öffentliche API-, Contract-, Integrations- und
->   Architekturtests verbleiben in `TKingEngine.Tests` und nutzen die IVT-Ausnahme.
->   Testcode ist niemals Bestandteil des Produktions-/Release-Builds.
+> - **Standard-Testarchitektur:** Alle Tests liegen in `TKingEngine.Tests` (für CyA in
+>   `CyA.Tests`). Unit-Tests interner Typen greifen über die freigegebene IVT-Ausnahme
+>   auf interne Typen zu; Testcode wird nie in Produktionsassemblys kompiliert.
 
 Die TKingEngine ist in klar voneinander getrennte Runtime- und Build-Bereiche organisiert. Jeder Runtime-Layer besitzt eine definierte Verantwortung, eigene Sichtbarkeitsgrenzen und eine nachvollziehbare Abhängigkeitsrichtung. Build-Werkzeuge wie `TKingEngine.Keeper` prüfen diese Grenzen, sind aber kein Bestandteil der laufenden Engine.
 

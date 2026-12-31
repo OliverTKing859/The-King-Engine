@@ -433,10 +433,11 @@ Die Sichtbarkeitsgrenzen sind verbindliche Architektur und werden technisch erzw
 * **Die öffentliche API exponiert keine Implementierungsdetails.** Die Shader-API ist
   interfacebasiert (`IShaderProgram`/`IShaderProgramVariant`); mutable Runtime-Objekte
   liegen modular intern.
-* **Hybrid-Testarchitektur:** Single-Assembly-Unit-Tests kompilieren in derselben
-  Produktions-Assembly (`InternalTests`, ohne IVT); Public-API-, Contract-,
-  Integrations- und Architekturtests liegen in `TKingEngine.Tests` (IVT-Ausnahme).
-  Testcode ist niemals Teil des Produktions-Builds.
+* **Standard-Testarchitektur:** Alle Tests liegen in `TKingEngine.Tests`; Unit-Tests
+  interner Typen greifen über die freigegebene `InternalsVisibleTo`-Ausnahme
+  (nur `TKingEngine.Tests`/`TKingEngine.Keeper`) zu. Es gibt keine bedingte
+  Kompilierung von Testcode in Produktionsassemblys; Testcode ist niemals Teil des
+  Produktions-Builds.
 
 → Details und Regelwerk: [[Engine Schichtensystem]] und [[Engine Keeper]]
 

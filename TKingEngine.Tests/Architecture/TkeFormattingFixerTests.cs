@@ -877,7 +877,7 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public void FixUsingOrderPreservesNamespaceDeclaration()
     {
-        // ═══ Regression: der Fix darf die Namespace-Deklaration niemals entfernen.
+        // ═══ Regression: the fix must never remove the namespace declaration.
         const string source = """
             using TKingEngine.Modules.B;
             using TKingEngine.API.A;
@@ -910,9 +910,9 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public void FixUsingOrderWithAliasUsingPreservesStructure()
     {
-        // ═══ Regression: ein Alias-using darf die Struktur (Namespace, Member)
-        // ═══ niemals beschädigen (MaterialFacade-Fall: Alias direkt nach der
-        // ═══ letzten Engine-Gruppe, ohne Leerzeile davor).
+        // ═══ Regression: an alias using must never damage the structure (namespace, members)
+        // ═══ (MaterialFacade case: alias directly after the
+        // ═══ last engine group, without a blank line before it).
         const string source = """
             using TKingEngine.API.Module.Material;
             using TKingEngine.API.Module.Shader;
@@ -955,8 +955,8 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public async Task FixerSplitsThreeBaseTypesAcrossLines()
     {
-        // ═══ TKE047/5.1: Eine Base-List mit drei oder mehr Basistypen wird je Typ
-        // ═══ eine Zeile umgebrochen (AssetsModule-Konvention).
+        // ═══ TKE047/5.1: A base list with three or more base types is broken
+        // ═══ across one line per type (AssetsModule convention).
         const string source = """
             internal sealed class Sample : IModule, IContract, ILoader
             {
@@ -968,8 +968,8 @@ public sealed class TkeFormattingFixerTests
         Assert.DoesNotContain(CodeArchitectureAnalyzer.MultilineBaseListRuleId,
             await AnalyzeIdsAsync(fixedSource));
 
-        // ═══ Der Doppelpunkt beendet die Deklarationszeile; jeder Basistyp steht
-        // ═══ allein auf seiner eigenen Zeile.
+        // ═══ The colon ends the declaration line; each base type stands
+        // ═══ alone on its own line.
         Assert.Contains("Sample :", fixedSource, StringComparison.Ordinal);
         Assert.Contains("\n    IModule,\n", fixedSource, StringComparison.Ordinal);
         Assert.Contains("\n    IContract,\n", fixedSource, StringComparison.Ordinal);
@@ -979,8 +979,8 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public async Task FixerInsertsBlankLineBeforeMemberDocumentation()
     {
-        // ═══ TKE048/5.4: Ein Member, der direkt (ohne Leerzeile) von der XML-Doku
-        // ═══ des nächsten Members gefolgt wird, bekommt die Leerzeile.
+        // ═══ TKE048/5.4: A member that is directly followed (without a blank line) by the
+        // ═══ XML documentation of the next member receives the blank line.
         const string source = """
             internal sealed class Sample
             {
@@ -992,10 +992,10 @@ public sealed class TkeFormattingFixerTests
 
         string fixedSource = await FixUntilStableAsync(source);
 
-        // ═══ Der Fix stellt den stabilen, diagnosefreien Zustand her.
+        // ═══ The fix restores the stable, diagnostic-free state.
         Assert.Empty(await AnalyzeIdsAsync(fixedSource));
 
-        // ═══ Struktur und Doku bleiben erhalten.
+        // ═══ Structure and documentation are preserved.
         Assert.Contains("public int Value { get; }", fixedSource, StringComparison.Ordinal);
         Assert.Contains("/// <summary>Second property.</summary>", fixedSource, StringComparison.Ordinal);
         Assert.Contains("public int Other { get; }", fixedSource, StringComparison.Ordinal);
@@ -1004,8 +1004,8 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public async Task FixerMovesPrivateComputedPropertyToEnd()
     {
-        // ═══ 2.2: Eine private computierte Property (Helper) wird ans Ende der Klasse
-        // ═══ verschoben — das CameraFacade.ActiveCamera-Muster.
+        // ═══ 2.2: A private computed property (helper) is moved to the end of the
+        // ═══ class — the CameraFacade.ActiveCamera pattern.
         const string source = """
             internal sealed class Sample
             {
@@ -1028,7 +1028,7 @@ public sealed class TkeFormattingFixerTests
 
         string fixedSource = await FixUntilStableAsync(source);
 
-        // ═══ Der Helper steht jetzt hinter der Methode (am Ende).
+        // ═══ The helper now stands after the method (at the end).
         int helperIndex = fixedSource.IndexOf("private int Helper", StringComparison.Ordinal);
         int methodIndex = fixedSource.IndexOf("public void Work()", StringComparison.Ordinal);
 
@@ -1042,9 +1042,9 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public async Task FixerReordersMembersWithoutDroppingStructure()
     {
-        // ═══ Regression: FixMemberOrder muss den GESAMTEN Baum zurückgeben —
-        // ═══ Usings, Namespace und Member dürfen nie verloren gehen
-        // ═══ (MaterialFacade-Korruption).
+        // ═══ Regression: FixMemberOrder must return the ENTIRE tree —
+        // ═══ usings, namespace, and members must never be lost
+        // ═══ (MaterialFacade corruption).
         const string source = """
             using TKingEngine.API.Module.Material;
 
@@ -1066,11 +1066,11 @@ public sealed class TkeFormattingFixerTests
 
         string fixedSource = await FixUntilStableAsync(source);
 
-        // ═══ Die Struktur bleibt vollständig erhalten.
+        // ═══ The structure remains fully preserved.
         Assert.Contains("using TKingEngine.API.Module.Material;", fixedSource, StringComparison.Ordinal);
         Assert.Contains("namespace TKingEngine.Modules.Material.Facade", fixedSource, StringComparison.Ordinal);
 
-        // ═══ Die Member folgen jetzt der Hierarchie (Property vor Constructor).
+        // ═══ The members now follow the hierarchy (property before constructor).
         int propertyIndex = fixedSource.IndexOf("public int Value", StringComparison.Ordinal);
         int constructorIndex = fixedSource.IndexOf("public Sample(", StringComparison.Ordinal);
 
@@ -1084,8 +1084,8 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public void FixUsingOrderOnNamespaceLevelUsingsPreservesRoot()
     {
-        // ═══ Regression: Usings INNERHALB einer Namespace-Deklaration — der Fix
-        // ═══ darf nicht nur den Namespace-Knoten zurückgeben.
+        // ═══ Regression: usings INSIDE a namespace declaration — the fix
+        // ═══ must not return only the namespace node.
         const string source = """
             namespace TKingEngine.Test
             {
@@ -1108,7 +1108,7 @@ public sealed class TkeFormattingFixerTests
 
         SyntaxNode fixedRoot = TkeFormattingFixer.FixUsingOrder(root, firstUsing.Span);
 
-        // ═══ Der Rückgabewert ist der komplette Baum, nicht nur der Namespace.
+        // ═══ The return value is the complete tree, not just the namespace.
         Assert.IsType<CompilationUnitSyntax>(fixedRoot);
         string result = fixedRoot.ToFullString();
 
@@ -1120,9 +1120,9 @@ public sealed class TkeFormattingFixerTests
     [Fact]
     public async Task FixerSplitsCreationInsideCollectionExpression()
     {
-        // ═══ Regression: eine Creation mit 3+ Argumenten innerhalb einer
-        // ═══ Collection-Expression muss gesplittet werden (OverlayGpuResources/
-        // ═══ TextureLoader-STOP-Fälle).
+        // ═══ Regression: a creation with 3+ arguments inside a
+        // ═══ collection expression must be split (OverlayGpuResources/
+        // ═══ TextureLoader STOP cases).
         const string source = """
             internal sealed class Sample
             {
@@ -1151,18 +1151,18 @@ public sealed class TkeFormattingFixerTests
         Assert.DoesNotContain(CodeArchitectureAnalyzer.MultilineThresholdRuleId,
             await AnalyzeIdsAsync(fixedSource));
 
-        // ═══ Die 5-Argument-Creation wurde über mehrere Zeilen geschrieben.
+        // ═══ The 5-argument creation was written across multiple lines.
         Assert.Contains("new MeshVertexElement(\n", fixedSource, StringComparison.Ordinal);
 
-        // ═══ Die Struktur blieb erhalten.
+        // ═══ The structure was preserved.
         Assert.Contains("private static readonly object Layout", fixedSource, StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task ReproAssetLoaderFieldAlignmentCrash()
     {
-        // ═══ Reproduktion des Absturzes "omittedArraySizeExpressionToken" aus
-        // ═══ AssetLoader.cs: Feldblock mit Array-Typ, Generika und Kommentaren.
+        // ═══ Reproduction of the "omittedArraySizeExpressionToken" crash from
+        // ═══ AssetLoader.cs: field block with array type, generics, and comments.
         const string source = """
             internal sealed class Sample
             {

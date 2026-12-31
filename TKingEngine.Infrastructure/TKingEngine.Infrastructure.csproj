@@ -40,7 +40,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- R4/R5: einzige erlaubte IVT-Ausnahme (Tests/Keeper). Hauptschichten: kein gegenseitiges IVT. -->
+    <!-- R4/R5: the only allowed InternalsVisibleTo exceptions (Tests/Keeper). Main layers: no mutual IVT. -->
     <InternalsVisibleTo Include="TKingEngine.Tests" />
   </ItemGroup>
 </Project>

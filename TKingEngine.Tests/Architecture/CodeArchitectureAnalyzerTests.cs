@@ -70,8 +70,8 @@ public sealed class CodeArchitectureAnalyzerTests
     [Fact]
     public async Task PrivateComputedPropertyBeforeConstructorIsFlagged()
     {
-        // ═══ TKE030/2.2: eine private computierte Property (expression-bodied) ist ein
-        // ═══ Helper und gehört ans Ende — vor dem Constructor ist sie fehl platziert.
+        // ═══ TKE030/2.2: a private computed property (expression-bodied) is a
+        // ═══ helper and belongs at the end — before the constructor it is misplaced.
         const string source = """
             internal sealed class Sample
             {
@@ -100,8 +100,8 @@ public sealed class CodeArchitectureAnalyzerTests
     [Fact]
     public async Task PrivateAutoPropertyWithSetterStaysInPropertyZone()
     {
-        // ═══ Eine private Auto-Property mit Setter ist State, kein Helper — sie bleibt
-        // ═══ in der Property-Zone (vor dem Constructor) und wird nicht nach hinten verschoben.
+        // ═══ A private auto-property with a setter is state, not a helper — it stays
+        // ═══ in the property zone (before the constructor) and is not moved to the end.
         const string source = """
             internal sealed class Sample
             {

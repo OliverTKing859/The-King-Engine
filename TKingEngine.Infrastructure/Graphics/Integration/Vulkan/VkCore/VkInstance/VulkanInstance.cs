@@ -19,7 +19,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
     ///         validation layers, and application metadata required by the Vulkan runtime.
     ///     </para>
     ///     <para>
-    ///         ⚠️ <b>Einschränkungen:</b>
+    ///         ⚠️ <b>Limitations:</b>
     ///         <list type="bullet">
     ///             <item><description>🔒 Internally Synchronized: Unmanaged memory allocation occurs during initialization.</description></item>
     ///             <item><description>🧹 Owns the Vulkan <see cref="Instance"/> handle and temporarily allocates unmanaged memory during creation.</description></item>

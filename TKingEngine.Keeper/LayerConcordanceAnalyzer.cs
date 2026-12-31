@@ -101,10 +101,10 @@ public sealed class LayerConcordanceAnalyzer : DiagnosticAnalyzer
                 "TKingEngine.Assets"
                 ),
 
-            // Composition ist die obere Modul-Integrationsgrenze: sie fügt Modules und Core
-            // zusammen. Graphics (Neutral) wird ausschließlich über Modules integriert;
-            // Infrastructure wird nur für die Backend-Service-Registrierung referenziert
-            // (A3 modulowner-seitige Registrierung ist der Zielzustand).
+            // Composition is the upper module integration boundary: it joins Modules and Core.
+            // Graphics (Neutral) is integrated exclusively through Modules;
+            // Infrastructure is referenced only for backend service registration
+            // (A3 module-owner-side registration is the target state).
             ["TKingEngine.Composition"]   = Forbid(
                 "TKingEngine.Root",
                 "TKingEngine.Assets",

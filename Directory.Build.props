@@ -2,62 +2,40 @@
 
   <!--
     ════════════════════════════════════════════════════════════════════════════════
-    TKingEngine – gemeinsame Build-Einstellungen für alle Engine-Projekte.
+    TKingEngine — shared build settings for all engine projects.
 
-    🧮 EnforceCodeStyleInBuild aktiviert IDE-Diagnosen (z. B. IDE0005) beim Kompilieren;
-       die Severity wird in der .editorconfig festgelegt.
+    🧮 EnforceCodeStyleInBuild activates IDE diagnostics (e.g. IDE0005) at compile
+       time; their severity is defined in .editorconfig.
 
-    📚 GenerateDocumentationFile aktiviert die XML-Dokumentationsgenerierung.
-       Roslyn verlangt diese Eigenschaft, damit IDE0005 (unnötige Using-Direktiven)
-       beim Build überhaupt ausgelöst wird (dotnet/roslyn#41640). Sie aktiviert
-       zugleich CS1591 als Warnung für fehlende XML-Dokumentation öffentlich sichtbarer
-       Programmelemente – der gewünschte Mechanismus der TKE-Doku-Pflicht.
-       TKingEngine.Tests ist ausgenommen: Testklassen sind kein dokumentationspflichtiger
-       Surface-Teil der Engine; die IDE erkennt IDE0005 dort weiterhin automatisch.
+    📚 GenerateDocumentationFile enables XML documentation generation.
+       Roslyn requires this property for IDE0005 (unnecessary using directives) to
+       be raised during the build at all (dotnet/roslyn#41640). It also enables
+       CS1591 as a warning for missing XML documentation on publicly visible
+       program elements — the intended mechanism of the TKE documentation rule.
+       TKingEngine.Tests is exempt: test classes are not a documentation-required
+       part of the engine surface; the IDE still detects IDE0005 there automatically.
     ════════════════════════════════════════════════════════════════════════════════
   -->
   <PropertyGroup>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <!-- NuGet-Abhängigkeiten (Tomlyn, Silk.NET, ImGui.NET, StbImageSharp) müssen in die
-         Build-Ausgabe der Engine-Bibliotheken kopiert werden, damit sie über das
-         Runtime-Deployment der Game-Ausgabe verfügbar sind (API-only Compile-Oberfläche). -->
+    <!-- NuGet dependencies (Tomlyn, Silk.NET, ImGui.NET, StbImageSharp) must be copied
+         into the build output of the engine libraries so they are available through
+         the runtime deployment of the game output (API-only compile surface). -->
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!-- Central engine version for all TKingEngine assemblies and NuGet packages.
+         This is the single authoritative definition (Release 0.19.0.0); individual
+         project files must not redefine Version, AssemblyVersion or FileVersion. -->
+    <Version>0.19.0.0</Version>
+    <AssemblyVersion>0.19.0.0</AssemblyVersion>
+    <FileVersion>0.19.0.0</FileVersion>
+    <!-- Only TKingEngine.API generates a NuGet package. All other projects are
+         explicitly non-packable; TKingEngine.API re-enables packing in its own
+         csproj (the only allowed IsPackable override in the solution). -->
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(MSBuildProjectName)' != 'TKingEngine.Tests'">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
-
-  <!--
-    ════════════════════════════════════════════════════════════════════════════════
-    Zweigeteilte Testarchitektur (Architekturentscheidung R4):
-    Klassenbasierte interne Unit-Tests werden in DIESELBE Assembly wie ihre
-    Produktionsklassen kompiliert (Ordner "InternalTests"), damit sie ohne
-    InternalsVisibleTo auf internal-Typen zugreifen können. Sie sind ausschließlich
-    im Test-Build aktiv (IncludeInternalTests=true) und niemals im regulären
-    Produktions-/Release-Build enthalten. Public-API-, Integrations- und
-    Architekturtests verbleiben im Projekt TKingEngine.Tests.
-    ════════════════════════════════════════════════════════════════════════════════
-  -->
-  <PropertyGroup>
-    <IncludeInternalTests Condition="'$(IncludeInternalTests)' == ''">false</IncludeInternalTests>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(IncludeInternalTests)' == 'true' AND Exists('$(MSBuildProjectDirectory)\InternalTests')">
-    <!-- Testcode unterliegt nicht den Produktions-Architekturregeln (Keeper) und
-         nicht der XML-Dokumentationspflicht. -->
-    <RunAnalyzers>false</RunAnalyzers>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
-    <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <IsTestProject>true</IsTestProject>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
-
-  <ItemGroup Condition="'$(IncludeInternalTests)' == 'true' AND Exists('$(MSBuildProjectDirectory)\InternalTests')">
-    <PackageReference Include="xunit" Version="2.9.2" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
-  </ItemGroup>
 
 </Project>

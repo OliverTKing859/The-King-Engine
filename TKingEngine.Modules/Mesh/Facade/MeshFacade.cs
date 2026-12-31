@@ -8,7 +8,7 @@ using TKingEngine.Modules.Mesh.Manager;
 namespace TKingEngine.Modules.Mesh.Facade
 {
     /// <summary>
-    ///     Öffentliche Verbindung zwischen Game und internem Mesh-System.
+    ///     Public bridge between the game and the internal mesh system.
     /// </summary>
     internal sealed class MeshFacade : IMesh
     {

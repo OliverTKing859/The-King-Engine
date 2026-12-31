@@ -1,7 +1,7 @@
 namespace TKingEngine.Internal.Mesh.Data
 {
     /// <summary>
-    ///     Interne logische Mesh-Repräsentation aus Vertexdaten, Indexdaten und Layout.
+    ///     Internal logical mesh representation from vertex data, index data, and layout.
     /// </summary>
     public sealed class MeshData
     {
