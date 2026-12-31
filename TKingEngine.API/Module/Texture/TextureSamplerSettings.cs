@@ -5,33 +5,54 @@ public sealed record TextureSamplerSettings
 {
     /// <summary>Creates and validates a complete sampler configuration.</summary>
     public TextureSamplerSettings(
-        TextureFilter magnificationFilter,
-        TextureFilter minificationFilter,
+        TextureFilter       magnificationFilter,
+        TextureFilter       minificationFilter,
         TextureMipmapFilter mipmapFilter,
-        int maxMipLevel = int.MaxValue,
-        float anisotropy = 0f,
-        TextureAddressMode addressU = TextureAddressMode.Repeat,
-        TextureAddressMode addressV = TextureAddressMode.Repeat,
-        TextureAddressMode addressW = TextureAddressMode.Repeat)
+        int                 maxMipLevel = int.MaxValue,
+        float               anisotropy = 0f,
+        TextureAddressMode  addressU = TextureAddressMode.Repeat,
+        TextureAddressMode  addressV = TextureAddressMode.Repeat,
+        TextureAddressMode  addressW = TextureAddressMode.Repeat
+        )
     {
-        if (!Enum.IsDefined(magnificationFilter)) throw new ArgumentOutOfRangeException(nameof(magnificationFilter));
-        if (!Enum.IsDefined(minificationFilter)) throw new ArgumentOutOfRangeException(nameof(minificationFilter));
-        if (!Enum.IsDefined(mipmapFilter)) throw new ArgumentOutOfRangeException(nameof(mipmapFilter));
-        if (!Enum.IsDefined(addressU)) throw new ArgumentOutOfRangeException(nameof(addressU));
-        if (!Enum.IsDefined(addressV)) throw new ArgumentOutOfRangeException(nameof(addressV));
-        if (!Enum.IsDefined(addressW)) throw new ArgumentOutOfRangeException(nameof(addressW));
-        if (maxMipLevel < 0) throw new ArgumentOutOfRangeException(nameof(maxMipLevel), "Maximum mip level cannot be negative.");
+        if (!Enum.IsDefined(magnificationFilter))
+            throw new ArgumentOutOfRangeException(nameof(magnificationFilter));
+
+        if (!Enum.IsDefined(minificationFilter))
+            throw new ArgumentOutOfRangeException(nameof(minificationFilter));
+
+        if (!Enum.IsDefined(mipmapFilter))
+            throw new ArgumentOutOfRangeException(nameof(mipmapFilter));
+
+        if (!Enum.IsDefined(addressU))
+            throw new ArgumentOutOfRangeException(nameof(addressU));
+
+        if (!Enum.IsDefined(addressV))
+            throw new ArgumentOutOfRangeException(nameof(addressV));
+
+        if (!Enum.IsDefined(addressW))
+            throw new ArgumentOutOfRangeException(nameof(addressW));
+
+        if (maxMipLevel < 0)
+            throw new ArgumentOutOfRangeException(
+                nameof(maxMipLevel),
+                "Maximum mip level cannot be negative."
+                );
+
         if (!float.IsFinite(anisotropy) || anisotropy < 0f || (anisotropy > 0f && anisotropy < 1f))
-            throw new ArgumentOutOfRangeException(nameof(anisotropy), "Anisotropy must be zero (disabled) or a finite factor of at least 1.0.");
+            throw new ArgumentOutOfRangeException(
+                nameof(anisotropy),
+                "Anisotropy must be zero (disabled) or a finite factor of at least 1.0."
+                );
 
         MagnificationFilter = magnificationFilter;
-        MinificationFilter = minificationFilter;
-        MipmapFilter = mipmapFilter;
-        MaxMipLevel = maxMipLevel;
-        Anisotropy = anisotropy;
-        AddressU = addressU;
-        AddressV = addressV;
-        AddressW = addressW;
+        MinificationFilter  = minificationFilter;
+        MipmapFilter        = mipmapFilter;
+        MaxMipLevel         = maxMipLevel;
+        Anisotropy          = anisotropy;
+        AddressU            = addressU;
+        AddressV            = addressV;
+        AddressW            = addressW;
     }
 
     /// <summary>Texture filtering when the sampled image is enlarged.</summary>
@@ -60,7 +81,8 @@ public sealed record TextureSamplerSettings
 
     /// <summary>Default linear profile with mip blending, unrestricted available LOD, and anisotropy disabled.</summary>
     public static TextureSamplerSettings Linear { get; } = new(
-        TextureFilter.Linear, TextureFilter.Linear, TextureMipmapFilter.Linear, int.MaxValue);
+        TextureFilter.Linear, TextureFilter.Linear, TextureMipmapFilter.Linear, int.MaxValue
+        );
 
     /// <summary>Nearest profile appropriate for pixel-art assets.</summary>
     public static TextureSamplerSettings Nearest { get; } = new(TextureFilter.Nearest, TextureFilter.Nearest, TextureMipmapFilter.Nearest, 0);

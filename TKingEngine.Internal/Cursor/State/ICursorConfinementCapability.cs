@@ -21,11 +21,11 @@
     ///         <seealso cref="ICursorBackend"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorConfinementCapability
+    public interface ICursorConfinementCapability
     {
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CAPABILITIES
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔒 Indicates whether this backend provides native cursor confinement support.
         /// </summary>

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 	
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -7,15 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\TKingEngine.Graphics\TKingEngine.Graphics.csproj" />
+    <ProjectReference Include="..\TKingEngine.API\TKingEngine.API.csproj" />
+    <ProjectReference Include="..\TKingEngine.Core\TKingEngine.Core.csproj" />
+    <ProjectReference Include="..\TKingEngine.Infrastructure\TKingEngine.Infrastructure.csproj" />
     <ProjectReference Include="..\TKingEngine.Internal\TKingEngine.Internal.csproj" />
+    <ProjectReference Include="..\TKingEngine.Modules\TKingEngine.Modules.csproj" />
+    <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="TKingEngine.Modules" />
-    <InternalsVisibleTo Include="TKingEngine.Root" />
-    <InternalsVisibleTo Include="TKingEngine.Core" />
-    <InternalsVisibleTo Include="TKingEngine.Test" />
+    <!-- R4/R5: the only allowed InternalsVisibleTo exceptions (Tests/Keeper). Main layers: no mutual IVT. -->
+    <InternalsVisibleTo Include="TKingEngine.Tests" />
   </ItemGroup>
-
 </Project>

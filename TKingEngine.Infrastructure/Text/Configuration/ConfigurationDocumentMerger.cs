@@ -1,10 +1,7 @@
-using System;
-using System.Collections.Generic;
-
 namespace TKingEngine.Infrastructure.Text.Configuration;
 
 /// <summary>Merges neutral configuration documents without knowing any domain.</summary>
-internal static class ConfigurationDocumentMerger
+public static class ConfigurationDocumentMerger
 {
     // ════════════════════════════════════════════════════════════════════════════════════
     // DOCUMENT MERGING
@@ -23,7 +20,7 @@ internal static class ConfigurationDocumentMerger
         return new ConfigurationDocument(
             overrideDocument.Source,
             MergeTable(baseDocument.Root, overrideDocument.Root)
-        );
+            );
     }
 
     // ════════════════════════════════════════════════════════════════════════════════════
@@ -45,6 +42,7 @@ internal static class ConfigurationDocumentMerger
             {
                 values[entry.Key] = MergeTable(baseChild, overrideChild);
             }
+
             else
             {
                 values[entry.Key] = entry.Value;

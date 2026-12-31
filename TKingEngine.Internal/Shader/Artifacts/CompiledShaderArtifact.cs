@@ -1,5 +1,5 @@
-using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Internal.Shader.Artifacts
 {
@@ -46,17 +46,20 @@ namespace TKingEngine.Internal.Shader.Artifacts
         public CompiledShaderArtifact(
             ShaderStage          stage,
             ReadOnlyMemory<byte> bytecode,
-            string               name)
+            string               name
+            )
             : this(stage, bytecode, name, "main", "Unknown")
-        { }
+        {
+        }
 
         public CompiledShaderArtifact(
-            ShaderStage          stage,
-            ReadOnlyMemory<byte> bytecode,
-            string               name,
-            string               entryPoint,
-            string               binaryFormat,
-            ShaderArtifactMetadata? metadata = null)
+            ShaderStage             stage,
+            ReadOnlyMemory<byte>    bytecode,
+            string                  name,
+            string                  entryPoint,
+            string                  binaryFormat,
+            ShaderArtifactMetadata? metadata = null
+            )
             : this(
                 new ShaderArtifactId($"legacy:{name}:{stage}:{entryPoint}:{binaryFormat}"),
                 request: null,
@@ -65,48 +68,55 @@ namespace TKingEngine.Internal.Shader.Artifacts
                 name,
                 entryPoint,
                  binaryFormat,
-                 metadata)
-        { }
+                 metadata
+                )
+        {
+        }
 
         /// <summary>
         ///     Creates the current compatibility artifact with explicit domain identity metadata.
         /// </summary>
         public CompiledShaderArtifact(
-            ShaderArtifactId artifactId,
+            ShaderArtifactId            artifactId,
             ShaderCompilationRequestId? request,
-            ShaderStage stage,
-            ReadOnlyMemory<byte> bytecode,
-            string name,
-            string entryPoint,
-            string binaryFormat)
+            ShaderStage                 stage,
+            ReadOnlyMemory<byte>        bytecode,
+            string                      name,
+            string                      entryPoint,
+            string                      binaryFormat
+            )
         {
             ArgumentNullException.ThrowIfNull(name);
             ArgumentNullException.ThrowIfNull(entryPoint);
             ArgumentNullException.ThrowIfNull(binaryFormat);
             if (!artifactId.IsValid)
-                throw new ArgumentException("The artifact identity is invalid.", nameof(artifactId));
+                throw new ArgumentException(
+                    "The artifact identity is invalid.",
+                    nameof(artifactId)
+                    );
 
-            Stage = stage;
-            Bytecode = bytecode.ToArray();
-            Name = name;
-            EntryPoint = entryPoint;
+            Stage        = stage;
+            Bytecode     = bytecode.ToArray();
+            Name         = name;
+            EntryPoint   = entryPoint;
             BinaryFormat = binaryFormat;
 
-            Id = artifactId;
-            Request = request;
-            Format = new ShaderArtifactFormat(binaryFormat);
+            Id       = artifactId;
+            Request  = request;
+            Format   = new ShaderArtifactFormat(binaryFormat);
             Metadata = new ShaderArtifactMetadata(isLegacy: true);
         }
 
         public CompiledShaderArtifact(
-            ShaderArtifactId artifactId,
+            ShaderArtifactId            artifactId,
             ShaderCompilationRequestId? request,
-            ShaderStage stage,
-            ReadOnlyMemory<byte> bytecode,
-            string name,
-            string entryPoint,
-            string binaryFormat,
-            ShaderArtifactMetadata? metadata)
+            ShaderStage                 stage,
+            ReadOnlyMemory<byte>        bytecode,
+            string                      name,
+            string                      entryPoint,
+            string                      binaryFormat,
+            ShaderArtifactMetadata?     metadata
+            )
             : this(artifactId, request, stage, bytecode, name, entryPoint, binaryFormat)
         {
             Metadata = metadata ?? new ShaderArtifactMetadata(isLegacy: true);

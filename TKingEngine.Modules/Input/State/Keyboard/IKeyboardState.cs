@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Input.Sink.Keyboard;
+using TKingEngine.Internal.Input.Sink.Keyboard;
 
 namespace TKingEngine.Modules.Input.State.Keyboard
 {
@@ -31,6 +31,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         /// <param name="index">🔢 <i>Integer index of the keyboard key.</i></param>
         /// <returns><i><b>True</b> if the key is currently pressed; otherwise, <b>false</b>.</i></returns>
         bool GetCurrentKey(int index);
+
         /// <summary>⚙️ Determines whether a keyboard key was pressed in the previous frame.</summary>
         /// <param name="index">🔢 <i>Integer index of the keyboard key.</i></param>
         /// <returns><i><b>True</b> if the key was pressed in the previous frame; otherwise, <b>false</b>.</i></returns>
@@ -41,6 +42,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Commits the current keyboard state as the previous frame state.</summary>
         void CommitFrame();
+
         /// <summary>🔄 Finalizes processing for the current keyboard input frame.</summary>
         void EndFrame();
     }

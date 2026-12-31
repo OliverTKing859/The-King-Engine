@@ -1,12 +1,10 @@
-﻿using System;
-
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Internal.Cursor.Settings;
+
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Integration.SilkNet;
-using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Settings;
-using TKingEngine.Internal.Cursor.Backend;
-using TKingEngine.Internal.Cursor.Settings;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
 {
@@ -55,8 +53,10 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for backend resolution diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to cursor backend resolution.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
+
         /// <summary>🧭 <i>Logging context identifying the cursor backend resolver.</i></summary>
         private static readonly string      LogContext  = nameof(CursorBackendResolver);
 
@@ -94,28 +94,28 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Resolving cursor backend for settings type: '{settings.GetType().Name}'"
-            );
+                $"Resolving cursor backend provider: '{settings.Provider}'"
+                );
 
-            ICursorBackend backend = settings switch
+            ICursorBackend backend = settings.Provider switch
             {
-                SilkNetCursorSettings =>
+                "SilkNet" =>
                     new SilkNetCursorBackend(
                         _context,
                         _logger
-                    ),
+                        ),
 
-                // GlfwCursorSettings =>
-                //     new GlfwCursorBackend(...),
+                // ═══ GlfwCursorSettings =>
+                // ═══ new GlfwCursorBackend(...),
 
-                _ => ThrowUnsupportedSettings(settings.GetType().Name)
+                _ => ThrowUnsupportedSettings(settings.Provider)
             };
 
             _logger.Info(
                 LogCategory,
                 LogContext,
                 $"Cursor backend resolved: '{backend.GetType().Name}'"
-            );
+                );
 
             return backend;
         }
@@ -143,11 +143,11 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
                 LogCategory,
                 LogContext,
                 message
-            );
+                );
 
             throw new NotSupportedException(
                 $"{LogCategory}:{LogContext} {message}"
-            );
+                );
         }
     }
 }

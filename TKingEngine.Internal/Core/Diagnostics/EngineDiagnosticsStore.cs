@@ -16,7 +16,12 @@ internal sealed class EngineDiagnosticsStore
         {
             EngineDiagnosticsSnapshot current = Snapshot;
             EngineDiagnosticsSnapshot next    = current with { Render = diagnostics };
-            if (ReferenceEquals(Interlocked.CompareExchange(ref _snapshot, next, current), current))
+            if (ReferenceEquals(Interlocked.CompareExchange(
+                ref _snapshot,
+                next,
+                current
+                ), current
+            ))
                 return;
         }
     }
@@ -27,7 +32,12 @@ internal sealed class EngineDiagnosticsStore
         {
             EngineDiagnosticsSnapshot current = Snapshot;
             EngineDiagnosticsSnapshot next    = current with { Game = diagnostics };
-            if (ReferenceEquals(Interlocked.CompareExchange(ref _snapshot, next, current), current))
+            if (ReferenceEquals(Interlocked.CompareExchange(
+                ref _snapshot,
+                next,
+                current
+                ), current
+            ))
                 return;
         }
     }
@@ -38,7 +48,12 @@ internal sealed class EngineDiagnosticsStore
         {
             EngineDiagnosticsSnapshot current = Snapshot;
             EngineDiagnosticsSnapshot next    = current with { Platform = diagnostics };
-            if (ReferenceEquals(Interlocked.CompareExchange(ref _snapshot, next, current), current))
+            if (ReferenceEquals(Interlocked.CompareExchange(
+                ref _snapshot,
+                next,
+                current
+                ), current
+            ))
                 return;
         }
     }

@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Input.Map.Set
+namespace TKingEngine.Modules.Input.Map.Set
 {
     /// <summary>
     ///     🧱 <b>Immutable input context definition</b> containing the action maps
@@ -45,7 +45,7 @@
             => _mapNames;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONTRUCTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new <see cref="InputMapSet" /> with a context name
@@ -70,7 +70,7 @@
             for (int i = 0; i < names.Length; i++)
                 ArgumentException.ThrowIfNullOrWhiteSpace(names[i]);
 
-            Name          = name;
+            Name           = name;
             this._mapNames = names;
         }
     }

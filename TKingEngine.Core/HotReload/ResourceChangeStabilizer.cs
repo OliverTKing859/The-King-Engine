@@ -4,7 +4,7 @@ namespace TKingEngine.Core.HotReload
     /// Coalesces filesystem bursts per resource and emits changes after a resource is readable.
     /// It never parses, validates, applies, or commits settings.
     /// </summary>
-    internal sealed class ResourceChangeStabilizer : IDisposable
+    public sealed class ResourceChangeStabilizer : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -25,7 +25,7 @@ namespace TKingEngine.Core.HotReload
 
         private readonly Func<string, bool> _isAccessible;
 
-        private readonly object _sync = new();
+        private readonly object                            _sync = new();
         private readonly Dictionary<string, PendingChange> _pending = new(StringComparer.OrdinalIgnoreCase);
 
         private int _disposed;
@@ -66,7 +66,7 @@ namespace TKingEngine.Core.HotReload
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // METHODS
+        // CHANGE OBSERVATION
         // ════════════════════════════════════════════════════════════════════════════════
         public void Observe(ResourceChange change)
         {
@@ -83,6 +83,7 @@ namespace TKingEngine.Core.HotReload
                     (key, current) = FindRenamePredecessor(change, key);
                     _pending[key]   = current;
                 }
+
                 else
                 {
                     current.TokenSource.Cancel();
@@ -90,7 +91,7 @@ namespace TKingEngine.Core.HotReload
                     current = new PendingChange(
                         Merge(current.Change, change),
                         new CancellationTokenSource()
-                    );
+                        );
 
                     _pending[key] = current;
                 }
@@ -114,7 +115,7 @@ namespace TKingEngine.Core.HotReload
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPERS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private async Task StabilizeAsync(string key, PendingChange expected)
         {
@@ -143,15 +144,18 @@ namespace TKingEngine.Core.HotReload
                         ($"Resource '{expected.Change.Path}' did not stabilize.")
                     );
             }
+
             catch (OperationCanceledException)
             {
                 // ═══ A newer event or disposal superseded this pending change.
             }
+
             catch (Exception exception)
             {
                 if (TryRemove(key, expected))
                     _failed?.Invoke(exception);
             }
+
             finally
             {
                 expected.TokenSource.Dispose();
@@ -165,6 +169,7 @@ namespace TKingEngine.Core.HotReload
             {
                 return _isAccessible(path);
             }
+
             catch (Exception exception) when (
                 exception is IOException or UnauthorizedAccessException
                 )
@@ -198,7 +203,8 @@ namespace TKingEngine.Core.HotReload
                     if (!string.Equals(
                             existing.Change.Path,
                             change.PreviousPath,
-                            StringComparison.OrdinalIgnoreCase)
+                            StringComparison.OrdinalIgnoreCase
+                            )
                         )
                         continue;
 
@@ -209,7 +215,7 @@ namespace TKingEngine.Core.HotReload
                         new PendingChange(
                             Merge(existing.Change, change),
                             new CancellationTokenSource()
-                        )
+                            )
                     );
                 }
             }
@@ -233,7 +239,7 @@ namespace TKingEngine.Core.HotReload
                 return new ResourceChange(
                     ResourceChangeType.Deleted,
                     next.Path
-            );
+                    );
 
             if (previous.ChangeType == ResourceChangeType.Created
                 && next.ChangeType is ResourceChangeType.Changed
@@ -243,7 +249,7 @@ namespace TKingEngine.Core.HotReload
                 return new ResourceChange(
                     ResourceChangeType.Created,
                     next.Path
-            );
+                    );
 
             if (previous.ChangeType == ResourceChangeType.Renamed && next.ChangeType == ResourceChangeType.Changed)
                 return previous with { Path = next.Path };
@@ -253,7 +259,7 @@ namespace TKingEngine.Core.HotReload
                     ResourceChangeType.Renamed,
                     next.Path,
                     previous.PreviousPath ?? previous.Path
-            );
+                    );
 
             return next;
         }
@@ -263,7 +269,7 @@ namespace TKingEngine.Core.HotReload
                 change.ChangeType,
                 change.Path,
                 change.PreviousPath
-        );
+                );
 
         private static bool CanRead(string path)
         {
@@ -272,7 +278,7 @@ namespace TKingEngine.Core.HotReload
                 FileMode.Open,
                 FileAccess.Read,
                 FileShare.ReadWrite | FileShare.Delete
-            );
+                );
 
             return stream.CanRead;
         }
@@ -281,22 +287,6 @@ namespace TKingEngine.Core.HotReload
         {
             if (Volatile.Read(ref _disposed) != 0)
                 throw new ObjectDisposedException(nameof(ResourceChangeStabilizer));
-        }
-
-        private sealed class PendingChange
-        {
-            public PendingChange(
-                ResourceChange          change,
-                CancellationTokenSource tokenSource
-                )
-            {
-                Change      = change;
-                TokenSource = tokenSource;
-            }
-
-            public ResourceChange          Change      { get; }
-
-            public CancellationTokenSource TokenSource { get; }
         }
     }
 }

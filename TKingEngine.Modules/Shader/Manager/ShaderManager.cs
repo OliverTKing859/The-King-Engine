@@ -1,10 +1,9 @@
-using TKingEngine.API.Module.Shader;
 using TKingEngine.Modules.Shader.Asset;
 
 namespace TKingEngine.Modules.Shader.Manager
 {
     /// <summary>
-    ///     Blueprint für zukünftige Runtime-Verantwortungen des Shader-Subsystems.
+    ///     Blueprint for future runtime responsibilities of the shader subsystem.
     /// </summary>
     internal sealed class ShaderManager : IShaderManager
     {
@@ -12,7 +11,7 @@ namespace TKingEngine.Modules.Shader.Manager
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<string, ShaderData> _shaders = new(StringComparer.OrdinalIgnoreCase);
-        private readonly object _sync = new();
+        private readonly object                         _sync = new();
 
         private bool _isDisposed;
 

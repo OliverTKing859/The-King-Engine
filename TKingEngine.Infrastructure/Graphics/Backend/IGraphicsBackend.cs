@@ -1,15 +1,15 @@
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Primitives;
-
 using TKingEngine.Internal.Shader.Artifacts;
-using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
+
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend
 {
     /// <summary>Runtime contract implemented by a concrete graphics backend.</summary>
-    internal interface IGraphicsBackend : IDisposable
+    public interface IGraphicsBackend : IDisposable
     {
         string Name { get; }
         void SubmitShaders(CompiledShaderArtifact vertexShader, CompiledShaderArtifact fragmentShader);

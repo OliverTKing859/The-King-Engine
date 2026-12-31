@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Module.Input.Mapping.Mouse;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Internal.Input.Sink.Mouse
@@ -23,18 +24,18 @@ namespace TKingEngine.Internal.Input.Sink.Mouse
     ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
-    internal interface IMouseSink
+    public interface IMouseSink
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // MOUSE INPUT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖱️ Handles mouse cursor movement and its relative delta.</summary>
         /// <param name="position">🖱️ <i>Absolute cursor position in display coordinates.</i></param>
         /// <param name="delta">🖱️ <i>Relative cursor movement since the previous sample.</i></param>
         void OnMouseMove(
             Vec2F<double> position,
             Vec2F<double> delta
-        );
+            );
 
         /// <summary>🖱️ Handles a mouse button press event.</summary>
         /// <param name="button">🖱️ <i>Mouse button that was pressed.</i></param>

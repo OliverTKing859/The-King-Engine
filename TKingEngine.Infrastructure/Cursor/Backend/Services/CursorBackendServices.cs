@@ -1,12 +1,10 @@
-﻿using System;
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
+
+using TKingEngine.Internal.Window;
 
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
-
-using TKingEngine.Internal.Cursor.Backend;
-using TKingEngine.Internal.Window;
 
 namespace TKingEngine.Infrastructure.Cursor.Backend.Services
 {
@@ -32,7 +30,7 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
     ///         <seealso cref="CursorBackendResolver"/>
     ///     </para>
     /// </remarks>
-    internal sealed class CursorBackendServices : ICursorBackendServices
+    public sealed class CursorBackendServices : ICursorBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE
@@ -52,14 +50,14 @@ namespace TKingEngine.Infrastructure.Cursor.Backend.Services
             var cursorContext = new CursorBackendContext(
                 windowContext,
                 deltaControl
-            );
+                );
 
             // ═══ Create backend resolver bound to the execution context
             ICursorBackendResolver resolver =
                 new CursorBackendResolver(
                     cursorContext,
                     logger
-            );
+                    );
 
             return resolver;
         }

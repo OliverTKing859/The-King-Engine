@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Infrastructure.Logger.Level;
 
 namespace TKingEngine.API.Infrastructure.Logger
@@ -29,7 +29,6 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <summary>🎚️ <i>Minimum severity threshold required for log processing.</i></summary>
         LogLevel MinimumLevel { get; set; }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔼 <i>Global switch enabling or suppressing debug-level log emission.</i></summary>
         bool IsEnableDebug { get; set; }
 
@@ -43,31 +42,33 @@ namespace TKingEngine.API.Infrastructure.Logger
         ///     filter rules (minimum level, debug switch, category suppressions).
         ///     The interpolated string handlers call this before evaluating any interpolated holes.
         /// </summary>
-        bool IsEnabled(LogCategory category, LogLevel level)
-            => MinimumLevel <= level && !(level == LogLevel.Debug && !IsEnableDebug);
+        bool IsEnabled(LogCategory category, LogLevel level);
 
         /// <summary>
         ///     Returns <see langword="true"/> when Trace-level messages will be emitted.
         ///     Prefer <see cref="IsEnabled"/> for centralized filtering; this method is
         ///     retained for callers that cannot use the interpolated string handler overloads.
         /// </summary>
-        bool IsTraceEnabled(LogCategory category) => IsEnabled(category, LogLevel.Trace);
+        bool IsTraceEnabled(LogCategory category);
 
         /// <summary>
         ///     Returns <see langword="true"/> when Debug-level messages will be emitted.
         ///     Prefer <see cref="IsEnabled"/> for centralized filtering; this method is
         ///     retained for callers that cannot use the interpolated string handler overloads.
         /// </summary>
-        bool IsDebugEnabled(LogCategory category) => IsEnabled(category, LogLevel.Debug);
+        bool IsDebugEnabled(LogCategory category);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a high-density <b>trace message</b> for detailed diagnostic tracking.
         /// </summary>
         /// <param name="category">📑 <i>Domain category originating the event.</i></param>
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Diagnostic trace content.</i></param>
-        void Trace(LogCategory category, string context, string message);
+        void Trace(
+            LogCategory category,
+            string      context,
+            string      message
+            );
 
         /// <summary>
         ///     Emits a <b>trace message</b> from an interpolated string.
@@ -77,20 +78,28 @@ namespace TKingEngine.API.Infrastructure.Logger
             LogCategory category,
             string context,
             [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
-            LogTraceHandler message)
+            LogTraceHandler message
+            )
         {
             if (message.IsEnabled)
-                Trace(category, context, message.ToStringAndClear());
+                Trace(
+                    category,
+                    context,
+                    message.ToStringAndClear()
+                    );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>debug message</b> intended for development and troubleshooting context.
         /// </summary>
         /// <param name="category">📑 <i>Domain category originating the event.</i></param>
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Debug statement payload.</i></param>
-        void Debug(LogCategory category, string context, string message);
+        void Debug(
+            LogCategory category,
+            string      context,
+            string      message
+            );
 
         /// <summary>
         ///     Emits a <b>debug message</b> from an interpolated string.
@@ -100,20 +109,28 @@ namespace TKingEngine.API.Infrastructure.Logger
             LogCategory category,
             string context,
             [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
-            LogDebugHandler message)
+            LogDebugHandler message
+            )
         {
             if (message.IsEnabled)
-                Debug(category, context, message.ToStringAndClear());
+                Debug(
+                    category,
+                    context,
+                    message.ToStringAndClear()
+                    );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits an <b>informational log entry</b> describing routine system events.
         /// </summary>
         /// <param name="category">📑 <i>Domain category originating the event.</i></param>
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Informational statement content.</i></param>
-        void Info(LogCategory category, string context, string message);
+        void Info(
+            LogCategory category,
+            string      context,
+            string      message
+            );
 
         /// <summary>
         ///     Emits an <b>informational message</b> from an interpolated string.
@@ -123,20 +140,28 @@ namespace TKingEngine.API.Infrastructure.Logger
             LogCategory category,
             string context,
             [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
-            LogInfoHandler message)
+            LogInfoHandler message
+            )
         {
             if (message.IsEnabled)
-                Info(category, context, message.ToStringAndClear());
+                Info(
+                    category,
+                    context,
+                    message.ToStringAndClear()
+                    );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>warning message</b> highlighting unexpected occurrences or non-fatal issues.
         /// </summary>
         /// <param name="category">📑 <i>Domain category originating the event.</i></param>
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Warning description payload.</i></param>
-        void Warn(LogCategory category, string context, string message);
+        void Warn(
+            LogCategory category,
+            string      context,
+            string      message
+            );
 
         /// <summary>
         ///     Emits a <b>warning message</b> from an interpolated string.
@@ -146,20 +171,28 @@ namespace TKingEngine.API.Infrastructure.Logger
             LogCategory category,
             string context,
             [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
-            LogWarnHandler message)
+            LogWarnHandler message
+            )
         {
             if (message.IsEnabled)
-                Warn(category, context, message.ToStringAndClear());
+                Warn(
+                    category,
+                    context,
+                    message.ToStringAndClear()
+                    );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits an <b>error message</b> describing a recoverable subsystem failure.
         /// </summary>
         /// <param name="category">📑 <i>Domain category originating the event.</i></param>
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Operational error details.</i></param>
-        void Error(LogCategory category, string context, string message);
+        void Error(
+            LogCategory category,
+            string      context,
+            string      message
+            );
 
         /// <summary>
         ///     Emits an <b>error message</b> from an interpolated string.
@@ -169,13 +202,17 @@ namespace TKingEngine.API.Infrastructure.Logger
             LogCategory category,
             string context,
             [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
-            LogErrorHandler message)
+            LogErrorHandler message
+            )
         {
             if (message.IsEnabled)
-                Error(category, context, message.ToStringAndClear());
+                Error(
+                    category,
+                    context,
+                    message.ToStringAndClear()
+                    );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits an <b>error message with exception details</b> for caught operational exceptions.
         /// </summary>
@@ -183,16 +220,24 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Operational error description.</i></param>
         /// <param name="ex">💥 <i>Exception instance associated with the failure.</i></param>
-        void Error(LogCategory category, string context, string message, Exception ex);
+        void Error(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+            );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>fatal error log entry</b> describing an unrecoverable subsystem failure.
         /// </summary>
         /// <param name="category">📑 <i>Domain category originating the event.</i></param>
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Critical failure description.</i></param>
-        void Fatal(LogCategory category, string context, string message);
+        void Fatal(
+            LogCategory category,
+            string      context,
+            string      message
+            );
 
         /// <summary>
         ///     Emits a <b>fatal error message</b> from an interpolated string.
@@ -202,13 +247,17 @@ namespace TKingEngine.API.Infrastructure.Logger
             LogCategory category,
             string context,
             [System.Runtime.CompilerServices.InterpolatedStringHandlerArgument("", "category")]
-            LogFatalHandler message)
+            LogFatalHandler message
+            )
         {
             if (message.IsEnabled)
-                Fatal(category, context, message.ToStringAndClear());
+                Fatal(
+                    category,
+                    context,
+                    message.ToStringAndClear()
+                    );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Emits a <b>fatal error log entry with exception details</b> preceding emergency recovery or panic handling.
         /// </summary>
@@ -216,7 +265,12 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="context">📜 <i>Subsystem or component context name.</i></param>
         /// <param name="message">💬 <i>Critical failure description.</i></param>
         /// <param name="ex">💥 <i>Critical exception triggering the fatal condition.</i></param>
-        void Fatal(LogCategory category, string context, string message, Exception ex);
+        void Fatal(
+            LogCategory category,
+            string      context,
+            string      message,
+            Exception   ex
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // RULES / FILTERING
@@ -227,14 +281,12 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="category">📄 <i>Target logging category string.</i></param>
         void EnableCategory(string category);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Suppresses diagnostic output for a specified <b>category name</b>.
         /// </summary>
         /// <param name="category">📄 <i>Target logging category string to suppress.</i></param>
         void DisableCategory(string category);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Re-enables diagnostic output for a specific <b>category and log severity combination</b>.
         /// </summary>
@@ -242,7 +294,6 @@ namespace TKingEngine.API.Infrastructure.Logger
         /// <param name="level">🎚️ <i>Log severity level to restore.</i></param>
         void Enable(string category, LogLevel level);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖨️ Suppresses diagnostic output for a specific <b>category and log severity combination</b>.
         /// </summary>

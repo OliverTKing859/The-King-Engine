@@ -49,15 +49,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "FrameBuffer";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk         _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device reference.</i></summary>
         private readonly Silk.NET.Vulkan.Device _vkDevice;
+
         /// <summary>🛣️ <i>Compatible render pass used for framebuffer creation.</i></summary>
         private readonly RenderPass _renderPass;
 
@@ -92,12 +96,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
         ///     💥 Thrown when <paramref name="imageViews"/> is null/empty or when Vulkan framebuffer allocation fails.
         /// </exception>
         public VulkanFrameBuffer(
-            Vk           vkApi,
+            Vk                     vkApi,
             Silk.NET.Vulkan.Device vkDevice,
-            RenderPass   renderPass,
-            ImageView[]  imageViews,
-            Extent2D     extent2D,
-            ILogger      logger
+            RenderPass             renderPass,
+            ImageView[]            imageViews,
+            Extent2D               extent2D,
+            ILogger                logger
             )
         {
             this._vkApi      = vkApi;
@@ -111,7 +115,46 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                 LogCategory,
                 LogContext,
                 $"Framebuffers created | Count: {Framebuffers.Length}"
-            );
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys all native Vulkan framebuffer handles, clears the managed framebuffer collection and guarantees idempotent disposal.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Safe to invoke multiple times; subsequent calls after the first disposal are ignored.
+        ///     </para>
+        /// </remarks>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            for (int i = 0; i < Framebuffers.Length; i++)
+            {
+                if (Framebuffers[i].Handle != 0)
+                {
+                    _vkApi.DestroyFramebuffer(
+                        _vkDevice,
+                        Framebuffers[i],
+                        null
+                        );
+                }
+            }
+
+            Framebuffers = [];
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Framebuffers destroyed."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -133,11 +176,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                     LogCategory,
                     LogContext,
                     "Framebuffer creation failed: imageViews is null or empty."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} ImageViews array is null or empty."
-                );
+                    );
             }
 
             Framebuffers = new Framebuffer[imageViews.Length];
@@ -171,59 +214,20 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkF
                             LogCategory,
                             LogContext,
                             $"vkCreateFramebuffer failed for image view [{i}] with result: {result}"
-                        );
+                            );
 
                         throw new InvalidOperationException(
                             $"{LogCategory}:{LogContext} VULKAN:Framebuffer — vkCreateFramebuffer failed for image view [{i}]. "
-                        );
+                            );
                     }
 
                     _logger.Trace(
                         LogCategory,
                         LogContext,
                         $"Framebuffer [{i}] created"
-                    );
+                        );
                 }
             }
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys all native Vulkan framebuffer handles, clears the managed framebuffer collection and guarantees idempotent disposal.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         Safe to invoke multiple times; subsequent calls after the first disposal are ignored.
-        ///     </para>
-        /// </remarks>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            for (int i = 0; i < Framebuffers.Length; i++)
-            {
-                if (Framebuffers[i].Handle != 0)
-                {
-                    _vkApi.DestroyFramebuffer(
-                        _vkDevice,
-                        Framebuffers[i],
-                        null
-                    );
-                }
-            }
-
-            Framebuffers = [];
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Framebuffers destroyed."
-            );
         }
     }
 }

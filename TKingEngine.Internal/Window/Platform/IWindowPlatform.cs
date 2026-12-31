@@ -1,11 +1,10 @@
 using TKingEngine.Internal.Window.Context.Handle;
-using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Internal.Window.Platform
 {
     /// <summary>Technical native operations required by the window engine.</summary>
     /// <remarks>This contract contains capabilities, not TKE mode semantics.</remarks>
-    internal interface IWindowPlatform
+    public interface IWindowPlatform
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PLATFORM OPERATIONS
@@ -19,7 +18,4 @@ namespace TKingEngine.Internal.Window.Platform
         void SetMonitorBounds();
         bool TryCenter();
     }
-
-    /// <summary>Platform-neutral window geometry returned by Infrastructure.</summary>
-    internal sealed record WindowBounds(Vec2I<int> Position, Vec2I<int> Size);
 }

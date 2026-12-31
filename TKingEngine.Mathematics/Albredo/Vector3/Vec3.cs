@@ -27,13 +27,31 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
     {
         /// <summary>📦 The X Component - Horizontal position component value.</summary>
         public float X;
+
         /// <summary>📦 The Y Component - Vertical position component value.</summary>
         public float Y;
+
         /// <summary>📦 The Z Component - Depth position component value.</summary>
         public float Z;
 
+        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
+        public static Vec3 Zero
+            => new(
+                0f,
+                0f,
+                0f
+                );
+
+        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
+        public static Vec3 One
+            => new(
+                1f,
+                1f,
+                1f
+                );
+
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec3"/> struct with specified component values.
@@ -53,25 +71,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             Z = z;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
-        public static Vec3 Zero
-            => new(
-                0f,
-                0f,
-                0f
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
-        public static Vec3 One
-            => new(
-                1f,
-                1f,
-                1f
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override readonly string ToString()
             => $"({X}, {Y}, {Z})";

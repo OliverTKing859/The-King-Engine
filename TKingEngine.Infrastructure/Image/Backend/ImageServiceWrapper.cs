@@ -1,6 +1,6 @@
-using System;
-using TKingEngine.Infrastructure.Image.Integration.StbImage;
 using TKingEngine.Internal.Image;
+
+using TKingEngine.Infrastructure.Image.Integration.StbImage;
 
 namespace TKingEngine.Infrastructure.Image.Backend
 {
@@ -13,7 +13,7 @@ namespace TKingEngine.Infrastructure.Image.Backend
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly IImageBackend _backend;
-        private bool _disposed;
+        private          bool          _disposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR

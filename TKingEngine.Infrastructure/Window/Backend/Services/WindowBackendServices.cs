@@ -1,16 +1,14 @@
-using System;
-
 using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Window.Backend.Resolver;
-using TKingEngine.Infrastructure.Window.Backend.Context;
-
 using TKingEngine.Internal.Window.Config;
+
+using TKingEngine.Infrastructure.Window.Backend.Context;
+using TKingEngine.Infrastructure.Window.Backend.Resolver;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Services
 {
     /// <summary>Infrastructure composition service for interchangeable Window backends.</summary>
-    internal sealed class WindowBackendServices : IWindowBackendServices
+    public sealed class WindowBackendServices : IWindowBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER CREATION
@@ -26,7 +24,7 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
             return new WindowBackendResolver(
                 logger,
                 new WindowBackendContext(creation)
-            );
+                );
         }
     }
 }

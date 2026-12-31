@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Map.Handle;
+using TKingEngine.API.Module.Input.Map.Handle;
 
 using TKingEngine.Modules.Input.Map.Set;
 
@@ -62,6 +62,5 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         /// </summary>
         /// <param name="handle">🧩 <i>Handle identifying the context to select.</i></param>
         void SetActiveMapSet(InputMapSetHandle handle);
-
     }
 }

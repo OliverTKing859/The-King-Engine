@@ -1,11 +1,11 @@
-﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
-using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
 using TKingEngine.Modules.Input.Composition.Chord;
 using TKingEngine.Modules.Input.Composition.Token;
+using TKingEngine.Modules.Input.Device.Type;
 
 namespace TKingEngine.Modules.Input.Bindings.Keyboard
 {
@@ -66,7 +66,7 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
                 throw new ArgumentException(
                     "At least one keyboard key is required.",
                     nameof(keys)
-                );
+                    );
 
             Keys = keys;
 
@@ -77,13 +77,13 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
                 tokens[i] = new InputToken(
                     InputDeviceType.Keyboard,
                     (int)Keys[i]
-                );
+                    );
             }
 
             Chord = new InputChord(
                 triggerType,
                 tokens
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -93,22 +93,18 @@ namespace TKingEngine.Modules.Input.Bindings.Keyboard
         public override bool IsHeld(IInputAnalyzer analyzer)
             => analyzer.IsComboHeld(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsPressed(IInputAnalyzer analyzer)
             => analyzer.IsComboPressed(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsReleased(IInputAnalyzer analyzer)
             => analyzer.IsComboReleased(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsDoublePressed(IInputAnalyzer analyzer)
             => analyzer.IsComboDoublePressed(Chord);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public override bool IsLongPressed(IInputAnalyzer analyzer)
             => analyzer.IsComboLongPressed(Chord);

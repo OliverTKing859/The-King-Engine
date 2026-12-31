@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-
 using Tomlyn;
 using Tomlyn.Model;
 
@@ -11,7 +7,7 @@ using TKingEngine.Infrastructure.Text.Configuration;
 namespace TKingEngine.Infrastructure.Text.Formats.TOML
 {
     /// <summary>Writes the format-neutral configuration model as TOML.</summary>
-    internal sealed class TomlConfigurationWriter : IConfigurationWriter
+    public sealed class TomlConfigurationWriter : IConfigurationWriter
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // DOCUMENT WRITING
@@ -28,13 +24,18 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 writer.Write(TomlSerializer.Serialize(table));
                 writer.Flush();
             }
+
             catch (FormatException)
             {
                 throw;
             }
+
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                throw new IOException($"Could not write TOML configuration '{document.Source.Path}'.",exception);
+                throw new IOException(
+                    $"Could not write TOML configuration '{document.Source.Path}'.",
+                    exception
+                    );
             }
         }
 
@@ -47,7 +48,7 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 document,
                 destination,
                 this
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -69,7 +70,9 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
                 ConfigurationScalar scalar => ConvertScalar(scalar.Value),
                 ConfigurationTable  table  => ConvertTable(table),
                 ConfigurationArray  array  => ConvertArray(array),
-                _ => throw new FormatException($"Unsupported configuration value '{value.GetType().FullName}'.")
+                _ => throw new FormatException(
+                    $"Unsupported configuration value '{value.GetType().FullName}'."
+                    )
             };
 
         private static TomlArray ConvertArray(ConfigurationArray array)
@@ -85,8 +88,12 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
         private static object ConvertScalar(object? value)
             => value switch
             {
-                null     => throw new FormatException("TOML does not support null scalar values."),
-                TimeSpan => throw new FormatException("TOML does not support TimeSpan scalar values."),
+                null     => throw new FormatException(
+                    "TOML does not support null scalar values."
+                    ),
+                TimeSpan => throw new FormatException(
+                    "TOML does not support TimeSpan scalar values."
+                    ),
                 _        => value
             };
     }

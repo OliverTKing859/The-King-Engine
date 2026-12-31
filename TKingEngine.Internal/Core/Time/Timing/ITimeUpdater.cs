@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Core.Time.Timing
+namespace TKingEngine.Internal.Core.Time.Timing
 {
     /// <summary>
     ///     🤝 <b>Internal time controller contract</b> permitting host loops to push frame tick metrics and reset timing state.
@@ -10,7 +10,7 @@
     ///
     ///     <para>
     ///         🧱 <i>Related contracts:</i>
-    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IVariableTime"/>
     ///         <seealso cref="IFixedTime"/>
     ///     </para>
     /// </remarks>
@@ -23,7 +23,7 @@
         /// <param name="rawDeltaTime">⌛ <i>Raw elapsed wall-clock time since the previous frame in seconds.</i></param>
         void BeginFrame(double rawDeltaTime);
 
-        /// <summary>📜 Clears all accumulated tick time, frame counters, and internal measurement history.</summary>
+        /// <summary>📜 Clears all accumulated tick time, frame counters, and public measurement history.</summary>
         void Reset();
     }
 }

@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Mapping.Axis;
+using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
@@ -89,6 +89,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     otherwise, <see langword="false"/>.
         /// </returns>
         bool IsDown(InputToken token);
+
         /// <summary>
         ///     🚩 Determines whether an input token was pressed during the current frame.
         /// </summary>
@@ -100,6 +101,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     otherwise, <see langword="false"/>.
         /// </returns>
         bool IsPressed(InputToken token);
+
         /// <summary>
         ///     🔽 Determines whether an input token was released during the current frame.
         /// </summary>
@@ -111,6 +113,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     otherwise, <see langword="false"/>.
         /// </returns>
         bool IsReleased(InputToken token);
+
         /// <summary>
         ///     🔁 Determines whether an input token was double pressed during the current frame.
         /// </summary>
@@ -122,6 +125,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     otherwise, <see langword="false"/>.
         /// </returns>
         bool IsDoublePressed(InputToken token);
+
         /// <summary>
         ///     ⏳ Determines whether an input token has exceeded the configured
         ///     long-press threshold.
@@ -149,6 +153,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     otherwise, <see langword="false"/>.
         /// </returns>
         bool IsComboHeld(InputChord chord);
+
         /// <summary>
         ///     🎼 Determines whether an input chord was pressed during the current frame.
         /// </summary>
@@ -160,6 +165,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     token was pressed; otherwise, <see langword="false"/>.
         /// </returns>
         bool IsComboPressed(InputChord chord);
+
         /// <summary>
         ///     🎼 Determines whether an input chord was released during the current frame.
         /// </summary>
@@ -171,6 +177,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     token was released; otherwise, <see langword="false"/>.
         /// </returns>
         bool IsComboReleased(InputChord chord);
+
         /// <summary>
         ///     🔁 Determines whether an input chord was double pressed during the current frame.
         /// </summary>
@@ -182,6 +189,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     token was double pressed; otherwise, <see langword="false"/>.
         /// </returns>
         bool IsComboDoublePressed(InputChord chord);
+
         /// <summary>
         ///     ⏳ Determines whether the primary token of an input chord
         ///     has exceeded the long-press threshold while all modifiers are held.
@@ -225,6 +233,7 @@ namespace TKingEngine.Modules.Input.Analyzer
         ///     📤 <i>Processed two-dimensional left-stick vector.</i>
         /// </returns>
         Vec2F<double> GetLeftStick(double deadzone = InputConstants.DefaultDeadzone, double curve = 1.8);
+
         /// <summary>
         ///     🕹️ Gets the processed right analog stick vector.
         /// </summary>

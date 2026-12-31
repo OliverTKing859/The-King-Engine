@@ -1,4 +1,5 @@
 ﻿using Silk.NET.Core.Contexts;
+
 using TKingEngine.Internal.Window.Context.Handle;
 
 namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle
@@ -28,21 +29,6 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🛠️ <i>Underlying Silk.NET native window context wrapper.</i></summary>
         private readonly INativeWindow _native;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🐣 Initializes a new instance of the <see cref="SilkNetNativeWindowHandle"/> class.
-        /// </summary>
-        /// <remarks>
-        ///     Wraps the native window context exposed by Silk.NET after the windowing surface has completed initialization.
-        /// </remarks>
-        /// <param name="native">🛠️ <i>The native window handle instance provided by Silk.NET.</i></param>
-        internal SilkNetNativeWindowHandle(INativeWindow native)
-        {
-            this._native = native;
-        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // NATIVE WINDOW HANDLE PROPERTIES FOR WINDOWS (WIN32)
@@ -76,5 +62,20 @@ namespace TKingEngine.Infrastructure.Window.Integration.SilkNet.NativeHandle
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public nint? NSWindow => _native.Cocoa is { } cocoa ? (nint)cocoa : null;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🐣 Initializes a new instance of the <see cref="SilkNetNativeWindowHandle"/> class.
+        /// </summary>
+        /// <remarks>
+        ///     Wraps the native window context exposed by Silk.NET after the windowing surface has completed initialization.
+        /// </remarks>
+        /// <param name="native">🛠️ <i>The native window handle instance provided by Silk.NET.</i></param>
+        internal SilkNetNativeWindowHandle(INativeWindow native)
+        {
+            this._native = native;
+        }
     }
 }

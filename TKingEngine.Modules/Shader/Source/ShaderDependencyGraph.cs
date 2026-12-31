@@ -1,20 +1,29 @@
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Source.Dependencies;
 
 namespace TKingEngine.Modules.Shader.Source;
 
 internal sealed class ShaderDependencyGraph : IShaderDependencyGraph
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private readonly Dictionary<ShaderSourceUnitId, ShaderSourceDependencyNode> _nodes = new();
-    private readonly List<ShaderSourceDependencyEdge> _edges = new();
-    private readonly List<IReadOnlyList<ShaderSourceUnitId>> _cycles = new();
+    private readonly List<ShaderSourceDependencyEdge>                           _edges = new();
+    private readonly List<IReadOnlyList<ShaderSourceUnitId>>                    _cycles = new();
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public IReadOnlyCollection<ShaderSourceDependencyNode> Nodes => _nodes.Values;
 
     public IReadOnlyCollection<ShaderSourceDependencyEdge> Edges => _edges;
 
     public IReadOnlyCollection<IReadOnlyList<ShaderSourceUnitId>> Cycles => _cycles;
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // GRAPH OPERATIONS
+    // ════════════════════════════════════════════════════════════════════════════════
     public void AddNode(ShaderSourceDependencyNode node)
         => _nodes[node.Unit] = node;
 
@@ -25,7 +34,8 @@ internal sealed class ShaderDependencyGraph : IShaderDependencyGraph
         => _cycles.Add(cycle.ToArray());
 
     public IReadOnlyCollection<ShaderSourceUnitId> GetTransitiveDependencies(
-        ShaderSourceUnitId root)
+        ShaderSourceUnitId root
+        )
     {
         var result = new HashSet<ShaderSourceUnitId>();
         var pending = new Stack<ShaderSourceUnitId>();

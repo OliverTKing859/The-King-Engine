@@ -1,7 +1,7 @@
-﻿using TKingEngine.Core.Lifecycle;
-
-using TKingEngine.Internal.Core.Lifecycle.Cycles;
+﻿using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Loop.Registry;
+
+using TKingEngine.Core.Lifecycle;
 
 namespace TKingEngine.Core.Loop.Registry
 {

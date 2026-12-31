@@ -1,7 +1,13 @@
 using System.Buffers.Binary;
 using System.Text;
+
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Reflection;
+using TKingEngine.Internal.Shader.Reflection.Diagnostics;
+using TKingEngine.Internal.Shader.Reflection.EntryPoints;
+using TKingEngine.Internal.Shader.Reflection.Reflectors;
+using TKingEngine.Internal.Shader.Reflection.Resources;
+using TKingEngine.Internal.Shader.Reflection.Results;
+using TKingEngine.Internal.Shader.Reflection.Types;
 using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Infrastructure.ShaderCompiler.Reflection;
@@ -10,57 +16,97 @@ namespace TKingEngine.Infrastructure.ShaderCompiler.Reflection;
 internal sealed class SpirvShaderReflector : IShaderReflector
 {
     private const uint Magic = 0x07230203;
-    private const int SchemaMajor = 1;
-    private const int SchemaMinor = 0;
+    private const int  SchemaMajor = 1;
+    private const int  SchemaMinor = 0;
 
     private static readonly IReadOnlySet<ShaderArtifactFormat> Formats =
         new HashSet<ShaderArtifactFormat> { new("SPIR-V") };
 
     public ShaderReflectorDescriptor Descriptor => new(
-        new ShaderReflectorIdentity("spirv-native", "TKE SPIR-V Analyzer", "1.0"),
-        Formats);
+        new ShaderReflectorIdentity(
+            "spirv-native",
+            "TKE SPIR-V Analyzer",
+            "1.0"
+            ),
+        Formats
+        );
 
     public ShaderReflectionResult Reflect(
-        IShaderArtifact artifact,
-        CancellationToken cancellationToken = default)
+        IShaderArtifact   artifact,
+        CancellationToken cancellationToken = default
+        )
     {
         ArgumentNullException.ThrowIfNull(artifact);
         cancellationToken.ThrowIfCancellationRequested();
         var diagnostics = new List<ShaderReflectionDiagnostic>();
-        if (!string.Equals(artifact.Format.Value, "SPIR-V", StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(
+            artifact.Format.Value,
+            "SPIR-V",
+            StringComparison.OrdinalIgnoreCase
+            ))
         {
             diagnostics.Add(new(ShaderReflectionDiagnosticSeverity.Error, "UnsupportedFormat", "The SPIR-V reflector only accepts SPIR-V artifacts.", Artifact: artifact.Id));
-            return Result(artifact, ShaderReflectionStatus.Unsupported, Array.Empty<ShaderEntryPointReflection>(), diagnostics);
+
+            return Result(
+                artifact,
+                ShaderReflectionStatus.Unsupported,
+                Array.Empty<ShaderEntryPointReflection>(),
+                diagnostics
+                );
         }
 
         try
         {
             SpirvModule module = SpirvModule.Read(artifact.Data.Span, diagnostics);
             if (diagnostics.Any(static d => d.Severity == ShaderReflectionDiagnosticSeverity.Error))
-                return Result(artifact, ShaderReflectionStatus.Invalid, Array.Empty<ShaderEntryPointReflection>(), diagnostics);
+                return Result(
+                    artifact,
+                    ShaderReflectionStatus.Invalid,
+                    Array.Empty<ShaderEntryPointReflection>(),
+                    diagnostics
+                    );
 
-            IReadOnlyList<ShaderEntryPointReflection> entries = module.BuildReflection(cancellationToken, diagnostics, artifact.EntryPoint);
+            IReadOnlyList<ShaderEntryPointReflection> entries = module.BuildReflection(
+                cancellationToken,
+                diagnostics,
+                artifact.EntryPoint
+                );
             ShaderReflectionStatus status = diagnostics.Any(static d => d.Severity == ShaderReflectionDiagnosticSeverity.Error)
                 ? ShaderReflectionStatus.Failed
                 : ShaderReflectionStatus.Succeeded;
-            return Result(artifact, status, entries, diagnostics);
+
+            return Result(
+                artifact,
+                status,
+                entries,
+                diagnostics
+                );
         }
+
         catch (OperationCanceledException)
         {
             throw;
         }
+
         catch (Exception exception)
         {
             diagnostics.Add(new(ShaderReflectionDiagnosticSeverity.Error, "AnalyzerFailure", exception.Message, Artifact: artifact.Id));
-            return Result(artifact, ShaderReflectionStatus.Failed, Array.Empty<ShaderEntryPointReflection>(), diagnostics);
+
+            return Result(
+                artifact,
+                ShaderReflectionStatus.Failed,
+                Array.Empty<ShaderEntryPointReflection>(),
+                diagnostics
+                );
         }
     }
 
     private ShaderReflectionResult Result(
-        IShaderArtifact artifact,
-        ShaderReflectionStatus status,
+        IShaderArtifact                           artifact,
+        ShaderReflectionStatus                    status,
         IReadOnlyList<ShaderEntryPointReflection> entries,
-        IReadOnlyList<ShaderReflectionDiagnostic> diagnostics)
+        IReadOnlyList<ShaderReflectionDiagnostic> diagnostics
+        )
         => new(
             new ShaderReflectionResultId($"raw:{artifact.Id}"),
             artifact.Id,
@@ -68,30 +114,35 @@ internal sealed class SpirvShaderReflector : IShaderReflector
             Descriptor.Identity,
             status,
             entries,
-            diagnostics);
+            diagnostics
+            );
 }
 
 internal sealed class SpirvModule
 {
-    private readonly Dictionary<uint, string> _names = new();
-    private readonly Dictionary<uint, SpirvType> _types = new();
-    private readonly Dictionary<uint, SpirvVariable> _variables = new();
-    private readonly Dictionary<uint, uint> _constants = new();
-    private readonly Dictionary<uint, uint> _constantTypes = new();
-    private readonly Dictionary<uint, SpirvDecorations> _decorations = new();
+    private readonly Dictionary<uint, string>                         _names = new();
+    private readonly Dictionary<uint, SpirvType>                      _types = new();
+    private readonly Dictionary<uint, SpirvVariable>                  _variables = new();
+    private readonly Dictionary<uint, uint>                           _constants = new();
+    private readonly Dictionary<uint, uint>                           _constantTypes = new();
+    private readonly Dictionary<uint, SpirvDecorations>               _decorations = new();
     private readonly Dictionary<(uint, uint), SpirvMemberDecorations> _memberDecorations = new();
-    private readonly List<SpirvEntryPoint> _entryPoints = new();
-    private readonly Dictionary<uint, SpirvWorkgroup> _workgroups = new();
+    private readonly List<SpirvEntryPoint>                            _entryPoints = new();
+    private readonly Dictionary<uint, SpirvWorkgroup>                 _workgroups = new();
 
-    private SpirvModule() { }
+    private SpirvModule()
+    {
+    }
 
     public static SpirvModule Read(
-        ReadOnlySpan<byte> bytes,
-        ICollection<ShaderReflectionDiagnostic> diagnostics)
+        ReadOnlySpan<byte>                      bytes,
+        ICollection<ShaderReflectionDiagnostic> diagnostics
+        )
     {
         if (bytes.Length < 20 || bytes.Length % 4 != 0)
         {
             diagnostics.Add(new(ShaderReflectionDiagnosticSeverity.Error, "InvalidModuleSize", "The SPIR-V module is not a complete word-aligned module."));
+
             return new SpirvModule();
         }
 
@@ -102,6 +153,7 @@ internal sealed class SpirvModule
         if (words[0] != 0x07230203)
         {
             diagnostics.Add(new(ShaderReflectionDiagnosticSeverity.Error, "InvalidMagic", "The SPIR-V magic number is invalid."));
+
             return new SpirvModule();
         }
 
@@ -118,19 +170,26 @@ internal sealed class SpirvModule
                 break;
             }
 
-            ReadInstruction(module, opcode, words.AsSpan(offset + 1, wordCount - 1), diagnostics);
+            ReadInstruction(
+                module,
+                opcode,
+                words.AsSpan(offset + 1, wordCount - 1),
+                diagnostics
+                );
             offset += wordCount;
         }
 
         if (module._entryPoints.Count == 0)
             diagnostics.Add(new(ShaderReflectionDiagnosticSeverity.Warning, "NoEntryPoint", "The SPIR-V module contains no entry point."));
+
         return module;
     }
 
     public IReadOnlyList<ShaderEntryPointReflection> BuildReflection(
-        CancellationToken cancellationToken,
+        CancellationToken                       cancellationToken,
         ICollection<ShaderReflectionDiagnostic> diagnostics,
-        string fallbackEntryPoint = "main")
+        string                                  fallbackEntryPoint = "main"
+        )
     {
         var result = new List<ShaderEntryPointReflection>();
         foreach (SpirvEntryPoint entry in _entryPoints)
@@ -146,9 +205,14 @@ internal sealed class SpirvModule
             {
                 if (!_variables.TryGetValue(id, out SpirvVariable? variable))
                     continue;
+
                 string name = _names.TryGetValue(id, out string? named) && !string.IsNullOrWhiteSpace(named)
                     ? named : $"id_{id}";
-                ShaderTypeDescription type = Describe(PointeeType(variable), new HashSet<uint>(), diagnostics);
+                ShaderTypeDescription type = Describe(
+                    PointeeType(variable),
+                    new HashSet<uint>(),
+                    diagnostics
+                    );
                 SpirvDecorations decoration = GetDecoration(id);
                 if (variable.StorageClass == 1 || variable.StorageClass == 3)
                 {
@@ -162,12 +226,24 @@ internal sealed class SpirvModule
                         decoration.Component,
                         decoration.BuiltIn,
                         decoration.Qualifiers,
-                        type.ArrayLength);
-                    if (value.Direction == ShaderInterfaceDirection.Input) inputs.Add(value); else outputs.Add(value);
+                        type.ArrayLength
+                        );
+                    if (value.Direction == ShaderInterfaceDirection.Input)
+                        inputs.Add(value); else
+                        outputs.Add(value);
                 }
+
                 else if (IsResourceStorageClass(variable.StorageClass))
                 {
-                    resources.Add(BuildResource(name, variable, type, stage, entryPoint, diagnostics));
+                    resources.Add(BuildResource(
+                        name,
+                        variable,
+                        type,
+                        stage,
+                        entryPoint,
+                        diagnostics
+                        )
+                    );
                 }
             }
 
@@ -180,12 +256,29 @@ internal sealed class SpirvModule
                 string name = _names.TryGetValue(variable.Id, out string? named) && !string.IsNullOrWhiteSpace(named)
                     ? named : $"id_{variable.Id}";
                 if (!resources.Any(resource => resource.Name == name))
-                    resources.Add(BuildResource(name, variable, Describe(PointeeType(variable), new HashSet<uint>(), diagnostics), stage, entryPoint, diagnostics));
+                    resources.Add(BuildResource(
+                        name,
+                        variable,
+                        Describe(
+                            PointeeType(variable),
+                            new HashSet<uint>(),
+                            diagnostics
+                            ),
+                        stage,
+                        entryPoint,
+                        diagnostics
+                        )
+                    );
             }
 
             var constants = _constants
                 .Where(pair => GetDecoration(pair.Key).SpecId.HasValue)
-                .Select(pair => BuildSpecialization(pair.Key, entryPoint, diagnostics))
+                .Select(pair => BuildSpecialization(
+                    pair.Key,
+                    entryPoint,
+                    diagnostics
+                    )
+                )
                 .Where(static value => value is not null)
                 .Cast<ShaderSpecializationConstant>()
                 .ToArray();
@@ -193,19 +286,29 @@ internal sealed class SpirvModule
                 ? workgroupValue.ToDomain(_constants)
                 : null;
 
-            result.Add(new ShaderEntryPointReflection(entryPoint, stage, inputs, outputs, resources, constants, workgroup));
+            result.Add(new ShaderEntryPointReflection(
+                entryPoint,
+                stage,
+                inputs,
+                outputs,
+                resources,
+                constants,
+                workgroup
+                )
+            );
         }
 
         return result;
     }
 
     private ShaderResourceBinding BuildResource(
-        string name,
-        SpirvVariable variable,
-        ShaderTypeDescription type,
-        ShaderStage stage,
-        string entryPoint,
-        ICollection<ShaderReflectionDiagnostic> diagnostics)
+        string                                  name,
+        SpirvVariable                           variable,
+        ShaderTypeDescription                   type,
+        ShaderStage                             stage,
+        string                                  entryPoint,
+        ICollection<ShaderReflectionDiagnostic> diagnostics
+        )
     {
         SpirvDecorations decoration = GetDecoration(variable.Id);
         ShaderResourceKind kind = variable.StorageClass switch
@@ -225,6 +328,7 @@ internal sealed class SpirvModule
             ? checked((int)length)
             : null;
         var access = variable.StorageClass == 12 ? ShaderResourceAccess.Read | ShaderResourceAccess.Write : ShaderResourceAccess.Read;
+
         return new ShaderResourceBinding(
             name,
             kind,
@@ -237,7 +341,8 @@ internal sealed class SpirvModule
             runtimeArray,
             access,
             kind == ShaderResourceKind.Unknown ? ShaderInformationAvailability.Unsupported : ShaderInformationAvailability.Known,
-            BuildLayout(PointeeType(variable), diagnostics));
+            BuildLayout(PointeeType(variable), diagnostics)
+            );
     }
 
     private ShaderResourceLayout? BuildLayout(uint typeId, ICollection<ShaderReflectionDiagnostic> diagnostics)
@@ -245,6 +350,7 @@ internal sealed class SpirvModule
         SpirvType type = ResolveType(typeId);
         if (type.Kind is not (SpirvTypeKind.Structure or SpirvTypeKind.Array or SpirvTypeKind.RuntimeArray))
             return null;
+
         return new ShaderResourceLayout(
             Size: null,
             Alignment: null,
@@ -252,45 +358,87 @@ internal sealed class SpirvModule
             ArrayStride: GetDecoration(typeId).ArrayStride,
             MatrixStride: null,
             RowMajor: null,
-            Availability: ShaderInformationAvailability.Known);
+            Availability: ShaderInformationAvailability.Known
+            );
     }
 
-    private ShaderSpecializationConstant? BuildSpecialization(uint id, string entryPoint, ICollection<ShaderReflectionDiagnostic> diagnostics)
+    private ShaderSpecializationConstant? BuildSpecialization(
+        uint                                    id,
+        string                                  entryPoint,
+        ICollection<ShaderReflectionDiagnostic> diagnostics
+        )
     {
         if (!_constantTypes.TryGetValue(id, out uint constantType))
             return null;
+
         SpirvDecorations decorations = GetDecoration(id);
         if (!decorations.SpecId.HasValue)
             return null;
-        ShaderTypeDescription type = Describe(constantType, new HashSet<uint>(), diagnostics);
+
+        ShaderTypeDescription type = Describe(
+            constantType,
+            new HashSet<uint>(),
+            diagnostics
+            );
         object? value = _constants.TryGetValue(id, out uint raw) ? raw : null;
-        return new ShaderSpecializationConstant(decorations.SpecId.Value, type, entryPoint, _names.GetValueOrDefault(id), value);
+
+        return new ShaderSpecializationConstant(
+            decorations.SpecId.Value,
+            type,
+            entryPoint,
+            _names.GetValueOrDefault(id),
+            value
+            );
     }
 
     private uint PointeeType(SpirvVariable variable)
     {
         SpirvType type = ResolveType(variable.TypeId);
+
         return type.Kind == SpirvTypeKind.Pointer ? type.ElementType : variable.TypeId;
     }
 
-    private ShaderTypeDescription Describe(uint id, ISet<uint> stack, ICollection<ShaderReflectionDiagnostic> diagnostics)
+    private ShaderTypeDescription Describe(
+        uint                                    id,
+        ISet<uint>                              stack,
+        ICollection<ShaderReflectionDiagnostic> diagnostics
+        )
     {
         if (!stack.Add(id))
             return new ShaderTypeDescription(ShaderTypeKind.Unknown, availability: ShaderInformationAvailability.Unavailable);
+
         try
         {
             SpirvType type = ResolveType(id);
+
             return type.Kind switch
             {
                 SpirvTypeKind.Bool => new(ShaderTypeKind.Scalar, ShaderScalarType.Boolean),
                 SpirvTypeKind.Int => new(ShaderTypeKind.Scalar, type.Signed ? ShaderScalarType.SignedInteger : ShaderScalarType.UnsignedInteger),
                 SpirvTypeKind.Float => new(ShaderTypeKind.Scalar, ShaderScalarType.FloatingPoint),
-                SpirvTypeKind.Vector => new(ShaderTypeKind.Vector, Describe(type.ElementType, stack, diagnostics).Scalar, type.ElementCount),
-                SpirvTypeKind.Matrix => new(ShaderTypeKind.Matrix, Describe(type.ElementType, stack, diagnostics).Scalar, type.ElementCount, type.RowCount),
+                SpirvTypeKind.Vector => new(ShaderTypeKind.Vector, Describe(
+                    type.ElementType,
+                    stack,
+                    diagnostics
+                    ).Scalar, type.ElementCount
+                ),
+                SpirvTypeKind.Matrix => new(ShaderTypeKind.Matrix, Describe(
+                    type.ElementType,
+                    stack,
+                    diagnostics
+                    ).Scalar, type.ElementCount, type.RowCount
+                ),
                 SpirvTypeKind.Array => new(ShaderTypeKind.Array, availability: ShaderInformationAvailability.Known),
                 SpirvTypeKind.RuntimeArray => new(ShaderTypeKind.RuntimeArray, availability: ShaderInformationAvailability.Known),
                 SpirvTypeKind.Structure => new(ShaderTypeKind.Structure, members: type.Members.Select((member, index) => new ShaderTypeMember(
-                    _names.GetValueOrDefault(member, $"member_{index}"), Describe(member, stack, diagnostics), GetMemberDecoration(id, index).Offset))),
+                    _names.GetValueOrDefault(member, $"member_{index}"), Describe(
+                        member,
+                        stack,
+                        diagnostics
+                        ), GetMemberDecoration(id, index).Offset
+                    )
+                )
+                ),
                 SpirvTypeKind.Image => new(ShaderTypeKind.Image),
                 SpirvTypeKind.Sampler => new(ShaderTypeKind.Sampler),
                 SpirvTypeKind.SampledImage => new(ShaderTypeKind.SampledImage),
@@ -298,6 +446,7 @@ internal sealed class SpirvModule
                 _ => new ShaderTypeDescription(ShaderTypeKind.Unknown, availability: ShaderInformationAvailability.Unsupported)
             };
         }
+
         finally
         {
             stack.Remove(id);
@@ -340,14 +489,16 @@ internal sealed class SpirvModule
     private static ShaderStage UnknownStage(uint model, ICollection<ShaderReflectionDiagnostic> diagnostics)
     {
         diagnostics.Add(new(ShaderReflectionDiagnosticSeverity.Error, "UnsupportedExecutionModel", $"SPIR-V execution model '{model}' is not supported."));
+
         return ShaderStage.Compute;
     }
 
     private static void ReadInstruction(
-        SpirvModule module,
-        ushort opcode,
-        ReadOnlySpan<uint> operands,
-        ICollection<ShaderReflectionDiagnostic> diagnostics)
+        SpirvModule                             module,
+        ushort                                  opcode,
+        ReadOnlySpan<uint>                      operands,
+        ICollection<ShaderReflectionDiagnostic> diagnostics
+        )
     {
         switch (opcode)
         {
@@ -455,59 +606,16 @@ internal sealed class SpirvModule
                 byte value = (byte)(word >> (index * 8));
                 if (value == 0)
                     return Encoding.UTF8.GetString(buffer[..length]);
+
                 buffer[length++] = value;
             }
         }
+
         return Encoding.UTF8.GetString(buffer[..length]);
-    }
-
-    private sealed class SpirvDecorations
-    {
-        public int? SpecId { get; set; }
-        public int? Location { get; set; }
-        public int? Component { get; set; }
-        public int? Binding { get; set; }
-        public int? DescriptorSet { get; set; }
-        public int? ArrayStride { get; set; }
-        public int? MatrixStride { get; set; }
-        public bool? RowMajor { get; set; }
-        public string? BuiltIn { get; set; }
-        public List<string> Qualifiers { get; } = new();
-    }
-
-    private sealed class SpirvMemberDecorations
-    {
-        public int? Offset { get; set; }
-        public int? MatrixStride { get; set; }
-        public bool? RowMajor { get; set; }
     }
 
     private sealed record SpirvVariable(uint Id, uint TypeId, uint StorageClass)
     {
-    }
-
-    private enum SpirvTypeKind { Unknown, Bool, Int, Float, Vector, Matrix, Image, Sampler, SampledImage, Array, RuntimeArray, Structure, Pointer, Opaque }
-
-    private sealed class SpirvType
-    {
-        public SpirvTypeKind Kind { get; }
-        public uint ElementType { get; }
-        public uint LengthId { get; }
-        public int ElementCount { get; }
-        public int RowCount { get; }
-        public bool Signed { get; }
-        public IReadOnlyList<uint> Members { get; }
-
-        public SpirvType(SpirvTypeKind kind, uint elementType = 0, uint lengthId = 0, int elementCount = 0, int rowCount = 0, bool signed = false, IReadOnlyList<uint>? members = null)
-        {
-            Kind = kind; ElementType = elementType; LengthId = lengthId; ElementCount = elementCount; RowCount = rowCount; Signed = signed; Members = members ?? System.Array.Empty<uint>();
-        }
-
-        public static SpirvType Int(bool signed) => new(SpirvTypeKind.Int, signed: signed);
-        public static SpirvType Vector(uint element, uint count) => new(SpirvTypeKind.Vector, element, elementCount: checked((int)count));
-        public static SpirvType Matrix(uint column, uint count) => new(SpirvTypeKind.Matrix, column, elementCount: checked((int)count));
-        public static SpirvType Array(uint element, uint length) => new(SpirvTypeKind.Array, element, lengthId: length);
-        public static SpirvType Structure(IReadOnlyList<uint> members) => new(SpirvTypeKind.Structure, members: members);
     }
 
     private sealed record SpirvEntryPoint(uint ExecutionModel, uint Id, uint StringStart, string Name, IReadOnlyList<uint> InterfaceIds);
@@ -522,11 +630,15 @@ internal sealed class SpirvModule
             bool ids = Mode == 38;
             int? Value(int index)
             {
-                if (index >= Values.Count) return null;
+                if (index >= Values.Count)
+                    return null;
+
                 return ids && constants.TryGetValue(Values[index], out uint value) ? checked((int)value) : ids ? null : checked((int)Values[index]);
             }
+
             return new ShaderWorkgroupSize(Value(0), Value(1), Value(2), ids ? ShaderInformationAvailability.Unknown : ShaderInformationAvailability.Known,
-                ids ? Values.Select(value => constants.ContainsKey(value) ? (int?)null : null).Where(value => value.HasValue).Select(value => value!.Value).ToArray() : Array.Empty<int>());
+                ids ? Values.Select(value => constants.ContainsKey(value) ? (int?)null : null).Where(value => value.HasValue).Select(value => value!.Value).ToArray() : Array.Empty<int>()
+            );
         }
     }
 }

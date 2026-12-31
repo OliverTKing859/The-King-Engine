@@ -1,17 +1,29 @@
 using System.Text.RegularExpressions;
 
 using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Internal.Shader.Source;
+using TKingEngine.Internal.Shader.Source.Processing;
+using TKingEngine.Internal.Shader.Source.References;
 
 namespace TKingEngine.Modules.Shader.Source;
 
 internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static readonly Regex ReferencePattern = new(
         @"^\s*#\s*(?<kind>include|import)\s*[<""](?<path>[^>""]+)[>""]",
-        RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant);
+        RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.CultureInvariant
+        );
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROPERTIES
+    // ════════════════════════════════════════════════════════════════════════════════
     public string Language => "GLSL";
+
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROCESSING
+    // ════════════════════════════════════════════════════════════════════════════════
 
     public ShaderSourceProcessingFragment Process(IShaderSourceUnit sourceUnit)
     {
@@ -34,11 +46,18 @@ internal sealed class GlslShaderSourceProcessor : IShaderSourceProcessor
             references.Add(new ShaderSourceReferenceOccurrence(
                 new ShaderSourceReference(
                     path,
-                    string.Equals(kind, "import", StringComparison.OrdinalIgnoreCase)
+                    string.Equals(
+                        kind,
+                        "import",
+                        StringComparison.OrdinalIgnoreCase
+                        )
                         ? ShaderSourceReferenceKind.Import
-                        : ShaderSourceReferenceKind.Include),
+                        : ShaderSourceReferenceKind.Include
+                    ),
                 line,
-                match.Index));
+                match.Index
+                )
+            );
         }
 
         return new ShaderSourceProcessingFragment(sourceUnit.Content, references);

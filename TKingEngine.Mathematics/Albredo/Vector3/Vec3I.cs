@@ -29,13 +29,58 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
     {
         /// <summary>📦 The X Component - Immutable horizontal component value.</summary>
         public readonly T X;
+
         /// <summary>📦 The Y Component - Immutable vertical component value.</summary>
         public readonly T Y;
+
         /// <summary>📦 The Z Component - Immutable depth component value.</summary>
         public readonly T Z;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // STATIC CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
+        public static Vec3I<T> Zero
+            => new(
+                T.Zero,
+                T.Zero,
+                T.Zero
+                );
+
+        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
+        public static Vec3I<T> One
+            => new(
+                T.One,
+                T.One,
+                T.One
+                );
+
+        /// <summary>🧭 Gets a unit vector pointing along the positive X-axis.</summary>
+        public static Vec3I<T> UnitX
+            => new(
+                T.One,
+                T.Zero,
+                T.Zero
+                );
+
+        /// <summary>🧭 Gets a unit vector pointing along the positive Y-axis.</summary>
+        public static Vec3I<T> UnitY
+            => new(
+                T.Zero,
+                T.One,
+                T.Zero
+                );
+
+        /// <summary>🧭 Gets a unit vector pointing along the positive Z-axis.</summary>
+        public static Vec3I<T> UnitZ
+            => new(
+                T.Zero,
+                T.Zero,
+                T.One
+                );
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec3I{T}"/> struct with specified scalar component values.
@@ -56,53 +101,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with all components set to zero.</summary>
-        public static Vec3I<T> Zero
-            => new(
-                T.Zero,
-                T.Zero,
-                T.Zero
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with all components set to one.</summary>
-        public static Vec3I<T> One
-            => new(
-                T.One,
-                T.One,
-                T.One
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🧭 Gets a unit vector pointing along the positive X-axis.</summary>
-        public static Vec3I<T> UnitX
-            => new(
-                T.One,
-                T.Zero,
-                T.Zero
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🧭 Gets a unit vector pointing along the positive Y-axis.</summary>
-        public static Vec3I<T> UnitY
-            => new(
-                T.Zero,
-                T.One,
-                T.Zero
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🧭 Gets a unit vector pointing along the positive Z-axis.</summary>
-        public static Vec3I<T> UnitZ
-            => new(
-                T.Zero,
-                T.Zero,
-                T.One
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CORE ALGEBRA (IMMUTABLE STYLE)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Calculates the component-wise addition of this vector and another instance.</summary>
@@ -114,9 +112,8 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 X + other.X,
                 Y + other.Y,
                 Z + other.Z
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Calculates the component-wise subtraction of another vector instance from this vector.</summary>
         /// <param name="other">📦 <i>The second vector operand to subtract.</i></param>
         /// <returns>🔄 <i>A new vector containing the component differences.</i></returns>
@@ -126,9 +123,8 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 X - other.X,
                 Y - other.Y,
                 Z - other.Z
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Scales all three vector components uniformly by a scalar factor.</summary>
         /// <param name="scalar">📦 <i>The scalar value to multiply components by.</i></param>
         /// <returns>🔄 <i>A new vector scaled by the provided scalar value.</i></returns>
@@ -138,9 +134,8 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 X * scalar,
                 Y * scalar,
                 Z * scalar
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Inverts the sign of all vector components.</summary>
         /// <returns>🔄 <i>A new vector with component-wise negated values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -149,9 +144,8 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 -X,
                 -Y,
                 -Z
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Converts each component value to its absolute magnitude.</summary>
         /// <returns>🔄 <i>A new vector containing absolute component values.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -160,7 +154,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 T.Abs(X),
                 T.Abs(Y),
                 T.Abs(Z)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PRODUCTS
@@ -174,7 +168,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
              + Y * other.Y
              + Z * other.Z;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Calculates the 3D vector cross product against another instance, producing a vector orthogonal to both operands.</summary>
         /// <param name="other">📦 <i>The target vector operand for cross product calculation.</i></param>
         /// <returns>👋 <i>A new vector representing the perpendicular cross product direction.</i></returns>
@@ -184,7 +177,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 Y * other.Z - Z * other.Y,
                 Z * other.X - X * other.Z,
                 X * other.Y - Y * other.X
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // UTILITY
@@ -199,12 +192,23 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             Vec3I<T> max
             )
             => new(
-                T.Clamp(X, min.X, max.X),
-                T.Clamp(Y, min.Y, max.Y),
-                T.Clamp(Z, min.Z, max.Z)
-        );
+                T.Clamp(
+                    X,
+                    min.X,
+                    max.X
+                    ),
+                T.Clamp(
+                    Y,
+                    min.Y,
+                    max.Y
+                    ),
+                T.Clamp(
+                    Z,
+                    min.Z,
+                    max.Z
+                    )
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Determines component-wise minimum values across two vector instances.</summary>
         /// <param name="a">📦 <i>First vector instance to evaluate.</i></param>
         /// <param name="b">📦 <i>Second vector instance to evaluate.</i></param>
@@ -218,9 +222,8 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 T.Min(a.X, b.X),
                 T.Min(a.Y, b.Y),
                 T.Min(a.Z, b.Z)
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Determines component-wise maximum values across two vector instances.</summary>
         /// <param name="a">📦 <i>First vector instance to evaluate.</i></param>
         /// <param name="b">📦 <i>Second vector instance to evaluate.</i></param>
@@ -234,7 +237,7 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 T.Max(a.X, b.X),
                 T.Max(a.Y, b.Y),
                 T.Max(a.Z, b.Z)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
@@ -248,7 +251,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             +  (Vec3I<T> a, Vec3I<T> b)
             => a.Add(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Subtracts the second vector operand from the first component-wise.</summary>
         /// <param name="a">📦 <i>Minuend vector operand.</i></param>
         /// <param name="b">📦 <i>Subtrahend vector operand.</i></param>
@@ -258,7 +260,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             -  (Vec3I<T> a, Vec3I<T> b)
             => a.Sub(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Negates all components of a vector instance.</summary>
         /// <param name="a">📦 <i>Target vector operand.</i></param>
         /// <returns>🔄 <i>Negated vector result.</i></returns>
@@ -267,7 +268,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             -  (Vec3I<T> a)
             => a.Negate();
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
         /// <param name="a">📦 <i>Vector operand.</i></param>
         /// <param name="scalar">📦 <i>Scalar operand.</i></param>
@@ -277,7 +277,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             *  (Vec3I<T> a, T scalar)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Multiplies vector components by a scalar factor.</summary>
         /// <param name="scalar">📦 <i>Scalar operand.</i></param>
         /// <param name="a">📦 <i>Vector operand.</i></param>
@@ -287,7 +286,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             *  (T scalar, Vec3I<T> a)
             => a.Scale(scalar);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Divides vector components by a scalar factor.</summary>
         /// <param name="a">📦 <i>Vector dividend.</i></param>
         /// <param name="scalar">📦 <i>Scalar divisor.</i></param>
@@ -299,9 +297,8 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
                 a.X / scalar,
                 a.Y / scalar,
                 a.Z / scalar
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise equality between two vector instances.</summary>
         /// <param name="a">📦 <i>First vector to compare.</i></param>
         /// <param name="b">📦 <i>Second vector to compare.</i></param>
@@ -311,7 +308,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             ==(Vec3I<T> a, Vec3I<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise inequality between two vector instances.</summary>
         /// <param name="a">📦 <i>First vector to compare.</i></param>
         /// <param name="b">📦 <i>Second vector to compare.</i></param>
@@ -333,22 +329,19 @@ namespace TKingEngine.Mathematics.Albredo.Vector3
             && Y == other.Y
             && Z == other.Z;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Vec3I<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
                 X,
                 Y,
                 Z
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"({X}, {Y}, {Z})";

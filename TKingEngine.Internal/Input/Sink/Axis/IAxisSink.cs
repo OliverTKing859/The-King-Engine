@@ -9,7 +9,7 @@ namespace TKingEngine.Internal.Input.Sink.Axis
     ///     🕹️ Defines the callback used to forward normalized analog axis values
     ///     into an input state or other axis input consumer.
     /// </remarks>
-    internal interface IAxisSink
+    public interface IAxisSink
     {
         /// <summary>🕹️ Handles a gamepad analog axis value change.</summary>
         /// <param name="axis">🕹️ <i>Gamepad axis whose value changed.</i></param>

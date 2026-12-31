@@ -1,6 +1,8 @@
 using Silk.NET.Vulkan;
-using TKingEngine.Graphics.Shader.Binding;
+
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPipeline;
+
+using TKingEngine.Neutral.Graphics.Shader.Binding;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkDescriptor;
 
@@ -20,19 +22,27 @@ internal static class VulkanDescriptorTranslation
                 : DescriptorType.UniformTexelBuffer,
             GraphicsResourceKind.InputAttachment => DescriptorType.InputAttachment,
             GraphicsResourceKind.AccelerationStructure => throw new NotSupportedException(
-                "Acceleration structures require Vulkan acceleration-structure features that are not enabled by the current device."),
+                "Acceleration structures require Vulkan acceleration-structure features that are not enabled by the current device."
+                ),
             GraphicsResourceKind.Opaque => throw new NotSupportedException(
-                "Opaque shader resources do not have a defined Vulkan descriptor mapping."),
-            _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "The resource kind is not supported by Vulkan translation.")
+                "Opaque shader resources do not have a defined Vulkan descriptor mapping."
+                ),
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(kind),
+                kind,
+                "The resource kind is not supported by Vulkan translation."
+                )
         };
 
     public static DescriptorSetLayoutBinding ToBinding(
-        GraphicsResourceBindingDescription description)
+        GraphicsResourceBindingDescription description
+        )
     {
         ArgumentNullException.ThrowIfNull(description);
         if (description.RuntimeArray)
             throw new NotSupportedException(
-                "Runtime descriptor arrays require descriptor-indexing features that are not enabled by the current device.");
+                "Runtime descriptor arrays require descriptor-indexing features that are not enabled by the current device."
+                );
 
         return new DescriptorSetLayoutBinding
         {

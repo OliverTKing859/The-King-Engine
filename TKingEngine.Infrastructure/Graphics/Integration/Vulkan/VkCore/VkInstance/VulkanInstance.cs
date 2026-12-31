@@ -19,7 +19,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
     ///         validation layers, and application metadata required by the Vulkan runtime.
     ///     </para>
     ///     <para>
-    ///         ⚠️ <b>Einschränkungen:</b>
+    ///         ⚠️ <b>Limitations:</b>
     ///         <list type="bullet">
     ///             <item><description>🔒 Internally Synchronized: Unmanaged memory allocation occurs during initialization.</description></item>
     ///             <item><description>🧹 Owns the Vulkan <see cref="Instance"/> handle and temporarily allocates unmanaged memory during creation.</description></item>
@@ -40,8 +40,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Instance";
 
@@ -84,7 +86,35 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                 LogCategory,
                 LogContext,
                 "Vulkan Instance created successfully."
-            );
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the owned Vulkan Instance handle.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            // ═══ Destroy the native Vulkan instance
+            _vkApi.DestroyInstance(
+                Handle,
+                null
+                );
+
+            Handle = default;
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Vulkan Instance destroyed."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -149,11 +179,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                         LogCategory,
                         LogContext,
                         $"Failed to create Vulkan instance. Result: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to create Vulkan instance: {result}"
-                    );
+                        );
                 }
 
                 Handle = instance;
@@ -162,7 +192,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                     LogCategory,
                     LogContext,
                     $"VkInstance created | ValidationLayers: {validationSupported}"
-                );
+                    );
             }
 
             finally
@@ -172,14 +202,15 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
 
                 VulkanExtensions.FreePointerArray(
                     extensionPtr,
-                    VulkanExtensions.InstanceExtensions.Length);
+                    VulkanExtensions.InstanceExtensions.Length
+                    );
 
                 if (validatePtr != null)
                 {
                     VulkanExtensions.FreePointerArray(
                         validatePtr,
                         VulkanValidationLayers.Enabled.Length
-                    );
+                        );
                 }
             }
         }
@@ -190,38 +221,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkInstan
                 throw new ArgumentOutOfRangeException(
                     nameof(settings),
                     "The Vulkan API version must be 1.0 or newer."
-                );
+                    );
 
             return ((uint)settings.VulkanMajorVersion << 22)
                 | ((uint)settings.VulkanMinorVersion << 12);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the owned Vulkan Instance handle.
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            // ═══ Destroy the native Vulkan instance
-            _vkApi.DestroyInstance(
-                Handle,
-                null
-            );
-
-            Handle = default;
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Vulkan Instance destroyed."
-            );
         }
     }
 }

@@ -1,11 +1,11 @@
-using System.Collections.Generic;
 using System.Globalization;
+
 using TKingEngine.API.Core.Game;
 
 namespace TKingEngine.Internal.Configuration
 {
     /// <summary>Internal, format-neutral data handed from composition to modules.</summary>
-    internal sealed class ConfigurationData : IGameConfiguration
+    public sealed class ConfigurationData : IGameConfiguration
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -31,16 +31,25 @@ namespace TKingEngine.Internal.Configuration
         {
             value = default!;
 
-            if (!TryGetValue(Values, section, out object? sectionValue)
+            if (!TryGetValue(
+                Values,
+                section,
+                out object? sectionValue
+                )
                 || sectionValue is not IReadOnlyDictionary<string, object?> sectionValues
-                || !TryGetValue(sectionValues, key, out object? rawValue)
+                || !TryGetValue(
+                    sectionValues,
+                    key,
+                    out object? rawValue
+                    )
                 || rawValue is null)
 
-            return false;
+                return false;
 
             if (rawValue is T typedValue)
             {
                 value = typedValue;
+
                 return true;
             }
 
@@ -50,10 +59,11 @@ namespace TKingEngine.Internal.Configuration
                     rawValue,
                     typeof(T),
                     CultureInfo.InvariantCulture
-                );
+                    );
 
                 return true;
             }
+
             catch (Exception) when (rawValue is IConvertible)
             {
                 return false;
@@ -74,7 +84,11 @@ namespace TKingEngine.Internal.Configuration
 
             foreach (KeyValuePair<string, object?> entry in values)
             {
-                if (string.Equals(entry.Key, key, StringComparison.OrdinalIgnoreCase)
+                if (string.Equals(
+                    entry.Key,
+                    key,
+                    StringComparison.OrdinalIgnoreCase
+                    )
                     )
                 {
                     value = entry.Value;

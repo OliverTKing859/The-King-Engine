@@ -1,19 +1,5 @@
-using System;
-
 namespace TKingEngine.Modules.Configuration.State
 {
-
-internal enum ConfigModuleStatus
-{
-    Created,
-    Built,
-    Configured,
-    Wired,
-    Validated,
-    Active,
-    Disposed
-}
-
 /// <summary>Tracks only the configuration module's lifecycle state.</summary>
 internal sealed class ConfigState
 {
@@ -25,7 +11,7 @@ internal sealed class ConfigState
     public int RegisteredConfigurationCount { get; private set; }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // METHODS
+    // LIFECYCLE STATE TRACKING
     // ════════════════════════════════════════════════════════════════════════════════
     internal void SetRegisteredConfigurationCount(int count)
     {
@@ -50,7 +36,8 @@ internal sealed class ConfigState
 
         if (!allowed)
             throw new InvalidOperationException(
-                $"Cannot transition configuration module from '{Status}' to '{next}'.");
+                $"Cannot transition configuration module from '{Status}' to '{next}'."
+                );
 
         Status = next;
     }

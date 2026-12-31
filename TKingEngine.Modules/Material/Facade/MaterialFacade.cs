@@ -1,35 +1,28 @@
 using TKingEngine.API.Module.Material;
 using TKingEngine.API.Module.Shader;
 using TKingEngine.API.Module.Texture;
+
 using TKingEngine.Modules.Material.Manager;
 
 using MaterialData = TKingEngine.Modules.Material.Domain.Material;
 
 namespace TKingEngine.Modules.Material.Facade
 {
-    internal sealed class MaterialFacade : IMaterial, IDisposable
+    internal sealed class MaterialFacade : IMaterial
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private readonly IMaterialManager _manager;
         private readonly MaterialData?    _data;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        public MaterialFacade(IMaterialManager manager, MaterialData? data = null)
-        {
-            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
-            this._data    = data;
-        }
+        private readonly IShader?         _shader;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL RESOURCE ACCESS
         // ════════════════════════════════════════════════════════════════════════════════
         public string Name => RequireData().Name;
 
-        public IShader Shader => RequireData().Shader;
+        public IShader Shader => _shader ?? RequireData().Shader;
         public IShaderProgram? Program => RequireData().Program;
         public IShaderProgramVariant? Variant => RequireData().Variant;
 
@@ -40,6 +33,18 @@ namespace TKingEngine.Modules.Material.Facade
 
         public IReadOnlyDictionary<string, TextureSamplerSettings> TextureSampling
             => RequireData().TextureSampling;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public MaterialFacade(IMaterialManager manager, MaterialData? data = null)
+        {
+            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this._data    = data;
+            this._shader  = data is { Program: not null }
+                ? new ProgramShaderAdapter(data.Program, data.Shader)
+                : data?.Shader;
+        }
 
         public void SetParameter(string name, MaterialParameter value)
             => RequireData().SetParameter(name, value);
@@ -56,10 +61,18 @@ namespace TKingEngine.Modules.Material.Facade
                 slot,
                 texture,
                 filter
-            );
+                );
 
-        public void SetTexture(string slot, ITexture texture, TextureSamplerSettings settings)
-            => RequireData().SetTexture(slot, texture, settings);
+        public void SetTexture(
+            string                 slot,
+            ITexture               texture,
+            TextureSamplerSettings settings
+            )
+            => RequireData().SetTexture(
+                slot,
+                texture,
+                settings
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL LIFECYCLE MANAGEMENT
@@ -78,15 +91,16 @@ namespace TKingEngine.Modules.Material.Facade
 
         public bool Remove(string name) => _manager.Remove(name);
 
-        public void Dispose() => _manager.Dispose();
-
         // ════════════════════════════════════════════════════════════════════════════════
         // MATERIAL RESOURCE HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
         private MaterialData RequireData()
         {
             _manager.RequireGameThread();
-            return _data ?? throw new InvalidOperationException("This material facade is a manager facade and not a material resource.");
+
+            return _data ?? throw new InvalidOperationException(
+                "This material facade is a manager facade and not a material resource."
+                );
         }
     }
 }

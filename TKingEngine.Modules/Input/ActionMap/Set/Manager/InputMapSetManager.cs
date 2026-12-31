@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Map.Handle;
 
@@ -43,13 +43,16 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>>Console logger used for context management diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category used for input context management.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the input context manager.</i></summary>
         private static readonly string      LogContext  = "ContextManager";
 
         /// <summary>📚 <i>Input registry used for action map resolution and whitelist application.</i></summary>
         private readonly IInputRegistry _registry;
+
         /// <summary>📦 <i>Registered input contexts indexed by their handles.</i></summary>
         private readonly Dictionary<InputMapSetHandle, IInputMapSet> _sets = new();
 
@@ -81,10 +84,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
         // REGISTER CONTEXT
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
-        public void RegisterMapSet(
-            InputMapSetHandle handle,
-            params string[]    mapNames
-            )
+        public void RegisterMapSet(InputMapSetHandle handle, params string[] mapNames)
         {
             ArgumentNullException.ThrowIfNull(mapNames);
 
@@ -94,7 +94,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                     LogCategory,
                     LogContext,
                     $"Context '{handle.Name}' already registered"
-                );
+                    );
 
                 return;
             }
@@ -112,12 +112,12 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                         LogContext,
                         $"{LogCategory}:{LogContext} " +
                         $"Context '{handle.Name}' references unknown action map '{mapName}'."
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} " +
                         $"Context '{handle.Name}' references unknown action map '{mapName}'."
-                    );
+                        );
                 }
             }
 
@@ -129,7 +129,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                 LogCategory,
                 LogContext,
                 $"Context '{handle.Name}' registered with maps: [{string.Join(", ", mapNames)}]"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -144,7 +144,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                     LogCategory,
                     LogContext,
                     $"SetContext: context '{handle.Name}' not found"
-                );
+                    );
 
                 return;
             }
@@ -157,7 +157,7 @@ namespace TKingEngine.Modules.Input.ActionMap.Set.Manager
                 LogCategory,
                 LogContext,
                 $"Input context set to '{set.Name}'"
-            );
+                );
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿using TKingEngine.Internal.Cursor.Settings;
 
-namespace TKingEngine.Internal.Cursor.Backend
+namespace TKingEngine.Infrastructure.Cursor.Backend.Resolver
 {
     /// <summary>
     ///     🛠️ Defines the resolution contract for creating concrete cursor backend instances from cursor settings.
@@ -17,7 +17,7 @@ namespace TKingEngine.Internal.Cursor.Backend
     ///         <seealso cref="ICursorBackend"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorBackendResolver
+    public interface ICursorBackendResolver
     {
         /// <summary>
         ///     🛠️ Resolves a concrete <see cref="ICursorBackend"/> implementation for the specified cursor settings.

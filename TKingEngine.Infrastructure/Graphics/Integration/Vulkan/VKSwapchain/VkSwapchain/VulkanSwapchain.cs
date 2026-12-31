@@ -4,9 +4,9 @@ using Silk.NET.Vulkan.Extensions.KHR;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkFrameBuffer;
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkSwapchainManager;
+using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRenderPass;
 
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
 using VkImageHandle  = Silk.NET.Vulkan.Image;
@@ -57,13 +57,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger instance used for Vulkan swapchain diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging context identifying swapchain related messages.</i></summary>
         private static readonly string      LogContext = "Swapchain";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point used for native operations.</i></summary>
         private readonly Vk     _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device used for resource ownership and destruction.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
@@ -72,6 +75,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
 
         /// <summary>⛓️ <i>Native Vulkan swapchain handle owned by this resource.</i></summary>
         private SwapchainKHR _handle;
+
         /// <summary>📦 <i>Immutable configuration snapshot used during swapchain creation.</i></summary>
         private SwapchainBuildInfo _buildInfo;
 
@@ -83,8 +87,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
 
         /// <summary>🖼️ Swapchain images retrieved from the Vulkan driver.</summary>
         public VkImageHandle[] Images      { get; private set; } = [];
+
         /// <summary>🔎 Image views created for each swapchain image.</summary>
         public ImageView[] ImageViews  { get; private set; } = [];
+
         /// <summary>🎨 Selected pixel format used by swapchain images.</summary>
         public Format      ImageFormat { get; private set; }
 
@@ -109,10 +115,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         /// <param name="khrSwapchain">🪢 Vulkan swapchain extension wrapper.</param>
         /// <param name="logger">🖨️ Engine logger used for diagnostics.</param>
         public VulkanSwapchain(
-            Vk           vkApi,
+            Vk             vkApi,
             VkDeviceHandle vkDevice,
-            KhrSwapchain khrSwapchain,
-            ILogger      logger
+            KhrSwapchain   khrSwapchain,
+            ILogger        logger
             )
         {
             this._vkApi        = vkApi;
@@ -149,7 +155,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Building Vulkan swapchain."
-            );
+                );
 
             CreateSwapchain(buildInfo);
             RetrieveSwapchainImages();
@@ -161,7 +167,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Built | Extent: {Extent.Width}x{Extent.Height} | Format: {ImageFormat}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -187,7 +193,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Destroying Vulkan swapchain resources."
-            );
+                );
 
             DestroyFrameBuffer();
             DestroyRenderPass();
@@ -199,7 +205,98 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Vulkan swapchain destroyed."
-            );
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PRIVATE — DESTROY HELPERS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys framebuffer resources owned by this swapchain.
+        /// </summary>
+        internal void DestroyFrameBuffer()
+        {
+            FrameBuffer?.Dispose();
+            FrameBuffer = null;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY RENDERPASS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the render pass resource owned by this swapchain.
+        /// </summary>
+        internal void DestroyRenderPass()
+        {
+            RenderPass?.Dispose();
+            RenderPass = null;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY IMAGE VIEWS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys all image views created for swapchain images.
+        /// </summary>
+        /// <remarks>
+        ///     The native swapchain handle remains alive until
+        ///     <see cref="DestroyHandle"/> is called.
+        /// </remarks>
+        internal void DestroyImageViews()
+        {
+            // ═══ Destroy all Vulkan image view handles
+            for (int i = 0; i < ImageViews.Length; i++)
+            {
+                if (ImageViews[i].Handle != 0)
+                {
+                    _vkApi.DestroyImageView(
+                        _vkDevice,
+                        ImageViews[i],
+                        null
+                        );
+
+                    _logger.Trace(
+                        LogCategory,
+                        LogContext,
+                        $"ImageView [{i}] destroyed."
+                        );
+                }
+            }
+
+            ImageViews = [];
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "All image views destroyed."
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DESTROY HANDLE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the native <c>VkSwapchainKHR</c> handle.
+        /// </summary>
+        internal void DestroyHandle()
+        {
+            // ═══ Prevent duplicate destruction
+            if (Handle.Handle == 0)
+                return;
+
+            _khrSwapchain.DestroySwapchain(
+                _vkDevice,
+                Handle,
+                null
+                );
+
+            _handle = default;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Destroyed Swapchain Handle"
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -214,7 +311,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Creating native Vulkan swapchain."
-            );
+                );
 
             // ═══ Select preferred surface format
             SurfaceFormatKHR selectedFormat = ChooseSurfaceFormat(info.Formats);
@@ -227,7 +324,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Selected present mode: {selectedPresentMode}"
-            );
+                );
 
             // ═══ Resolve swapchain extent
             SurfaceCapabilitiesKHR caps = info.Capabilities;
@@ -238,6 +335,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
             {
                 extent = caps.CurrentExtent;
             }
+
             else
             {
                 extent = new Extent2D(
@@ -245,14 +343,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         info.FallbackWidth,
                         caps.MinImageExtent.Width,
                         caps.MaxImageExtent.Width
-                    ),
+                        ),
 
                     Math.Clamp(
                         info.FallbackHeight,
                         caps.MinImageExtent.Height,
                         caps.MaxImageExtent.Height
-                    )
-                );
+                        )
+                    );
             }
 
             Extent = extent;
@@ -261,7 +359,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Resolved extent: {extent.Width}x{extent.Height}"
-            );
+                );
 
             // ═══ Prefer one additional image beyond minimum
             uint imageCount = caps.MinImageCount + 1;
@@ -326,7 +424,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     &createInfoKHR,
                     null,
                     out _handle
-                );
+                    );
 
                 if (result != Result.Success)
                 {
@@ -334,11 +432,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         LogCategory,
                         LogContext,
                         $"Swapchain creation failed: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Swapchain creation failed: {result}"
-                    );
+                        );
                 }
             }
 
@@ -367,9 +465,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         /// <returns>🎨 The selected surface format.</returns>
         private static SurfaceFormatKHR ChooseSurfaceFormat(SurfaceFormatKHR[] formats)
         {
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 1 — Ideal format (standard modern swapchain)
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 1 — Ideal format (standard modern swapchain).
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -380,9 +476,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 }
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 2 — Alternative SRGB formats
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 2 — Alternative SRGB formats.
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -392,9 +486,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 }
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 3 — Fallback: just pick first available format
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 3 — Fallback: just pick first available format.
             return formats[0];
         }
 
@@ -413,7 +505,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         /// <returns>🎨 The selected HDR or fallback surface format.</returns>
         private static SurfaceFormatKHR ChooseSurfaceFormatWithHDR(SurfaceFormatKHR[] formats)
         {
-            // HDR candidate (future-proof)
+            // ═══ HDR candidate (future-proof)
             for (int i = 0; i < formats.Length; i++)
             {
                 var f = formats[i];
@@ -424,7 +516,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 }
             }
 
-            // fallback to SDR pipeline
+            // ═══ fallback to SDR pipeline
             return ChooseSurfaceFormat(formats);
         }
 
@@ -453,27 +545,21 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 return PresentModeKHR.FifoKhr;
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 1 — Tearing-capable low-latency presentation
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 1 — Tearing-capable low-latency presentation.
             for (int i = 0; i < modes.Length; i++)
             {
                 if (modes[i] == PresentModeKHR.ImmediateKhr)
                     return modes[i];
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 2 — Low-latency synchronized fallback
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 2 — Low-latency synchronized fallback.
             for (int i = 0; i < modes.Length; i++)
             {
                 if (modes[i] == PresentModeKHR.MailboxKhr)
                     return modes[i];
             }
 
-            // ════════════════════════════════════════════════════════════════════════════════
-            // PRIORITY 3 — Guaranteed Vulkan baseline
-            // ════════════════════════════════════════════════════════════════════════════════
+            // ═══ PRIORITY 3 — Guaranteed Vulkan baseline.
             return PresentModeKHR.FifoKhr;
         }
 
@@ -488,7 +574,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Retrieving swapchain images."
-            );
+                );
 
             // ═══ First query retrieves image count
             uint imageCount = 0;
@@ -506,11 +592,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     $"Failed to query swapchain image count: {countResult}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to query swapchain image count: {countResult}"
-                );
+                    );
             }
 
             if (imageCount == 0)
@@ -519,11 +605,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Swapchain returned zero images."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Swapchain returned zero images."
-                );
+                    );
             }
 
             // ═══ Allocate managed image array
@@ -545,11 +631,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         LogCategory,
                         LogContext,
                         $"Failed to retrieve swapchain images: {retrieveResult}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to retrieve swapchain images: {retrieveResult}"
-                    );
+                        );
                 }
             }
 
@@ -557,7 +643,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"DIAGNOSTIC SWAPCHAIN IMAGES | ActualImageCount={Images.Length}"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -571,7 +657,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Creating swapchain image views."
-            );
+                );
 
             ImageViews = new ImageView[Images.Length];
 
@@ -624,12 +710,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                         LogCategory,
                         LogContext,
                         $"Failed to create image view [{i}]: {result}"
-                    );
-
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to create image view [{i}]: {result}"
-                    );
+                        );
                 }
 
                 ImageViews[i] = imageView;
@@ -638,14 +723,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     $"Image view [{i}] created."
-                );
+                    );
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 $"Created {ImageViews.Length} image views."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -659,13 +744,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 _vkDevice,
                 ImageFormat,
                 _logger
-            );
+                );
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Render pass create."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -681,104 +766,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 ImageViews,
                 Extent,
                 _logger
-            );
+                );
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Framebuffers created."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PRIVATE — DESTROY HELPERS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys framebuffer resources owned by this swapchain.
-        /// </summary>
-        internal void DestroyFrameBuffer()
-        {
-            FrameBuffer?.Dispose();
-            FrameBuffer = null;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DESTROY RENDERPASS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the render pass resource owned by this swapchain.
-        /// </summary>
-        internal void DestroyRenderPass()
-        {
-            RenderPass?.Dispose();
-            RenderPass = null;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DESTROY IMAGE VIEWS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys all image views created for swapchain images.
-        /// </summary>
-        /// <remarks>
-        ///     The native swapchain handle remains alive until
-        ///     <see cref="DestroyHandle"/> is called.
-        /// </remarks>
-        internal void DestroyImageViews()
-        {
-            // ═══ Destroy all Vulkan image view handles
-            for (int i = 0; i < ImageViews.Length; i++)
-            {
-                if (ImageViews[i].Handle != 0)
-                {
-                    _vkApi.DestroyImageView(
-                        _vkDevice,
-                        ImageViews[i],
-                        null
-                    );
-
-                    _logger.Trace(
-                        LogCategory,
-                        LogContext,
-                        $"ImageView [{i}] destroyed."
-                    );
-                }
-            }
-
-            ImageViews = [];
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "All image views destroyed."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DESTROY HANDLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the native <c>VkSwapchainKHR</c> handle.
-        /// </summary>
-        internal void DestroyHandle()
-        {
-            // ═══ Prevent duplicate destruction
-            if (Handle.Handle == 0)
-                return;
-
-            _khrSwapchain.DestroySwapchain(
-                _vkDevice,
-                Handle,
-                null
                 );
-
-            _handle = default;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Destroyed Swapchain Handle"
-            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -799,37 +793,36 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         // 🧠 ARCHITECTURE — GPU RESOURCE NODE SYSTEM (TODO)
         // ════════════════════════════════════════════════════════════════════════════════
         //
-        // CURRENT STATE:
-        // - Swapchain acts as a combined resource container
-        // - RenderPass + Framebuffer are tightly coupled to swapchain
-        // - Manager orchestrates lifecycle externally
+        // ═══ CURRENT STATE:
+        // ═══ - Swapchain acts as a combined resource container
+        // ═══ - RenderPass + Framebuffer are tightly coupled to swapchain
+        // ═══ - Manager orchestrates lifecycle externally
         //
-        // TARGET STATE (FUTURE REFACTOR):
+        // ═══ TARGET STATE (FUTURE REFACTOR):
         //
-        // 👉 Swapchain becomes a full GPU Resource Node
-        //    - Owns VkSwapchainKHR
-        //    - Owns ImageViews
-        //    - Owns RenderPass (format-driven)
-        //    - Owns Framebuffers (image-driven)
+        // ═══ 👉 Swapchain becomes a full GPU Resource Node
+        // ═══ - Owns VkSwapchainKHR
+        // ═══ - Owns ImageViews
+        // ═══ - Owns RenderPass (format-driven)
+        // ═══ - Owns Framebuffers (image-driven)
         //
-        // 👉 RenderPass becomes format-driven immutable node
-        //    - Created from SwapchainFormat
-        //    - No external lifecycle control
+        // ═══ 👉 RenderPass becomes format-driven immutable node
+        // ═══ - Created from SwapchainFormat
+        // ═══ - No external lifecycle control
         //
-        // 👉 Framebuffer becomes image-bound node
-        //    - Recreated only when image set changes
+        // ═══ 👉 Framebuffer becomes image-bound node
+        // ═══ - Recreated only when image set changes
         //
-        // 👉 Manager becomes pure orchestration layer
-        //    - Only triggers Rebuild() / Destroy()
-        //    - No direct GPU resource construction
+        // ═══ 👉 Manager becomes pure orchestration layer
+        // ═══ - Only triggers Rebuild() / Destroy()
+        // ═══ - No direct GPU resource construction
         //
-        // 👉 Future extensions:
-        //    - DepthBufferNode (per swapchain extent)
-        //    - MSAAResolveNode
-        //    - RenderGraph integration
-        //    - Multi-swapchain support (multi-window)
-        //    - Frame-in-flight dependency graph
+        // ═══ 👉 Future extensions:
+        // ═══ - DepthBufferNode (per swapchain extent)
+        // ═══ - MSAAResolveNode
+        // ═══ - RenderGraph integration
+        // ═══ - Multi-swapchain support (multi-window)
+        // ═══ - Frame-in-flight dependency graph
         //
-        // ════════════════════════════════════════════════════════════════════════════════
     }
 }

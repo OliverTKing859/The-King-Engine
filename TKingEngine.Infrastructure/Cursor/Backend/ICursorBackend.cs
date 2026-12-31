@@ -1,7 +1,7 @@
 ﻿using TKingEngine.Internal.Cursor.Device;
 using TKingEngine.Internal.Cursor.State;
 
-namespace TKingEngine.Internal.Cursor.Backend
+namespace TKingEngine.Infrastructure.Cursor.Backend
 {
     /// <summary>
     ///     🤝 Contract for an infrastructure-layer cursor backend providing access to a hardware cursor device.
@@ -20,11 +20,11 @@ namespace TKingEngine.Internal.Cursor.Backend
     ///         <seealso cref="ICursorDevice"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorBackend : ICursorConfinementCapability
+    public interface ICursorBackend : ICursorConfinementCapability
     {
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // DEVICE
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖱️ Provides the platform-specific cursor device instance managed by this backend.
         /// </summary>

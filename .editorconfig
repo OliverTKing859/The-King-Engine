@@ -1,0 +1,26 @@
+# ════════════════════════════════════════════════════════════════════════════════
+# TKingEngine — code style and analyzer configuration
+#
+# This file controls which compiler and IDE diagnostics are visible during the build.
+# Basic rule: only diagnostics that protect the TKE architecture and order are
+# elevated. No NoWarn/suppression entries.
+# ════════════════════════════════════════════════════════════════════════════════
+
+root = true
+
+[*]
+charset = utf-8
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+
+# ── Using directives ────────────────────────────────────────────────────────────
+# IDE0005: unnecessary using directives are detected at build time (EnforceCodeStyleInBuild).
+# Note: CS8019 must NOT be set to none — it would also suppress IDE0005,
+# because both diagnostics share the same check (unnecessary imports). CS8019 is
+# already hidden by default in the build; no configuration is needed.
+dotnet_diagnostic.IDE0005.severity = warning
+
+# CS0105: duplicate using directives in the same namespace are already a warning.
+dotnet_diagnostic.CS0105.severity = warning

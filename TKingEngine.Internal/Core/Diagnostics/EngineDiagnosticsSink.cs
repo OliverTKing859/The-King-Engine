@@ -17,32 +17,36 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
     // IEngineDiagnosticsSink
     // ════════════════════════════════════════════════════════════════════════════════
     public void PublishRender(
-        long frameId,
+        long   frameId,
         double frameAgeMs,
         double executeTotalMs,
-        int queueDepth,
-        int inFlightFrames,
-        uint width,
-        uint height,
-        bool isRepeatedFrame,
-        long skippedGameFrames,
+        int    queueDepth,
+        int    inFlightFrames,
+        uint   width,
+        uint   height,
+        bool   isRepeatedFrame,
+        long   skippedGameFrames,
         double handoffLatencyMs,
-        long vertexCount = 0L,
-        long indexCount  = 0L)
+        long   vertexCount = 0L,
+        long   indexCount  = 0L
+        )
     {
         _store.PublishRender(new RenderDiagnostics(
             frameId, frameAgeMs,
             double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN,
             executeTotalMs, queueDepth, inFlightFrames, vertexCount, indexCount, width, height,
             double.NaN, double.NaN, double.NaN,
-            isRepeatedFrame, skippedGameFrames, handoffLatencyMs));
+            isRepeatedFrame, skippedGameFrames, handoffLatencyMs
+            )
+        );
     }
 
     public void PublishRenderSchedule(
-        long opportunitySequence,
+        long   opportunitySequence,
         double tickIntervalMs,
         double waitDurationMs,
-        double executeDurationMs)
+        double executeDurationMs
+        )
     {
         RenderDiagnostics previous = _store.Snapshot.Render;
         _store.PublishRender(previous with
@@ -50,39 +54,46 @@ public sealed class EngineDiagnosticsSink : IEngineDiagnosticsSink
             TickIntervalMs      = tickIntervalMs,
             WaitDurationMs      = waitDurationMs,
             ExecutionDurationMs = executeDurationMs
-        });
+        }
+        );
     }
 
     public void PublishGame(
-        long updateSequence,
+        long   updateSequence,
         double deltaTime,
         double updateDurationMs,
-        long inputSequence,
+        long   inputSequence,
         double inputAgeMs,
-        long resizeSequence,
+        long   resizeSequence,
         double tickIntervalMs,
-        double waitDurationMs)
+        double waitDurationMs
+        )
     {
         _store.PublishGame(new GameDiagnostics(
             updateSequence, deltaTime, updateDurationMs,
             inputSequence, inputAgeMs, resizeSequence,
-            tickIntervalMs, waitDurationMs));
+            tickIntervalMs, waitDurationMs
+            )
+        );
     }
 
     public void PublishPlatform(
-        long updateCallbackSequence,
+        long   updateCallbackSequence,
         double updateIntervalMs,
         double updateDurationMs,
-        long renderCallbackSequence,
+        long   renderCallbackSequence,
         double renderIntervalMs,
         double renderDurationMs,
-        long resizeSequence,
-        uint width,
-        uint height)
+        long   resizeSequence,
+        uint   width,
+        uint   height
+        )
     {
         _store.PublishPlatform(new PlatformDiagnostics(
             updateCallbackSequence, updateIntervalMs, updateDurationMs,
             renderCallbackSequence, renderIntervalMs, renderDurationMs,
-            resizeSequence, width, height));
+            resizeSequence, width, height
+            )
+        );
     }
 }

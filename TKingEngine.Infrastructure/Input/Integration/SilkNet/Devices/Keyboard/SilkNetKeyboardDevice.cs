@@ -1,11 +1,11 @@
 ﻿using Silk.NET.Input;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Keyboard;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
+
 using TKingEngine.Internal.Input.Sink;
+
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Keyboard;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
 {
@@ -52,17 +52,19 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category for keyboard input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier for keyboard operations.</i></summary>
-        protected override string           LogContext  => "SilkNetKeyboard";
 
         /// <summary>⌨️ <i>Underlying Silk.NET keyboard device handle.</i></summary>
         private readonly IKeyboard? _keyboard;
+
+        /// <summary>🧭 <i>Logging context identifier for keyboard operations.</i></summary>
+        protected override string           LogContext  => "SilkNetKeyboard";
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string Name        => _keyboard?.Name ?? "Unknown Keyboard";
+
         /// <inheritdoc/>
         public override bool   IsConnected => _keyboard is not null;
 
@@ -99,7 +101,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                     LogCategory,
                     LogContext,
                     "Keyboard not detected"
-                );
+                    );
 
                 return;
             }
@@ -108,7 +110,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                 LogCategory,
                 LogContext,
                 $"Keyboard initialized: (backend attached)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -123,7 +125,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                     LogCategory,
                     LogContext,
                     "Keyboard event registration skipped (no device)"
-                );
+                    );
 
                 return;
             }
@@ -138,10 +140,9 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                 LogCategory,
                 LogContext,
                 "Keyboard events registered"
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override void UnregisterEvents()
         {
@@ -158,14 +159,16 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
                 LogCategory,
                 LogContext,
                 "Keyboard events unregistered"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT POLLING (NOT USED)
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
-        public override void Poll() { } // ═══ Keyboard uses event-driven input
+        public override void Poll()
+        {
+        } // ═══ Keyboard uses event-driven input
 
         // ════════════════════════════════════════════════════════════════════════════════
         // INPUT EVENTS
@@ -186,7 +189,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard
             sink.OnKeyDown(keyCode);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Handles a native key release event and forwards the converted key action to the input sink.</summary>
         private void OnKeyUp(
             IKeyboard keyboard,

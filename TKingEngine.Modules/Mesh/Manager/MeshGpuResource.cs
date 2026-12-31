@@ -1,7 +1,8 @@
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Graphics.Binding.Buffer;
-using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Buffer;
+using TKingEngine.Internal.Mesh.Data;
+
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Buffer;
+using TKingEngine.Neutral.Graphics.Pipeline;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
@@ -14,18 +15,6 @@ namespace TKingEngine.Modules.Mesh.Manager
     {
         private bool _isDisposed;
 
-        public MeshGpuResource(
-            MeshData mesh,
-            GraphicsBuffer vertexBuffer,
-            GraphicsBuffer? indexBuffer)
-        {
-            Mesh = mesh ?? throw new ArgumentNullException(nameof(mesh));
-            VertexBuffer = vertexBuffer ?? throw new ArgumentNullException(nameof(vertexBuffer));
-            IndexBuffer = indexBuffer;
-
-            Binding = BuildBinding(mesh, vertexBuffer, indexBuffer);
-        }
-
         public MeshData Mesh { get; }
 
         public GraphicsBuffer VertexBuffer { get; }
@@ -34,6 +23,23 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         /// <summary>Pre-built, immutable binding reused every render frame.</summary>
         public GraphicsBufferBinding Binding { get; }
+
+        public MeshGpuResource(
+            MeshData        mesh,
+            GraphicsBuffer  vertexBuffer,
+            GraphicsBuffer? indexBuffer
+            )
+        {
+            Mesh         = mesh         ?? throw new ArgumentNullException(nameof(mesh));
+            VertexBuffer = vertexBuffer ?? throw new ArgumentNullException(nameof(vertexBuffer));
+            IndexBuffer  = indexBuffer;
+
+            Binding = BuildBinding(
+                mesh,
+                vertexBuffer,
+                indexBuffer
+                );
+        }
 
         public void Dispose()
         {
@@ -46,14 +52,17 @@ namespace TKingEngine.Modules.Mesh.Manager
         }
 
         private static GraphicsBufferBinding BuildBinding(
-            MeshData mesh,
-            GraphicsBuffer vertexBuffer,
-            GraphicsBuffer? indexBuffer)
+            MeshData        mesh,
+            GraphicsBuffer  vertexBuffer,
+            GraphicsBuffer? indexBuffer
+            )
             => new(
                 vertexBuffer,
                 indexBuffer,
                 new GraphicsVertexLayout(
                     mesh.LayoutDefinition.Elements,
-                    mesh.LayoutDefinition.Stride));
+                    mesh.LayoutDefinition.Stride
+                    )
+                );
     }
 }

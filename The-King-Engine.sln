@@ -21,9 +21,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.API", "TKingEng
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Internal", "TKingEngine.Internal\TKingEngine.Internal.csproj", "{5BDDEE01-A539-47AF-B1E5-CFB8915A2555}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Graphics", "TKingEngine.Graphics\TKingEngine.Graphics.csproj", "{C16A3C3C-3029-4246-9EC5-8CEF8995BB12}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Neutral", "TKingEngine.Neutral\TKingEngine.Neutral.csproj", "{C16A3C3C-3029-4246-9EC5-8CEF8995BB12}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Test", "TKingEngine.Test\TKingEngine.Test.csproj", "{62E9DCB3-E8F2-14FD-130B-6B9FB64CBABD}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Tests", "TKingEngine.Tests\TKingEngine.Tests.csproj", "{62E9DCB3-E8F2-14FD-130B-6B9FB64CBABD}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TKingEngine.Assets", "TKingEngine.Assets\TKingEngine.Assets.csproj", "{3771C61B-D529-44AA-896F-872BDDF0A449}"
 EndProject

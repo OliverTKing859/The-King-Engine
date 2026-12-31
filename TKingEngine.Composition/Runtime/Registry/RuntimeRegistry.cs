@@ -1,5 +1,7 @@
-﻿using TKingEngine.Internal.Core.Lifecycle.Cycles;
+using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Loop.Registry;
+
+using TKingEngine.Core.Module;
 
 namespace TKingEngine.Composition.Runtime.Registry
 {
@@ -50,27 +52,22 @@ namespace TKingEngine.Composition.Runtime.Registry
         public void RegisterRenderInitializable(IInitializable system)
             => _registry.RegisterRenderInitializable(system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterPreUpdate(IPreTickable system)
             => _registry.RegisterPreUpdate(system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterUpdate(ITickable system)
             => _registry.RegisterUpdate(system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterFixedUpdate(IFixedTickable system)
             => _registry.RegisterFixedUpdate(system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterPostUpdate(IPostTickable system)
             => _registry.RegisterPostUpdate(system);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public void RegisterRender(IRenderable system)
             => _registry.RegisterRenderable(system);

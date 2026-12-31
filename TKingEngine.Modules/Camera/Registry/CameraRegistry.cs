@@ -5,8 +5,11 @@ namespace TKingEngine.Modules.Camera.Registry
     /// </summary>
     internal sealed class CameraRegistry : IDisposable
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly Dictionary<string, Camera> _cameras = new(StringComparer.Ordinal);
-        private bool _isDisposed;
+        private          bool                       _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -44,7 +47,9 @@ namespace TKingEngine.Modules.Camera.Registry
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             ActiveCamera = _cameras.TryGetValue(name, out Camera? camera)
                 ? camera
-                : throw new KeyNotFoundException($"Camera '{name}' is not registered.");
+                : throw new KeyNotFoundException(
+                    $"Camera '{name}' is not registered."
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -56,7 +61,9 @@ namespace TKingEngine.Modules.Camera.Registry
                 return;
 
             ActiveCamera = null;
+
             _cameras.Clear();
+
             _isDisposed   = true;
         }
     }

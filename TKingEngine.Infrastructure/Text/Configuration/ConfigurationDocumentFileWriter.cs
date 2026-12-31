@@ -1,19 +1,17 @@
-using System;
-using System.IO;
 using TKingEngine.Infrastructure.Configuration.Sources;
 
 namespace TKingEngine.Infrastructure.Text.Configuration;
 
 /// <summary>Persists a document through an injected format writer.</summary>
-internal sealed class ConfigurationDocumentFileWriter
+public sealed class ConfigurationDocumentFileWriter
 {
     // ════════════════════════════════════════════════════════════════════════════════════
     // DOCUMENT PERSISTENCE
     // ════════════════════════════════════════════════════════════════════════════════════
     public void WriteToFile(
         ConfigurationDocument document,
-        ConfigurationSource destination,
-        IConfigurationWriter writer
+        ConfigurationSource   destination,
+        IConfigurationWriter  writer
         )
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -33,28 +31,39 @@ internal sealed class ConfigurationDocumentFileWriter
                 temporaryPath,
                 FileMode.Create,
                 FileAccess.Write,
-                FileShare.None)
+                FileShare.None
+                )
                 )
             {
                 writer.Write(document, stream);
             }
 
-            File.Move(temporaryPath, destination.Path, true);
+            File.Move(
+                temporaryPath,
+                destination.Path,
+                true
+                );
         }
+
         catch (FormatException)
         {
             TryDeleteTemporaryFile(temporaryPath);
             throw;
         }
+
         catch (IOException)
         {
             TryDeleteTemporaryFile(temporaryPath);
             throw;
         }
+
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             TryDeleteTemporaryFile(temporaryPath);
-            throw new IOException($"Could not write configuration '{destination.Path}'.",exception);
+            throw new IOException(
+                $"Could not write configuration '{destination.Path}'.",
+                exception
+                );
         }
     }
 
@@ -68,6 +77,7 @@ internal sealed class ConfigurationDocumentFileWriter
             if (File.Exists(path))
                 File.Delete(path);
         }
+
         catch (IOException)
         {
             // ═══ Preserve the original write failure.

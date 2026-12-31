@@ -1,11 +1,11 @@
 ﻿using TKingEngine.API.Infrastructure.Logger;
 
+using TKingEngine.Internal.Graphics.Config;
+
 using TKingEngine.Infrastructure.Graphics.Backend.Context;
 using TKingEngine.Infrastructure.Graphics.Backend.Resolver;
-using TKingEngine.Infrastructure.Graphics.Backend.Services;
-using TKingEngine.Graphics.Presentation;
 
-using TKingEngine.Internal.Graphics.Config;
+using TKingEngine.Neutral.Graphics.Presentation;
 
 namespace TKingEngine.Infrastructure.Graphics.Backend.Services
 {
@@ -32,7 +32,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Services
     ///         <seealso cref="GraphicsBackendResolver"/>
     ///     </para>
     /// </remarks>
-    internal sealed class GraphicsBackendServices : IGraphicsBackendServices
+    public sealed class GraphicsBackendServices : IGraphicsBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER CREATION
@@ -56,7 +56,7 @@ namespace TKingEngine.Infrastructure.Graphics.Backend.Services
             var graphicsContext = new GraphicsBackendContext(
                 surface,
                 config
-            );
+                );
 
             // ═══ Create the backend resolver bound to the execution context
             return new GraphicsBackendResolver(logger, graphicsContext);

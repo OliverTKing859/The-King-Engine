@@ -1,4 +1,5 @@
 using TKingEngine.API.Core.Game;
+
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 
 namespace TKingEngine.Core.Game.Adapter
@@ -6,7 +7,10 @@ namespace TKingEngine.Core.Game.Adapter
     /// <summary>
     ///     Bridges the public game contract to the internal engine tick phases.
     /// </summary>
-    internal sealed class GameLifecycleAdapter : ITickable, IFixedTickable
+    internal sealed class GameLifecycleAdapter :
+        ITickable,
+        IFixedTickable,
+        TKingEngine.Core.Runtime.Contracts.IGameLifecycleAdapterContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS

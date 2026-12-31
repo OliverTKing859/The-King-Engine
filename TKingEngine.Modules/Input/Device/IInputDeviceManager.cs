@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend.Device;
 using TKingEngine.Internal.Input.Sink;
 

@@ -11,6 +11,12 @@ namespace TKingEngine.Modules.Camera
     internal sealed class Camera
     {
         // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private const float MaxPitchRadians = 89f * MathF.PI / 180f;
+        private const float RollReturnRate  = 5f;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         private Vec3F<float>     _position;
@@ -18,9 +24,6 @@ namespace TKingEngine.Modules.Camera
         private CameraProjection _projection = CameraProjection.Default;
 
         private bool _allowRoll;
-
-        private const float MaxPitchRadians = 89f * MathF.PI / 180f;
-        private const float RollReturnRate  = 5f;
 
         private float _yawRadians;
         private float _pitchRadians;
@@ -73,7 +76,7 @@ namespace TKingEngine.Modules.Camera
                     _position,
                     _position + forward,
                     up
-                );
+                    );
             }
         }
 
@@ -84,7 +87,7 @@ namespace TKingEngine.Modules.Camera
                     _projection.AspectRatio,
                     _projection.NearPlane,
                     _projection.FarPlane
-                )
+                    )
                 : Mat4x4<float>.CreateOrthographic(
                     _projection.OrthographicLeft,
                     _projection.OrthographicRight,
@@ -92,7 +95,7 @@ namespace TKingEngine.Modules.Camera
                     _projection.OrthographicTop,
                     _projection.NearPlane,
                     _projection.FarPlane
-                );
+                    );
 
         public Mat4x4<float> ViewProjectionMatrix
             => ViewMatrix * ProjectionMatrix;
@@ -112,7 +115,7 @@ namespace TKingEngine.Modules.Camera
                     aspectRatio,
                     _projection.NearPlane,
                     _projection.FarPlane
-                );
+                    );
             }
         }
 
@@ -145,7 +148,7 @@ namespace TKingEngine.Modules.Camera
                 _pitchRadians + radians,
                 -MaxPitchRadians,
                 MaxPitchRadians
-            );
+                );
 
             UpdateRotation();
         }
@@ -176,13 +179,11 @@ namespace TKingEngine.Modules.Camera
             )
         {
             this._yawRadians   = yawRadians;
-
             this._pitchRadians = Math.Clamp(
                 pitchRadians,
                 -MaxPitchRadians,
                 MaxPitchRadians
-             );
-
+                );
             this._rollRadians = _allowRoll ? rollRadians : 0f;
 
             UpdateRotation();
@@ -196,6 +197,6 @@ namespace TKingEngine.Modules.Camera
                 _yawRadians,
                 _pitchRadians,
                 _allowRoll ? _rollRadians : 0f
-            );
+                );
     }
 }

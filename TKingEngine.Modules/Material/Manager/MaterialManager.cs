@@ -1,6 +1,7 @@
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Shader;
+
 using TKingEngine.Internal.Core.Threading;
 
 using MaterialData = TKingEngine.Modules.Material.Domain.Material;
@@ -17,8 +18,8 @@ namespace TKingEngine.Modules.Material.Manager
         private static readonly string      LogContext  = nameof(MaterialManager);
 
         private readonly Dictionary<string, MaterialData> _materials = new(StringComparer.Ordinal);
-        private IEngineThreadingContext? _threading;
-        private IShader? _shader;
+        private          IEngineThreadingContext?         _threading;
+        private          IShader?                         _shader;
 
         private bool _isDisposed;
 
@@ -49,7 +50,7 @@ namespace TKingEngine.Modules.Material.Manager
                 LogCategory,
                 LogContext,
                 $"Material '{name}' created."
-            );
+                );
 
             return material;
         }
@@ -61,9 +62,15 @@ namespace TKingEngine.Modules.Material.Manager
         {
             _threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
-            if (_materials.TryGetValue(name, out MaterialData? existing)) return existing;
-            MaterialData material = new(name, program, _shader ?? throw new InvalidOperationException("The shader facade is not attached."));
+            if (_materials.TryGetValue(name, out MaterialData? existing))
+                return existing;
+
+            MaterialData material = new(name, program, _shader ?? throw new InvalidOperationException(
+                "The shader facade is not attached."
+                )
+            );
             _materials.Add(name, material);
+
             return material;
         }
 
@@ -71,21 +78,29 @@ namespace TKingEngine.Modules.Material.Manager
         {
             _threading?.RequireRole(ThreadRole.Game);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
-            if (_materials.TryGetValue(name, out MaterialData? existing)) return existing;
-            MaterialData material = new(name, variant, _shader ?? throw new InvalidOperationException("The shader facade is not attached."));
+            if (_materials.TryGetValue(name, out MaterialData? existing))
+                return existing;
+
+            MaterialData material = new(name, variant, _shader ?? throw new InvalidOperationException(
+                "The shader facade is not attached."
+                )
+            );
             _materials.Add(name, material);
+
             return material;
         }
 
         public MaterialData? Get(string name)
         {
             _threading?.RequireRole(ThreadRole.Game);
+
             return _materials.TryGetValue(name, out MaterialData? material) ? material : null;
         }
 
         public bool Remove(string name)
         {
             _threading?.RequireRole(ThreadRole.Game);
+
             return _materials.Remove(name);
         }
 
@@ -108,7 +123,7 @@ namespace TKingEngine.Modules.Material.Manager
                 LogCategory,
                 LogContext,
                 "Material manager disposed."
-            );
+                );
         }
     }
 }

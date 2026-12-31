@@ -2,9 +2,11 @@ namespace TKingEngine.API.Module.Shader;
 
 public interface IShaderProgramRegistration
 {
-    ShaderRegistrationResult<ShaderProgram> RegisterGraphicsProgram(
-        GraphicsShaderProgramDefinition definition);
+    ShaderRegistrationResult<IShaderProgram> RegisterGraphicsProgram(
+        GraphicsShaderProgramDefinition definition
+        );
 
-    ShaderRegistrationResult<ShaderProgram> RegisterComputeProgram(
-        ComputeShaderProgramDefinition definition);
+    ShaderRegistrationResult<IShaderProgram> RegisterComputeProgram(
+        ComputeShaderProgramDefinition definition
+        );
 }

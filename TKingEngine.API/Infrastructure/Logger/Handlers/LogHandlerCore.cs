@@ -12,8 +12,10 @@ namespace TKingEngine.API.Infrastructure.Logger
     /// </summary>
     internal ref struct LogHandlerCore
     {
-        private DefaultInterpolatedStringHandler _inner;
-        private readonly bool _enabled;
+        private          DefaultInterpolatedStringHandler _inner;
+        private readonly bool                             _enabled;
+
+        internal bool IsEnabled => _enabled;
 
         internal LogHandlerCore(
             int          literalLength,
@@ -21,55 +23,86 @@ namespace TKingEngine.API.Infrastructure.Logger
             ILogger      logger,
             LogCategory  category,
             LogLevel     level,
-            out bool     handlerIsValid)
+            out bool     handlerIsValid
+            )
         {
             _enabled       = logger.IsEnabled(category, level);
             handlerIsValid = _enabled;
-            _inner = _enabled
+            _inner         = _enabled
                 ? new DefaultInterpolatedStringHandler(literalLength, formattedCount)
                 : default;
         }
 
-        internal bool IsEnabled => _enabled;
-
         internal void AppendLiteral(string value)
         {
-            if (_enabled) _inner.AppendLiteral(value);
+            if (_enabled)
+                _inner.AppendLiteral(value);
         }
 
         internal void AppendFormatted<T>(T value)
         {
-            if (_enabled) _inner.AppendFormatted(value);
+            if (_enabled)
+                _inner.AppendFormatted(value);
         }
 
         internal void AppendFormatted<T>(T value, string? format)
         {
-            if (_enabled) _inner.AppendFormatted(value, format);
+            if (_enabled)
+                _inner.AppendFormatted(value, format);
         }
 
         internal void AppendFormatted<T>(T value, int alignment)
         {
-            if (_enabled) _inner.AppendFormatted(value, alignment);
+            if (_enabled)
+                _inner.AppendFormatted(value, alignment);
         }
 
-        internal void AppendFormatted<T>(T value, int alignment, string? format)
+        internal void AppendFormatted<T>(
+            T       value,
+            int     alignment,
+            string? format
+            )
         {
-            if (_enabled) _inner.AppendFormatted(value, alignment, format);
+            if (_enabled)
+                _inner.AppendFormatted(
+                value,
+                alignment,
+                format
+                );
         }
 
         internal void AppendFormatted(string? value)
         {
-            if (_enabled) _inner.AppendFormatted(value);
+            if (_enabled)
+                _inner.AppendFormatted(value);
         }
 
-        internal void AppendFormatted(string? value, int alignment, string? format = null)
+        internal void AppendFormatted(
+            string? value,
+            int     alignment,
+            string? format = null
+            )
         {
-            if (_enabled) _inner.AppendFormatted(value, alignment, format);
+            if (_enabled)
+                _inner.AppendFormatted(
+                value,
+                alignment,
+                format
+                );
         }
 
-        internal void AppendFormatted(object? value, int alignment = 0, string? format = null)
+        internal void AppendFormatted(
+            object? value,
+            int     alignment = 0,
+            string? format = null
+            )
         {
-            if (_enabled) _inner.AppendFormatted(value, alignment, format);
+            if (_enabled)
+                _inner.AppendFormatted(
+                value,
+                alignment,
+                format
+                );
         }
 
         internal string ToStringAndClear()

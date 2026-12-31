@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Core.Time.Timing
+namespace TKingEngine.Internal.Core.Time.Timing
 {
     /// <summary>
     ///     🤝 <b>Fixed-step simulation contract</b> providing deterministic timing metrics and tick accumulation for simulation loops.
@@ -10,7 +10,7 @@
     ///
     ///     <para>
     ///         🧱 <i>Related contracts:</i>
-    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IVariableTime"/>
     ///         <seealso cref="ITimeUpdater"/>
     ///     </para>
     /// </remarks>

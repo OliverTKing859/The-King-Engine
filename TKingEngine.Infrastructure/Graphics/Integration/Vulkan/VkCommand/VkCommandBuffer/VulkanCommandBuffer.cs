@@ -48,15 +48,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandBuffer";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk          _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
+
         /// <summary>💾 <i>Parent command pool hosting buffer memory.</i></summary>
         private readonly CommandPool _commandPool;
 
@@ -87,10 +91,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         /// <param name="logger">🖨️ <i>The engine logger instance used for recording allocation diagnostics.</i></param>
         /// <exception cref="InvalidOperationException">💥 Thrown when native command buffer allocation fails.</exception>
         public VulkanCommandBuffer(
-            Vk           vkApi,
+            Vk             vkApi,
             VkDeviceHandle vkDevice,
-            CommandPool commandPool,
-            ILogger     logger
+            CommandPool    commandPool,
+            ILogger        logger
             )
         {
             this._vkApi       = vkApi;
@@ -104,7 +108,191 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Vulkan command buffer allocated successfully."
-            );
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RECORDING
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🚀 Begins recording using the engine's current one-time submission strategy.
+        /// </summary>
+        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when the buffer is already in the recording state or native begin operations fail.
+        /// </exception>
+        public void Begin(int frameIndex)
+        {
+            if (_isRecording)
+            {
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Cannot begin recording: command buffer is already in the recording state."
+                    );
+            }
+
+            // ════════════════════════════════════════════════════════════════════════════════
+            // COMMAND BUFFER BEGIN INFO
+            // ════════════════════════════════════════════════════════════════════════════════
+            CommandBufferBeginInfo commandBufferBeginInfo = new()
+            {
+                SType = StructureType.CommandBufferBeginInfo,
+                // ═══ Each recording is a one-time submission (optimal for per-frame use)
+                // ═══ One-time submission is optimal for per-frame command buffer recording
+                Flags = CommandBufferUsageFlags.OneTimeSubmitBit
+            };
+
+            Result result = _vkApi.BeginCommandBuffer(
+                Handles[frameIndex],
+                &commandBufferBeginInfo
+                );
+
+            if (result != Result.Success)
+            {
+                _logger.Error(
+                    LogCategory,
+                    LogContext,
+                    $"Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
+                    );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
+                    );
+            }
+
+            _isRecording = true;
+
+            _logger.Trace(
+                LogCategory,
+                LogContext,
+                $"Command buffer [{frameIndex}] recording started."
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // END RECORDING
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Finalizes command recording for the specified frame index, enabling queue submission.
+        /// </summary>
+        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when the buffer is not in the recording state or native end operations fail.
+        /// </exception>
+        public void End(int frameIndex)
+        {
+            if (!_isRecording)
+            {
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Cannot end recording: command buffer is not currently in the recording state."
+                    );
+            }
+
+            Result result = _vkApi.EndCommandBuffer(
+                Handles[frameIndex]
+                );
+
+            if (result != Result.Success)
+            {
+                _logger.Error(
+                    LogCategory,
+                    LogContext,
+                    $"Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
+                    );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
+                    );
+            }
+
+            _isRecording = false;
+
+            _logger.Trace(
+                LogCategory,
+                LogContext,
+                $"Command buffer [{frameIndex}] recording ended."
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RESET
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     📦 Resets the specified command buffer to its initial unrecorded state.
+        /// </summary>
+        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
+        /// <exception cref="InvalidOperationException">
+        ///     💥 Thrown when attempting to reset while actively recording or when native reset calls fail.
+        /// </exception>
+        public void Reset(int frameIndex)
+        {
+            if (_isRecording)
+            {
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Cannot reset command buffer while it is in the recording state. Call End() first."
+                    );
+            }
+
+            Result result = _vkApi.ResetCommandBuffer(
+                Handles[frameIndex],
+                CommandBufferResetFlags.None
+                );
+            
+            if (result != Result.Success)
+            {
+                _logger.Error(
+                    LogCategory,
+                    LogContext,
+                    $"Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
+                    );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
+                    );
+            }
+
+            _logger.Trace(
+                LogCategory,
+                LogContext,
+                $"Command buffer [{frameIndex}] reset."
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Frees all allocated primary command buffers back to their originating command pool.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            // ═══ Free the command buffer back to its parent pool
+            if (Handles.Length > 0)
+            {
+                fixed (CommandBuffer* pBuffers = Handles)
+                {
+                    _vkApi.FreeCommandBuffers(
+                        _vkDevice,
+                        _commandPool,
+                        (uint)Handles.Length,
+                        pBuffers
+                        );
+                }
+
+                // ═══ Reset handle to zero so callers can detect the invalid state
+                Handles = [];
+            }
+
+            _isDisposed  = true;
+            _isRecording = false;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Freed Vulkan command buffer."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -146,11 +334,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                         LogCategory,
                         LogContext,
                         $"Failed to allocate command buffer. Vulkan result: {result}"
-                    );
+                        );
 
                     throw new InvalidOperationException(
                         $"{LogCategory}:{LogContext} Failed to allocate Vulkan command buffer. Vulkan result: {result}"
-                    );
+                        );
                 }
             }
 
@@ -158,191 +346,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "VkCommandBuffer allocated | Count: {VulkanSynchronization.MaxFramesInFlight} | Level: Primary"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // RECORDING
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚀 Begins recording using the engine's current one-time submission strategy.
-        /// </summary>
-        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
-        /// <exception cref="InvalidOperationException">
-        ///     💥 Thrown when the buffer is already in the recording state or native begin operations fail.
-        /// </exception>
-        public void Begin(int frameIndex)
-        {
-            if (_isRecording)
-            {
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Cannot begin recording: command buffer is already in the recording state."
                 );
-            }
-
-            // ════════════════════════════════════════════════════════════════════════════════
-            // COMMAND BUFFER BEGIN INFO
-            // ════════════════════════════════════════════════════════════════════════════════
-            CommandBufferBeginInfo commandBufferBeginInfo = new()
-            {
-                SType = StructureType.CommandBufferBeginInfo,
-                // ═══ Each recording is a one-time submission (optimal for per-frame use)
-                // ═══ One-time submission is optimal for per-frame command buffer recording
-                Flags = CommandBufferUsageFlags.OneTimeSubmitBit
-            };
-
-            Result result = _vkApi.BeginCommandBuffer(
-                Handles[frameIndex],
-                &commandBufferBeginInfo
-            );
-
-            if (result != Result.Success)
-            {
-                _logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
-
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to begin command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
-            }
-
-            _isRecording = true;
-
-            _logger.Trace(
-                LogCategory,
-                LogContext,
-                $"Command buffer [{frameIndex}] recording started."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // END RECORDING
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Finalizes command recording for the specified frame index, enabling queue submission.
-        /// </summary>
-        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
-        /// <exception cref="InvalidOperationException">
-        ///     💥 Thrown when the buffer is not in the recording state or native end operations fail.
-        /// </exception>
-        public void End(int frameIndex)
-        {
-            if (!_isRecording)
-            {
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Cannot end recording: command buffer is not currently in the recording state."
-                );
-            }
-
-            Result result = _vkApi.EndCommandBuffer(
-                Handles[frameIndex]
-            );
-
-            if (result != Result.Success)
-            {
-                _logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
-
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to end command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
-            }
-
-            _isRecording = false;
-
-            _logger.Trace(
-                LogCategory,
-                LogContext,
-                $"Command buffer [{frameIndex}] recording ended."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // RESET
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     📦 Resets the specified command buffer to its initial unrecorded state.
-        /// </summary>
-        /// <param name="frameIndex">🔢 <i>The active frame in flight index corresponding to the targeted command buffer handle.</i></param>
-        /// <exception cref="InvalidOperationException">
-        ///     💥 Thrown when attempting to reset while actively recording or when native reset calls fail.
-        /// </exception>
-        public void Reset(int frameIndex)
-        {
-            if (_isRecording)
-            {
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Cannot reset command buffer while it is in the recording state. Call End() first."
-                );
-            }
-
-            Result result = _vkApi.ResetCommandBuffer(
-                Handles[frameIndex],
-                CommandBufferResetFlags.None
-            );
-            
-            if (result != Result.Success)
-            {
-                _logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
-
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to reset command buffer [{frameIndex}]. Vulkan result: {result}"
-                );
-            }
-
-            _logger.Trace(
-                LogCategory,
-                LogContext,
-                $"Command buffer [{frameIndex}] reset."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Frees all allocated primary command buffers back to their originating command pool.
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            // ═══ Free the command buffer back to its parent pool
-            if (Handles.Length > 0)
-            {
-                fixed (CommandBuffer* pBuffers = Handles)
-                {
-                    _vkApi.FreeCommandBuffers(
-                        _vkDevice,
-                        _commandPool,
-                        (uint)Handles.Length,
-                        pBuffers
-                    );
-                }
-
-                // ═══ Reset handle to zero so callers can detect the invalid state
-                Handles = [];
-            }
-
-            _isDisposed  = true;
-            _isRecording = false;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Freed Vulkan command buffer."
-            );
         }
     }
 }

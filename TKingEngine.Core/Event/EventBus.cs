@@ -51,7 +51,9 @@ namespace TKingEngine.Core.Events
         /// <summary>
         ///     🐣 <b>Initializes a new instance</b> of the <see cref="EventBus"/> class with an empty subscription registry.
         /// </summary>
-        public EventBus() { }
+        public EventBus()
+        {
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PUBLISH

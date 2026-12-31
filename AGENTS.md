@@ -19,13 +19,37 @@ TKE.Mathematics
     ↓
 TKE.API
     ↓
+TKE.Internal ──→ TKE.Core
+    ↓                ↓
+TKE.Graphics ──→ TKE.Infrastructure
+    ↓                ↓
+TKE.Modules ←────────┘
+    ↓
 TKE.Composition
     ↓
-TKE.Core
-    ↓
-TKE.Modules
-    ↓
 TKE.Root
+```
+
+`TKE.Composition` is the upper module-integration layer. It may reference Modules, Core,
+Graphics, Infrastructure, Internal, and API to register and join the engine. Neither Core
+nor Modules may reference Composition. Root references Composition as its only module-world
+boundary; it must not reference Modules, Graphics, or Core directly.
+
+`TKE.Core` owns the module lifecycle contracts (`IModule`, lifecycle phases, and
+`IRuntimeRegistry`), the write-only `IModuleRegistry`, the read-only `IModuleContext`, and
+the generic backend-service contracts/registry. Composition registers modules; modules get
+only their consumer-bound read context. Modules already reference Core, so this introduces no
+Composition dependency or project cycle.
+
+Supporting relationships:
+
+```text
+TKE.Core
+    → TKE.API, TKE.Internal; owns module lifecycle/context/registry and backend service contracts
+TKE.Modules
+    → TKE.API, TKE.Core, TKE.Graphics, TKE.Infrastructure, TKE.Internal
+TKE.Root
+    → TKE.API, TKE.Assets, TKE.Composition, TKE.Infrastructure, TKE.Internal
 ```
 
 Supporting layers:
@@ -39,7 +63,8 @@ TKE.Documentation   → documentation only
 
 `TKE.Mathematics` is independent and must not depend on higher layers.
 
-`TKE.Root` is the **Composition Root** and assembles the engine. It should not contain subsystem implementations.
+`TKE.Root` is the public ignition and engine-control boundary. It delegates assembly through `TKE.Composition` and does not reference modules, graphics, or Core implementations directly.
+`TKE.Composition` is the module composition root and owns module/service registration; it must not contain module-domain implementations or arbitrary shared data.
 
 ---
 
@@ -48,7 +73,7 @@ TKE.Documentation   → documentation only
 ### 1. Public vs Internal
 
 * `TKE.API` = contracts exposed to external applications/games.
-* `TKE.Internal` = contracts used only between trusted engine assemblies.
+* `TKE.Internal` = neutral contracts and architecture metadata shared by trusted engine assemblies.
 * Prefer `internal` over `public` for implementation details.
 * Use `InternalsVisibleTo` deliberately.
 * Never expose internal engine infrastructure merely for convenience.
@@ -58,14 +83,17 @@ TKE.Documentation   → documentation only
 Keep these responsibilities separate:
 
 ```text
+Root:
+EngineIgniter → Composition entry → Engine runtime
+
 Composition:
-Bootstrap → Orchestrator → Modules → Contexts / Services
+Module registration → dependency planner → Core orchestrator → Modules / services
 
 Runtime:
 EngineLoop → EngineLifecycle → Runtime Managers
 ```
 
-* `EngineBootstrap` composes the engine.
+* `EngineCompositionBuilder` assembles the runtime and module composition.
 * `EngineOrchestrator` controls module lifecycle.
 * `EngineLoop` controls frame execution.
 * `EngineLifecycle` manages runtime registrations.
@@ -75,8 +103,9 @@ Do not turn one of these into a god class.
 ### 3. Module Ownership
 
 Modules own their own managers, backends, and resources.
+Every module also has a `Contracts` source folder, even when it currently declares no peer contracts.
 
-A module may access another module, but **must not own or dispose its lifetime**.
+A module may consume another module only through a provider-owned service contract whose consumer policy names that module. A module must not own or dispose a peer's lifetime.
 
 ```text
 Module A
@@ -193,21 +222,49 @@ Prefer the **smallest change that preserves the architecture**.
 Current module registration order:
 
 ```text
-WindowModule
+ConfigModule
+→ TimeModule
+→ WindowModule
 → InputModule
 → CursorModule
+→ ShaderModule
 → GraphicsModule
+→ AssetsModule
+→ MeshModule
+→ TextureModule
+→ MaterialModule
+→ CameraModule
+→ UIModule
 → RendererModule
 ```
 
-Current module disposal order:
+Shutdown first disposes modules that own initialized Render-affine resources on the Render context, in reverse registration order:
 
 ```text
 RendererModule
-→ GraphicsModule
+→ UIModule (when render resources were initialized)
+→ TextureModule (when GPU resources were initialized)
+→ MeshModule (when GPU resources were initialized)
+→ GraphicsModule (when the backend was initialized)
+```
+
+The remaining modules are disposed on the Platform context in reverse registration order:
+
+```text
+RendererModule (when not already disposed on Render)
+→ UIModule (when not already disposed on Render)
+→ CameraModule
+→ MaterialModule
+→ TextureModule (when not already disposed on Render)
+→ MeshModule (when not already disposed on Render)
+→ AssetsModule
+→ GraphicsModule (when not already disposed on Render)
+→ ShaderModule
 → CursorModule
 → InputModule
 → WindowModule
+→ TimeModule
+→ ConfigModule
 ```
 
 Do not change either order casually.

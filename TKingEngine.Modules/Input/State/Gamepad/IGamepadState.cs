@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Input.Sink.Gamepad;
+using TKingEngine.Internal.Input.Sink.Gamepad;
 
 namespace TKingEngine.Modules.Input.State.Gamepad
 {
@@ -29,6 +29,7 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Bitmask representing the gamepad buttons currently pressed.</summary>
         ulong CurrentGamepadButtons  { get; }
+
         /// <summary>📦 Bitmask representing the gamepad buttons pressed during the previous frame.</summary>
         ulong PreviousGamepadButtons { get; }
 
@@ -37,6 +38,7 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Commits the current gamepad button state as the previous frame state.</summary>
         void CommitFrame();
+
         /// <summary>🔄 Finalizes processing for the current gamepad input frame.</summary>
         void EndFrame();
     }

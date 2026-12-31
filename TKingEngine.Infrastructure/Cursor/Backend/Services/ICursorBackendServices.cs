@@ -1,9 +1,12 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Module.Input;
 
+using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Window;
 
-namespace TKingEngine.Internal.Cursor.Backend
+using TKingEngine.Infrastructure.Cursor.Backend.Resolver;
+
+namespace TKingEngine.Infrastructure.Cursor.Backend.Services
 {
     /// <summary>
     ///     🧷 Defines the service contract for creating cursor backend resolvers.
@@ -22,7 +25,8 @@ namespace TKingEngine.Internal.Cursor.Backend
     ///         <seealso cref="ILogger"/>
     ///     </para>
     /// </remarks>
-    internal interface ICursorBackendServices
+    [ModuleContractPolicy("Engine", "Cursor")]
+    public interface ICursorBackendServices
     {
         /// <summary>
         ///     🏗️ Creates a new <see cref="ICursorBackendResolver"/> using the supplied runtime dependencies.
@@ -35,6 +39,6 @@ namespace TKingEngine.Internal.Cursor.Backend
             IWindowContext      windowContext,
             IMouseDeltaControl  deltaControl,
             ILogger             logger
-        );
+            );
     }
 }

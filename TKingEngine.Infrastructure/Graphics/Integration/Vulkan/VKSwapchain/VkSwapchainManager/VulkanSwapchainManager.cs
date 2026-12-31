@@ -55,29 +55,37 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger instance.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category for Vulkan operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context identifier for swapchain management.</i></summary>
         private static readonly string      LogContext  = "SwapchainManager";
+
         /// <summary>🛠️ <i>Global Silk.NET Vulkan API function loader reference.</i></summary>
         private readonly Vk       _vkApi;
+
         /// <summary>🪢 <i>Vulkan instance handle owning the presentation surface.</i></summary>
         private readonly Instance _vkInstance;
 
         /// <summary>📼 <i>Physical GPU handle used for capability queries.</i></summary>
         private readonly PhysicalDevice _vkPhysicalDevice;
+
         /// <summary>🔌 <i>Logical Vulkan device handle used for swapchain creation.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
         /// <summary>🗃️ <i>VK_KHR_swapchain device extension wrapper.</i></summary>
         private readonly KhrSwapchain _khrSwapchain;
+
         /// <summary>🗃️ <i>VK_KHR_surface instance extension wrapper for surface capability queries.</i></summary>
         private readonly KhrSurface   _khrSurface;
+
         /// <summary>🪞 <i>Target presentation window surface handle.</i></summary>
         private readonly SurfaceKHR   _vkSurface;
 
         /// <summary>🚦 <i>Queue family index used for graphics command submission.</i></summary>
         private readonly uint _graphicsFamily;
+
         /// <summary>🚦 <i>Queue family index used for presentation to the display surface.</i></summary>
         private readonly uint _presentFamily;
 
@@ -92,15 +100,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
 
         /// <summary>📋 <i>Pending target framebuffer width in pixels.</i></summary>
         private uint _pendingWidth;
+
         /// <summary>📋 <i>Pending target framebuffer height in pixels.</i></summary>
         private uint _pendingHeight;
 
         /// <summary>🔽 <i>Disposal guard state indicating whether this instance has been cleaned up.</i></summary>
-        private bool _isDisposed;
-        private long _invalidationSequence;
-        private long _recreationSequence;
+        private bool   _isDisposed;
+        private long   _invalidationSequence;
+        private long   _recreationSequence;
         private string _lastInvalidationTrigger = "Unknown";
-        private long _lastRecreationEndTimestamp;
+        private long   _lastRecreationEndTimestamp;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -178,11 +187,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "VK_KHR_swapchain extension not available."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_swapchain extension not available."
-                );
+                    );
             }
 
             // ═══ Acquire VK_KHR_surface instance extension
@@ -192,11 +201,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "VK_KHR_surface extension not available."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_surface extension not available."
-                );
+                    );
             }
 
             _khrSurface = khrSurfaceExt;
@@ -208,7 +217,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Vulkan Swapchain created successfully."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -237,6 +246,117 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
             }
 
             return true;
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // SWAPCHAIN INVALIDATION HANDLER
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     <para>
+        ///         Updates pending swapchain dimensions and atomically sets the dirty flag.
+        ///         If dimensions are zero (e.g., window minimization), setting <see cref="IsMinimized"/> disables rendering.
+        ///     </para>
+        /// </remarks>
+        public void OnSwapchainInvalidated(uint width, uint height)
+            => OnSwapchainInvalidated(
+                width,
+                height,
+                "Unknown"
+                );
+
+        public void OnSwapchainInvalidated(
+            uint   width,
+            uint   height,
+            string triggerSource
+            )
+        {
+            long sequence = Interlocked.Increment(ref _invalidationSequence);
+            long timestamp = Stopwatch.GetTimestamp();
+            double recreationToInvalidationMs = _lastRecreationEndTimestamp == 0
+                ? double.NaN
+                : Stopwatch.GetElapsedTime(_lastRecreationEndTimestamp, timestamp).TotalMilliseconds;
+            _lastInvalidationTrigger = triggerSource;
+            // ═══ Vulkan cannot create a valid swapchain for a minimized window
+            if (width == 0 || height == 0)
+            {
+                IsMinimized = true;
+
+                _logger.Trace(
+                    LogCategory,
+                    LogContext,
+                    $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
+                    $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
+                    $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=true | Rebuild deferred."
+                    );
+
+                return;
+            }
+
+            IsMinimized = false;
+
+            bool isWindowResize = triggerSource == "WindowResize";
+            bool isSuboptimal = triggerSource.Contains("Suboptimal", StringComparison.Ordinal);
+
+            // ═══ SUBOPTIMAL still gets recorded and remains visible in diagnostics, but the
+            // ═══ current swapchain is valid. A window resize or OUT_OF_DATE owns recreation;
+            // ═══ SUBOPTIMAL must not create a second recreation immediately afterwards.
+            if (isSuboptimal)
+            {
+                _logger.Trace(
+                    LogCategory,
+                    LogContext,
+                    $"DIAGNOSTIC SWAPCHAIN SUBOPTIMAL | Timestamp={timestamp} | Sequence={sequence} | " +
+                    $"TriggerSource={triggerSource} | Width={width} | Height={height} | " +
+                    "Swapchain remains usable; recreation deferred until an extent change or OUT_OF_DATE."
+                    );
+
+                return;
+            }
+
+            // ═══ Preserve a newer window-resize extent when OUT_OF_DATE is reported by an
+            // ═══ acquire/present operation in the same frame.
+            if (isWindowResize || Volatile.Read(ref _swapchainDirty) == 0)
+            {
+                _pendingWidth  = width;
+                _pendingHeight = height;
+            }
+
+            Interlocked.Exchange(ref _swapchainDirty, 1);
+
+            _logger.Trace(
+                LogCategory,
+                LogContext,
+                $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
+                $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
+                $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=false"
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Waits for GPU completion and releases all managed swapchain resources.
+        /// </summary>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            _vkApi.DeviceWaitIdle(_vkDevice);
+
+            _swapchain?.Destroy();
+
+            _swapchain = null;
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Vulkan Swapchain destroyed."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -271,7 +391,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 $"DIAGNOSTIC SWAPCHAIN RECREATE START | Sequence={sequence} | InvalidationSequence={Volatile.Read(ref _invalidationSequence)} | " +
                 $"TriggerSource={_lastInvalidationTrigger} | Timestamp={start} | " +
                 $"Width={_pendingWidth} | Height={_pendingHeight} | ManagedMemory={GC.GetTotalMemory(false)} | " +
-                $"AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+                $"AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+            );
             // ═══ TODO:
             // ═══ Recreate Depth Resources
 
@@ -291,7 +412,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Recreating swapchain: {_pendingWidth}×{_pendingHeight}"
-            );
+                );
 
             // ═══ Wait until all GPU operations are finished
             _vkApi.DeviceWaitIdle(_vkDevice);
@@ -322,18 +443,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Destroyed old swapchain handle."
-                );
+                    );
             }
 
             _logger.Info(LogCategory, LogContext,
                 $"DIAGNOSTIC SWAPCHAIN RECREATE END | Sequence={sequence} | DurationMs={Stopwatch.GetElapsedTime(start).TotalMilliseconds:F3} | " +
                 $"ManagedMemory={GC.GetTotalMemory(false)} | AllocatedBytes={GC.GetTotalAllocatedBytes(false)} | " +
                 $"Gen0={GC.CollectionCount(0)} | Gen1={GC.CollectionCount(1)} | Gen2={GC.CollectionCount(2)} | " +
-                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+                $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+            );
             _lastRecreationEndTimestamp = Stopwatch.GetTimestamp();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Instantiates and initializes a new <see cref="VulkanSwapchain"/> instance from build parameters.
         /// </summary>
@@ -345,14 +466,14 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Creating swapchain resource."
-            );
+                );
 
             VulkanSwapchain swapchain = new(
                 _vkApi,
                 _vkDevice,
                 _khrSwapchain,
                 _logger
-            );
+                );
 
             swapchain.Build(buildInfo);
 
@@ -360,86 +481,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Swapchain resource created."
-            );
+                );
 
             return swapchain;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // SWAPCHAIN INVALIDATION HANDLER
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        /// <remarks>
-        ///     <para>
-        ///         Updates pending swapchain dimensions and atomically sets the dirty flag.
-        ///         If dimensions are zero (e.g., window minimization), setting <see cref="IsMinimized"/> disables rendering.
-        ///     </para>
-        /// </remarks>
-        public void OnSwapchainInvalidated(uint width, uint height)
-            => OnSwapchainInvalidated(width, height, "Unknown");
-
-        public void OnSwapchainInvalidated(uint width, uint height, string triggerSource)
-        {
-            long sequence = Interlocked.Increment(ref _invalidationSequence);
-            long timestamp = Stopwatch.GetTimestamp();
-            double recreationToInvalidationMs = _lastRecreationEndTimestamp == 0
-                ? double.NaN
-                : Stopwatch.GetElapsedTime(_lastRecreationEndTimestamp, timestamp).TotalMilliseconds;
-            _lastInvalidationTrigger = triggerSource;
-            // ═══ Vulkan cannot create a valid swapchain for a minimized window
-            if (width == 0 || height == 0)
-            {
-                IsMinimized = true;
-
-                _logger.Trace(
-                    LogCategory,
-                    LogContext,
-                    $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
-                    $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
-                    $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=true | Rebuild deferred."
-                );
-
-                return;
-            }
-
-            IsMinimized = false;
-
-            bool isWindowResize = triggerSource == "WindowResize";
-            bool isSuboptimal = triggerSource.Contains("Suboptimal", StringComparison.Ordinal);
-
-            // SUBOPTIMAL still gets recorded and remains visible in diagnostics, but the
-            // current swapchain is valid. A window resize or OUT_OF_DATE owns recreation;
-            // SUBOPTIMAL must not create a second recreation immediately afterwards.
-            if (isSuboptimal)
-            {
-                _logger.Trace(
-                    LogCategory,
-                    LogContext,
-                    $"DIAGNOSTIC SWAPCHAIN SUBOPTIMAL | Timestamp={timestamp} | Sequence={sequence} | " +
-                    $"TriggerSource={triggerSource} | Width={width} | Height={height} | " +
-                    "Swapchain remains usable; recreation deferred until an extent change or OUT_OF_DATE."
-                );
-
-                return;
-            }
-
-            // Preserve a newer window-resize extent when OUT_OF_DATE is reported by an
-            // acquire/present operation in the same frame.
-            if (isWindowResize || Volatile.Read(ref _swapchainDirty) == 0)
-            {
-                _pendingWidth  = width;
-                _pendingHeight = height;
-            }
-
-            Interlocked.Exchange(ref _swapchainDirty, 1);
-
-            _logger.Trace(
-                LogCategory,
-                LogContext,
-                $"DIAGNOSTIC SWAPCHAIN INVALIDATED | Timestamp={timestamp} | Sequence={sequence} | " +
-                $"RecreationEndToInvalidationMs={(double.IsNaN(recreationToInvalidationMs) ? "n/a" : recreationToInvalidationMs.ToString("F3"))} | " +
-                $"TriggerSource={triggerSource} | Width={width} | Height={height} | Minimized=false"
-            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -461,13 +505,13 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 "Querying swapchain surface capabilities."
-            );
+                );
 
             Result capResult = _khrSurface.GetPhysicalDeviceSurfaceCapabilities(
                 _vkPhysicalDevice,
                 _vkSurface,
                 out SurfaceCapabilitiesKHR caps
-            );
+                );
 
             if (capResult != Result.Success)
             {
@@ -475,11 +519,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     $"Surface capability query failed: {capResult}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to query surface capabilities: {capResult}"
-                );
+                    );
             }
 
             // ═══ Query surface formats
@@ -498,11 +542,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Surface returned zero formats."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} No Vulkan surface formats available."
-                );
+                    );
             }
 
             SurfaceFormatKHR[] formats = new SurfaceFormatKHR[formatCount];
@@ -521,7 +565,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 _vkSurface,
                 ref modeCount,
                 null
-                );
+            );
 
             if (modeCount == 0)
             {
@@ -529,11 +573,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                     LogCategory,
                     LogContext,
                     "Surface returned zero present modes."
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} No Vulkan present modes available."
-                );
+                    );
             }
 
             PresentModeKHR[] presentModes = new PresentModeKHR[modeCount];
@@ -550,7 +594,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 LogCategory,
                 LogContext,
                 $"Queried {formatCount} formats and {modeCount} present modes."
-            );
+                );
 
             return new SwapchainBuildInfo
             {
@@ -569,32 +613,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VKSwapchain.VkS
                 PresentFamily  = _presentFamily,
                 VSync          = _vSync
             };
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Waits for GPU completion and releases all managed swapchain resources.
-        /// </summary>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            _vkApi.DeviceWaitIdle(_vkDevice);
-
-            _swapchain?.Destroy();
-
-            _swapchain = null;
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Vulkan Swapchain destroyed."
-            );
         }
     }
 }

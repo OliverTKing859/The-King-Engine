@@ -1,4 +1,4 @@
-﻿using TKingEngine.Internal.Input.Sink.Axis;
+using TKingEngine.Internal.Input.Sink.Axis;
 
 namespace TKingEngine.Modules.Input.State.Axis
 {
@@ -32,6 +32,7 @@ namespace TKingEngine.Modules.Input.State.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Commits the current axis state for the current input frame.</summary>
         void CommitFrame();
+
         /// <summary>🔄 Finalizes processing for the current axis input frame.</summary>
         void EndFrame();
     }

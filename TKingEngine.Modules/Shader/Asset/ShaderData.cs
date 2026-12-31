@@ -1,10 +1,10 @@
-﻿using TKingEngine.Internal.Shader.Stage;
 using TKingEngine.Internal.Shader.Domain;
+using TKingEngine.Internal.Shader.Stage;
 
 namespace TKingEngine.Modules.Shader.Asset
 {
     /// <summary>
-    ///     Logische, backendfreie Repräsentation eines Shader-Assets.
+    ///     Logical, backend-free representation of a shader asset.
     /// </summary>
     internal readonly record struct ShaderData
     {
@@ -14,33 +14,32 @@ namespace TKingEngine.Modules.Shader.Asset
         public ShaderSourceAsset SourceAsset { get; init; }
 
         /// <summary>
-        ///     Relativer Asset-Pfad.
+        ///     Relative asset path.
         /// </summary>
         public string Path => SourceAsset.LogicalPath;
 
         /// <summary>
-        ///     Shader-Stage des angeforderten Assets.
+        ///     Shader stage of the requested asset.
         /// </summary>
         public ShaderStage Stage { get; init; }
 
         /// <summary>
-        ///     Entry-Point des Shader-Assets.
+        ///     Entry point of the shader asset.
         /// </summary>
         public string EntryPoint { get; init; }
 
         public ShaderData(
             string      path,
             ShaderStage stage,
-            string      entryPoint = "main")
+            string      entryPoint = "main"
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(path);
             ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
 
-            SourceAsset = new ShaderSourceAsset(
-                new ShaderSourceAssetId(path),
-                path);
-            Stage      = stage;
-            EntryPoint = entryPoint;
+            SourceAsset = new ShaderSourceAsset(new ShaderSourceAssetId(path), path);
+            Stage       = stage;
+            EntryPoint  = entryPoint;
         }
     }
 }

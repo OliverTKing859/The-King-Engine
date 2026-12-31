@@ -11,7 +11,7 @@ namespace TKingEngine.API.Module.Mesh.Element
         MeshVertexElementFormat Format,
         int                     Offset,
         uint                    Location
-    )
+        )
     {
         /// <summary>
         ///     Returns the total byte size of this element
@@ -40,7 +40,8 @@ namespace TKingEngine.API.Module.Mesh.Element
                 or MeshVertexElementFormat.Int8Normalized   => 1,
 
                 _ => throw new ArgumentOutOfRangeException(
-                    nameof(Format), Format, "Unsupported vertex element format.")
+                    nameof(Format), Format, "Unsupported vertex element format."
+                    )
             };
 
             return checked(ComponentCount * scalarBytes);

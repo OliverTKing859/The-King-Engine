@@ -2,5 +2,5 @@ namespace TKingEngine.API.Module.Shader;
 
 public interface IShaderProgramQuery
 {
-    bool TryGetProgram(ShaderProgramId id, out ShaderProgram program);
+    bool TryGetProgram(ShaderProgramId id, out IShaderProgram program);
 }

@@ -3,23 +3,17 @@ using TKingEngine.API.Module.Texture.Format;
 
 using TKingEngine.Modules.Texture.Manager;
 
-using TextureData = TKingEngine.Composition.Modules.Contracts.Rendering.Texture;
+using TextureData = TKingEngine.Internal.Texture.Data.Texture;
 
 namespace TKingEngine.Modules.Texture.Facade
 {
-    internal sealed class TextureFacade : ITexture, IDisposable
+    internal sealed class TextureFacade : ITexture
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly ITextureManager _manager;
         private readonly TextureData?    _data;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        public TextureFacade(ITextureManager manager, TextureData? data = null)
-        {
-            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
-            this._data    = data;
-        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // TEXTURE ACCESS
@@ -40,6 +34,15 @@ namespace TKingEngine.Modules.Texture.Facade
             set => _manager.SetFilter(RequireData().Name, value);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public TextureFacade(ITextureManager manager, TextureData? data = null)
+        {
+            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
+            this._data    = data;
+        }
+
         public ITexture Create(
             string               name,
             uint                 width,
@@ -54,7 +57,8 @@ namespace TKingEngine.Modules.Texture.Facade
                 height,
                 format,
                 mipLevels,
-                data)
+                data
+                )
             );
 
         public ITexture? Get(string name)
@@ -63,16 +67,16 @@ namespace TKingEngine.Modules.Texture.Facade
         public bool Remove(string name)
             => _manager.Remove(name);
 
-        public void Dispose()
-            => _manager.Dispose();
-
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private TextureData RequireData()
         {
             _manager.RequireGameThread();
-            return _data ?? throw new InvalidOperationException("This texture facade is a manager facade and not a texture resource.");
+
+            return _data ?? throw new InvalidOperationException(
+                "This texture facade is a manager facade and not a texture resource."
+                );
         }
     }
 }

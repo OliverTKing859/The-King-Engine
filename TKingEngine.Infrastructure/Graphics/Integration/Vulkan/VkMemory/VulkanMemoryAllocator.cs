@@ -45,7 +45,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
         private readonly PhysicalDevice _vkPhysicalDevice;
 
         private readonly Dictionary<uint, List<VulkanMemoryBlock>> _blocksByType = new();
-        private bool _isDisposed;
+        private          bool                                      _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -54,7 +54,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             Vk             vkApi,
             VkDeviceHandle vkDevice,
             PhysicalDevice vkPhysicalDevice,
-            ILogger        logger)
+            ILogger        logger
+            )
         {
             _vkApi            = vkApi;
             _vkDevice         = vkDevice;
@@ -71,7 +72,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
         /// </summary>
         public VulkanSuballocation Allocate(
             in MemoryRequirements requirements,
-            MemoryPropertyFlags   requiredProperties)
+            MemoryPropertyFlags   requiredProperties
+            )
         {
             uint memoryTypeIndex = FindMemoryType(requirements.MemoryTypeBits, requiredProperties);
             bool isHostVisible   = (requiredProperties & MemoryPropertyFlags.HostVisibleBit) != 0;
@@ -87,23 +89,37 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             // Try to fit into an existing block.
             foreach (VulkanMemoryBlock block in blocks)
             {
-                if (block.TryAllocate(neededSize, requirements.Alignment, out VulkanSuballocation suballocation))
+                if (block.TryAllocate(
+                    neededSize,
+                    requirements.Alignment,
+                    out VulkanSuballocation suballocation
+                    ))
                     return suballocation;
             }
 
             // Create a new block large enough for this allocation.
             ulong newBlockSize = Math.Max(blockSize, neededSize + requirements.Alignment);
-            VulkanMemoryBlock newBlock = CreateBlock(newBlockSize, memoryTypeIndex, isHostVisible);
+            VulkanMemoryBlock newBlock = CreateBlock(
+                newBlockSize,
+                memoryTypeIndex,
+                isHostVisible
+                );
             blocks.Add(newBlock);
 
-            if (!newBlock.TryAllocate(neededSize, requirements.Alignment, out VulkanSuballocation result))
+            if (!newBlock.TryAllocate(
+                neededSize,
+                requirements.Alignment,
+                out VulkanSuballocation result
+                ))
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to allocate {neededSize} bytes from a freshly created memory block.");
+                    $"{LogCategory}:{LogContext} Failed to allocate {neededSize} bytes from a freshly created memory block."
+                    );
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Allocated {neededSize} bytes from memory type {memoryTypeIndex} (host-visible={isHostVisible}).");
+                $"Allocated {neededSize} bytes from memory type {memoryTypeIndex} (host-visible={isHostVisible})."
+                );
 
             return result;
         }
@@ -128,15 +144,43 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 if (block.Memory.Handle == suballocation.Memory.Handle)
                 {
                     block.Free(suballocation);
+
                     return;
                 }
             }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            _isDisposed = true;
+
+            foreach (List<VulkanMemoryBlock> blocks in _blocksByType.Values)
+                foreach (VulkanMemoryBlock block in blocks)
+                    block.Dispose();
+
+            _blocksByType.Clear();
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "VulkanMemoryAllocator disposed."
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // BLOCK CREATION
         // ════════════════════════════════════════════════════════════════════════════════
-        private VulkanMemoryBlock CreateBlock(ulong size, uint memoryTypeIndex, bool isHostVisible)
+        private VulkanMemoryBlock CreateBlock(
+            ulong size,
+            uint  memoryTypeIndex,
+            bool  isHostVisible
+            )
         {
             MemoryAllocateInfo allocInfo = new()
             {
@@ -145,27 +189,54 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
                 MemoryTypeIndex = memoryTypeIndex
             };
 
-            if (_vkApi.AllocateMemory(_vkDevice, ref allocInfo, null, out DeviceMemory memory) != Result.Success)
+            if (_vkApi.AllocateMemory(
+                _vkDevice,
+                ref allocInfo,
+                null,
+                out DeviceMemory memory
+                ) != Result.Success)
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to allocate Vulkan memory block of {size} bytes.");
+                    $"{LogCategory}:{LogContext} Failed to allocate Vulkan memory block of {size} bytes."
+                    );
 
             void* mapped = null;
             if (isHostVisible)
             {
-                if (_vkApi.MapMemory(_vkDevice, memory, 0, size, 0, &mapped) != Result.Success)
+                if (_vkApi.MapMemory(
+                    _vkDevice,
+                    memory,
+                    0,
+                    size,
+                    0,
+                    &mapped
+                    ) != Result.Success)
                 {
-                    _vkApi.FreeMemory(_vkDevice, memory, null);
+                    _vkApi.FreeMemory(
+                        _vkDevice,
+                        memory,
+                        null
+                        );
                     throw new InvalidOperationException(
-                        $"{LogCategory}:{LogContext} Failed to map host-visible memory block.");
+                        $"{LogCategory}:{LogContext} Failed to map host-visible memory block."
+                        );
                 }
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                $"Created {(isHostVisible ? "host-visible" : "device-local")} memory block: {size / (1024 * 1024)} MB | TypeIndex={memoryTypeIndex}");
+                $"Created {(isHostVisible ? "host-visible" : "device-local")} memory block: {size / (1024 * 1024)} MB | TypeIndex={memoryTypeIndex}"
+                );
 
-            return new VulkanMemoryBlock(_vkApi, _vkDevice, memory, size, memoryTypeIndex, isHostVisible, mapped);
+            return new VulkanMemoryBlock(
+                _vkApi,
+                _vkDevice,
+                memory,
+                size,
+                memoryTypeIndex,
+                isHostVisible,
+                mapped
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -185,26 +256,8 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory
             }
 
             throw new InvalidOperationException(
-                $"{LogCategory}:{LogContext} No Vulkan memory type satisfies the required properties.");
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            _isDisposed = true;
-
-            foreach (List<VulkanMemoryBlock> blocks in _blocksByType.Values)
-                foreach (VulkanMemoryBlock block in blocks)
-                    block.Dispose();
-
-            _blocksByType.Clear();
-
-            _logger.Debug(LogCategory, LogContext, "VulkanMemoryAllocator disposed.");
+                $"{LogCategory}:{LogContext} No Vulkan memory type satisfies the required properties."
+                );
         }
     }
 }

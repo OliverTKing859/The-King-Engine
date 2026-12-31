@@ -1,5 +1,3 @@
-using TKingEngine.Internal.Graphics.Settings;
-
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings
 {
     /// <summary>
@@ -12,17 +10,18 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.Settings
     ///     </para>
     ///
     ///     <para>
-    ///         🧱 <i>Related classes:</i>
-    ///         <seealso cref="GraphicsSettings"/>
+    ///         Created internally by <see cref="VulkanBackend"/> resolution after the
+    ///         neutral provider selection has been matched.
     ///     </para>
     /// </remarks>
-    internal sealed class VulkanSettings : GraphicsSettings
+    internal sealed class VulkanSettings
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Requested major Vulkan API version.</summary>
         public int VulkanMajorVersion { get; init; } = 1;
+
         /// <summary>📦 Requested minor Vulkan API version.</summary>
         public int VulkanMinorVersion { get; init; } = 3;
         

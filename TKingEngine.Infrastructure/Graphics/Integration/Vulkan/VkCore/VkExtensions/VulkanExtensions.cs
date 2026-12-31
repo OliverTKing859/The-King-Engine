@@ -24,7 +24,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCore.VkExtens
             "VK_EXT_debug_utils"
         ];
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🗃️ Default Vulkan device extensions required by the engine.</summary>
         public static readonly string[] DeviceExtensions =
         [

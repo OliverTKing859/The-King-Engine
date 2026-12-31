@@ -6,7 +6,7 @@ public sealed record ShaderStageSource
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
-        Path = path;
+        Path       = path;
         EntryPoint = entryPoint;
     }
 

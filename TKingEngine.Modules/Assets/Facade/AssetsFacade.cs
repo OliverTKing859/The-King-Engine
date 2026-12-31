@@ -1,12 +1,9 @@
 using TKingEngine.API.Module.Assets;
-using TKingEngine.API.Resources;
 using TKingEngine.API.Module.Texture;
-using TKingEngine.API.Module.Texture.Format;
 
-using TKingEngine.Composition.Modules.Contracts.Assets;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Modules.Assets.Registry;
-using TKingEngine.Modules.Resources;
+using TKingEngine.Internal.Assets;
+
+using TKingEngine.Modules.Texture.Contracts;
 
 namespace TKingEngine.Modules.Assets.Facade
 {
@@ -15,20 +12,33 @@ namespace TKingEngine.Modules.Assets.Facade
     /// </summary>
     internal sealed class AssetsFacade : IAssets
     {
-        private readonly IAssetTypeRegistry _registry;
-        private readonly IAssetLoader _loader;
-        private readonly ITextureAssetServices _textures;
-        private ITexture? _fallback;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly IAssetTypeRegistry    _registry;
+        private readonly IAssetLoader          _loader;
+        private readonly ITextureAssetContract _textures;
+        private          ITexture?             _fallback;
 
-        public AssetsFacade(IAssetTypeRegistry registry, IAssetLoader loader, ITextureAssetServices textures)
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public AssetsFacade(
+            IAssetTypeRegistry    registry,
+            IAssetLoader          loader,
+            ITextureAssetContract textures
+            )
         {
             ArgumentNullException.ThrowIfNull(registry);
 
             this._registry = registry;
-            _loader = loader ?? throw new ArgumentNullException(nameof(loader));
-            _textures = textures ?? throw new ArgumentNullException(nameof(textures));
+            _loader        = loader   ?? throw new ArgumentNullException(nameof(loader));
+            _textures      = textures ?? throw new ArgumentNullException(nameof(textures));
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ASSET ACCESS
+        // ════════════════════════════════════════════════════════════════════════════════
         public T Load<T>(string path) where T : class
             => _registry.Load<T>(path);
 
@@ -47,9 +57,7 @@ namespace TKingEngine.Modules.Assets.Facade
             => _textures.GetSamplerCapabilities();
 
         public ITextureSamplerPreparation PrepareTextureSamplers(IReadOnlyCollection<TextureSamplerSettings> profiles)
-            => _textures.PrepareSamplers(profiles);
-
-        public IContentRegistry CreateContentRegistry() => new ContentRegistry();
+            => new TextureSamplerPreparationFacade(_textures.PrepareSamplers(profiles));
 
         public void SetFallbackTexture(ITexture? texture) => _fallback = texture;
 
@@ -57,10 +65,24 @@ namespace TKingEngine.Modules.Assets.Facade
 
         public TextureResolution ResolveTexture(string path)
         {
-            try { return new TextureResolution(Load<ITexture>(path), path, false, null); }
+            try
+            {
+                return new TextureResolution(
+                    Load<ITexture>(path),
+                    path,
+                    false,
+                    null
+                    );
+            }
+
             catch (FileNotFoundException e)
             {
-                return new TextureResolution(GetFallbackTexture(), path, true, e.Message);
+                return new TextureResolution(
+                    GetFallbackTexture(),
+                    path,
+                    true,
+                    e.Message
+                    );
             }
         }
     }

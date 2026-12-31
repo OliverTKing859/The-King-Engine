@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-
+﻿using TKingEngine.Internal.Input;
 using TKingEngine.Internal.Input.Backend.Device;
 
-namespace TKingEngine.Internal .Input.Backend
+namespace TKingEngine.Infrastructure.Input.Backend
 {
     /// <summary>
     ///     🤝 <b>Input backend contract</b> responsible for managing the hardware input lifecycle,
@@ -38,7 +36,7 @@ namespace TKingEngine.Internal .Input.Backend
     ///         <seealso cref="IMouseDeltaReset"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputBackend : IDisposable
+    public interface IInputBackend : IDisposable
     {
         // ════════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
@@ -64,7 +62,7 @@ namespace TKingEngine.Internal .Input.Backend
         ///     🎯 Retrieves the optional reset control interface for mouse delta suppression capabilities.
         /// </summary>
         /// <returns>
-        ///     An <see cref="IInputMouseReset"/> instance if supported by the backend; otherwise, <see langword="null"/>.
+        ///     An <see cref="IMouseDeltaReset"/> instance if supported by the backend; otherwise, <see langword="null"/>.
         /// </returns>
         IMouseDeltaReset? GetMouseResetDelta();
     }

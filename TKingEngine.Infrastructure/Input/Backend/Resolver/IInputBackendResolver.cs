@@ -1,5 +1,4 @@
-﻿using TKingEngine.Internal.Input.Backend;
-using TKingEngine.Internal.Input.Backend.Settings;
+﻿using TKingEngine.Internal.Input.Backend.Settings;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Resolver
 {
@@ -23,7 +22,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Resolver
     ///         <seealso cref="InputSettings"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputBackendResolver
+    public interface IInputBackendResolver
     {
         /// <summary>
         ///     🛠️ Resolves an <see cref="IInputBackend"/> matching the provided backend settings.

@@ -55,13 +55,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext = "RenderPass";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API function table reference.</i></summary>
         private readonly Vk     _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device reference used for handle management.</i></summary>
         private readonly Silk.NET.Vulkan.Device _vkDevice;
 
@@ -98,10 +101,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
         ///     💥 Thrown when the Vulkan API fails to create the native render pass handle.
         /// </exception>
         public VulkanRenderPass(
-            Vk           vkApi,
+            Vk                     vkApi,
             Silk.NET.Vulkan.Device vkDevice,
-            Format       swapchainImageFormat,
-            ILogger      logger
+            Format                 swapchainImageFormat,
+            ILogger                logger
             )
         {
             this._vkApi    = vkApi;
@@ -114,7 +117,47 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 LogCategory,
                 LogContext,
                 "Vulkan Render pass created successfully."
-            );
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the owned native <c>VkRenderPass</c> object
+        ///     and releases the Vulkan resource associated with this wrapper.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Guarantees idempotent destruction of the native handle to prevent double-free conditions.
+        ///         Resets <see cref="Handle"/> to <c>default</c> upon completion.
+        ///     </para>
+        /// </remarks>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            // ═══ Destroy the render pass only when the handle is valid
+            if (Handle.Handle != 0)
+            {
+                _vkApi.DestroyRenderPass(
+                    _vkDevice,
+                    Handle,
+                    null
+                    );
+
+                // ═══ Reset handle to zero so callers can detect the invalid state
+                Handle = default;
+            }
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Destroyed Vulkan render pass."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -155,9 +198,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
             // ═══ TODO:
             // ═══ Support HDR render targets
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 1 — COLOR ATTACHMENT DESCRIPTION
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             AttachmentDescription colorAttachment = new()
             {
                 // ═══ Match the swapchain image format exactly
@@ -178,9 +221,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 FinalLayout    = ImageLayout.PresentSrcKhr
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 2 — COLOR ATTACHMENT REFERENCE
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             AttachmentReference colorAttachmentRef = new()
             {
                 // ═══ Index into the attachment descriptions array (= colorAttachment)
@@ -189,9 +232,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 Layout     = ImageLayout.ColorAttachmentOptimal
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 3 — SUBPASS DESCRIPTION
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             SubpassDescription subpass = new()
             {
                 // ═══ This subpass belongs to the graphics pipeline
@@ -205,9 +248,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 // ═══ PDepthStencilAttachment, PResolveAttachments, etc.
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 4 — SUBPASS DEPENDENCY
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             SubpassDependency dependency = new()
             {
                 // ═══ Operations outside the render pass (e.g. the presentation engine releasing the image)
@@ -227,9 +270,9 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 DstAccessMask = AccessFlags.ColorAttachmentWriteBit
             };
 
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             // STEP 5 — RENDER PASS CREATE INFO
-            // ════════════════════════════════════════════════════════════════════════════
+            // ════════════════════════════════════════════════════════════════════════════════
             RenderPassCreateInfo renderPassCreateInfo = new()
             {
                 SType           = StructureType.RenderPassCreateInfo,
@@ -254,7 +297,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 &renderPassCreateInfo,
                 null,
                 &renderPass
-            );
+                );
 
             if (result != Result.Success)
             {
@@ -262,11 +305,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                     LogCategory,
                     LogContext,
                     $"Failed to create render pass. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create Vulkan render pass. Vulkan result: {result}"
-                );
+                    );
             }
 
             Handle = renderPass;
@@ -275,47 +318,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkPasses.VkRend
                 LogCategory,
                 LogContext,
                 $"VkRenderPass created | Format: {swapchainImageFormat}"
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the owned native <c>VkRenderPass</c> object
-        ///     and releases the Vulkan resource associated with this wrapper.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         Guarantees idempotent destruction of the native handle to prevent double-free conditions.
-        ///         Resets <see cref="Handle"/> to <c>default</c> upon completion.
-        ///     </para>
-        /// </remarks>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            // ═══ Destroy the render pass only when the handle is valid
-            if (Handle.Handle != 0)
-            {
-                _vkApi.DestroyRenderPass(
-                    _vkDevice,
-                    Handle,
-                    null
                 );
-
-                // ═══ Reset handle to zero so callers can detect the invalid state
-                Handle = default;
-            }
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Destroyed Vulkan render pass."
-            );
         }
     }
 }

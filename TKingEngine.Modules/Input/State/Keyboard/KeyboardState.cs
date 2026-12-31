@@ -1,11 +1,10 @@
-﻿using System.Runtime.CompilerServices;
+using System.Runtime.CompilerServices;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
 using TKingEngine.Internal.Input.Sink.Keyboard;
-
 
 namespace TKingEngine.Modules.Input.State.Keyboard
 {
@@ -39,24 +38,25 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
         private static readonly string      LogContext  = nameof(KeyboardState);
 
         /// <summary>⚙️ <i>Number of bits contained in each keyboard state segment.</i></summary>
         private const int BitSegmentSize = 64;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Currently pressed keyboard keys bitmask (indices 0 to 63).</summary>
         internal ulong CurrentKeysLow;
+
         /// <summary>📦 Currently pressed keyboard keys bitmask (indices 64 to 127).</summary>
         internal ulong CurrentKeysHigh;
 
         /// <summary>📦 Previously pressed keyboard keys bitmask from former frame (indices 0 to 63).</summary>
         internal ulong PreviousKeysLow;
+
         /// <summary>📦 Previously pressed keyboard keys bitmask from former frame (indices 64 to 127).</summary>
         internal ulong PreviousKeysHigh;
 
@@ -76,12 +76,13 @@ namespace TKingEngine.Modules.Input.State.Keyboard
                 LogCategory,
                 LogContext,
                 "KeyboardState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // FRAME MANAGEMENT (called by InputManager)
+        // FRAME MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Called by InputManager.
         /// <inheritdoc />
         /// <remarks>
         ///     This operation synchronizes the temporal keyboard state used to determine
@@ -94,11 +95,10 @@ namespace TKingEngine.Modules.Input.State.Keyboard
             PreviousKeysHigh = CurrentKeysHigh;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
-            // Reserved for future input post-processing pipeline
+            // ═══ Reserved for future input post-processing pipeline
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -117,7 +117,6 @@ namespace TKingEngine.Modules.Input.State.Keyboard
                 CurrentKeysLow  |= bit;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyUp(KeyCode key)
         {
@@ -149,7 +148,6 @@ namespace TKingEngine.Modules.Input.State.Keyboard
                 : (CurrentKeysLow  & bit) != 0;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚙️ Determines whether the specified keyboard key was pressed in the previous frame.
         /// </summary>
@@ -166,7 +164,7 @@ namespace TKingEngine.Modules.Input.State.Keyboard
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER BIT
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     👋 Calculates the bitmask and target 64-bit segment for a keyboard key index.

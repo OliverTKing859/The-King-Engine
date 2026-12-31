@@ -12,15 +12,10 @@ namespace TKingEngine.Modules.Camera.Facade
     /// </summary>
     internal sealed class CameraFacade : ICamera
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly CameraManager _manager;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════════════════════════
-        public CameraFacade(CameraManager manager)
-        {
-            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
-        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CAMERA TRANSFORM
@@ -48,14 +43,22 @@ namespace TKingEngine.Modules.Camera.Facade
             set => ActiveCamera.Projection = value;
         }
 
-        public void SetAspectRatio(float aspectRatio)
-            => ActiveCamera.SetAspectRatio(aspectRatio);
-
         public Mat4x4<float> ViewMatrix           => ActiveCamera.ViewMatrix;
 
         public Mat4x4<float> ProjectionMatrix     => ActiveCamera.ProjectionMatrix;
 
         public Mat4x4<float> ViewProjectionMatrix => ActiveCamera.ViewProjectionMatrix;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
+        public CameraFacade(CameraManager manager)
+        {
+            this._manager = manager ?? throw new ArgumentNullException(nameof(manager));
+        }
+
+        public void SetAspectRatio(float aspectRatio)
+            => ActiveCamera.SetAspectRatio(aspectRatio);
 
         public void Move(Vec3F<float> displacement)
             => ActiveCamera.Move(displacement);
@@ -78,14 +81,24 @@ namespace TKingEngine.Modules.Camera.Facade
         public void MoveUp(float distance)
             => ActiveCamera.MoveUp(distance);
 
-        public void SetEulerRotation(float yawRadians, float pitchRadians, float rollRadians)
-            => ActiveCamera.SetEulerRotation(yawRadians, pitchRadians, rollRadians);
+        public void SetEulerRotation(
+            float yawRadians,
+            float pitchRadians,
+            float rollRadians
+            )
+            => ActiveCamera.SetEulerRotation(
+                yawRadians,
+                pitchRadians,
+                rollRadians
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         private Camera ActiveCamera
             => _manager.ActiveCamera
-                ?? throw new InvalidOperationException("The camera manager has no active camera.");
+                ?? throw new InvalidOperationException(
+                    "The camera manager has no active camera."
+                    );
     }
 }

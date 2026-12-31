@@ -22,8 +22,26 @@
               "icon": "lucide-file",
               "title": "To-Do"
             }
+          },
+          {
+            "id": "57086e8ac0f2f2e7",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "API/Obsidian/02 - PersonalDev/Todo/To-Do Vulkan & Shader.md",
+                "mode": "source",
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
+              },
+              "icon": "lucide-file",
+              "title": "To-Do Vulkan & Shader"
+            }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -82,7 +100,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 397.5
+    "width": 462.16668701171875
   },
   "right": {
     "id": "1c8d21402ab0ab46",
@@ -187,44 +205,44 @@
       "bases:Neue Base erstellen": false
     }
   },
-  "active": "6673ffb1a3a1a7fa",
+  "active": "57086e8ac0f2f2e7",
   "lastOpenFiles": [
-    "API/Obsidian/Architecture/Engine/Interior/Engine Module Lifecycle.md",
-    "API/Obsidian/Architecture/Engine/Interior/Engine Threading.md",
-    "API/Obsidian/Personal/Todo/To-Do CyA Mipmaps, Anisotropic, Atlas.md",
-    "API/Obsidian/Personal/Todo/To-Do.md",
-    "API/Obsidian/Architecture/Engine/Interior/Engine Architektur.md",
-    "API/Obsidian/Architecture/Standards/Changelog/Changelog Prompt.md",
-    "API/Obsidian/Architecture/Engine/Schichten/Module/Cursor/CursorDeviceManager.md",
-    "API/Obsidian/Personal/Todo/To-Do CyA next Steps.md",
-    "API/Obsidian/Architecture/Standards/Markdown/Extras/Markdown Referenz.md",
-    "API/Obsidian/Architecture/Standards/Markdown/Markdown Architektur.md",
-    "API/Obsidian/Architecture/Standards/Markdown/Extras/Markdown Formatierung.md",
-    "API/Obsidian/Architecture/Standards/Markdown/Markdown Prompt.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.18.0.0 - 0.19.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.17.0.0 - 0.18.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.16.0.0 - 0.17.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.15.0.0 - 0.16.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.14.0.0 - 0.15.0.0 Changelog TKE Halbjahres-Bilanz.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.13.0.0 - 0.14.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.12.0.0 - 0.13.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.11.0.0 - 0.12.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.10.0.0 - 0.20.0.0/0.10.0.0 - 0.11.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.9.0.0 - 0.10.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.8.0.0 - 0.9.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.7.0.0 - 0.8.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.6.0.0 - 0.7.0.0 Changelog TKE.md",
-    "API/Obsidian/Changelog/TKingEngine/0.0.0.0 - 0.10.0.0/0.5.0.0 - 0.6.0.0 Changelog TKE.md",
-    "API/Obsidian/Personal/Moltivation",
-    "API/Obsidian/Architecture/Engine/Schichten/Modules/Shader",
-    "API/Obsidian/Architecture/Engine/Schichten/Modules",
+    "API/Obsidian/02 - PersonalDev/Todo/To-Do TKE.Graphics ist nicht mehr zu gebrauchen.md",
+    "API/Obsidian/02 - PersonalDev/Todo/To-Do Vulkan & Shader.md",
+    "API/Obsidian/02 - PersonalDev/Todo/To-Do.md",
+    "API/Obsidian/02 - PersonalDev/Private/Private Todos 1.md",
+    "API/Obsidian/01 - WikiProjects/01 - CyA/Ideas/Bosse/CyA - Modifikation Encounter-System (MES).md",
+    "bin/Debug/net10.0/TKingEngine.Documentation.xml",
     "bin/Debug/net10.0/TKingEngine.Documentation.pdb",
-    "obj/Debug/net10.0/TKingEng.9E9AE646.Up2Date",
-    "obj/Debug/net10.0/ref/TKingEngine.Documentation.dll",
     "bin/Debug/net10.0/TKingEngine.Documentation.dll",
     "bin/Debug/net10.0/TKingEngine.Documentation.deps.json",
-    "obj/Debug/net10.0/refint/TKingEngine.Documentation.dll",
-    "obj/Debug/net10.0/TKingEngine.Documentation.pdb",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Modules/Shader/Shader Naming Refactoring.md",
+    "API/Obsidian/01 - WikiProjects/01 - CyA/Ideas/Bosse/CyA - Raid Encounter-System (RES).md",
+    "API/Obsidian/01 - WikiProjects/02 - TemplateFormat/Code/Code Architektur.md",
+    "API/Obsidian/02 - PersonalDev/Private/Private Todos.md",
+    "API/Obsidian/02 - PersonalDev/Moltivation/Moltivation.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Schichtensystem.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Vertragsentwurf Sichtbarkeit und Assembly-Isolation.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/ENGINE SCHICHT.md",
+    "obj/Release/net10.0/TKingEngine.Documentation.csproj.FileListAbsolute.txt",
+    "bin/Release/net10.0/TKingEngine.Documentation.xml",
+    "bin/Release/net10.0/TKingEngine.Documentation.pdb",
+    "obj/Release/net10.0/TKingEng.9E9AE646.Up2Date",
+    "obj/Release/net10.0/ref/TKingEngine.Documentation.dll",
+    "bin/Release/net10.0/TKingEngine.Documentation.dll",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Module Lifecycle.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Lifecycle.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Keeper.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Interior/Engine Architektur.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Renderer/RendererModule.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Graphics/GraphicsModule.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Cursor/CursorModule.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Input/InputModule.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Module/Window/WindowModule.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Root/EngineIgniter.md",
+    "API/Obsidian/01 - WikiProjects/03 - TKingEngine/Schichten/Composition/EngineCompositionBuilder.md",
+    "API/Obsidian/03 - LokalAI/Strata/Input/TKE Input System Architecture Audit.md",
+    "API/Obsidian/01 - WikiProjects/02 - TemplateFormat/XML/XML Architektur.md",
     "API/Obsidian/Architecture/Engine/Schichten/Module/Input/Binding/Unbenannt.canvas",
     "API/Obsidian/Architecture/Engine/Unbenannt.canvas",
     "Unbenannt 1.canvas",

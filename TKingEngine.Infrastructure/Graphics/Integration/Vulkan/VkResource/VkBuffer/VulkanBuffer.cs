@@ -2,11 +2,13 @@ using Silk.NET.Vulkan;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkMemory;
 
+using TKingEngine.Neutral.Graphics.Buffer;
+
+using Buffer         = Silk.NET.Vulkan.Buffer;
 using VkDeviceHandle = Silk.NET.Vulkan.Device;
-using Buffer = Silk.NET.Vulkan.Buffer;
-using TKingEngine.Graphics.Buffer;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBuffer
 {
@@ -35,68 +37,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
         private readonly bool                  _allowsCpuWrite;
         private          VulkanSuballocation   _suballocation;
         private          void*                 _mappedPointer;
-        private bool _isDisposed;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUCTORS
-        // ════════════════════════════════════════════════════════════════════════════════
-
-        /// <summary>
-        ///     Creates a GPU buffer without uploading any initial data.
-        ///     For device-local buffers, supply data through a <see cref="Transfer.GraphicsTransferBatch"/>.
-        ///     For host-visible buffers, write data via <see cref="MappedPointer"/>.
-        /// </summary>
-        public VulkanBuffer(
-            Vk                       vkApi,
-            VkDeviceHandle           vkDevice,
-            VulkanMemoryAllocator    allocator,
-            GraphicsBufferDescriptor descriptor,
-            ILogger                  logger)
-        {
-            ArgumentNullException.ThrowIfNull(descriptor);
-            ArgumentNullException.ThrowIfNull(logger);
-
-            _vkApi     = vkApi;
-            _vkDevice  = vkDevice;
-            _allocator = allocator;
-            _logger    = logger;
-            Descriptor = descriptor;
-            _sizeInBytes = descriptor.SizeInBytes;
-            _allowsCpuWrite = descriptor.AllowsCpuWrite;
-
-            Allocate();
-        }
-
-        /// <summary>
-        ///     Creates a GPU buffer and immediately uploads <paramref name="data"/> via a direct CPU
-        ///     mapping when the selected allocation is host-visible. Device-local buffers must be
-        ///     initialized via a <see cref="Transfer.GraphicsTransferBatch"/>.
-        /// </summary>
-        public VulkanBuffer(
-            Vk                       vkApi,
-            VkDeviceHandle           vkDevice,
-            VulkanMemoryAllocator    allocator,
-            GraphicsBufferDescriptor descriptor,
-            ReadOnlySpan<byte>       data,
-            ILogger                  logger)
-            : this(vkApi, vkDevice, allocator, descriptor, logger)
-        {
-            if ((ulong)data.Length != descriptor.SizeInBytes)
-                throw new ArgumentException(
-                    "Data length must match the descriptor size.", nameof(data));
-
-            if (!_suballocation.IsHostVisible)
-                throw new InvalidOperationException(
-                    $"VulkanBuffer: Cannot map-upload to device-local buffer (usage={descriptor.Usage}). " +
-                    $"Use a GraphicsTransferBatch instead.");
-
-            fixed (byte* src = data)
-                System.Buffer.MemoryCopy(
-                    src,
-                    _suballocation.MappedPointer,
-                    (long)_suballocation.Size,
-                    data.Length);
-        }
+        private          bool                  _isDisposed;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -122,6 +63,72 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
         public ulong SizeInBytes => _sizeInBytes;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTORS
+        // ════════════════════════════════════════════════════════════════════════════════
+
+        /// <summary>
+        ///     Creates a GPU buffer without uploading any initial data.
+        ///     For device-local buffers, supply data through a <see cref="Transfer.GraphicsTransferBatch"/>.
+        ///     For host-visible buffers, write data via <see cref="MappedPointer"/>.
+        /// </summary>
+        public VulkanBuffer(
+            Vk                       vkApi,
+            VkDeviceHandle           vkDevice,
+            VulkanMemoryAllocator    allocator,
+            GraphicsBufferDescriptor descriptor,
+            ILogger                  logger
+            )
+        {
+            ArgumentNullException.ThrowIfNull(descriptor);
+            ArgumentNullException.ThrowIfNull(logger);
+
+            _vkApi          = vkApi;
+            _vkDevice       = vkDevice;
+            _allocator      = allocator;
+            _logger         = logger;
+            Descriptor      = descriptor;
+            _sizeInBytes    = descriptor.SizeInBytes;
+            _allowsCpuWrite = descriptor.AllowsCpuWrite;
+
+            Allocate();
+        }
+
+        /// <summary>
+        ///     Creates a GPU buffer and immediately uploads <paramref name="data"/> via a direct CPU
+        ///     mapping when the selected allocation is host-visible. Device-local buffers must be
+        ///     initialized via a <see cref="Transfer.GraphicsTransferBatch"/>.
+        /// </summary>
+        public VulkanBuffer(
+            Vk                       vkApi,
+            VkDeviceHandle           vkDevice,
+            VulkanMemoryAllocator    allocator,
+            GraphicsBufferDescriptor descriptor,
+            ReadOnlySpan<byte>       data,
+            ILogger                  logger
+            )
+            : this(vkApi, vkDevice, allocator, descriptor, logger)
+        {
+            if ((ulong)data.Length != descriptor.SizeInBytes)
+                throw new ArgumentException(
+                    "Data length must match the descriptor size.", nameof(data)
+                    );
+
+            if (!_suballocation.IsHostVisible)
+                throw new InvalidOperationException(
+                    $"VulkanBuffer: Cannot map-upload to device-local buffer (usage={descriptor.Usage}). " +
+                    $"Use a GraphicsTransferBatch instead."
+                    );
+
+            fixed (byte* src = data)
+                System.Buffer.MemoryCopy(
+                    src,
+                    _suballocation.MappedPointer,
+                    (long)_suballocation.Size,
+                    data.Length
+                    );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // STATIC HELPERS
         // ════════════════════════════════════════════════════════════════════════════════
 
@@ -129,6 +136,29 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
         public static bool UsesHostVisibleMemory(GraphicsBufferDescriptor descriptor)
             => descriptor.CPUAccess != GraphicsBufferCpuAccess.None
                || descriptor.MemoryPreference == GraphicsBufferMemoryPreference.HostVisiblePreferred;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        public override void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            _isDisposed = true;
+
+            if (Handle.Handle != 0)
+            {
+                _vkApi.DestroyBuffer(
+                    _vkDevice,
+                    Handle,
+                    null
+                    );
+                Handle = default;
+            }
+
+            _allocator.Free(in _suballocation);
+        }
 
         // ════════════════════════════════════════════════════════════════════════════════
         // ALLOCATION
@@ -145,14 +175,24 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
                 SharingMode = SharingMode.Exclusive
             };
 
-            Result bufferResult = _vkApi.CreateBuffer(_vkDevice, ref createInfo, null, out Buffer buffer);
+            Result bufferResult = _vkApi.CreateBuffer(
+                _vkDevice,
+                ref createInfo,
+                null,
+                out Buffer buffer
+                );
             if (bufferResult != Result.Success)
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to create buffer: {bufferResult}");
+                    $"{LogCategory}:{LogContext} Failed to create buffer: {bufferResult}"
+                    );
 
             Handle = buffer;
 
-            _vkApi.GetBufferMemoryRequirements(_vkDevice, Handle, out MemoryRequirements requirements);
+            _vkApi.GetBufferMemoryRequirements(
+                _vkDevice,
+                Handle,
+                out MemoryRequirements requirements
+                );
 
             bool hostVisible = UsesHostVisibleMemory(Descriptor);
             MemoryPropertyFlags memFlags = hostVisible
@@ -163,16 +203,19 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
             _mappedPointer = _suballocation.MappedPointer;
 
             Result bindResult = _vkApi.BindBufferMemory(
-                _vkDevice, Handle, _suballocation.Memory, _suballocation.Offset);
+                _vkDevice, Handle, _suballocation.Memory, _suballocation.Offset
+                );
 
             if (bindResult != Result.Success)
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to bind buffer memory: {bindResult}");
+                    $"{LogCategory}:{LogContext} Failed to bind buffer memory: {bindResult}"
+                    );
 
             _logger.Debug(
                 LogCategory, LogContext,
                 $"Created VulkanBuffer | Usage={Descriptor.Usage} | Size={Descriptor.SizeInBytes} B " +
-                $"| HostVisible={hostVisible}");
+                $"| HostVisible={hostVisible}"
+                );
         }
 
         private static BufferUsageFlags GetBufferUsage(GraphicsBufferUsage usage)
@@ -195,25 +238,6 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkResource.VkBu
                 result |= BufferUsageFlags.TransferDstBit;
 
             return result;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        public override void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            _isDisposed = true;
-
-            if (Handle.Handle != 0)
-            {
-                _vkApi.DestroyBuffer(_vkDevice, Handle, null);
-                Handle = default;
-            }
-
-            _allocator.Free(in _suballocation);
         }
     }
 }

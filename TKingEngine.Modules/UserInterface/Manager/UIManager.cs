@@ -1,10 +1,11 @@
 using TKingEngine.Internal.Core.Diagnostics;
 using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.UI.Config;
-using TKingEngine.UI.Service;
 
-namespace TKingEngine.UI.Manager;
+using TKingEngine.Modules.UserInterface.Config;
+
+namespace TKingEngine.Modules.UserInterface.Manager;
+
 
 /// <summary>
 ///     Coordinates UI frame execution and overlay publication for the engine UI subsystem.
@@ -16,32 +17,33 @@ internal sealed class UIManager : IUIManager
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
     // ════════════════════════════════════════════════════════════════════════════════
-    private readonly UIConfig               _config       = new();
-    private          IEngineDiagnosticsSink? _diagnostics;
-    private          ImGuiService?          _imguiService;
-    private          OverlayFrameSnapshot?  _currentFrame;
+    private readonly UIConfig                 _config                = new();
+    private          IEngineDiagnosticsSink?  _diagnostics;
+    private          IOverlayBackendFactory?  _overlayBackendFactory;
+    private          IOverlayBackend?         _overlayBackend;
+    private          OverlayFrameSnapshot?    _currentFrame;
     private          IEngineThreadingContext? _threading;
-    private          bool                   _disposed;
-
-    public bool RequiresRenderDisposal => _imguiService is not null;
+    private          bool                     _disposed;
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // IOverlayFrameSource
+    // PROPERTIES
     // ════════════════════════════════════════════════════════════════════════════════
+    public bool RequiresRenderDisposal => _overlayBackend is not null;
+
     public OverlayFrameSnapshot? CurrentFrame => Volatile.Read(ref _currentFrame);
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // IUIManager — configuration
+    // CONFIGURATION AND BINDINGS
     // ════════════════════════════════════════════════════════════════════════════════
     public bool IsEnabled => _config.Enabled;
-
-    public void SetEnabled(bool enabled) => _config.Enabled = enabled;
 
     public float Scale
     {
         get => _config.Scale;
         set => _config.Scale = Math.Max(0.5f, value);
     }
+
+    public void SetEnabled(bool enabled) => _config.Enabled = enabled;
 
     public void SetGamePanel(IReadOnlyList<(string Label, string Value)> rows)
     {
@@ -53,7 +55,10 @@ internal sealed class UIManager : IUIManager
     {
         ArgumentNullException.ThrowIfNull(threading);
         if (this._threading is not null)
-            throw new InvalidOperationException("A threading context is already bound.");
+            throw new InvalidOperationException(
+                "A threading context is already bound."
+                );
+
         this._threading = threading;
     }
 
@@ -61,12 +66,26 @@ internal sealed class UIManager : IUIManager
     {
         ArgumentNullException.ThrowIfNull(sink);
         if (_diagnostics is not null)
-            throw new InvalidOperationException("A diagnostics sink is already bound.");
+            throw new InvalidOperationException(
+                "A diagnostics sink is already bound."
+                );
+
         _diagnostics = sink;
     }
 
+    public void BindOverlayBackendFactory(IOverlayBackendFactory factory)
+    {
+        ArgumentNullException.ThrowIfNull(factory);
+        if (_overlayBackendFactory is not null)
+            throw new InvalidOperationException(
+                "An overlay backend factory is already bound."
+                );
+
+        _overlayBackendFactory = factory;
+    }
+
     // ════════════════════════════════════════════════════════════════════════════════
-    // IRenderable
+    // OVERLAY RENDERING
     // ════════════════════════════════════════════════════════════════════════════════
     public void Render()
     {
@@ -78,36 +97,31 @@ internal sealed class UIManager : IUIManager
         if (!_config.Enabled)
         {
             Volatile.Write(ref _currentFrame, null);
+
             return;
         }
 
         EngineDiagnosticsSnapshot snapshot = _diagnostics?.Snapshot ?? EngineDiagnosticsSnapshot.Empty;
 
-        _imguiService ??= new ImGuiService();
-        _imguiService.BeginFrame(snapshot.Render.Width, snapshot.Render.Height,
-            (float)snapshot.Game.DeltaTime, _config);
+        IOverlayBackend backend = _overlayBackend ??= (_overlayBackendFactory
+            ?? throw new InvalidOperationException(
+                "The overlay infrastructure factory is not bound."
+                )).Create();
+        OverlayFrameSnapshot frame = backend.Render(snapshot, new OverlayOptions(
+            _config.Enabled,
+            _config.ShowLeftWing,
+            _config.ShowRightWing,
+            _config.Scale,
+            _config.GamePanelRows
+            )
+        );
 
-        // EndFrame is called in the finally block so an open frame is always
-        // closed, even when DrawPanels throws. EndFrame is idempotent when no
-        // frame is open, so it is safe to call in both the normal and error path.
-        try
-        {
-            _imguiService.DrawPanels(snapshot, _config);
-        }
-        finally
-        {
-            _imguiService.EndFrame();
-        }
-
-        // Snapshot is only published after full frame completion. A failed frame
-        // never reaches this point, so partially produced data is never exposed.
-        OverlayFrameSnapshot frame = _imguiService.ExtractFrameSnapshot(
-            snapshot.Render.Width, snapshot.Render.Height);
+        // ═══ A failed infrastructure frame never publishes partial draw data.
         Volatile.Write(ref _currentFrame, frame);
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
-    // IUIManager — disposal
+    // DISPOSAL
     // ════════════════════════════════════════════════════════════════════════════════
     public void DisposeRenderResources()
     {
@@ -117,17 +131,18 @@ internal sealed class UIManager : IUIManager
         if (RequiresRenderDisposal)
             _threading?.RequireRole(ThreadRole.Render);
 
-        // Mark disposed before releasing resources so that any concurrent
-        // Render() call (unexpected but defensive) is rejected immediately.
+        // ═══ Mark disposed before releasing resources so that any concurrent
+        // ═══ Render() call (unexpected but defensive) is rejected immediately.
         _disposed = true;
 
         try
         {
-            _imguiService?.Dispose();
+            _overlayBackend?.Dispose();
         }
+
         finally
         {
-            _imguiService = null;
+            _overlayBackend = null;
         }
     }
 }

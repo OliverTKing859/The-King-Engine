@@ -1,13 +1,14 @@
-using TKingEngine.API.Core.Time;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Time;
+using TKingEngine.Internal.Core.Time.Timing;
 
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Module.Lifecycle;
+using TKingEngine.Core.Services;
+
+using TKingEngine.Modules.Time.Contracts;
 using TKingEngine.Modules.Time.Facade;
 using TKingEngine.Modules.Time.State;
 
@@ -16,14 +17,20 @@ namespace TKingEngine.Modules.Time
     /// <summary>
     ///     Root composition module for the engine time subsystem.
     /// </summary>
-    internal sealed class TimeModule : IModule, ITimeModuleServices
+    internal sealed class TimeModule : IModule, ITimeContract
     {
-        private readonly ILogger _logger;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private readonly        ILogger     _logger;
         private static readonly LogCategory LogCategory = LogCategory.Root;
-        private static readonly string LogContext = nameof(TimeModule);
+        private static readonly string      LogContext  = nameof(TimeModule);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>Internal time source consumed by the engine loop.</summary>
-        internal TimeState Manager { get; private set; } = null!;
+        internal TimeState  Manager { get; private set; } = null!;
 
         /// <summary>Internal facade adapting engine time to the public API.</summary>
         public TimeFacade Facade { get; private set; } = null!;
@@ -32,9 +39,16 @@ namespace TKingEngine.Modules.Time
         public TKingEngine.API.Core.Time.ITime Time => Facade;
 
         public string Name => "Time";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public IReadOnlyCollection<string> Dependencies { get; } = [];
+        public ModuleDisposalAffinity DisposalAffinity
+            => ModuleDisposalAffinity.Platform;
 
+        public IEngineTime EngineTime => Manager;
+        public ITimeUpdater TimeUpdater => Manager;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // CONSTRUCTOR
+        // ════════════════════════════════════════════════════════════════════════════════
         public TimeModule(ILogger logger)
         {
             ArgumentNullException.ThrowIfNull(logger);
@@ -45,21 +59,32 @@ namespace TKingEngine.Modules.Time
                 LogCategory,
                 LogContext,
                 "TimeModule constructed"
-            );
+                );
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // LIFECYCLE
+        // ════════════════════════════════════════════════════════════════════════════════
         public void Build()
         {
-            _logger.Info(LogCategory, LogContext, "Build started");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Build started"
+                );
 
             Manager = new TimeState();
             Facade = new TimeFacade(Manager);
         }
 
-        public void Configure(IServiceContext services)
-            => _logger.Debug(LogCategory, LogContext, "Config skipped");
+        public void Configure()
+            => _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Config skipped"
+                );
 
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             ArgumentNullException.ThrowIfNull(services);
 
@@ -68,45 +93,68 @@ namespace TKingEngine.Modules.Time
 
         public void Validate()
         {
-            _logger.Info(LogCategory, LogContext, "Validating time module");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Validating time module"
+                );
 
             if (Manager is null)
-                throw new InvalidOperationException("The time manager was not built.");
+                throw new InvalidOperationException(
+                    "The time manager was not built."
+                    );
 
             if (Facade is null)
-                throw new InvalidOperationException("The time facade was not built.");
+                throw new InvalidOperationException(
+                    "The time facade was not built."
+                    );
 
             if (Time is null)
-                throw new InvalidOperationException("The public time contract was not initialized.");
+                throw new InvalidOperationException(
+                    "The public time contract was not initialized."
+                    );
         }
 
         public void Activate()
-            => _logger.Debug(LogCategory, LogContext, "Activate completed");
+            => _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Activate completed"
+                );
 
         public void Runtime(IRuntimeRegistry registry)
         {
             ArgumentNullException.ThrowIfNull(registry);
 
-            // EngineLoop drives Manager through ITimeUpdater; no second runtime system is registered.
-            _logger.Info(LogCategory, LogContext, "Runtime connected to EngineLoop timing");
+            // ═══ EngineLoop drives Manager through ITimeUpdater; no second runtime system is registered.
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Runtime connected to EngineLoop timing"
+                );
         }
 
         public void Shutdown()
         {
-            // Time state has no independent runtime activity.
+            // ═══ Time state has no independent runtime activity.
         }
 
         public void Disposed()
         {
-            _logger.Info(LogCategory, LogContext, "Dispose started");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose started"
+                );
 
             Facade = null!;
             Manager = null!;
 
-            _logger.Info(LogCategory, LogContext, "Dispose completed");
+            _logger.Info(
+                LogCategory,
+                LogContext,
+                "Dispose completed"
+                );
         }
-
-        public IEngineTime EngineTime => Manager;
-        public TKingEngine.Core.Time.Timing.ITimeUpdater TimeUpdater => Manager;
     }
 }

@@ -65,7 +65,8 @@ namespace TKingEngine.Mathematics.Intersections
             {
                 throw new ArgumentException(
                     "Ray direction cannot be zero.",
-                    nameof(direction));
+                    nameof(direction)
+                    );
             }
 
             Direction = direction.Normalize();
@@ -81,7 +82,6 @@ namespace TKingEngine.Mathematics.Intersections
         public Vec3F<T> GetPoint(T distance)
             => Origin + Direction * distance;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Intersects this ray against a target plane.
         /// </summary>
@@ -97,9 +97,8 @@ namespace TKingEngine.Mathematics.Intersections
                 Origin,
                 Direction,
                 out distance
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Intersects this ray with a sphere defined by a center coordinate point and a scalar radius.
         /// </summary>
@@ -117,6 +116,7 @@ namespace TKingEngine.Mathematics.Intersections
             if (radius < T.Zero)
             {
                 distance = T.Zero;
+
                 return false;
             }
 
@@ -141,7 +141,7 @@ namespace TKingEngine.Mathematics.Intersections
             T tEnter    = tCenter - halfChord;
             T tExit     = tCenter + halfChord;
 
-            // Sphere is entirely behind the ray's origin.
+            // ═══ Sphere is entirely behind the ray's origin.
             if (tExit < -MathConstants<T>.IntersectionEpsilon)
             {
                 distance = T.Zero;
@@ -149,7 +149,7 @@ namespace TKingEngine.Mathematics.Intersections
                 return false;
             }
 
-            // Ray origin is inside the sphere — nearest intersection is "here".
+            // ═══ Ray origin is inside the sphere — nearest intersection is "here".
             distance = tEnter < T.Zero
                      ? T.Zero
                      : tEnter;
@@ -169,7 +169,6 @@ namespace TKingEngine.Mathematics.Intersections
             == (Ray<T> a, Ray<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise inequality between two ray configurations.</summary>
         /// <param name="a">📦 <i>First ray operand.</i></param>
         /// <param name="b">📦 <i>Second ray operand.</i></param>
@@ -190,21 +189,18 @@ namespace TKingEngine.Mathematics.Intersections
             => Origin.Equals(other.Origin)
             && Direction.Equals(other.Direction);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Ray<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
                 Origin,
                 Direction
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"Origin: {Origin}, Direction: {Direction}";

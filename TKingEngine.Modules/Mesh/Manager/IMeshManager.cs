@@ -1,9 +1,11 @@
-using TKingEngine.Graphics.Device;
 using TKingEngine.API.Module.Mesh;
+
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
-using TKingEngine.Graphics.Binding.Buffer;
+using TKingEngine.Internal.Mesh.Data;
+
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Device;
 
 namespace TKingEngine.Modules.Mesh.Manager
 {
@@ -19,7 +21,12 @@ namespace TKingEngine.Modules.Mesh.Manager
 
         void RequireGameThread();
 
-        MeshData Create(string name, ReadOnlyMemory<byte> vertexData, ReadOnlyMemory<byte> indexData, MeshVertexLayout? vertexLayout = null);
+        MeshData Create(
+            string               name,
+            ReadOnlyMemory<byte> vertexData,
+            ReadOnlyMemory<byte> indexData,
+            MeshVertexLayout?    vertexLayout = null
+            );
 
         MeshData? Get(string name);
 

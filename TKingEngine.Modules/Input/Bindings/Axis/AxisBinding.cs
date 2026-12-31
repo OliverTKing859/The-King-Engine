@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Modules.Input.Analyzer;
@@ -44,6 +44,13 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public double Deadzone { get; }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // KIND
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        public override BindingKind Kind
+            => BindingKind.Axis;
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -64,27 +71,20 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
                     nameof(axis),
                     axis,
                     "Invalid gamepad axis."
-                );
+                    );
 
             if (deadzone is < 0.0 or > 1.0)
                 throw new ArgumentOutOfRangeException(
                     nameof(deadzone),
                     deadzone,
                     "Deadzone must be between 0.0 and 1.0."
-                );
+                    );
 
-            Axis = axis;
+            Axis     = axis;
             Deadzone = deadzone;
 
             Chord = new InputChord(triggerType);
         }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // KIND
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        public override BindingKind Kind
-            => BindingKind.Axis;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // DIGITAL INPUT
@@ -96,7 +96,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsHeld(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.
@@ -104,7 +103,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsPressed(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.
@@ -112,7 +110,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsReleased(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.
@@ -120,7 +117,6 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
         public override bool IsLongPressed(IInputAnalyzer analyzer)
             => false;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Axis bindings do not report digital button states.

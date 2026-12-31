@@ -16,14 +16,15 @@ namespace TKingEngine.Internal.Input.Sink.Keyboard
     ///         <seealso cref="IInputSink"/>
     ///     </para>
     /// </remarks>
-    internal interface IKeyboardSink
+    public interface IKeyboardSink
     {
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // KEYBOARD INPUT
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌨️ Handles a keyboard key press event.</summary>
         /// <param name="key">⌨️ <i>Keyboard key that was pressed.</i></param>
         void OnKeyDown(KeyCode key);
+
         /// <summary>⌨️ Handles a keyboard key release event.</summary>
         /// <param name="key">⌨️ <i>Keyboard key that was released.</i></param>
         void OnKeyUp(KeyCode key);

@@ -1,10 +1,13 @@
+using TKingEngine.Internal.Composition;
+
 namespace TKingEngine.Internal.Core.Threading;
 
 /// <summary>
 ///     Internal contract for engine-owned execution-role scopes, affinity checks,
 ///     and the engine-lifetime cancellation token.
 /// </summary>
-internal interface IEngineThreadingContext : IDisposable
+[ModuleContractPolicy("Engine", "Window", "Input", "Cursor", "Graphics", "Time", "Mesh", "Texture", "Material", "Camera", "Renderer", "Shader", "UserInterface", "Configuration")]
+public interface IEngineThreadingContext : IDisposable
 {
     ThreadingLifecycleState State { get; }
 

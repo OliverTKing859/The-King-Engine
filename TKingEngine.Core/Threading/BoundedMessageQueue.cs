@@ -14,16 +14,17 @@ namespace TKingEngine.Core.Threading;
 internal sealed class BoundedMessageQueue<T>
 {
     private readonly IEngineThreadingContext _threading;
-    private readonly ThreadRole _producerRole;
-    private readonly ThreadRole _consumerRole;
-    private readonly Channel<T> _channel;
+    private readonly ThreadRole              _producerRole;
+    private readonly ThreadRole              _consumerRole;
+    private readonly Channel<T>              _channel;
 
     /// <summary>Creates a bounded message boundary with explicit endpoint roles.</summary>
     public BoundedMessageQueue(
         IEngineThreadingContext threading,
-        ThreadRole producerRole,
-        ThreadRole consumerRole,
-        int capacity)
+        ThreadRole              producerRole,
+        ThreadRole              consumerRole,
+        int                     capacity
+        )
     {
         ArgumentNullException.ThrowIfNull(threading);
 
@@ -34,12 +35,18 @@ internal sealed class BoundedMessageQueue<T>
             throw new ArgumentOutOfRangeException(nameof(consumerRole));
 
         if (producerRole == consumerRole)
-            throw new ArgumentException("A directed message boundary must have distinct producer and consumer roles.", nameof(consumerRole));
+            throw new ArgumentException(
+                "A directed message boundary must have distinct producer and consumer roles.",
+                nameof(consumerRole)
+                );
 
         if (capacity <= 0)
-            throw new ArgumentOutOfRangeException(nameof(capacity), "Queue capacity must be positive.");
+            throw new ArgumentOutOfRangeException(
+                nameof(capacity),
+                "Queue capacity must be positive."
+                );
 
-        this._threading = threading;
+        this._threading    = threading;
         this._producerRole = producerRole;
         this._consumerRole = consumerRole;
 
@@ -49,7 +56,8 @@ internal sealed class BoundedMessageQueue<T>
             SingleReader = consumerRole != ThreadRole.Worker,
             SingleWriter = producerRole != ThreadRole.Worker,
             AllowSynchronousContinuations = false
-        });
+        }
+        );
     }
 
     /// <summary>
@@ -70,6 +78,7 @@ internal sealed class BoundedMessageQueue<T>
     public bool TryRead(out T? item)
     {
         _threading.RequireRole(_consumerRole);
+
         return _channel.Reader.TryRead(out item);
     }
 

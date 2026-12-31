@@ -1,9 +1,6 @@
-using System;
-using System.IO;
-
-using TKingEngine.Infrastructure.Text.Formats.TOML;
-using TKingEngine.Infrastructure.Text.Configuration;
 using TKingEngine.Infrastructure.Configuration.Sources;
+using TKingEngine.Infrastructure.Text.Configuration;
+using TKingEngine.Infrastructure.Text.Formats.TOML;
 
 namespace TKingEngine.Infrastructure.Configuration.Loader
 {
@@ -14,7 +11,7 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
     /// The loader owns source access and parser orchestration only. It does not
     /// know whether a source represents Engine, Game, Config, or Settings data.
     /// </remarks>
-    internal sealed class ConfigLoader
+    public sealed class ConfigLoader
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
@@ -25,7 +22,8 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public ConfigLoader() : this(new FileConfigurationSourceReader())
-        { }
+        {
+        }
 
         public ConfigLoader(IConfigurationSourceReader sourceReader)
         {
@@ -40,7 +38,7 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
             => Load(source, new TomlConfigurationParser());
 
         public ConfigurationDocument Load(
-            ConfigurationSource source,
+            ConfigurationSource  source,
             IConfigurationParser parser
             )
         {
@@ -49,7 +47,9 @@ namespace TKingEngine.Infrastructure.Configuration.Loader
 
             using Stream content = _sourceReader.OpenRead(source);
 
-            return parser.Parse(source, content) ?? throw new InvalidOperationException("A configuration parser returned no document.");
+            return parser.Parse(source, content) ?? throw new InvalidOperationException(
+                "A configuration parser returned no document."
+                );
         }
     }
 }

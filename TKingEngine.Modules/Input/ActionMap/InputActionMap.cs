@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Action.Type;
 
@@ -44,22 +44,28 @@ namespace TKingEngine.Modules.Input.Map
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for action map diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📑 <i>Logging category used for input action map operations.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the action map.</i></summary>
         private static readonly string      LogContext  = "ActionMap";
 
         /// <summary>📚 <i>Ordered collection of registered input actions.</i></summary>
         private readonly List<IInputAction> _actions = new(16);
+
         /// <summary>🔍 <i>Name-based lookup of registered input actions.</i></summary>
         private readonly Dictionary<string, IInputAction> _actionLookup = new(16);
+
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name          { get; }
+
         /// <inheritdoc />
         public int    Priority      { get; }
+
         /// <inheritdoc />
         public ulong  CreationIndex { get; }
 
@@ -88,7 +94,7 @@ namespace TKingEngine.Modules.Input.Map
             int     priority,
             ulong   creationIndex,
             ILogger logger
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(name);
             ArgumentNullException.ThrowIfNull(logger);
@@ -97,13 +103,13 @@ namespace TKingEngine.Modules.Input.Map
             Priority      = priority;
             CreationIndex = creationIndex;
 
-            this._logger   = logger;
+            this._logger = logger;
 
             logger.Debug(
                 LogCategory,
                 LogContext,
                 $"ActionMap '{Name}' created with priority {Priority}."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -125,7 +131,7 @@ namespace TKingEngine.Modules.Input.Map
         public IInputAction Register(
             string          actionName,
             InputActionType actionType
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
@@ -139,13 +145,13 @@ namespace TKingEngine.Modules.Input.Map
                         LogContext,
                         $"Action '{actionName}' already exists in map '{Name}' with type '{existing.Type}'. " +
                         $"Requested type '{actionType}' is ignored; add bindings to the existing action instead."
-                    );
+                        );
                 else
                     _logger.Warn(
                         LogCategory,
                         LogContext,
                         $"Action '{actionName}' already exists in map '{Name}'."
-                    );
+                        );
 
                 return existing;
             }
@@ -179,7 +185,7 @@ namespace TKingEngine.Modules.Input.Map
 
             throw new KeyNotFoundException(
                 $"Input action '{actionName}' does not exist in map '{Name}'."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -229,11 +235,11 @@ namespace TKingEngine.Modules.Input.Map
                 LogCategory,
                 LogContext,
                 $"ActionMap '{Name}' destroyed."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPERS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🧹 Clears all registered actions and resets their associated state.
@@ -247,7 +253,6 @@ namespace TKingEngine.Modules.Input.Map
             _actionLookup.Clear();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     ⚠️ Ensures that this action map has not been destroyed before modification.
         /// </summary>
@@ -261,7 +266,7 @@ namespace TKingEngine.Modules.Input.Map
 
             throw new InvalidOperationException(
                 $"Cannot modify destroyed input map '{Name}'."
-            );
+                );
         }
     }
 }

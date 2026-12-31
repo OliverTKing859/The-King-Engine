@@ -1,36 +1,35 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 
+using TKingEngine.API.Core.Game;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.API.Core.Game;
-using TKingEngine.API.Module.Window;
 using TKingEngine.API.Module.Cursor.Modes;
+using TKingEngine.API.Module.Window;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
+using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Window;
+using TKingEngine.Internal.Window.Backend.Settings;
+using TKingEngine.Internal.Window.Config;
+using TKingEngine.Internal.Window.Context.InputContext;
+using TKingEngine.Internal.Window.Device;
+
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 
 using TKingEngine.Infrastructure.Window.Backend;
 using TKingEngine.Infrastructure.Window.Backend.Resolver;
 using TKingEngine.Infrastructure.Window.Backend.Services;
 
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Window;
-using TKingEngine.Internal.Window.Context.InputContext;
-using TKingEngine.Internal.Window.Device;
-using TKingEngine.Internal.Window.Backend.Settings;
-using TKingEngine.Internal.Window.Config;
-using EngineWindowConfig = TKingEngine.Internal.Window.Config.WindowConfig;
-
-using TKingEngine.Modules.Window.Facade;
-using TKingEngine.Modules.Window.Registry;
-using TKingEngine.Modules.Window.Manager;
-using TKingEngine.Modules.Window.Instance;
+using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Window.Config;
+using TKingEngine.Modules.Window.Contracts;
+using TKingEngine.Modules.Window.Facade;
+using TKingEngine.Modules.Window.Instance;
+using TKingEngine.Modules.Window.Manager;
 using TKingEngine.Modules.Window.Platform;
-
-using TKingEngine.Mathematics.Albredo.Vector2;
+using TKingEngine.Modules.Window.Registry;
 
 namespace TKingEngine.Modules.Window
 {
@@ -97,22 +96,24 @@ namespace TKingEngine.Modules.Window
     ///         <seealso cref="WindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class WindowModule : IModule,
-        IWindowInputServices,
-        ICursorWindowServices,
-        IGraphicsWindowServices,
-        IWindowPlatformServices,
-        IWindowConfigurationServices,
+    internal sealed class WindowModule : IModule, IBackendServiceRegistrar,
+        IWindowInputContract,
+        ICursorWindowContract,
+        IGraphicsWindowContract,
+        IWindowPlatformContract,
+        IWindowConfigurationContract,
         IConfigurationChangeConsumer
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for window subsystem lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     _logger;
-        private long _modeCallbackSequence;
+        private readonly ILogger _logger;
+        private          long    _modeCallbackSequence;
+
         /// <summary>📦 <i>Logging category assigned to the window module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifying this window module.</i></summary>
         private static readonly string      LogContext  = nameof(WindowModule);
 
@@ -121,26 +122,30 @@ namespace TKingEngine.Modules.Window
         ///     to be resolved during <see cref="Wire"/>.</i>
         /// </summary>
         private readonly WindowBackendSettings _backendSettings;
+
         /// <summary>
         ///     ⚙️ <i>Window configuration controlling window dimensions, title, and display mode.</i>
         /// </summary>
-        private EngineWindowConfig        _windowConfig;
-        private WindowConfigurationService Configuration { get; set; } = null!;
+        private EngineWindowConfig _windowConfig;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // WIRED DEPENDENCY
         // ════════════════════════════════════════════════════════════════════════════════
-        private IWindowBackendServices _backendServices = null!;
-        private IEngineThreadingContext _threading = null!;
+        private IWindowBackendServices     _backendServices = null!;
+        private IEngineThreadingContext    _threading = null!;
         private WindowPlatformCommandQueue _platformCommands = null!;
-        
+
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
+        private WindowConfigurationService Configuration { get; set; } = null!;
+
         /// <inheritdoc />
-        public string         Name => "Window";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+        public string Name => "Window";
+
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         ///     🪟 <i>Window context exposing the window-related context supplied by
@@ -169,9 +174,18 @@ namespace TKingEngine.Modules.Window
         internal WindowPlatformCommandQueue PlatformCommands => _platformCommands;
 
         /// <summary>
-        ///     ID used only by the current legacy bootstrap path until GameInstance composition exists.
+        ///     Stable identifier for the Window instance owned by this game runtime.
         /// </summary>
         public WindowId WindowId { get; private set; }
+
+        public IWindowContext Context
+            => Registry.Get(WindowId).Context;
+
+        public IWindow Window
+            => Registry.Get(WindowId).Window;
+
+        public IWindowDevice Device
+            => Registry.Get(WindowId).Device;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -182,9 +196,10 @@ namespace TKingEngine.Modules.Window
         /// </summary>
         /// <param name="logger">🖨️ <i>Shared logging instance used for window subsystem diagnostics.</i></param>
         public WindowModule(
-            ILogger             logger,
+            ILogger               logger,
             WindowBackendSettings backendSettings,
-            EngineWindowConfig  windowConfig)
+            EngineWindowConfig    windowConfig
+            )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(backendSettings);
@@ -198,14 +213,17 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "WindowModule constructed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // SERVICE REGISTRATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IWindowBackendServices>(new TKingEngine.Infrastructure.Window.Backend.Services.WindowBackendServices());
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // LIFECYCLE
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ════════════════════════════════════════════════════════════════════════════════
-        // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
@@ -218,7 +236,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Build skipped"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -229,22 +247,13 @@ namespace TKingEngine.Modules.Window
         ///     🛠️ Intentionally skipped because window configuration parsing and
         ///     setup are deferred to the <see cref="Wire"/> phase.
         /// </remarks>
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
-            ArgumentNullException.ThrowIfNull(services);
-            IConfigurationModuleServices configuration = services.Get<IConfigurationModuleServices>();
-            Configuration = new WindowConfigurationService(
-                _logger,
-                () => configuration.Configuration,
-                _windowConfig,
-                configuration.PersistSection);
-            _windowConfig = Configuration.Prepare();
-
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                "Window configuration prepared"
-            );
+                "Configuration preparation deferred to Wire"
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -268,13 +277,22 @@ namespace TKingEngine.Modules.Window
         /// </remarks>
         /// <param name="context">🧩 <i>Shared module context used for module dependency resolution.</i></param>
         /// <param name="services">🧷 <i>Shared service container providing type-based service lookup.</i></param>
-        public void Wire(IServiceContext services)
+        public void Wire(IModuleContext modules, IServiceContext services)
         {
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
+
+            IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
+            Configuration = new WindowConfigurationService(
+                _logger,
+                () => configuration.Configuration,
+                _windowConfig,
+                configuration.PersistSection
+                );
+            _windowConfig = Configuration.Prepare();
 
             var backendServices = services.Get<IWindowBackendServices>();
             this._backendServices = backendServices;
@@ -283,49 +301,62 @@ namespace TKingEngine.Modules.Window
             Configuration.BindThreadingContext(_threading);
             Configuration.BindPlatformCommands(_platformCommands);
 
-            Registry = new WindowRegistry(_ => throw new InvalidOperationException("Window creation must use WindowInstanceFactory."));
+            Registry = new WindowRegistry(_ => throw new InvalidOperationException(
+                "Window creation must use WindowInstanceFactory."
+                )
+            );
             Manager = new WindowManager(Registry);
             InstanceFactory = new WindowInstanceFactory(
                 Registry,
                 (creation, _) => backendServices
                     .CreateResolver(creation, _logger)
-                    .Resolve(_backendSettings));
+                    .Resolve(_backendSettings)
+                );
+
             WindowId = InstanceFactory.Create(
                 new WindowCreationData(
                     _windowConfig.Title,
                     new Vec2I<int>(_windowConfig.Width, _windowConfig.Height),
-                    _windowConfig.Resizable)).Id;
+                    _windowConfig.Resizable
+                    )
+                ).Id;
 
             _platformCommands.BindCloseHandler(id =>
             {
                 var device = Registry.Get(id).Device;
                 if (device.IsOpen)
                     device.Close();
-            });
+            }
+            );
 
             Configuration.BindTransition(
-                mode => Registry.Get(WindowId).Transition.Execute(mode));
+                mode => Registry.Get(WindowId).Transition.Execute(mode)
+                );
             _platformCommands.BindWindowModeHandler(mode =>
             {
                 long sequence = Interlocked.Increment(ref _modeCallbackSequence);
                 long start = Stopwatch.GetTimestamp();
                 _logger.Debug(LogCategory, LogContext,
                     $"DIAGNOSTIC WINDOW MODE CALLBACK | Sequence={sequence} | Mode={mode} | " +
-                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
+                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+                );
                 Registry.Get(WindowId).Transition.Execute(mode);
                 _logger.Debug(LogCategory, LogContext,
                     $"DIAGNOSTIC WINDOW MODE CALLBACK COMPLETE | Sequence={sequence} | Mode={mode} | " +
                     $"DurationMs={Stopwatch.GetElapsedTime(start).TotalMilliseconds:F3} | " +
-                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}");
-            });
+                    $"Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | ThreadId={Environment.CurrentManagedThreadId}"
+                );
+            }
+            );
             _platformCommands.BindWindowTitleHandler(title =>
-                Registry.Get(WindowId).Device.SetTitle(title));
+                Registry.Get(WindowId).Device.SetTitle(title)
+            );
 
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire completed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -346,28 +377,28 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Validate window module"
-            );
+                );
             if (Registry is null || Registry.Windows.Count == 0)
                 throw new InvalidOperationException(
                     "Window manager has no initialized window instances."
-            );
+                    );
 
             var window = Registry.Get(WindowId);
 
             if (window.Context is null)
                 throw new InvalidOperationException(
                     "Window context is not initialized."
-            );
+                    );
 
             if (window.Facade is null)
                 throw new InvalidOperationException(
                     "Window facade is not initialized."
-            );
+                    );
 
             if (window.Window is null)
                 throw new InvalidOperationException(
                     "Window instance is not initialized."
-            );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -386,7 +417,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Activate skipped (window already initialized in Wire phase)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -409,26 +440,17 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Runtime skipped"
-            );
+                );
         }
 
         public IWindowInputContext GetInputContext()
             => Registry.Get(WindowId).Context.GetInput();
-
-        public IWindowContext Context
-            => Registry.Get(WindowId).Context;
-
-        public IWindow Window
-            => Registry.Get(WindowId).Window;
 
         public bool RequestCursorMode(CursorMode mode)
             => _platformCommands.RequestCursorMode(mode);
 
         public bool RequestCursorPosition(Vec2F<double> position)
             => _platformCommands.RequestCursorPosition(position);
-
-        public IWindowDevice Device
-            => Registry.Get(WindowId).Device;
 
         public bool ApplyExternalConfiguration(IGameConfiguration configuration)
             => Configuration.ApplyExternalConfiguration(configuration);
@@ -452,8 +474,9 @@ namespace TKingEngine.Modules.Window
             => _platformCommands.RequestClose(id);
 
         public void BindCursorPlatformHandlers(
-            Action<CursorMode> applyMode,
-            Action<Vec2F<double>> applyPosition)
+            Action<CursorMode>    applyMode,
+            Action<Vec2F<double>> applyPosition
+            )
             => _platformCommands.BindCursorHandlers(applyMode, applyPosition);
 
         public void UnbindCursorPlatformHandlers()
@@ -479,7 +502,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             _platformCommands?.StopAccepting();
 
@@ -496,7 +519,7 @@ namespace TKingEngine.Modules.Window
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
     }
 }

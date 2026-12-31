@@ -1,11 +1,10 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
 
-using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Analyzer.Axis;
 using TKingEngine.Modules.Input.Analyzer.Gamepad;
 using TKingEngine.Modules.Input.Analyzer.Keyboard;
@@ -13,6 +12,7 @@ using TKingEngine.Modules.Input.Analyzer.Mouse;
 using TKingEngine.Modules.Input.Composition.Chord;
 using TKingEngine.Modules.Input.Composition.Token;
 using TKingEngine.Modules.Input.Constant;
+using TKingEngine.Modules.Input.Device.Type;
 using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Analyzer
@@ -104,15 +104,19 @@ namespace TKingEngine.Modules.Input.Analyzer
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier for the input analyzer.</i></summary>
         private static readonly string      LogContext  = "Analyzer";
 
         /// <summary>⌨️ <i>Keyboard-specific input analyzer.</i></summary>
         private readonly KeyboardAnalyzer _keyboard;
+
         /// <summary>🖱️ <i>Mouse-specific input analyzer.</i></summary>
         private readonly MouseAnalyzer    _mouse;
+
         /// <summary>🎮 <i>Gamepad button-specific input analyzer.</i></summary>
         private readonly GamepadAnalyzer  _gamepad;
+
         /// <summary>🎚️ <i>Gamepad axis and analog stick analyzer.</i></summary>
         private readonly AxisAnalyzer     _axis;
 
@@ -141,18 +145,15 @@ namespace TKingEngine.Modules.Input.Analyzer
             ArgumentNullException.ThrowIfNull(logger);
 
             _keyboard = new KeyboardAnalyzer(state, logger);
-
             _mouse    = new MouseAnalyzer(state, logger);
-
             _gamepad  = new GamepadAnalyzer(state, logger);
-
             _axis     = new AxisAnalyzer(state, logger);
 
             logger.Debug(
                 LogCategory,
                 LogContext,
                 "InputAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -217,21 +218,15 @@ namespace TKingEngine.Modules.Input.Analyzer
             {
                 InputActionType.Pressed
                     => IsPressed(chord.PrimaryToken),
-
                 InputActionType.Held
                     => IsDown(chord.PrimaryToken),
-
                 InputActionType.Released
                     => IsReleased(chord.PrimaryToken),
-
                 InputActionType.LongPress
                     => IsLongPressed(chord.PrimaryToken),
-
                 InputActionType.DoublePress
                     => IsDoublePressed(chord.PrimaryToken),
-
                 _ => false
-
             };
         }
 
@@ -255,7 +250,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsPressed(InputToken token)
         {
@@ -269,7 +263,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsReleased(InputToken token)
         {
@@ -283,7 +276,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsLongPressed(InputToken token)
         {
@@ -297,7 +289,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             };
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsDoublePressed(InputToken token)
         {
@@ -331,7 +322,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return true;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -353,7 +343,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return IsPressed(chord.PrimaryToken);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -375,7 +364,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return IsReleased(chord.PrimaryToken);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -397,7 +385,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             return IsDoublePressed(chord.PrimaryToken);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Modifier tokens are evaluated as held inputs while the primary
@@ -445,7 +432,6 @@ namespace TKingEngine.Modules.Input.Analyzer
             )
             => _axis.GetLeftStick(deadzone, curve);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     Processing is delegated to the <see cref="AxisAnalyzer"/>.

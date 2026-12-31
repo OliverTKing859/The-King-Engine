@@ -1,13 +1,13 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
-    <!-- NuGet package — public API for TKingEngine game developers -->
+    <!-- NuGet package — public API for TKingEngine game developers.
+         Version is defined centrally in Directory.Build.props. -->
     <PackageId>TKingEngine.API</PackageId>
-    <Version>0.1.0</Version>
     <Authors>OliverTKing</Authors>
     <Description>Public contracts for TKingEngine — the game-facing API layer. References this package to implement IGame, receive IGameContext, and access engine services through stable interfaces.</Description>
     <PackageTags>game-engine api contracts</PackageTags>
@@ -17,11 +17,20 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TKingEngine.Mathematics\TKingEngine.Mathematics.csproj" />
+    <ProjectReference Include="..\TKingEngine.Keeper\TKingEngine.Keeper.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
   </ItemGroup>
 
   <ItemGroup>
-    <InternalsVisibleTo Include="TKingEngine.Modules" />
-    <InternalsVisibleTo Include="TKingEngine.Root" />
-    <InternalsVisibleTo Include="TKingEngine.Test" />
+    <None Include="..\TKingEngine.Keeper\bin\$(Configuration)\net10.0\TKingEngine.Keeper.dll"
+          Pack="true"
+          PackagePath="analyzers/dotnet/cs/TKingEngine.Keeper.dll"
+          Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- R4/R5: the only allowed InternalsVisibleTo exceptions (Tests/Keeper). Main layers: no mutual IVT. -->
+    <InternalsVisibleTo Include="TKingEngine.Tests" />
   </ItemGroup>
 </Project>

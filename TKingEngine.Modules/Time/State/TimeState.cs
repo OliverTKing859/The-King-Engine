@@ -1,6 +1,6 @@
-﻿using TKingEngine.Core.Time.Timing;
-using TKingEngine.Internal.Core.Time;
 using TKingEngine.Internal.Core.Threading;
+using TKingEngine.Internal.Core.Time;
+using TKingEngine.Internal.Core.Time.Timing;
 
 namespace TKingEngine.Modules.Time.State
 {
@@ -25,7 +25,7 @@ namespace TKingEngine.Modules.Time.State
     ///         🧱 <i>Related interfaces:</i>
     ///         <seealso cref="IEngineTime"/>
     ///         <seealso cref="ITimeUpdater"/>
-    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IVariableTime"/>
     ///         <seealso cref="IFixedTime"/>
     ///         <seealso cref="IFrameTime"/>
     ///     </para>
@@ -35,69 +35,89 @@ namespace TKingEngine.Modules.Time.State
         ITimeUpdater
     {
         // ════════════════════════════════════════════════════════════════════════════════
-        // FIELDS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⏱️ <i>Accumulated elapsed time remaining for fixed-step simulation processing.</i></summary>
-        private double _accumulator;
-        private IEngineThreadingContext? _threading;
-        private double _deltaTime;
-        private double _unscaledDeltaTime;
-        private double _totalTime;
-        private ulong _updateSequence;
-        private ulong _tickCount;
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔢 <i>Maximum number of fixed simulation ticks processed during a single frame.</i></summary>
         private const int    MaxTicksPerFrame = 5;
+
         /// <summary>⌛ <i>Maximum frame delta time accepted by the runtime timing system.</i></summary>
         private const double MaxDeltaTime     = 0.25;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — ITIME
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⏱️ <i>Accumulated elapsed time remaining for fixed-step simulation processing.</i></summary>
+        private double                   _accumulator;
+        private IEngineThreadingContext? _threading;
+        private double                   _deltaTime;
+        private double                   _unscaledDeltaTime;
+        private double                   _totalTime;
+        private ulong                    _updateSequence;
+        private ulong                    _tickCount;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public double DeltaTime
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _deltaTime; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _deltaTime;
+            }
             private set => _deltaTime = value;
         }
+
         /// <inheritdoc />
         public double UnscaledDeltaTime
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _unscaledDeltaTime; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _unscaledDeltaTime;
+            }
             private set => _unscaledDeltaTime = value;
         }
+
         /// <inheritdoc />
         public double TotalTime
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _totalTime; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _totalTime;
+            }
             private set => _totalTime = value;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — IFIXEDTIME
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public double FixedDeltaTime { get; } = 1.0 / 60.0;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — IFRAMETIME
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public ulong UpdateSequence
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _updateSequence; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _updateSequence;
+            }
             private set => _updateSequence = value;
         }
-        // ════════════════════════════════════════════════════════════════════════════════
-        // PROPERTIES — SIMULATION COUNTERS
-        // ════════════════════════════════════════════════════════════════════════════════
+
         /// <summary>🔢 Total number of fixed simulation ticks processed since the last reset.</summary>
         public ulong TickCount
         {
-            get { _threading?.RequireRole(ThreadRole.Game); return _tickCount; }
+            get
+            {
+                _threading?.RequireRole(ThreadRole.Game); 
+
+                return _tickCount;
+            }
             private set => _tickCount = value;
         }
 
@@ -124,6 +144,9 @@ namespace TKingEngine.Modules.Time.State
             FixedDeltaTime = fixedDeltaTime;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // THREADING CONTEXT BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
         internal void BindThreadingContext(IEngineThreadingContext threading)
             => this._threading = threading ?? throw new ArgumentNullException(nameof(threading));
 
@@ -215,6 +238,7 @@ namespace TKingEngine.Modules.Time.State
         public double GetInterpolationAlpha()
         {
             _threading?.RequireRole(ThreadRole.Game);
+
             return _accumulator / FixedDeltaTime;
         }
     }

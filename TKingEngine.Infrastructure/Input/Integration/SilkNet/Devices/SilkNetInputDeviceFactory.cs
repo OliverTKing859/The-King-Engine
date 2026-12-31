@@ -1,12 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet;
+
+using TKingEngine.Internal.Input.Backend.Device;
+
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Keyboard;
 using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Mouse;
-using TKingEngine.Internal.Input.Backend.Device;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
 {
@@ -57,8 +56,10 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Diagnostic logger used for device factory diagnostics.</i></summary>
         private readonly ILogger _logger;
+
         /// <summary>📦 <i>Logging category for Silk.NET input device diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier provided by the concrete device implementation.</i></summary>
         private const string LogContext = nameof(SilkNetInputDeviceFactory);
 
@@ -122,12 +123,15 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 devices.Add(
                     new SilkNetKeyboardDevice(
                         context.Native,
-                        _logger));
+                        _logger
+                        )
+                    );
 
                 _logger.Debug(
                     LogCategory,
                     LogContext,
-                    "Keyboard device created");
+                    "Keyboard device created"
+                    );
             }
 
             if (context.Config.EnableMouse)
@@ -135,12 +139,15 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 devices.Add(
                     new SilkNetMouseDevice(
                         context.Native,
-                        _logger));
+                        _logger
+                        )
+                    );
 
                 _logger.Debug(
                     LogCategory,
                     LogContext,
-                    "Mouse device created");
+                    "Mouse device created"
+                    );
             }
 
             if (context.Config.EnableGamepad)
@@ -148,12 +155,15 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 devices.Add(
                     new SilkNetGamepadDevice(
                         context.Native,
-                        _logger));
+                        _logger
+                        )
+                    );
 
                 _logger.Debug(
                     LogCategory,
                     LogContext,
-                    "Gamepad device created");
+                    "Gamepad device created"
+                    );
             }
 
             return devices;

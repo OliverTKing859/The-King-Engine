@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Mapping.Axis;
+using TKingEngine.API.Module.Input.Mapping.Axis;
 
 using TKingEngine.Modules.Input.Analyzer;
 using TKingEngine.Modules.Input.Bindings.Kind;
@@ -28,6 +28,7 @@ namespace TKingEngine.Modules.Input.Bindings.Axis
     {
         /// <summary>🎮 <i>Target gamepad analog axis represented by this binding.</i></summary>
         GamepadAxis Axis { get; }
+
         /// <summary>⚙️ <i>Binding kind identifying this binding as an analog axis.</i></summary>
         BindingKind Kind { get; }
 

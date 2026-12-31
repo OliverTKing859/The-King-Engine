@@ -1,21 +1,20 @@
-﻿using TKingEngine.API.Module.Mesh.Element;
-using TKingEngine.API.Module.Mesh.Element.Format;
-using TKingEngine.API.Module.Texture;
+using System.Runtime.InteropServices;
+
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+using TKingEngine.API.Module.Mesh.Element;
+using TKingEngine.API.Module.Mesh.Element.Format;
+using TKingEngine.API.Module.Texture;
 
 using TKingEngine.Internal.Core.Overlay;
 
-using TKingEngine.Graphics.Binding.Buffer;
-using TKingEngine.Graphics.Binding.Resource;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Pipeline;
-using TKingEngine.Graphics.Resources;
-
-using System.Runtime.InteropServices;
-using TKingEngine.Graphics.Buffer;
-using TKingEngine.Graphics.Image;
-using TKingEngine.Graphics.Sampler;
+using TKingEngine.Neutral.Graphics.Binding.Buffer;
+using TKingEngine.Neutral.Graphics.Binding.Resource;
+using TKingEngine.Neutral.Graphics.Buffer;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Image;
+using TKingEngine.Neutral.Graphics.Pipeline;
+using TKingEngine.Neutral.Graphics.Sampler;
 
 namespace TKingEngine.Modules.Renderer.Overlay
 {
@@ -33,35 +32,6 @@ namespace TKingEngine.Modules.Renderer.Overlay
     /// </remarks>
     internal sealed class OverlayGpuResources : IDisposable
     {
-        // ════════════════════════════════════════════════════════════════════════════════
-        // INNER TYPE
-        // ════════════════════════════════════════════════════════════════════════════════
-        private sealed class OverlayBufferPair : IDisposable
-        {
-            public GraphicsBuffer Vertex;
-            public GraphicsBuffer Index;
-            public ulong VertexCapacityBytes;
-            public ulong IndexCapacityBytes;
-            private bool _isDisposed;
-
-            public OverlayBufferPair(GraphicsBuffer vertex, GraphicsBuffer index)
-            {
-                Vertex = vertex;
-                Index  = index;
-                VertexCapacityBytes = vertex.Descriptor.SizeInBytes;
-                IndexCapacityBytes  = index.Descriptor.SizeInBytes;
-            }
-
-            public void Dispose()
-            {
-                if (_isDisposed)
-                    return;
-                _isDisposed = true;
-                Vertex.Dispose();
-                Index.Dispose();
-            }
-        }
-
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTANTS
         // ════════════════════════════════════════════════════════════════════════════════
@@ -86,15 +56,31 @@ namespace TKingEngine.Modules.Renderer.Overlay
 
         private bool _isDisposed;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // OVERLAY VERTEX LAYOUT
-        // ════════════════════════════════════════════════════════════════════════════════
         private static readonly GraphicsVertexLayout OverlayVertexLayout = new(
             [
-                new MeshVertexElement("Position", 2, MeshVertexElementFormat.Float32,  0, 0),
-                new MeshVertexElement("UV",       2, MeshVertexElementFormat.Float32,  8, 1),
-                new MeshVertexElement("Color",    1, MeshVertexElementFormat.UInt32,  16, 2)
-            ], 20);
+                new MeshVertexElement(
+                    "Position",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    0,
+                    0
+                    ),
+                new MeshVertexElement(
+                    "UV",
+                    2,
+                    MeshVertexElementFormat.Float32,
+                    8,
+                    1
+                    ),
+                new MeshVertexElement(
+                    "Color",
+                    1,
+                    MeshVertexElementFormat.UInt32,
+                    16,
+                    2
+                    )
+            ], 20
+            );
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -129,8 +115,10 @@ namespace TKingEngine.Modules.Renderer.Overlay
                     snapshot.FontAtlasWidth,
                     snapshot.FontAtlasHeight,
                     GraphicsImageFormat.Rgba8Unorm,
-                    1),
-                snapshot.FontAtlasRgba);
+                    1
+                    ),
+                snapshot.FontAtlasRgba
+                );
 
             _fontImageView = device.CreateImageView(_fontImage, new GraphicsImageViewDescriptor());
             _fontSampler   = device.CreateSampler(new GraphicsSamplerDescriptor(TextureFilter.Linear));
@@ -139,12 +127,14 @@ namespace TKingEngine.Modules.Renderer.Overlay
                 new Dictionary<string, GraphicsTextureResource>(StringComparer.Ordinal)
                 {
                     ["Albedo"] = new(_fontImage, _fontImageView, _fontSampler)
-                });
+                }
+                );
 
             _fontAtlasGeneration = snapshot.FontAtlasGeneration;
 
             _logger.Trace(LogCategory.Render, nameof(OverlayGpuResources),
-                $"Font atlas rebuilt. Generation={_fontAtlasGeneration}");
+                $"Font atlas rebuilt. Generation={_fontAtlasGeneration}"
+            );
 
             return _fontResources;
         }
@@ -161,7 +151,8 @@ namespace TKingEngine.Modules.Renderer.Overlay
         public GraphicsBufferBinding CreateFrameGeometry(
             GraphicsDevice       device,
             OverlayFrameSnapshot snapshot,
-            ulong                frameId)
+            ulong                frameId
+            )
         {
             ObjectDisposedException.ThrowIf(_isDisposed, this);
             ArgumentNullException.ThrowIfNull(device);
@@ -174,9 +165,13 @@ namespace TKingEngine.Modules.Renderer.Overlay
             ulong requiredIndex  = (ulong)indexBytes.Length;
 
             ulong allocVertex = Math.Max(requiredVertex, InitialVertexCapacityBytes);
-            ulong allocIndex  = Math.Max(requiredIndex,  InitialIndexCapacityBytes);
+            ulong allocIndex  = Math.Max(requiredIndex, InitialIndexCapacityBytes);
 
-            OverlayBufferPair pair = AcquireBufferPair(device, allocVertex, allocIndex);
+            OverlayBufferPair pair = AcquireBufferPair(
+                device,
+                allocVertex,
+                allocIndex
+                );
 
             if (!vertexBytes.IsEmpty)
                 device.WriteBuffer(pair.Vertex, vertexBytes);
@@ -185,60 +180,11 @@ namespace TKingEngine.Modules.Renderer.Overlay
 
             _activeFrameBuffers[frameId] = pair;
 
-            return new GraphicsBufferBinding(pair.Vertex, pair.Index, OverlayVertexLayout);
-        }
-
-        private OverlayBufferPair AcquireBufferPair(
-            GraphicsDevice device,
-            ulong          requiredVertexBytes,
-            ulong          requiredIndexBytes)
-        {
-            if (!_bufferPool.TryDequeue(out OverlayBufferPair? pair))
-            {
-                GraphicsBuffer vertex = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(
-                        requiredVertexBytes,
-                        GraphicsBufferUsage.Vertex,
-                        GraphicsBufferCpuAccess.Write,
-                        GraphicsBufferUpdateMode.PerFrame,
-                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
-                GraphicsBuffer index = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(
-                        requiredIndexBytes,
-                        GraphicsBufferUsage.Index,
-                        GraphicsBufferCpuAccess.Write,
-                        GraphicsBufferUpdateMode.PerFrame,
-                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
-                return new OverlayBufferPair(vertex, index);
-            }
-
-            if (requiredVertexBytes > pair.VertexCapacityBytes)
-            {
-                pair.Vertex.Dispose();
-                pair.Vertex = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(
-                        requiredVertexBytes,
-                        GraphicsBufferUsage.Vertex,
-                        GraphicsBufferCpuAccess.Write,
-                        GraphicsBufferUpdateMode.PerFrame,
-                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
-                pair.VertexCapacityBytes = requiredVertexBytes;
-            }
-
-            if (requiredIndexBytes > pair.IndexCapacityBytes)
-            {
-                pair.Index.Dispose();
-                pair.Index = device.CreateBuffer(
-                    new GraphicsBufferDescriptor(
-                        requiredIndexBytes,
-                        GraphicsBufferUsage.Index,
-                        GraphicsBufferCpuAccess.Write,
-                        GraphicsBufferUpdateMode.PerFrame,
-                        GraphicsBufferMemoryPreference.HostVisiblePreferred));
-                pair.IndexCapacityBytes = requiredIndexBytes;
-            }
-
-            return pair;
+            return new GraphicsBufferBinding(
+                pair.Vertex,
+                pair.Index,
+                OverlayVertexLayout
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -246,13 +192,16 @@ namespace TKingEngine.Modules.Renderer.Overlay
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsResourceSet? ResolveCommandResources(
             OverlayTextureHandle handle,
-            GraphicsResourceSet  fontResources)
+            GraphicsResourceSet  fontResources
+            )
         {
             if (handle == OverlayTextureHandle.FontAtlas)
                 return fontResources;
 
             _logger.Debug(LogCategory.Render, nameof(OverlayGpuResources),
-                $"Overlay draw command references unregistered texture handle {handle.Value}; command skipped.");
+                $"Overlay draw command references unregistered texture handle {handle.Value}; command skipped."
+            );
+
             return null;
         }
 
@@ -306,6 +255,72 @@ namespace TKingEngine.Modules.Renderer.Overlay
             foreach (IDisposable resource in _retiredResources)
                 resource.Dispose();
             _retiredResources.Clear();
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private OverlayBufferPair AcquireBufferPair(
+            GraphicsDevice device,
+            ulong          requiredVertexBytes,
+            ulong          requiredIndexBytes
+            )
+        {
+            if (!_bufferPool.TryDequeue(out OverlayBufferPair? pair))
+            {
+                GraphicsBuffer vertex = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(
+                        requiredVertexBytes,
+                        GraphicsBufferUsage.Vertex,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred
+                        )
+                    );
+                GraphicsBuffer index = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(
+                        requiredIndexBytes,
+                        GraphicsBufferUsage.Index,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred
+                        )
+                    );
+
+                return new OverlayBufferPair(vertex, index);
+            }
+
+            if (requiredVertexBytes > pair.VertexCapacityBytes)
+            {
+                pair.Vertex.Dispose();
+                pair.Vertex = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(
+                        requiredVertexBytes,
+                        GraphicsBufferUsage.Vertex,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred
+                        )
+                    );
+                pair.VertexCapacityBytes = requiredVertexBytes;
+            }
+
+            if (requiredIndexBytes > pair.IndexCapacityBytes)
+            {
+                pair.Index.Dispose();
+                pair.Index = device.CreateBuffer(
+                    new GraphicsBufferDescriptor(
+                        requiredIndexBytes,
+                        GraphicsBufferUsage.Index,
+                        GraphicsBufferCpuAccess.Write,
+                        GraphicsBufferUpdateMode.PerFrame,
+                        GraphicsBufferMemoryPreference.HostVisiblePreferred
+                        )
+                    );
+                pair.IndexCapacityBytes = requiredIndexBytes;
+            }
+
+            return pair;
         }
     }
 }

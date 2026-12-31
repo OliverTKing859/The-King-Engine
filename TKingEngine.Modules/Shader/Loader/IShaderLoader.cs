@@ -1,8 +1,7 @@
-﻿using TKingEngine.API.Module.Shader;
+using TKingEngine.API.Module.Shader;
+
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
-using ShaderStage = TKingEngine.Internal.Shader.Stage.ShaderStage;
-using ShaderVariantConfiguration = TKingEngine.Internal.Shader.Domain.ShaderVariantConfiguration;
 
 namespace TKingEngine.Modules.Shader.Loader
 {
@@ -19,30 +18,44 @@ namespace TKingEngine.Modules.Shader.Loader
         IShader Reload(string assetPath);
 
         IShader Reload(
-            string assetPath,
+            string            assetPath,
             CancellationToken cancellationToken,
-            Func<bool> isCurrent)
+            Func<bool>        isCurrent
+            )
             => Reload(assetPath);
 
         IShader LoadVariant(
-            string assetPath,
-            ShaderStage stage,
-            ShaderVariantId variant,
-            ShaderVariantConfiguration configuration)
-            => throw new NotSupportedException("Variant shader loading is not supported by this loader.");
+            string                 assetPath,
+            ShaderStage            stage,
+            ShaderVariantId        variant,
+            ShaderVariantDefineSet configuration
+            )
+            => throw new NotSupportedException(
+                "Variant shader loading is not supported by this loader."
+                );
 
         IShader LoadVariant(
-            string assetPath,
-            ShaderStage stage,
-            string entryPoint,
-            ShaderVariantId variant,
-            ShaderVariantConfiguration configuration)
-            => LoadVariant(assetPath, stage, variant, configuration);
+            string                 assetPath,
+            ShaderStage            stage,
+            string                 entryPoint,
+            ShaderVariantId        variant,
+            ShaderVariantDefineSet configuration
+            )
+            => LoadVariant(
+                assetPath,
+                stage,
+                variant,
+                configuration
+                );
 
         IShader LoadConfigured(string assetPath, ShaderCompilationOptions? options)
             => Load(assetPath);
 
-        IShader LoadConfigured(string assetPath, string entryPoint, ShaderCompilationOptions? options)
+        IShader LoadConfigured(
+            string                    assetPath,
+            string                    entryPoint,
+            ShaderCompilationOptions? options
+            )
             => LoadConfigured(assetPath, options);
     }
 }

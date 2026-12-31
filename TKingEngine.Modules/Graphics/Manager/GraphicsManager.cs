@@ -1,15 +1,18 @@
 using TKingEngine.API.Infrastructure.Logger;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Modules.Graphics.Binding;
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Graphics.Device;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Primitives;
 
-using GraphicsBackend = TKingEngine.Infrastructure.Graphics.Backend.IGraphicsBackend;
-using TKingEngine.Graphics.Commands.Encoder;
-using TKingEngine.Graphics.Commands.Submission;
+using TKingEngine.Internal.Core.Threading;
+
+using TKingEngine.Infrastructure.Graphics.Backend;
+
+using TKingEngine.Modules.Graphics.Binding;
+using TKingEngine.Modules.Graphics.Contracts;
+
+using TKingEngine.Neutral.Graphics.Commands.Encoder;
+using TKingEngine.Neutral.Graphics.Commands.Submission;
+using TKingEngine.Neutral.Graphics.Device;
+using TKingEngine.Neutral.Graphics.Presentation;
+using TKingEngine.Neutral.Graphics.Primitives;
 
 namespace TKingEngine.Modules.Graphics.Manager
 {
@@ -23,31 +26,38 @@ namespace TKingEngine.Modules.Graphics.Manager
     ///     coordinate a future <c>GraphicsDevice</c>, <c>GraphicsSurface</c>, and <c>GraphicsPresenter</c>
     ///     without becoming the GPU system itself.
     /// </remarks>
-        internal sealed class GraphicsManager : IGraphicsManager
-        {
+    internal sealed class GraphicsManager : IGraphicsManager
+    {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
-        private readonly ILogger _logger;
+        private readonly ILogger                _logger;
         private readonly GraphicsBackendBinding _binding;
 
-        private GraphicsBackend?   _backend;
+        private IGraphicsBackend?  _backend;
         private GraphicsDevice?    _graphicsDevice;
         private GraphicsPresenter? _graphicsPresenter;
 
         private GraphicsExtent2D _currentExtent;
 
-        private bool _isDisposed;
-        private bool _renderInitializationStarted;
+        private bool                     _isDisposed;
+        private bool                     _renderInitializationStarted;
         private IEngineThreadingContext? _threading;
-        private Action<ulong>? _frameCompleted;
+        private Action<ulong>?           _frameCompleted;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        public bool RequiresRenderDisposal
+            => _renderInitializationStarted || _graphicsDevice is not null || _graphicsPresenter is not null;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         public GraphicsManager(
             ILogger                logger,
-            GraphicsBackendBinding binding)
+            GraphicsBackendBinding binding
+            )
         {
             ArgumentNullException.ThrowIfNull(logger);
             ArgumentNullException.ThrowIfNull(binding);
@@ -64,7 +74,9 @@ namespace TKingEngine.Modules.Graphics.Manager
             ArgumentNullException.ThrowIfNull(threading);
 
             if (this._threading is not null)
-                throw new InvalidOperationException("Graphics threading context is already bound.");
+                throw new InvalidOperationException(
+                    "Graphics threading context is already bound."
+                    );
 
             this._threading = threading;
         }
@@ -88,14 +100,13 @@ namespace TKingEngine.Modules.Graphics.Manager
             _graphicsPresenter = _backend.TryGetPresenter();
         }
 
-        public bool RequiresRenderDisposal
-            => _renderInitializationStarted || _graphicsDevice is not null || _graphicsPresenter is not null;
-
         public void BindFrameCompletionHandler(Action<ulong> handler)
         {
             ArgumentNullException.ThrowIfNull(handler);
             if (_frameCompleted is not null)
-                throw new InvalidOperationException("A frame completion handler is already bound.");
+                throw new InvalidOperationException(
+                    "A frame completion handler is already bound."
+                    );
 
             _frameCompleted = handler;
             _backend?.BindFrameCompletionHandler(handler);
@@ -104,12 +115,14 @@ namespace TKingEngine.Modules.Graphics.Manager
         public GraphicsDevice? TryGetDevice()
         {
             _threading?.RequireRole(ThreadRole.Render);
+
             return _graphicsDevice;
         }
 
         public GraphicsPresenter? TryGetPresenter()
         {
             _threading?.RequireRole(ThreadRole.Render);
+
             return _graphicsPresenter;
         }
 
@@ -120,8 +133,11 @@ namespace TKingEngine.Modules.Graphics.Manager
         {
             _threading?.RequireRole(ThreadRole.Render);
             ObjectDisposedException.ThrowIf(_isDisposed, this);
+
             return _graphicsDevice?.CreateCommandEncoder()
-                ?? throw new InvalidOperationException("The graphics device is not initialized.");
+                ?? throw new InvalidOperationException(
+                    "The graphics device is not initialized."
+                    );
         }
 
         public void Submit(GraphicsSubmission submission)
@@ -131,7 +147,10 @@ namespace TKingEngine.Modules.Graphics.Manager
 
             ArgumentNullException.ThrowIfNull(submission);
 
-            (_graphicsPresenter ?? throw new InvalidOperationException("The graphics presenter is not initialized.")).Present(submission);
+            (_graphicsPresenter ?? throw new InvalidOperationException(
+                "The graphics presenter is not initialized."
+                )
+            ).Present(submission);
         }
 
         public void ReleaseResourceBindings()
@@ -153,7 +172,8 @@ namespace TKingEngine.Modules.Graphics.Manager
             _logger.Info(LogCategory.Module, nameof(GraphicsManager),
                 $"DIAGNOSTIC GRAPHICS RESIZE | Timestamp={System.Diagnostics.Stopwatch.GetTimestamp()} | " +
                 $"Width={extent.Width} | Height={extent.Height} | Thread={Thread.CurrentThread.Name ?? "<unnamed>"} | " +
-                $"ThreadId={Environment.CurrentManagedThreadId}");
+                $"ThreadId={Environment.CurrentManagedThreadId}"
+            );
 
             _graphicsPresenter?.Resize(extent);
         }
@@ -162,7 +182,7 @@ namespace TKingEngine.Modules.Graphics.Manager
         public void RequestPipelineInvalidation(string vertexShaderLogicalPath)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(vertexShaderLogicalPath);
-            // No thread-role check: this may be called from a background compilation thread.
+            // ═══ No thread-role check: this may be called from a background compilation thread.
             _backend?.RequestPipelineInvalidation(vertexShaderLogicalPath);
         }
 
@@ -188,7 +208,7 @@ namespace TKingEngine.Modules.Graphics.Manager
                 LogCategory.Render,
                 nameof(GraphicsManager),
                 "Graphics manager disposed."
-            );
+                );
         }
     }
 }

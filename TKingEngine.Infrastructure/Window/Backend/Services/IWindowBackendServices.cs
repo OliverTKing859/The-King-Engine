@@ -1,13 +1,15 @@
 using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Window.Backend.Resolver;
-
+using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Window.Config;
+
+using TKingEngine.Infrastructure.Window.Backend.Resolver;
 
 namespace TKingEngine.Infrastructure.Window.Backend.Services
 {
     /// <summary>Composition entry point for creating Window backend resolvers.</summary>
-    internal interface IWindowBackendServices
+    [ModuleContractPolicy("Engine", "Window")]
+    public interface IWindowBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND RESOLVER CREATION
@@ -15,6 +17,6 @@ namespace TKingEngine.Infrastructure.Window.Backend.Services
         IWindowBackendResolver CreateResolver(
             WindowCreationData creation,
             ILogger            logger
-        );
+            );
     }
 }

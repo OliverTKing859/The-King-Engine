@@ -1,10 +1,12 @@
-﻿using Silk.NET.Input;
+﻿using System.Numerics;
 
-using System.Numerics;
-using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter;
-using TKingEngine.Internal.Cursor.Device;
+using Silk.NET.Input;
 
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Cursor.Device;
+
+using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter;
 
 using EngineCursorMode = TKingEngine.API.Module.Cursor.Modes.CursorMode;
 
@@ -68,7 +70,6 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device
             _mouse.Cursor.CursorMode = CursorConverter.ToSilkNetMode(cursorMode);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void ConstrainPosition(Vec2F<double> position)
         {
@@ -78,7 +79,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device
             _mouse.Position = new Vector2(
                 (float)position.X,
                 (float)position.Y
-            );
+                );
         }
     }
 }

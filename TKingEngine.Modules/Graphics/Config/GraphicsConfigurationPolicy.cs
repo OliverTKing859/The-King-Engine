@@ -19,7 +19,7 @@ internal static class GraphicsConfigurationPolicy
     public static GraphicsSettingPolicy Get(GraphicsSetting setting)
         => setting switch
         {
-            GraphicsSetting.VSync => GraphicsSettingPolicy.RestartRequired,
+            GraphicsSetting.VSync => GraphicsSettingPolicy.RuntimeConfigurable,
             GraphicsSetting.Backend => GraphicsSettingPolicy.RestartRequired,
             _ => GraphicsSettingPolicy.StartupOnly
         };

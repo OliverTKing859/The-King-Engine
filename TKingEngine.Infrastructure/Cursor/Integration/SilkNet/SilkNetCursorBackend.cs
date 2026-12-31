@@ -1,10 +1,11 @@
-﻿using System;
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
+using TKingEngine.Internal.Cursor.Device;
+
+using TKingEngine.Infrastructure.Cursor.Backend;
 using TKingEngine.Infrastructure.Cursor.Backend.Context;
 using TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Device;
-using TKingEngine.Internal.Cursor.Backend;
-using TKingEngine.Internal.Cursor.Device;
 
 namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
 {
@@ -44,8 +45,10 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Cursor;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = nameof(SilkNetCursorBackend);
 
@@ -54,6 +57,13 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
         
         /// <summary>🧱 <i>Silk.NET-specific cursor runtime context.</i></summary>
         private readonly SilkNetCursorContext _silkNetContext;
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ICURSORBACKEND
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc /> 
+        public bool SupportsNativeConfinement
+            => false;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
@@ -77,13 +87,6 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
             _silkNetContext = new SilkNetCursorContext(context.WindowContext);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ICURSORBACKEND
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc /> 
-        public bool SupportsNativeConfinement
-            => false;
-
         /// <inheritdoc />
         public ICursorDevice GetDevice()
         {
@@ -100,15 +103,16 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
                     LogCategory,
                     LogContext,
                     "No hardware mouse detected. Cursor commands will be ignored."
-                );
+                    );
             }
+
             else
             {
                 _logger.Debug(
                     LogCategory,
                     LogContext,
                     $"SilkNetCursorDevice created (mouse: {_silkNetContext.Mouse.Name})"
-                );
+                    );
             }
 
             return _device;

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 
 using TKingEngine.Mathematics.Albredo.Vector3;
@@ -7,22 +7,6 @@ using TKingEngine.Mathematics.Geometry.Frustum;
 
 namespace TKingEngine.Mathematics.Geometry
 {
-    // ════════════════════════════════════════════════════════════════════════════════
-    // PLANE SIDE
-    // ════════════════════════════════════════════════════════════════════════════════
-    /// <summary>🚩 Describes which orientation side of a spatial <see cref="Plane{T}"/> a given coordinate point lies on.</summary>
-    public enum PlaneSide
-    {
-        /// <summary>🚩 The point lies on the same side as the plane's normal.</summary>
-        Front,
-
-        /// <summary>🚩 The point lies on the opposite side from the plane's normal.</summary>
-        Back,
-
-        /// <summary>🚩 The point lies on the plane, within a small tolerance.</summary>
-        On
-    }
-
     // ════════════════════════════════════════════════════════════════════════════════
     // PLANE
     // ════════════════════════════════════════════════════════════════════════════════
@@ -57,7 +41,7 @@ namespace TKingEngine.Mathematics.Geometry
         public readonly T        D;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Plane{T}"/> struct from a normal vector and a scalar distance.
@@ -76,6 +60,7 @@ namespace TKingEngine.Mathematics.Geometry
             {
                 Normal = Vec3F<T>.Zero;
                 D      = T.Zero;
+
                 return;
             }
 
@@ -85,7 +70,6 @@ namespace TKingEngine.Mathematics.Geometry
             D      = d      * inverseLength;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Plane{T}"/> struct from a normal vector and a coordinate point on the plane.
         /// </summary>
@@ -122,14 +106,15 @@ namespace TKingEngine.Mathematics.Geometry
 
             if (cross.LengthSquared() <= MathConstants<T>.NormalizationEpsilonSquared)
                 throw new ArgumentException(
-                    "The three points must not be collinear.");
+                    "The three points must not be collinear."
+                    );
 
             Vec3F<T> normal = cross.Normalize();
 
             return new Plane<T>(
                 normal,
                 a
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -155,10 +140,9 @@ namespace TKingEngine.Mathematics.Geometry
             return new Plane<T>(
                 Normal * inverseLength,
                 D * inverseLength
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Calculates the signed distance from a given spatial coordinate point to this plane.
         /// </summary>
@@ -171,7 +155,6 @@ namespace TKingEngine.Mathematics.Geometry
         public T DistanceToPoint(Vec3F<T> point)
             => Normal.Dot(point) + D;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Evaluates which orientation side of this plane a specified coordinate point resides on, within a given tolerance.
         /// </summary>
@@ -198,7 +181,6 @@ namespace TKingEngine.Mathematics.Geometry
             return PlaneSide.On;
         }
         
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Evaluates which orientation side of this plane a specified coordinate point resides on, within a given tolerance.
         /// </summary>
@@ -214,10 +196,9 @@ namespace TKingEngine.Mathematics.Geometry
             return ClassifyPoint(
                 point,
                 MathConstants<T>.GeometryEpsilon
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Flips the plane's normal direction and negates the distance offset, producing a plane pointing in the opposite direction.</summary>
         /// <returns>🔄 <i>The reversed facing plane instance.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -225,9 +206,8 @@ namespace TKingEngine.Mathematics.Geometry
             => new(
                 Normal.Negate(),
                 -D
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Intersects a spatial ray against this plane.
         /// </summary>
@@ -268,7 +248,6 @@ namespace TKingEngine.Mathematics.Geometry
             == (Plane<T> a, Plane<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚩 Evaluates component-wise inequality between two plane configurations.</summary>
         /// <param name="a">📦 <i>First plane operand.</i></param>
         /// <param name="b">📦 <i>Second plane operand.</i></param>
@@ -289,21 +268,18 @@ namespace TKingEngine.Mathematics.Geometry
             => Normal.Equals(other.Normal)
             && T.Abs(D - other.D) <= MathConstants<T>.Epsilon;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Plane<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
                 Normal,
                 D
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"Normal: {Normal}, D: {D}";

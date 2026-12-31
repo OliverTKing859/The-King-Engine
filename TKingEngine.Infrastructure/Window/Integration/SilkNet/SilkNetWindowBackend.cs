@@ -1,9 +1,9 @@
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.Device;
-using TKingEngine.Infrastructure.Window.Backend;
-
 using TKingEngine.Internal.Window;
-using TKingEngine.Internal.Window.Device;
 using TKingEngine.Internal.Window.Config;
+using TKingEngine.Internal.Window.Device;
+
+using TKingEngine.Infrastructure.Window.Backend;
+using TKingEngine.Infrastructure.Window.Integration.SilkNet.Device;
 
 namespace TKingEngine.Infrastructure.Window.Integration.SilkNet
 {

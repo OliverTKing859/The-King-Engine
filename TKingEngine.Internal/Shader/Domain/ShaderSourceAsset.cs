@@ -19,21 +19,6 @@ public interface IShaderSourceAsset
 
 public sealed class ShaderSourceAsset : IShaderSourceAsset
 {
-    public ShaderSourceAsset(
-        ShaderSourceAssetId id,
-        string logicalPath,
-        string? sourceLanguage = null,
-        string? provenance = null)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(logicalPath);
-        if (!id.IsValid)
-            throw new ArgumentException("The source-asset identity is invalid.", nameof(id));
-
-        Id = id;
-        LogicalPath = logicalPath;
-        SourceLanguage = string.IsNullOrWhiteSpace(sourceLanguage) ? null : sourceLanguage;
-        Provenance = string.IsNullOrWhiteSpace(provenance) ? null : provenance;
-    }
 
     public ShaderSourceAssetId Id { get; }
 
@@ -42,4 +27,23 @@ public sealed class ShaderSourceAsset : IShaderSourceAsset
     public string? SourceLanguage { get; }
 
     public string? Provenance { get; }
+    public ShaderSourceAsset(
+        ShaderSourceAssetId id,
+        string              logicalPath,
+        string?             sourceLanguage = null,
+        string?             provenance = null
+        )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(logicalPath);
+        if (!id.IsValid)
+            throw new ArgumentException(
+                "The source-asset identity is invalid.",
+                nameof(id)
+                );
+
+        Id             = id;
+        LogicalPath    = logicalPath;
+        SourceLanguage = string.IsNullOrWhiteSpace(sourceLanguage) ? null : sourceLanguage;
+        Provenance     = string.IsNullOrWhiteSpace(provenance) ? null : provenance;
+    }
 }

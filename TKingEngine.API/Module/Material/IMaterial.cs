@@ -38,19 +38,31 @@ namespace TKingEngine.API.Module.Material
             string        slot,
             ITexture      texture,
             TextureFilter filter
-        );
+            );
 
         /// <summary>Assigns a texture and a slot-local sampler profile without mutating the shared texture.</summary>
-        void SetTexture(string slot, ITexture texture, TextureSamplerSettings settings)
-            => SetTexture(slot, texture, settings.MinificationFilter);
+        void SetTexture(
+            string                 slot,
+            ITexture               texture,
+            TextureSamplerSettings settings
+            )
+            => SetTexture(
+                slot,
+                texture,
+                settings.MinificationFilter
+                );
 
         IMaterial Create(string name, IShader shader);
 
         IMaterial Create(string name, IShaderProgram program)
-            => throw new NotSupportedException("Program-backed materials are not supported by this material implementation.");
+            => throw new NotSupportedException(
+                "Program-backed materials are not supported by this material implementation."
+                );
 
         IMaterial Create(string name, IShaderProgramVariant variant)
-            => throw new NotSupportedException("Variant-backed materials are not supported by this material implementation.");
+            => throw new NotSupportedException(
+                "Variant-backed materials are not supported by this material implementation."
+                );
 
         IMaterial? Get(string name);
 

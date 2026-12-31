@@ -11,8 +11,9 @@ namespace TKingEngine.Modules.Window.Mode.Registry
     /// </remarks>
     internal sealed class WindowModeRegistry
     {
-        internal static WindowModeRegistry Shared { get; } = new();
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private readonly IReadOnlyDictionary<WindowMode, WindowModeSpecification> _specifications =
             new Dictionary<WindowMode, WindowModeSpecification>
             {
@@ -23,14 +24,23 @@ namespace TKingEngine.Modules.Window.Mode.Registry
                 [WindowMode.ExclusiveFullscreen] = new ExclusiveFullscreenSpecification()
             };
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        internal static WindowModeRegistry Shared { get; } = new();
+
         public IReadOnlyCollection<WindowModeSpecification> Specifications
             => _specifications.Values.ToArray();
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // MODE RESOLUTION
+        // ════════════════════════════════════════════════════════════════════════════════
         public WindowModeSpecification Get(WindowMode mode)
             => _specifications.TryGetValue(mode, out WindowModeSpecification? specification)
                 ? specification
                 : throw new NotSupportedException(
-                    $"Window mode '{mode}' is not registered by the window engine.");
+                    $"Window mode '{mode}' is not registered by the window engine."
+                    );
 
         public bool TryGet(WindowMode mode, out WindowModeSpecification? specification)
             => _specifications.TryGetValue(mode, out specification);

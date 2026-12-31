@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Axis;
@@ -76,8 +76,10 @@ namespace TKingEngine.Modules.Input.Registry
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for registry diagnostics and state changes.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📑 <i>Logging category assigned to input registry messages.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier used for registry messages.</i></summary>
         private static readonly string      LogContext  = "Registry";
 
@@ -88,14 +90,17 @@ namespace TKingEngine.Modules.Input.Registry
         ///     Map identifiers use ordinal string comparison because they represent
         ///     technical engine identifiers rather than user-facing textual values.
         /// </remarks>
-        private readonly Dictionary<string, IInputActionMap> _maps         = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, IInputActionMap> _maps          = new(StringComparer.Ordinal);
+
         /// <summary>📦 <i>Cached collection of registered action maps ordered for runtime evaluation.</i></summary>
         private readonly List<IInputActionMap>               _sortedMaps   = new();
+
         /// <summary>📋 <i>Set of action map identifiers permitted to participate in the current input evaluation.</i></summary>
         private readonly HashSet<string>                     _mapWhitelist = new(StringComparer.Ordinal);
 
         /// <summary>🚩 <i>Indicates whether the cached action map evaluation order requires rebuilding.</i></summary>
         private bool  _dirty = true;
+
         /// <summary>🔢 <i>Monotonic counter used to preserve deterministic action map creation order.</i></summary>
         private ulong _creationCounter;
 
@@ -146,7 +151,7 @@ namespace TKingEngine.Modules.Input.Registry
                     LogCategory,
                     LogContext,
                     $"Map '{name}' already exists."
-                );
+                    );
 
                 return existingMap;
             }
@@ -156,7 +161,7 @@ namespace TKingEngine.Modules.Input.Registry
                 priority,
                 _creationCounter++,
                 _logger
-            );
+                );
 
             _maps.Add(name, map);
 
@@ -166,12 +171,11 @@ namespace TKingEngine.Modules.Input.Registry
                 LogCategory,
                 LogContext,
                 $"Map '{name}' created with priority {priority}."
-            );
+                );
 
             return map;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <exception cref="ArgumentException">
         ///     Thrown when <paramref name="name"/> is null, empty, or consists only of whitespace.
@@ -185,7 +189,7 @@ namespace TKingEngine.Modules.Input.Registry
 
             throw new KeyNotFoundException(
                 $"Input map '{name}' does not exist."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -203,7 +207,7 @@ namespace TKingEngine.Modules.Input.Registry
             return map.Register(
                 actionName,
                 actionType
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -232,7 +236,7 @@ namespace TKingEngine.Modules.Input.Registry
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // KEYBOARD
+        // BINDINGS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <exception cref="InvalidOperationException">
@@ -247,14 +251,11 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddKey(keys);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // MOUSE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the specified input action does not exist.
@@ -268,14 +269,11 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddMouse(buttons);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // GAMEPAD
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the specified input action does not exist.
@@ -289,14 +287,11 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddGamepad(buttons);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // AXIS
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <exception cref="InvalidOperationException">
         ///     Thrown when the specified input action does not exist.
@@ -310,7 +305,7 @@ namespace TKingEngine.Modules.Input.Registry
             var action = GetRequiredAction(
                 mapName,
                 actionName
-            );
+                );
 
             action.AddAxis(axis);
         }
@@ -352,7 +347,7 @@ namespace TKingEngine.Modules.Input.Registry
                 if (!_maps.ContainsKey(mapName))
                     throw new InvalidOperationException(
                         $"Cannot add unknown map '{mapName}' to input whitelist."
-                );
+                        );
             }
 
             _mapWhitelist.Clear();
@@ -364,7 +359,7 @@ namespace TKingEngine.Modules.Input.Registry
                 LogCategory,
                 LogContext,
                 $"Input map whitelist updated: [{string.Join(", ", _mapWhitelist)}]"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -434,11 +429,11 @@ namespace TKingEngine.Modules.Input.Registry
                 LogCategory,
                 LogContext,
                 "All input maps cleared."
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPERS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔍 Resolves a registered input action and requires it to exist within the specified map.
@@ -454,22 +449,21 @@ namespace TKingEngine.Modules.Input.Registry
         private IInputAction GetRequiredAction(
             string mapName,
             string actionName
-        )
+            )
         {
             var action = GetAction(
                 mapName,
                 actionName
-            );
+                );
 
             if (action is null)
                 throw new InvalidOperationException(
                     $"Input action '{actionName}' does not exist in map '{mapName}'."
-            );
+                    );
 
             return action;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📊 Rebuilds the cached action map evaluation order from the registered maps.
         /// </summary>
@@ -495,9 +489,9 @@ namespace TKingEngine.Modules.Input.Registry
 
                     return a.CreationIndex.CompareTo(
                         b.CreationIndex
-                    );
+                        );
                 }
-            );
+                );
 
             _dirty = false;
         }

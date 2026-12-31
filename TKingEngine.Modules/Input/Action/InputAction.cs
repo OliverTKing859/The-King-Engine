@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Type;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
@@ -60,6 +60,7 @@ namespace TKingEngine.Modules.Input.Action
 
         /// <summary>📦 <i>Stores all registered digital button input bindings.</i></summary>
         private readonly List<IInputBinding> _buttonBindings = new(4);
+
         /// <summary>📦 <i>Stores all registered analog axis input bindings.</i></summary>
         private readonly List<IAxisBinding>  _axisBindings   = new(2);
 
@@ -68,8 +69,10 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Previous evaluated active state used for state transition detection.</i></summary>
         private bool   _wasActive;
+
         /// <summary>📦 <i>Current evaluated active state of this input action.</i></summary>
         private bool   _isActive;
+
         /// <summary>📦 <i>Last evaluated axis value used to track the current analog state.</i></summary>
         private double _lastAxisValue;
 
@@ -78,22 +81,28 @@ namespace TKingEngine.Modules.Input.Action
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string          Name     { get; }
+
         /// <inheritdoc />
         public InputActionType Type     { get; }
+
         /// <inheritdoc />
         public bool            Consumed { get; private set; }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public bool IsHeld          => _isActive;
+
         /// <inheritdoc />
         public bool JustPressed     => _isActive && !_wasActive;
+
         /// <inheritdoc />
         public bool JustReleased    => !_isActive && _wasActive;
+
         /// <inheritdoc />
         public bool IsDoublePressed { get; set; }
+
         /// <inheritdoc />
         public bool IsLongPressed   { get; set; }
+
         /// <inheritdoc />
         public double Value => _lastAxisValue;
 
@@ -109,7 +118,7 @@ namespace TKingEngine.Modules.Input.Action
         public InputAction(
             string          actionName,
             InputActionType actionType
-        )
+            )
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(actionName);
 
@@ -129,11 +138,10 @@ namespace TKingEngine.Modules.Input.Action
                 new KeyCodeBinding(
                     Type,
                     keys
-                )
-            );
+                    )
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void AddMouse(params MouseButton[] buttons)
         {
@@ -143,10 +151,10 @@ namespace TKingEngine.Modules.Input.Action
                 new MouseButtonBinding(
                     Type,
                     buttons
-                )
-            );
+                    )
+                );
         }
-        // ════════════════════════════════════════════════════════════════════════════════
+
         /// <inheritdoc />
         public void AddGamepad(params GamepadButton[] buttons)
         {
@@ -156,11 +164,10 @@ namespace TKingEngine.Modules.Input.Action
                 new GamepadButtonBinding(
                     Type,
                     buttons
-                )
-            );
+                    )
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void AddAxis(GamepadAxis axis)
         {
@@ -168,8 +175,8 @@ namespace TKingEngine.Modules.Input.Action
                 new AxisBinding(
                     Type,
                     axis
-                )
-            );
+                    )
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -193,7 +200,7 @@ namespace TKingEngine.Modules.Input.Action
             _lastAxisValue = 0;
 
             IsDoublePressed = false;
-            IsLongPressed = false;
+            IsLongPressed   = false;
 
             _buttonBindings.Clear();
             _axisBindings.Clear();
@@ -233,8 +240,8 @@ namespace TKingEngine.Modules.Input.Action
             value = Math.Clamp(
                 value,
                 -1d,
-                 1d
-            );
+                1d
+                );
 
             _lastAxisValue = value;
 
@@ -249,7 +256,7 @@ namespace TKingEngine.Modules.Input.Action
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // BUTTONS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Evaluates the registered digital button bindings.</summary>
         /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
@@ -280,9 +287,6 @@ namespace TKingEngine.Modules.Input.Action
             return false;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // AXIS BUTTONS
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🕹️ Evaluates digital bindings of a continuous axis action through their held state.</summary>
         /// <param name="analyzer">🛠️ <i>Input analyzer used to evaluate button bindings.</i></param>
         /// <returns><c>true</c> when any digital binding is currently held.</returns>

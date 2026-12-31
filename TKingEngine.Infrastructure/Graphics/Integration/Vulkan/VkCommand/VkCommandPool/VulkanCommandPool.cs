@@ -31,13 +31,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "CommandPool";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API reference.</i></summary>
         private readonly Vk     _vkApi;
+
         /// <summary>🔌 <i>Logical Vulkan device context handle.</i></summary>
         private readonly VkDeviceHandle _vkDevice;
 
@@ -62,10 +65,10 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
         /// <param name="logger">🖨️ <i>The engine logger instance used for diagnostics and status reporting.</i></param>
         /// <exception cref="InvalidOperationException">💥 Thrown when native Vulkan command pool creation fails.</exception>
         public VulkanCommandPool(
-            Vk           vkApi,
-            VkDeviceHandle vkDevice,
-            uint         graphicsFamilyIndex,
-            ILogger      logger,
+            Vk                     vkApi,
+            VkDeviceHandle         vkDevice,
+            uint                   graphicsFamilyIndex,
+            ILogger                logger,
             CommandPoolCreateFlags flags = CommandPoolCreateFlags.ResetCommandBufferBit
             )
         {
@@ -79,62 +82,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Vulkan command pool created successfully."
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // ALLOCATION
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🛠️ Creates the underlying native Vulkan command pool for the target queue family.
-        /// </summary>
-        /// <param name="graphicsFamilyIndex">🚦 <i>The queue family index bound to the new command pool.</i></param>
-        /// <exception cref="InvalidOperationException">💥 Thrown when native command pool creation fails.</exception>
-        private void CreateCommandPool(uint graphicsFamilyIndex, CommandPoolCreateFlags flags)
-        {
-            // ════════════════════════════════════════════════════════════
-            // STEP 1 — COMMAND POOL CREATE INFO
-            // ════════════════════════════════════════════════════════════
-            CommandPoolCreateInfo commandPoolCreateInfo = new()
-            {
-                SType            = StructureType.CommandPoolCreateInfo,
-                Flags            = flags,
-                QueueFamilyIndex = graphicsFamilyIndex
-            };
-
-            // ════════════════════════════════════════════════════════════════════════════════
-            // STEP 2 — CREATE COMMAND POOL
-            // ════════════════════════════════════════════════════════════════════════════════
-            CommandPool commandPool;
-
-            Result result = _vkApi.CreateCommandPool(
-                _vkDevice,
-                &commandPoolCreateInfo,
-                null,
-                &commandPool
-            );
-
-            if (result != Result.Success)
-            {
-                _logger.Error(
-                    LogCategory,
-                    LogContext,
-                    $"Failed to create command pool. Vulkan result: {result}"
                 );
-
-                throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} Failed to create Vulkan command pool. Vulkan result: {result}"
-                );
-            }
-
-            // ═══ Store the successfully created native command pool handle
-            Handle = commandPool;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                $"VkCommandPool created | QueueFamilyIndex: {graphicsFamilyIndex}"
-            );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -167,7 +115,62 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkCommand.VkCom
                 LogCategory,
                 LogContext,
                 "Destroyed Vulkan command pool."
-            );
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ALLOCATION
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🛠️ Creates the underlying native Vulkan command pool for the target queue family.
+        /// </summary>
+        /// <param name="graphicsFamilyIndex">🚦 <i>The queue family index bound to the new command pool.</i></param>
+        /// <exception cref="InvalidOperationException">💥 Thrown when native command pool creation fails.</exception>
+        private void CreateCommandPool(uint graphicsFamilyIndex, CommandPoolCreateFlags flags)
+        {
+            // ════════════════════════════════════════════════════════════════════════════════
+            // STEP 1 — COMMAND POOL CREATE INFO
+            // ════════════════════════════════════════════════════════════════════════════════
+            CommandPoolCreateInfo commandPoolCreateInfo = new()
+            {
+                SType            = StructureType.CommandPoolCreateInfo,
+                Flags            = flags,
+                QueueFamilyIndex = graphicsFamilyIndex
+            };
+
+            // ════════════════════════════════════════════════════════════════════════════════
+            // STEP 2 — CREATE COMMAND POOL
+            // ════════════════════════════════════════════════════════════════════════════════
+            CommandPool commandPool;
+
+            Result result = _vkApi.CreateCommandPool(
+                _vkDevice,
+                &commandPoolCreateInfo,
+                null,
+                &commandPool
+                );
+
+            if (result != Result.Success)
+            {
+                _logger.Error(
+                    LogCategory,
+                    LogContext,
+                    $"Failed to create command pool. Vulkan result: {result}"
+                    );
+
+                throw new InvalidOperationException(
+                    $"{LogCategory}:{LogContext} Failed to create Vulkan command pool. Vulkan result: {result}"
+                    );
+            }
+
+            // ═══ Store the successfully created native command pool handle
+            Handle = commandPool;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                $"VkCommandPool created | QueueFamilyIndex: {graphicsFamilyIndex}"
+                );
         }
     }
 }

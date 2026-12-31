@@ -1,4 +1,5 @@
 ﻿using TKingEngine.API.Module.Cursor.Modes;
+
 using TKingEngine.Mathematics.Albredo.Vector2;
 
 namespace TKingEngine.Internal.Cursor.Device
@@ -24,18 +25,18 @@ namespace TKingEngine.Internal.Cursor.Device
     /// </remarks>
     public interface ICursorDevice
     {
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CURSOR MODE
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖱️ Applies the specified <see cref="CursorMode"/> to the underlying platform cursor.
         /// </summary>
         /// <param name="cursorMode">🗺️ <i>The target cursor mode to apply.</i></param>
         void SetMode(CursorMode cursorMode);
 
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // POSITION CONFINEMENT
-        // ════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🖱️ Teleports the hardware cursor to the specified screen position.
         /// </summary>

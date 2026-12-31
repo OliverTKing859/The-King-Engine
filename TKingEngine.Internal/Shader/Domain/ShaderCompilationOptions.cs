@@ -1,6 +1,13 @@
 namespace TKingEngine.Internal.Shader.Domain;
 
-public enum ShaderOptimizationLevel
+/// <summary>
+///     Optimization level applied by the shader compiler.
+/// </summary>
+/// <remarks>
+///     Engine-internal compilation option; the public API configuration exposes its own
+///     optimization contract separately.
+/// </remarks>
+public enum ShaderCompilationOptimizationLevel
 {
     None,
     Size,
@@ -15,26 +22,29 @@ public enum ShaderOptimizationLevel
 /// </remarks>
 public sealed class ShaderCompilationOptions
 {
-    public ShaderCompilationOptions(
-        ShaderOptimizationLevel optimization = ShaderOptimizationLevel.None,
-        bool generateDebugInfo = false,
-        bool warningsAsErrors = false,
-        IReadOnlyDictionary<string, string>? defines = null)
-    {
-        Optimization = optimization;
-        GenerateDebugInfo = generateDebugInfo;
-        WarningsAsErrors = warningsAsErrors;
-        Defines = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
-            new Dictionary<string, string>(
-                defines ?? new Dictionary<string, string>(),
-                StringComparer.Ordinal));
-    }
 
-    public ShaderOptimizationLevel Optimization { get; }
+    public ShaderCompilationOptimizationLevel Optimization { get; }
 
     public bool GenerateDebugInfo { get; }
 
     public bool WarningsAsErrors { get; }
 
     public IReadOnlyDictionary<string, string> Defines { get; }
+    public ShaderCompilationOptions(
+        ShaderCompilationOptimizationLevel   optimization = ShaderCompilationOptimizationLevel.None,
+        bool                                 generateDebugInfo = false,
+        bool                                 warningsAsErrors = false,
+        IReadOnlyDictionary<string, string>? defines = null
+        )
+    {
+        Optimization      = optimization;
+        GenerateDebugInfo = generateDebugInfo;
+        WarningsAsErrors  = warningsAsErrors;
+        Defines           = new System.Collections.ObjectModel.ReadOnlyDictionary<string, string>(
+            new Dictionary<string, string>(
+                defines ?? new Dictionary<string, string>(),
+                StringComparer.Ordinal
+                )
+            );
+    }
 }

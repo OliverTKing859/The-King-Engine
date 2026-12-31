@@ -29,11 +29,26 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
     {
         /// <summary>📦 The X Component - Horizontal position component value.</summary>
         public float X;
+
         /// <summary>📦 The Y Component - Vertical position component value.</summary>
         public float Y;
 
+        /// <summary>🚀 Gets a vector instance with both components set to zero.</summary>
+        public static Vec2 Zero
+            => new(
+                0f,
+                0f
+                );
+
+        /// <summary>🚀 Gets a vector instance with both components set to one.</summary>
+        public static Vec2 One
+            => new(
+                1f,
+                1f
+                );
+
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTRUTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Vec2"/> struct with specified component values.
@@ -50,23 +65,6 @@ namespace TKingEngine.Mathematics.Albredo.Vector2
             Y = y;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with both components set to zero.</summary>
-        public static Vec2 Zero
-            => new(
-                0f,
-                0f
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets a vector instance with both components set to one.</summary>
-        public static Vec2 One
-            => new(
-                1f,
-                1f
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override readonly string ToString()
             => $"({X}, {Y})";

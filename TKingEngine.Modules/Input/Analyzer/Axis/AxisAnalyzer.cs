@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 
@@ -49,8 +49,9 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to input processing.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier for axis analysis.</i></summary>
-        private static readonly string LogContext = nameof(AxisAnalyzer);
+        private static readonly string      LogContext  = nameof(AxisAnalyzer);
 
         /// <summary>📦 <i>Shared processed input state reference.</i></summary>
         private readonly IInputState _state;
@@ -77,7 +78,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
                 LogCategory,
                 LogContext,
                 "GamepadAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -159,15 +160,14 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
                 x,
                 y,
                 deadzone
-            );
+                );
 
             return new Vec2F<double>(
                 ApplyCurve(stick.X, curve),
                 ApplyCurve(stick.Y, curve)
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🕹️ Gets the processed right analog stick vector.
         /// </summary>
@@ -204,16 +204,16 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
                 x,
                 y,
                 deadzone
-            );
+                );
 
             return new Vec2F<double>(
                 ApplyCurve(stick.X, curve),
                 ApplyCurve(stick.Y, curve)
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // HELPERS
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     📈 Applies an exponential response curve to an analog axis value.
@@ -231,7 +231,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             => Math.Pow(Math.Abs(value), curve)
             * Math.Sign(value);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🎯 Applies radial deadzone clamping and normalization to a two-dimensional axis.
         /// </summary>
@@ -263,7 +262,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             double magnitude = Math.Sqrt(
                 x * x +
                 y * y
-            );
+                );
 
             if (magnitude < deadzone)
                 return new Vec2F<double>(0, 0);
@@ -276,7 +275,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Axis
             return new Vec2F<double>(
                 normalizedX * scaled,
                 normalizedY * scaled
-            );
+                );
         }
     }
 }

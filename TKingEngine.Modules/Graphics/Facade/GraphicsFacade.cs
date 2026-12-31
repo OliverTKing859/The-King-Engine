@@ -4,10 +4,16 @@ namespace TKingEngine.Modules.Graphics.Facade
 {
     internal sealed class GraphicsFacade : IGraphics
     {
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
         private int _verticesEnabled;
         private int _indicesEnabled;
         private int _texturesEnabled = 1;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
         public bool VerticesEnabled
         {
             get => Volatile.Read(ref _verticesEnabled) != 0;
@@ -26,6 +32,9 @@ namespace TKingEngine.Modules.Graphics.Facade
             set => Volatile.Write(ref _texturesEnabled, value ? 1 : 0);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FEATURE TOGGLES
+        // ════════════════════════════════════════════════════════════════════════════════
         public void ToggleVertices() => VerticesEnabled = !VerticesEnabled;
 
         public void ToggleIndices() => IndicesEnabled = !IndicesEnabled;

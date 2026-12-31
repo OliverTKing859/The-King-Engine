@@ -1,7 +1,8 @@
 ﻿using Silk.NET.Input;
-using System;
-using TKingEngine.Infrastructure.Window.Integration.SilkNet.Input;
+
 using TKingEngine.Internal.Window;
+
+using TKingEngine.Infrastructure.Window.Integration.SilkNet.Input;
 
 namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
 {
@@ -48,7 +49,7 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet
                 throw new InvalidOperationException(
                     $"{nameof(SilkNetCursorContext)} requires a " +
                     $"{nameof(SilkNetWindowInputContext)}."
-                );
+                    );
             }
 
             Mouse = silkContext.Native.Mice.Count > 0

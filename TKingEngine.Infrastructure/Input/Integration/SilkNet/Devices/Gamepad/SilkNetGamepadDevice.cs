@@ -1,13 +1,13 @@
 ﻿using Silk.NET.Input;
 
-using System;
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Gamepad;
-using TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices;
+
 using TKingEngine.Internal.Input.Sink;
+
+using TKingEngine.Infrastructure.Input.Integration.SilkNet.Converter.Gamepad;
 
 namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
 {
@@ -67,14 +67,13 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category for gamepad input diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier for gamepad operations.</i></summary>
-        protected override string           LogContext  => "SilkNetGamepad";
 
         /// <summary>🎮 <i>Underlying Silk.NET gamepad device handle.</i></summary>
         private readonly IGamepad? _gamepad;
 
         /// <summary>🚩 <i>Digital activation state tracker for the left analog trigger.</i></summary>
         private bool _leftTriggerPressed;
+
         /// <summary>🚩 <i>Digital activation state tracker for the right analog trigger.</i></summary>
         private bool _rightTriggerPressed;
 
@@ -83,16 +82,24 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Cached X-axis position for the left analog thumbstick.</i></summary>
         private double _lastLX;
+
         /// <summary>📦 <i>Cached Y-axis position for the left analog thumbstick.</i></summary>
         private double _lastLY;
+
         /// <summary>📦 <i>Cached X-axis position for the right analog thumbstick.</i></summary>
         private double _lastRX;
+
         /// <summary>📦 <i>Cached Y-axis position for the right analog thumbstick.</i></summary>
         private double _lastRY;
+
         /// <summary>📦 <i>Cached analog position for the left trigger.</i></summary>
         private double _lastLeftTrigger;
+
         /// <summary>📦 <i>Cached analog position for the right trigger.</i></summary>
         private double _lastRightTrigger;
+
+        /// <summary>🧭 <i>Logging context identifier for gamepad operations.</i></summary>
+        protected override string           LogContext  => "SilkNetGamepad";
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
@@ -106,6 +113,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
 
         /// <inheritdoc/>
         public override string Name        => _gamepad?.Name ?? "No Gamepad";
+
         /// <inheritdoc/>
         public override bool   IsConnected => _gamepad is not null;
 
@@ -143,7 +151,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     LogCategory,
                     LogContext,
                     "No gamepad detected (optional device)"
-                );
+                    );
 
                 return;
             }
@@ -152,7 +160,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 LogCategory,
                 LogContext,
                 $"Gamepad initialized: (backend attached)"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -167,7 +175,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     LogCategory,
                     LogContext,
                 "Gamepad event registration skipped"
-                );
+                    );
 
                 return;
             }
@@ -182,10 +190,9 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 LogCategory,
                 LogContext,
                 "Gamepad events registered"
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override void UnregisterEvents()
         {
@@ -202,7 +209,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                 LogCategory,
                 LogContext,
                 "Gamepad events unregistered"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -228,7 +235,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.LeftStickX,
                         (float)_lastLX
-                    );
+                        );
                 }
 
                 if (Math.Abs(sticks[0].Y - _lastLY) > 0.001)
@@ -237,7 +244,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.LeftStickY,
                         (float)_lastLY
-                    );
+                        );
                 }
 
                 if (Math.Abs(sticks[1].X - _lastRX) > 0.001)
@@ -246,7 +253,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.RightStickX,
                         (float)_lastRX
-                    );
+                        );
                 }
 
                 if (Math.Abs(sticks[1].Y - _lastRY) > 0.001)
@@ -255,7 +262,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     sink.OnGamepadAxis(
                         GamepadAxis.RightStickY,
                         (float)_lastRY
-                    );
+                        );
                 }
             }
 
@@ -286,14 +293,14 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
                     ref _leftTriggerPressed,
                     GamepadButton.LeftTrigger,
                     sink
-                );
+                    );
 
                 HandleTriggerButton(
                     right,
                     ref _rightTriggerPressed,
                     GamepadButton.RightTrigger,
                     sink
-                );
+                    );
             }
         }
 
@@ -326,12 +333,12 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
             if (current)
                 sink.OnGamepadButtonDown(
                     button
-            );
+                    );
 
             else
                 sink.OnGamepadButtonUp(
                     button
-            );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -352,7 +359,6 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices.Gamepad
             sink.OnGamepadButtonDown(buttonCode);
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Handles a native digital gamepad button release event and forwards the converted button action to the input sink.</summary>
         private void OnButtonUp(
             IGamepad gamepad,

@@ -56,7 +56,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkDevi
 
             Api = Vk.GetApi();
 
-            Instance = new VulkanInstance(Api, settings, logger);
+            Instance = new VulkanInstance(
+                Api,
+                settings,
+                logger
+                );
 
             if (settings.EnableValidateLayers)
             {
@@ -64,7 +68,7 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkDevice.VkDevi
                     Api,
                     Instance.Handle,
                     logger
-                );
+                    );
             }
         }
 

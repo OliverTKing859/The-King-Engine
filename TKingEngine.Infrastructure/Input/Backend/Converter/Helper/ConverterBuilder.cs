@@ -1,5 +1,4 @@
 ﻿using System.Collections.Frozen;
-using System.Collections.Generic;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Converter.Helper
 {
@@ -24,7 +23,8 @@ namespace TKingEngine.Infrastructure.Input.Backend.Converter.Helper
         ///     📦 A frozen dictionary containing the supplied conversion mappings.
         /// </returns>
         internal static FrozenDictionary<TSource, TTarget> Build<TSource, TTarget>(
-            IEnumerable<(TSource Key, TTarget Value)> mappings)
+            IEnumerable<(TSource Key, TTarget Value)> mappings
+            )
             where TSource : notnull
         {
             var dictionary = new Dictionary<TSource, TTarget>();

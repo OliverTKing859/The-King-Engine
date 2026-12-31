@@ -1,9 +1,10 @@
-using global::TKingEngine.Infrastructure.Graphics.Backend;
-using global::TKingEngine.Graphics.Primitives;
 using TKingEngine.Internal.Shader.Artifacts;
+using TKingEngine.Internal.Shader.Binary;
 using TKingEngine.Internal.Shader.Stage;
-using TKingEngine.Internal.Shader.Domain;
-using TKingEngine.Composition.Modules.Contracts.Rendering;
+
+using TKingEngine.Infrastructure.Graphics.Backend;
+
+using TKingEngine.Neutral.Graphics.Primitives;
 
 namespace TKingEngine.Modules.Graphics.Binding
 {
@@ -16,19 +17,30 @@ namespace TKingEngine.Modules.Graphics.Binding
     /// </remarks>
     internal sealed class GraphicsBackendBinding
     {
-        private IGraphicsBackend? _backend;
-        private GraphicsExtent2D _initialExtent;
+        // ════════════════════════════════════════════════════════════════════════════════
+        // FIELDS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private IGraphicsBackend?    _backend;
+        private GraphicsExtent2D     _initialExtent;
         private IShaderBinarySource? _shaderSource;
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // BACKEND BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void AttachBackend(IGraphicsBackend backend, GraphicsExtent2D initialExtent)
         {
             ArgumentNullException.ThrowIfNull(backend);
 
             if (this._backend is not null)
-                throw new InvalidOperationException("A graphics backend is already attached.");
+                throw new InvalidOperationException(
+                    "A graphics backend is already attached."
+                    );
 
             if (initialExtent.IsEmpty)
-                throw new ArgumentException("The initial graphics surface extent cannot be empty.", nameof(initialExtent));
+                throw new ArgumentException(
+                    "The initial graphics surface extent cannot be empty.",
+                    nameof(initialExtent)
+                    );
 
             this._backend = backend;
             this._initialExtent = initialExtent;
@@ -42,16 +54,22 @@ namespace TKingEngine.Modules.Graphics.Binding
 
         public GraphicsExtent2D RequireInitialExtent()
             => _initialExtent.IsEmpty
-                ? throw new InvalidOperationException("A graphics surface must be attached before initialization.")
+                ? throw new InvalidOperationException(
+                    "A graphics surface must be attached before initialization."
+                    )
                 : _initialExtent;
 
         public IGraphicsBackend PrepareBackend()
         {
             IGraphicsBackend attachedBackend = _backend
-                ?? throw new InvalidOperationException("A graphics backend must be attached before initialization.");
+                ?? throw new InvalidOperationException(
+                    "A graphics backend must be attached before initialization."
+                    );
 
             IShaderBinarySource attachedShaderSource = _shaderSource
-                ?? throw new InvalidOperationException("A shader binary source must be attached before initialization.");
+                ?? throw new InvalidOperationException(
+                    "A shader binary source must be attached before initialization."
+                    );
 
             CompiledShaderArtifact vertexShader = attachedShaderSource.RequireStage(ShaderStage.Vertex);
             CompiledShaderArtifact fragmentShader = attachedShaderSource.RequireStage(ShaderStage.Fragment);
@@ -61,7 +79,11 @@ namespace TKingEngine.Modules.Graphics.Binding
             attachedBackend.AttachArtifactResolver(id =>
                 attachedShaderSource.TryGetArtifact(id, out CompiledShaderArtifact artifact)
                     ? artifact
-                    : throw new InvalidOperationException($"Shader artifact '{id}' is not available."));
+                    : throw new InvalidOperationException(
+                        $"Shader artifact '{id}' is not available."
+                        )
+            );
+
             return attachedBackend;
         }
 

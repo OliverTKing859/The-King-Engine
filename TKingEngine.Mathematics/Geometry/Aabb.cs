@@ -40,6 +40,70 @@ namespace TKingEngine.Mathematics.Geometry
         public readonly Vec3F<T> Max;
 
         // ════════════════════════════════════════════════════════════════════════════════
+        // STATIC CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets an inverted empty bounding box instance acting as a mathematical starting accumulator for coordinate consolidation loops.</summary>
+        public static Aabb<T> Empty
+            => new(
+                new Vec3F<T>(
+                    T.MaxValue,
+                    T.MaxValue,
+                    T.MaxValue
+                    ),
+
+                new Vec3F<T>(
+                    T.MinValue,
+                    T.MinValue,
+                    T.MinValue
+                    )
+                );
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DERIVED PROPERTIES
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Gets the spatial center coordinate point of the bounding box.</summary>
+        public Vec3F<T> Center
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                T two = T.One + T.One;
+
+                return new Vec3F<T>(
+                    (Min.X + Max.X) / two,
+                    (Min.Y + Max.Y) / two,
+                    (Min.Z + Max.Z) / two
+                    );
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Gets the full spatial size of the bounding box along every coordinate axis.</summary>
+        public Vec3F<T> Size
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get => Max.Sub(Min);
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>📄 Gets the absolute half-extents of the bounding box along every coordinate axis.</summary>
+        public Vec3F<T> Extents
+        {
+            [MethodImpl(MethodImplOptions.AggressiveInlining)]
+            get
+            {
+                T        two  = T.One + T.One;
+                Vec3F<T> size = Size;
+
+                return new Vec3F<T>(
+                    size.X / two,
+                    size.Y / two,
+                    size.Z / two
+                    );
+            }
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -58,25 +122,6 @@ namespace TKingEngine.Mathematics.Geometry
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets an inverted empty bounding box instance acting as a mathematical starting accumulator for coordinate consolidation loops.</summary>
-        public static Aabb<T> Empty
-            => new(
-                new Vec3F<T>(
-                    T.MaxValue,
-                    T.MaxValue,
-                    T.MaxValue
-            ),
-
-                new Vec3F<T>(
-                    T.MinValue,
-                    T.MinValue,
-                    T.MinValue
-            )
-        );
-
-        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🏗️ Creates a bounding box enclosing the minimal spatial boundary containing all supplied coordinate points.</summary>
@@ -88,7 +133,8 @@ namespace TKingEngine.Mathematics.Geometry
             if (points.IsEmpty)
                 throw new ArgumentException(
                     "Point collection must not be empty.",
-                    nameof(points));
+                    nameof(points)
+                    );
 
             Aabb<T> result = Empty;
 
@@ -117,57 +163,14 @@ namespace TKingEngine.Mathematics.Geometry
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(extents),
-                    "Extents must be non-negative.");
+                    "Extents must be non-negative."
+                    );
             }
             
             return new(
                 center.Sub(extents),
                 center.Add(extents)
-            );
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DERIVED PROPERTIES
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the spatial center coordinate point of the bounding box.</summary>
-        public Vec3F<T> Center
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                T two = T.One + T.One;
-                return new Vec3F<T>(
-                    (Min.X + Max.X) / two,
-                    (Min.Y + Max.Y) / two,
-                    (Min.Z + Max.Z) / two
                 );
-            }
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the full spatial size of the bounding box along every coordinate axis.</summary>
-        public Vec3F<T> Size
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => Max.Sub(Min);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>📄 Gets the absolute half-extents of the bounding box along every coordinate axis.</summary>
-        public Vec3F<T> Extents
-        {
-            [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get
-            {
-                T        two  = T.One + T.One;
-                Vec3F<T> size = Size;
-
-                return new Vec3F<T>(
-                    size.X / two,
-                    size.Y / two,
-                    size.Z / two
-                );
-            }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -201,7 +204,7 @@ namespace TKingEngine.Mathematics.Geometry
             => new(
                 Vec3F<T>.Min(Min, other.Min),
                 Vec3F<T>.Max(Max, other.Max)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Expands this bounding box boundary configuration to contain an additional coordinate point.</summary>
@@ -212,7 +215,7 @@ namespace TKingEngine.Mathematics.Geometry
             => new(
                 Vec3F<T>.Min(Min, point),
                 Vec3F<T>.Max(Max, point)
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
@@ -227,18 +230,18 @@ namespace TKingEngine.Mathematics.Geometry
                 throw new ArgumentOutOfRangeException(
                     nameof(amount),
                     "Inflation amount must be non-negative."
-            );
+                    );
 
             Vec3F<T> delta = new(
                 amount,
                 amount,
                 amount
-            );
+                );
 
             return new Aabb<T>(
                 Min.Sub(delta),
                 Max.Add(delta)
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -254,18 +257,18 @@ namespace TKingEngine.Mathematics.Geometry
                 throw new ArgumentOutOfRangeException(
                     nameof(amount),
                     "Shrink amount must be non-negative."
-            );
+                    );
 
             Vec3F<T> delta = new(
                 amount,
                 amount,
                 amount
-            );
+                );
 
             return new Aabb<T>(
                 Min.Add(delta),
                 Max.Sub(delta)
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -277,7 +280,7 @@ namespace TKingEngine.Mathematics.Geometry
             => point.Clamp(
                 Min,
                 Max
-        );
+                );
 
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔍 Calculates the squared distance from an external coordinate point to this bounding box volume boundary.</summary>
@@ -313,11 +316,33 @@ namespace TKingEngine.Mathematics.Geometry
             T tMin = T.Zero;
             T tMax = T.PositiveInfinity;
 
-            if (!SlabIntersect(origin.X, direction.X, Min.X, Max.X, ref tMin, ref tMax) ||
-                !SlabIntersect(origin.Y, direction.Y, Min.Y, Max.Y, ref tMin, ref tMax) ||
-                !SlabIntersect(origin.Z, direction.Z, Min.Z, Max.Z, ref tMin, ref tMax))
+            if (!SlabIntersect(
+                origin.X,
+                direction.X,
+                Min.X,
+                Max.X,
+                ref tMin,
+                ref tMax
+                ) ||
+                !SlabIntersect(
+                    origin.Y,
+                    direction.Y,
+                    Min.Y,
+                    Max.Y,
+                    ref tMin,
+                    ref tMax
+                    ) ||
+                !SlabIntersect(
+                    origin.Z,
+                    direction.Z,
+                    Min.Z,
+                    Max.Z,
+                    ref tMin,
+                    ref tMax
+                    ))
             {
                 distance = T.Zero;
+
                 return false;
             }
 
@@ -327,44 +352,6 @@ namespace TKingEngine.Mathematics.Geometry
                 : tMin;
 
             return true;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>⚙️ Performs narrow-phase interval evaluation of slab intersection boundaries on a specific single coordinate axis.</summary>
-        /// <param name="origin">📦 <i>The ray's starting coordinate offset along the targeted dimension.</i></param>
-        /// <param name="direction">🧭 <i>The direction component weight along the targeted dimension.</i></param>
-        /// <param name="slabMin">📦 <i>Minimum coordinate bounds of this axis slab.</i></param>
-        /// <param name="slabMax">📦 <i>Maximum coordinate bounds of this axis slab.</i></param>
-        /// <param name="tMin">🔄 <i>Reference tracker tracking the minimal transaction entry distance limit.</i></param>
-        /// <param name="tMax">🔄 <i>Reference tracker tracking the maximum transaction departure distance limit.</i></param>
-        /// <returns>🚩 <i>True if the ongoing intersection interval remains mathematically valid; otherwise false.</i></returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static bool SlabIntersect(
-            T     origin,
-            T     direction,
-            T     slabMin,
-            T     slabMax,
-            ref T tMin,
-            ref T tMax)
-        {
-            if (T.Abs(direction) < MathConstants<T>.GeometryEpsilon)
-            {
-                // ═══ Ray is parallel to this axis's slab — only valid if
-                // ═══ the origin already lies within it.
-                return origin >= slabMin
-                    && origin <= slabMax;
-            }
-
-            T invDirection = T.One    / direction;
-            T t1           = (slabMin - origin) * invDirection;
-            T t2           = (slabMax - origin) * invDirection;
-
-            if (t1 > t2) (t1, t2) = (t2, t1);
-
-            tMin = T.Max(tMin, t1);
-            tMax = T.Min(tMax, t2);
-
-            return tMin <= tMax;
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -401,12 +388,12 @@ namespace TKingEngine.Mathematics.Geometry
                 newExtendsX,
                 newExtendsY,
                 newExtendsZ
-            );
+                );
 
             return FromCenterExtents(
                 newCenter,
                 newExtents
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -452,10 +439,50 @@ namespace TKingEngine.Mathematics.Geometry
             => HashCode.Combine(
                 Min,
                 Max
-        );
+                );
 
         /// <inheritdoc/>
         public override string ToString()
             => $"Min: {Min}, Max: {Max}";
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>⚙️ Performs narrow-phase interval evaluation of slab intersection boundaries on a specific single coordinate axis.</summary>
+        /// <param name="origin">📦 <i>The ray's starting coordinate offset along the targeted dimension.</i></param>
+        /// <param name="direction">🧭 <i>The direction component weight along the targeted dimension.</i></param>
+        /// <param name="slabMin">📦 <i>Minimum coordinate bounds of this axis slab.</i></param>
+        /// <param name="slabMax">📦 <i>Maximum coordinate bounds of this axis slab.</i></param>
+        /// <param name="tMin">🔄 <i>Reference tracker tracking the minimal transaction entry distance limit.</i></param>
+        /// <param name="tMax">🔄 <i>Reference tracker tracking the maximum transaction departure distance limit.</i></param>
+        /// <returns>🚩 <i>True if the ongoing intersection interval remains mathematically valid; otherwise false.</i></returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        private static bool SlabIntersect(
+            T     origin,
+            T     direction,
+            T     slabMin,
+            T     slabMax,
+            ref T tMin,
+            ref T tMax
+            )
+        {
+            if (T.Abs(direction) < MathConstants<T>.GeometryEpsilon)
+            {
+                // ═══ Ray is parallel to this axis's slab — only valid if
+                // ═══ the origin already lies within it.
+                return origin >= slabMin
+                    && origin <= slabMax;
+            }
+
+            T invDirection = T.One    / direction;
+            T t1           = (slabMin - origin) * invDirection;
+            T t2           = (slabMax - origin) * invDirection;
+
+            if (t1 > t2)
+                (t1, t2) = (t2, t1);
+
+            tMin = T.Max(tMin, t1);
+            tMax = T.Min(tMax, t2);
+
+            return tMin <= tMax;
+        }
     }
 }

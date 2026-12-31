@@ -34,20 +34,24 @@ internal sealed class MonotonicTickScheduler
             int timeoutMs;
             if (_intervalTicks == 0)
             {
-                // No engine rate limit: yield to the OS instead of spinning.
+                // ═══ No engine rate limit: yield to the OS instead of spinning.
                 timeoutMs = UnboundedWaitQuantumMs;
             }
+
             else
             {
                 long remainingTicks = _nextTick - now;
                 if (remainingTicks <= 0)
                 {
                     waitDurationMs = Stopwatch.GetElapsedTime(waitStart).TotalMilliseconds;
+
                     return true;
                 }
 
                 timeoutMs = Math.Max(1, (int)Math.Ceiling(
-                    remainingTicks * 1000d / Stopwatch.Frequency));
+                    remainingTicks * 1000d / Stopwatch.Frequency
+                    )
+                );
             }
 
             if (cancellationToken.WaitHandle.WaitOne(timeoutMs))
@@ -56,6 +60,7 @@ internal sealed class MonotonicTickScheduler
             if (_intervalTicks == 0)
             {
                 waitDurationMs = Stopwatch.GetElapsedTime(waitStart).TotalMilliseconds;
+
                 return true;
             }
 
@@ -63,11 +68,13 @@ internal sealed class MonotonicTickScheduler
             if (now >= _nextTick)
             {
                 waitDurationMs = Stopwatch.GetElapsedTime(waitStart).TotalMilliseconds;
+
                 return true;
             }
         }
 
         waitDurationMs = Stopwatch.GetElapsedTime(waitStart).TotalMilliseconds;
+
         return false;
     }
 

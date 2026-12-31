@@ -1,11 +1,11 @@
-﻿namespace TKingEngine.Modules.Input.Bindings.Kind
+namespace TKingEngine.Modules.Input.Bindings.Kind
 {
     /// <summary>
     ///     📑 <b>Classification enum</b> defining the structural input type for bindings within the input system.
     /// </summary>
     /// <remarks>
     ///     <para>
-    ///         This enumeration categorizes bindings to establish clean separation of execution paths 
+    ///         This enumeration categorizes bindings to establish clean separation of execution paths
     ///         inside the input processing backend.
     ///     </para>
     ///     <para>

@@ -1,0 +1,20 @@
+using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Core.Module;
+
+namespace TKingEngine.Modules.Shader;
+
+/// <summary>
+///     Provider-owned creation entry for the ShaderModule module.
+/// </summary>
+/// <remarks>
+///     Composition instantiates the module exclusively through this entry and consumes it
+///     via <see cref="IModule"/> and the module's public contracts. The concrete module
+///     implementation remains internal; no <c>InternalsVisibleTo</c> is required.
+/// </remarks>
+public static class ShaderModuleEntry
+{
+    /// <summary>Creates the module-owned functional unit for one engine composition.</summary>
+    public static IModule Create(ILogger logger)
+        => new ShaderModule(logger);
+}

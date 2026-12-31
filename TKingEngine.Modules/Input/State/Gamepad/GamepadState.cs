@@ -1,6 +1,7 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
+
 using TKingEngine.Internal.Input.Sink.Gamepad;
 
 namespace TKingEngine.Modules.Input.State.Gamepad
@@ -34,8 +35,10 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console logger used for axis state diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input state.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the axis state source.</i></summary>
         private static readonly string      LogContext  = nameof(GamepadState);
 
@@ -44,6 +47,7 @@ namespace TKingEngine.Modules.Input.State.Gamepad
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public ulong CurrentGamepadButtons { get; private set; }
+
         /// <inheritdoc />
         public ulong PreviousGamepadButtons { get; private set; }
 
@@ -63,12 +67,13 @@ namespace TKingEngine.Modules.Input.State.Gamepad
                 LogCategory,
                 LogContext,
                 "GamepadState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // FRAME MANAGEMENT (called by InputManager)
+        // FRAME MANAGEMENT
         // ════════════════════════════════════════════════════════════════════════════════
+        // ═══ Called by InputManager.
         /// <inheritdoc />
         /// <remarks>
         ///     This operation establishes the temporal boundary between consecutive
@@ -80,11 +85,10 @@ namespace TKingEngine.Modules.Input.State.Gamepad
             PreviousGamepadButtons = CurrentGamepadButtons;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
-            // Reserved for future input post-processing pipeline
+            // ═══ Reserved for future input post-processing pipeline
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -95,11 +99,10 @@ namespace TKingEngine.Modules.Input.State.Gamepad
             => CurrentGamepadButtons
             |= 1UL << (int)button;
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonUp(GamepadButton button)
             => CurrentGamepadButtons
             &= ~(1UL << (int)button
-        );
+            );
     }
 }

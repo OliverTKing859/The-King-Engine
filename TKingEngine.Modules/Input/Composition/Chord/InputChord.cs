@@ -1,4 +1,5 @@
-﻿using TKingEngine.API.Module.Input.Action.Type;
+using TKingEngine.API.Module.Input.Action.Type;
+
 using TKingEngine.Modules.Input.Composition.Token;
 
 namespace TKingEngine.Modules.Input.Composition.Chord
@@ -82,7 +83,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
             => _tokens.Length > 1;
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // CONSTUCTOR
+        // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="InputChord"/> struct.
@@ -99,6 +100,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
             if (tokens is null || tokens.Length == 0)
             {
                 this._tokens = Array.Empty<InputToken>();
+
                 return;
             }
 
@@ -121,7 +123,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
                 modifiers,
                 0,
                 tokens.Length - 1
-            );
+                );
 
             Array.Sort(modifiers, Compare);
 
@@ -134,7 +136,7 @@ namespace TKingEngine.Modules.Input.Composition.Chord
                 this._tokens,
                 0,
                 modifiers.Length
-            );
+                );
 
             // ═══ Primary token always remains last.
             this._tokens[^1] = tokens[^1];

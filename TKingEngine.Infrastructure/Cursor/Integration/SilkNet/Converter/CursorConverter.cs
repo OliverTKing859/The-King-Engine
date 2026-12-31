@@ -1,6 +1,4 @@
-﻿using System;
-using EngineCursorMode = TKingEngine.API.Module.Cursor.Modes.CursorMode;
-
+using EngineCursorMode  = TKingEngine.API.Module.Cursor.Modes.CursorMode;
 using SilkNetCursorMode = Silk.NET.Input.CursorMode;
 
 namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter
@@ -29,9 +27,9 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter
     /// </remarks>
     internal static class CursorConverter
     {
-        // ════════════════════════════════════════════════════════════════════
-        // ENGINE → SILK.NET
-        // ════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // ENGINE → SILK. NET
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🗺️ Converts an engine cursor mode into the closest supported <see cref="SilkNetCursorMode"/>.</summary>
         /// <param name="CursorMode">🗺️ <i>Engine-defined cursor mode to convert.</i></param>
         /// <returns>The corresponding <see cref="SilkNetCursorMode"/> representation.</returns>
@@ -42,13 +40,17 @@ namespace TKingEngine.Infrastructure.Cursor.Integration.SilkNet.Converter
             EngineCursorMode.Hidden         => SilkNetCursorMode.Hidden,
             EngineCursorMode.Locked         => SilkNetCursorMode.Disabled,
 
-            // ═══ Silk.NET / GLFW provides no native cursor confinement.
+            // ═══ Silk. NET / GLFW provides no native cursor confinement.
             // ═══ Cursor confinement (bounding box clamping) is handled
             // ═══ separately by CursorManager at the engine layer.
             EngineCursorMode.Confined       => SilkNetCursorMode.Normal,
             EngineCursorMode.ConfinedHidden => SilkNetCursorMode.Hidden,
 
-            _ => throw new ArgumentOutOfRangeException(nameof(CursorMode), CursorMode,"Unknown cursor mode.")
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(CursorMode),
+                CursorMode,
+                "Unknown cursor mode."
+                )
         };
     }
 }

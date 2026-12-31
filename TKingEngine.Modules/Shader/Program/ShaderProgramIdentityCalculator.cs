@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+
 using TKingEngine.Internal.Shader.Domain;
 using TKingEngine.Internal.Shader.Stage;
 
@@ -8,11 +9,16 @@ namespace TKingEngine.Modules.Shader.Program;
 internal static class ShaderProgramIdentityCalculator
 {
     public static string Calculate(
-        ShaderProgramKind kind,
-        IEnumerable<KeyValuePair<ShaderStage, ShaderArtifactId>> artifacts)
+        ShaderProgramExecutionKind                               kind,
+        IEnumerable<KeyValuePair<ShaderStage, ShaderArtifactId>> artifacts
+        )
     {
         using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(
+            stream,
+            Encoding.UTF8,
+            leaveOpen: true
+            ))
         {
             writer.Write((int)kind);
             KeyValuePair<ShaderStage, ShaderArtifactId>[] ordered = artifacts

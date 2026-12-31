@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Axis;
 using TKingEngine.API.Module.Input.Mapping.Gamepad;
@@ -67,15 +67,19 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to the input state container.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the input state container.</i></summary>
         private static readonly string      LogContext  = "State";
 
         /// <summary>⌨️ <i>Keyboard input state.</i></summary>
         private readonly IKeyboardState _keyboard;
+
         /// <summary>🖱️ <i>Mouse input state.</i></summary>
         private readonly IMouseState    _mouse;
+
         /// <summary>🎮 <i>Gamepad button input state.</i></summary>
         private readonly IGamepadState  _gamepad;
+
         /// <summary>🕹️ <i>Gamepad analog axis input state.</i></summary>
         private readonly IAxisState     _axis;
 
@@ -84,12 +88,16 @@ namespace TKingEngine.Modules.Input.State
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public IKeyboardState Keyboard => _keyboard;
+
         /// <inheritdoc />
         public IMouseState    Mouse    => _mouse;
+
         /// <inheritdoc />
         public IGamepadState  Gamepad  => _gamepad;
+
         /// <inheritdoc />
         public IAxisState     Axis     => _axis;
+
         // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
         // ════════════════════════════════════════════════════════════════════════════════
@@ -106,13 +114,12 @@ namespace TKingEngine.Modules.Input.State
             _mouse    = new MouseState(logger);
             _gamepad  = new GamepadState(logger);
             _axis     = new AxisState(logger);
-            
 
             logger.Debug(
                 LogCategory,
                 LogContext,
                 "InputState initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -127,7 +134,6 @@ namespace TKingEngine.Modules.Input.State
             _axis.CommitFrame();
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void EndFrame()
         {
@@ -144,7 +150,6 @@ namespace TKingEngine.Modules.Input.State
         public void OnKeyDown(KeyCode key)
             => _keyboard.OnKeyDown(key);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnKeyUp(KeyCode key)
             => _keyboard.OnKeyUp(key);
@@ -156,22 +161,18 @@ namespace TKingEngine.Modules.Input.State
         public void OnMouseButtonDown(MouseButton button)
             => _mouse.OnMouseButtonDown(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseButtonUp(MouseButton button)
             => _mouse.OnMouseButtonUp(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnMouseMove(Vec2F<double> position, Vec2F<double> delta)
             => _mouse.OnMouseMove(position, delta);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnScroll(Vec2F<double> delta)
             => _mouse.OnScroll(delta);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void MouseResetDelta()
             => _mouse.MouseResetDelta();
@@ -183,12 +184,10 @@ namespace TKingEngine.Modules.Input.State
         public void OnGamepadButtonDown(GamepadButton button)
             => _gamepad.OnGamepadButtonDown(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadButtonUp(GamepadButton button)
             => _gamepad.OnGamepadButtonUp(button);
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public void OnGamepadAxis(GamepadAxis gamepadAxis, double value)
             => _axis.OnGamepadAxis(gamepadAxis, value);

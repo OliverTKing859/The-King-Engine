@@ -1,4 +1,4 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 
 using TKingEngine.Internal.Core.Threading;
@@ -63,22 +63,29 @@ namespace TKingEngine.Modules.Input.Manager
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for input manager diagnostics.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input subsystem.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifying the input manager.</i></summary>
         private static readonly string      LogContext  = "Manager";
 
         /// <summary>⚙️ <i>Analyzer responsible for interpreting processed input patterns and timing conditions.</i></summary>
         private readonly IInputAnalyzer      _analyzer;
+
         /// <summary>🎮 <i>Manager responsible for initializing, polling, and releasing input devices.</i></summary>
         private readonly IInputDeviceManager _device;
+
         /// <summary>🛠️ <i>Facade providing the input subsystem's higher-level access layer.</i></summary>
         private readonly IInputFacade        _facade;
+
         /// <summary>📜 <i>Registry responsible for processing registered input action maps.</i></summary>
         private readonly IInputRegistry      _registry;
+
         /// <summary>📦 <i>Input state container holding the current frame state and frame transitions.</i></summary>
         private readonly IInputState         _state;
-        private IEngineThreadingContext? _threading;
+
+        private IEngineThreadingContext?        _threading;
         private Func<PlatformInputEvent, bool>? _postPlatformInputEvent;
 
         /// <summary>⌛ <i>Accumulated engine time used for time-dependent input analysis.</i></summary>
@@ -128,7 +135,7 @@ namespace TKingEngine.Modules.Input.Manager
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INITIALIZION
+        // INITIALIZATION
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🟢 Initializes the input device subsystem and associates it with the shared input state.
@@ -148,12 +155,17 @@ namespace TKingEngine.Modules.Input.Manager
             _device.Initialize(sink);
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // RUNTIME BINDING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void BindThreadingContext(IEngineThreadingContext threading)
         {
             ArgumentNullException.ThrowIfNull(threading);
 
             if (this._threading is not null)
-                throw new InvalidOperationException("Input threading context is already bound.");
+                throw new InvalidOperationException(
+                    "Input threading context is already bound."
+                    );
 
             this._threading = threading;
         }
@@ -163,11 +175,16 @@ namespace TKingEngine.Modules.Input.Manager
             ArgumentNullException.ThrowIfNull(postEvent);
 
             if (_postPlatformInputEvent is not null)
-                throw new InvalidOperationException("Platform input dispatcher is already bound.");
+                throw new InvalidOperationException(
+                    "Platform input dispatcher is already bound."
+                    );
 
             _postPlatformInputEvent = postEvent;
         }
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PLATFORM EVENT PROCESSING
+        // ════════════════════════════════════════════════════════════════════════════════
         public void PollPlatformDevices()
         {
             _threading?.RequireRole(ThreadRole.Platform);
@@ -208,12 +225,16 @@ namespace TKingEngine.Modules.Input.Manager
                     _state.OnGamepadAxis(inputEvent.GamepadAxis, inputEvent.AxisValue);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(inputEvent), inputEvent.Kind, "Unknown platform input event.");
+                    throw new ArgumentOutOfRangeException(
+                        nameof(inputEvent),
+                        inputEvent.Kind,
+                        "Unknown platform input event."
+                        );
             }
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // PRE TICKABLE  →  BeginFrame
+        // PRE TICKABLE → BEGIN FRAME
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Processes the complete input update stage before the main simulation tick.
@@ -291,7 +312,7 @@ namespace TKingEngine.Modules.Input.Manager
         /// </remarks>
         public void Dispose()
         {
-            _facade.Dispose();
+            _facade.ClearCache();
 
             _registry.Clear();
 
@@ -300,8 +321,8 @@ namespace TKingEngine.Modules.Input.Manager
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                "InputManager disposed" 
-            );
+                "InputManager disposed"
+                );
         }
     }
 }

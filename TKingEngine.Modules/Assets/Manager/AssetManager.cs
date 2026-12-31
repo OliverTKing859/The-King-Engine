@@ -5,7 +5,7 @@ namespace TKingEngine.Modules.Assets.Manager
     /// </summary>
     internal sealed class AssetManager : IAssetManager
     {
-        // Reserved for future runtime asset responsibilities such as hot reload,
-        // asset watching, and runtime cache invalidation.
+        // ═══ Reserved for future runtime asset responsibilities such as hot reload,
+        // ═══ asset watching, and runtime cache invalidation.
     }
 }

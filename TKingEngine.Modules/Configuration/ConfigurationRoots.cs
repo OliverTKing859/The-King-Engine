@@ -1,4 +1,4 @@
-namespace TKingEngine.Composition.Modules.Contracts.Configuration;
+namespace TKingEngine.Modules.Configuration;
 
 /// <summary>
 ///     Configuration directories resolved for one engine composition.
@@ -19,9 +19,10 @@ namespace TKingEngine.Composition.Modules.Contracts.Configuration;
 ///         content and load before the game files.
 ///     </para>
 /// </remarks>
-internal sealed record ConfigurationRoots(
+public sealed record ConfigurationRoots(
     string? EngineConfigurationRoot,
-    string? GameConfigurationRoot)
+    string? GameConfigurationRoot
+    )
 {
     /// <summary>True when engine and game configuration resolve to the same folder.</summary>
     public bool IsSharedRoot
@@ -30,5 +31,6 @@ internal sealed record ConfigurationRoots(
         && string.Equals(
             EngineConfigurationRoot,
             GameConfigurationRoot,
-            StringComparison.OrdinalIgnoreCase);
+            StringComparison.OrdinalIgnoreCase
+            );
 }

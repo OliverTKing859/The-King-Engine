@@ -1,4 +1,4 @@
-﻿using TKingEngine.Core.Time.Timing;
+using TKingEngine.Internal.Core.Time.Timing;
 
 namespace TKingEngine.Internal.Core.Time
 {
@@ -9,7 +9,7 @@ namespace TKingEngine.Internal.Core.Time
     /// <remarks>
     ///     <para>
     ///         Provides a read-only view over the engine's active timing domains
-    ///         through <see cref="ITime"/>, <see cref="IFixedTime"/>, and
+    ///         through <see cref="IVariableTime"/>, <see cref="IFixedTime"/>, and
     ///         <see cref="IFrameTime"/>.
     ///     </para>
     ///
@@ -20,14 +20,14 @@ namespace TKingEngine.Internal.Core.Time
     ///
     ///     <para>
     ///         🧱 <i>Related interfaces:</i>
-    ///         <seealso cref="ITime"/>
+    ///         <seealso cref="IVariableTime"/>
     ///         <seealso cref="IFixedTime"/>
     ///         <seealso cref="IFrameTime"/>
     ///         <seealso cref="ITimeUpdater"/>
     ///     </para>
     /// </remarks>
     public interface IEngineTime :
-        ITime,
+        IVariableTime,
         IFixedTime,
         IFrameTime
     { }

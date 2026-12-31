@@ -1,7 +1,7 @@
-﻿using TKingEngine.Internal.Input;
-using TKingEngine.Internal.Input.Sink.Mouse;
-
 using TKingEngine.Mathematics.Albredo.Vector2;
+
+using TKingEngine.Internal.Input;
+using TKingEngine.Internal.Input.Sink.Mouse;
 
 namespace TKingEngine.Modules.Input.State.Mouse
 {
@@ -38,13 +38,16 @@ namespace TKingEngine.Modules.Input.State.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 Absolute mouse cursor position in display coordinates.</summary>
         Vec2F<double> MousePosition { get; }
+
         /// <summary>📦 Accumulated mouse movement delta for the current frame.</summary>
         Vec2F<double> MouseDelta { get; }
+
         /// <summary>📦 Accumulated mouse scroll delta for the current frame.</summary>
         Vec2F<double> ScrollDelta { get; }
 
         /// <summary>📦 Bitmask representing the mouse buttons currently pressed.</summary>
         ulong CurrentMouseButtons { get; }
+
         /// <summary>📦 Bitmask representing the mouse buttons pressed during the previous frame.</summary>
         ulong PreviousMouseButtons { get; }
 
@@ -53,6 +56,7 @@ namespace TKingEngine.Modules.Input.State.Mouse
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Commits the current mouse state as the previous frame state.</summary>
         void CommitFrame();
+
         /// <summary>🔄 Finalizes processing for the current mouse input frame.</summary>
         void EndFrame();
     }

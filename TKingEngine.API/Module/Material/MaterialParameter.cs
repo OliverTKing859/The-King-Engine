@@ -11,7 +11,13 @@ namespace TKingEngine.API.Module.Material
         // VALUE FACTORIES
         // ════════════════════════════════════════════════════════════════════════════════
         public static MaterialParameter Scalar(float value)
-            => new(new Vector4(value, 0, 0, 0));
+            => new(new Vector4(
+                value,
+                0,
+                0,
+                0
+                )
+            );
 
         public static MaterialParameter Vector(Vector4 value)
             => new(value);

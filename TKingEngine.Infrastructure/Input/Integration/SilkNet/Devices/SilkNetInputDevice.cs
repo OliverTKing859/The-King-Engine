@@ -1,6 +1,6 @@
-﻿using System;
-using TKingEngine.API.Infrastructure.Logger;
+﻿using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
+
 using TKingEngine.Internal.Input.Backend.Device;
 using TKingEngine.Internal.Input.Sink;
 
@@ -54,10 +54,9 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Diagnostic logger used for device lifecycle and registration diagnostics.</i></summary>
         protected readonly      ILogger     logger;
+
         /// <summary>📦 <i>Logging category for Silk.NET input device diagnostics.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
-        /// <summary>🧭 <i>Logging context identifier provided by the concrete device implementation.</i></summary>
-        protected abstract string LogContext { get; }
 
         /// <summary>🚩 <i>Internal guard indicating whether an input sink is currently registered.</i></summary>
         private bool _isRegistered;
@@ -68,11 +67,15 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
         /// <summary>🧩 Currently registered input sink used for input event propagation.</summary>
         protected IInputSink? sink;
 
+        /// <summary>🧭 <i>Logging context identifier provided by the concrete device implementation.</i></summary>
+        protected abstract string LogContext { get; }
+
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public abstract string Name        { get; }
+
         /// <inheritdoc/>
         public abstract bool   IsConnected { get; }
 
@@ -116,7 +119,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                     LogCategory,
                     LogContext,
                     $"{Name} already registered"
-                );
+                    );
 
                 return false;
             }
@@ -128,12 +131,11 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 LogCategory,
                 LogContext,
                 $"{Name} sink attached"
-            );
+                );
 
             return true;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🛠️ Unregisters the active input sink and resets the registration state.
         /// </summary>
@@ -153,7 +155,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 LogCategory,
                 LogContext,
                 $"{Name} sink detached"
-            );
+                );
 
             return true;
         }
@@ -193,7 +195,7 @@ namespace TKingEngine.Infrastructure.Input.Integration.SilkNet.Devices
                 LogCategory,
                 LogContext,
                 $"{Name} disposed"
-            );
+                );
         }
     }
 }

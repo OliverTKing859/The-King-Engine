@@ -1,7 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.IO;
-
 using Tomlyn;
 using Tomlyn.Model;
 
@@ -27,17 +23,24 @@ namespace TKingEngine.Infrastructure.Text.Formats.TOML
 
                 string text = reader.ReadToEnd();
 
-                TomlTable table = TomlSerializer.Deserialize<TomlTable>(text) ?? throw new FormatException("The TOML document did not produce a root table.");
+                TomlTable table = TomlSerializer.Deserialize<TomlTable>(text) ?? throw new FormatException(
+                    "The TOML document did not produce a root table."
+                    );
 
                 return new ConfigurationDocument(source, ConvertTable(table));
             }
+
             catch (FormatException)
             {
                 throw;
             }
+
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                throw new FormatException($"Could not parse TOML configuration '{source.Path}'.", exception);
+                throw new FormatException(
+                    $"Could not parse TOML configuration '{source.Path}'.",
+                    exception
+                    );
             }
         }
 

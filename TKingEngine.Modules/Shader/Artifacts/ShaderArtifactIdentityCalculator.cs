@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+
 using TKingEngine.Internal.Shader.Compiler;
 using TKingEngine.Internal.Shader.Domain;
 
@@ -7,26 +8,37 @@ namespace TKingEngine.Modules.Shader.Artifacts;
 
 internal static class ShaderArtifactIdentityCalculator
 {
+    // ════════════════════════════════════════════════════════════════════════════════
+    // IDENTITY CALCULATION
+    // ════════════════════════════════════════════════════════════════════════════════
     public static string Calculate(
         IShaderCompilationRequest request,
-        ShaderCompilerIdentity compiler,
-        string outputFormat)
+        ShaderCompilerIdentity    compiler,
+        string                    outputFormat
+        )
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(compiler);
         ArgumentException.ThrowIfNullOrWhiteSpace(outputFormat);
 
         using var stream = new MemoryStream();
-        using (var writer = new BinaryWriter(stream, Encoding.UTF8, leaveOpen: true))
+        using (
+            var writer = new BinaryWriter(
+                stream,
+                Encoding.UTF8,
+                leaveOpen: true
+                )
+            )
         {
             Write(writer, request.SourceUnit?.Content ?? string.Empty);
             Write(writer, request.SourceUnit?.Language ?? string.Empty);
             Write(writer, request.SourceUnit?.LanguageVersion);
-            writer.Write((int)request.Stage);
             Write(writer, request.EntryPoint);
             Write(writer, request.Target.Api);
             Write(writer, request.Target.Format);
             Write(writer, request.Target.Profile);
+
+            writer.Write((int)request.Stage);
             writer.Write((int)request.Options.Optimization);
             writer.Write(request.Options.GenerateDebugInfo);
             writer.Write(request.Options.WarningsAsErrors);
@@ -54,6 +66,9 @@ internal static class ShaderArtifactIdentityCalculator
     public static string Fingerprint(string content)
         => $"sha256:{Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(content))).ToLowerInvariant()}";
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // HELPER METHODS
+    // ════════════════════════════════════════════════════════════════════════════════
     private static void Write(BinaryWriter writer, string? value)
     {
         writer.Write(value is not null);

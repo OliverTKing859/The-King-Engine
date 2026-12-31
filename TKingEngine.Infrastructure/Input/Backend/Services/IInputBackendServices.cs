@@ -1,9 +1,10 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 
-using TKingEngine.Infrastructure.Input.Backend.Resolver;
-
+using TKingEngine.Internal.Composition;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;
+
+using TKingEngine.Infrastructure.Input.Backend.Resolver;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Services
 {
@@ -23,7 +24,8 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
     ///         <seealso cref="InputConfig"/>
     ///     </para>
     /// </remarks>
-    internal interface IInputBackendServices
+    [ModuleContractPolicy("Engine", "Input")]
+    public interface IInputBackendServices
     {
         /// <summary>
         ///     🏗️ Constructs a new <see cref="IInputBackendResolver"/> bound to an initialized execution context.
@@ -36,6 +38,6 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
             IWindowInputContext windowInputContext,
             InputConfig         deviceConfig,
             ILogger             logger
-        );
+            );
     }
 }

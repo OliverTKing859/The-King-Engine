@@ -1,11 +1,10 @@
-﻿using System;
-using TKingEngine.API.Infrastructure.Logger;
-
-using TKingEngine.Infrastructure.Input.Backend.Context;
-using TKingEngine.Infrastructure.Input.Backend.Resolver;
+﻿using TKingEngine.API.Infrastructure.Logger;
 
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Window.Context.InputContext;
+
+using TKingEngine.Infrastructure.Input.Backend.Context;
+using TKingEngine.Infrastructure.Input.Backend.Resolver;
 
 namespace TKingEngine.Infrastructure.Input.Backend.Services
 {
@@ -32,7 +31,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
     ///         <seealso cref="InputBackendResolver"/>
     ///     </para>
     /// </remarks>
-    internal sealed class InputBackendServices : IInputBackendServices
+    public sealed class InputBackendServices : IInputBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // BACKEND SERVICE
@@ -56,7 +55,7 @@ namespace TKingEngine.Infrastructure.Input.Backend.Services
             var inputContext = new InputBackendContext(
                 windowInputContext,
                 deviceConfig
-            );
+                );
 
             // ═══ Create backend resolver bound to the execution context
             return new InputBackendResolver(logger, inputContext);

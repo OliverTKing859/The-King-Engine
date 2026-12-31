@@ -1,15 +1,13 @@
-using System;
-
 using TKingEngine.API.Infrastructure.Logger;
+
+using TKingEngine.Internal.Image;
 
 using TKingEngine.Infrastructure.Image.Backend.Context;
 using TKingEngine.Infrastructure.Image.Backend.Resolver;
 
-using TKingEngine.Internal.Image;
-
 namespace TKingEngine.Infrastructure.Image.Backend.Services
 {
-    internal sealed class ImageBackendServices : IImageBackendServices
+    public sealed class ImageBackendServices : IImageBackendServices
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // IMAGE SERVICE CREATION

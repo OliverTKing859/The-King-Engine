@@ -6,9 +6,9 @@ using TKingEngine.Mathematics.Constants;
 
 namespace TKingEngine.Mathematics.Albredo
 {
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     // QUATERNION
-    // ════════════════════════════════════════════════════════════
+    // ════════════════════════════════════════════════════════════════════════════════
     /// <summary>
     ///     📋 <b>Generic quaternion type</b> used for three-dimensional rotation, orientation, and interpolation.
     /// </summary>
@@ -47,16 +47,31 @@ namespace TKingEngine.Mathematics.Albredo
     {
         /// <summary>📦 The Quaternion X component.</summary>
         public readonly T X;
+
         /// <summary>📦 The Quaternion Y component.</summary>
         public readonly T Y;
+
         /// <summary>📦 The Quaternion Z component.</summary>
         public readonly T Z;
+
         /// <summary>📦 The Quaternion W component.</summary>
         public readonly T W;
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
+        // STATIC CONSTANTS
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🚀 Gets the identity quaternion representing no rotation.</summary>
+        public static Quat<T> Identity
+            => new(
+                T.Zero,
+                T.Zero,
+                T.Zero,
+                T.One
+                );
+
+        // ════════════════════════════════════════════════════════════════════════════════
         // CONSTRUCTOR
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🐣 Initializes a new instance of the <see cref="Quat{T}"/> struct with the specified quaternion components.
         /// </summary>
@@ -78,21 +93,9 @@ namespace TKingEngine.Mathematics.Albredo
             W = w;
         }
 
-        // ════════════════════════════════════════════════════════════
-        // STATIC CONSTANTS
-        // ════════════════════════════════════════════════════════════
-        /// <summary>🚀 Gets the identity quaternion representing no rotation.</summary>
-        public static Quat<T> Identity
-            => new(
-                T.Zero,
-                T.Zero,
-                T.Zero,
-                T.One
-        );
-
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // FACTORY METHODS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Creates a quaternion rotation from an axis and an angle in radians.
         /// </summary>
@@ -118,7 +121,6 @@ namespace TKingEngine.Mathematics.Albredo
 
             Vec3F<T> normalizedAxis = axis.Normalize();
 
-
             T two  = T.One + T.One;
             T half = angleRadians / two;
             T sin  = T.Sin(half);
@@ -129,10 +131,9 @@ namespace TKingEngine.Mathematics.Albredo
                 normalizedAxis.Y * sin,
                 normalizedAxis.Z * sin,
                 cos
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Creates a quaternion rotation from yaw, pitch and roll angles in radians.
         /// </summary>
@@ -166,7 +167,6 @@ namespace TKingEngine.Mathematics.Albredo
             return qYaw * qPitch * qRoll;
         }
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🏗️ Creates a quaternion that faces the given forward direction using the provided up vector as reference.
         /// </summary>
@@ -215,61 +215,62 @@ namespace TKingEngine.Mathematics.Albredo
             {
                 T s = T.CreateChecked(0.5) / T.Sqrt(
                     trace + T.One
-                );
+                    );
 
                 return new Quat<T>(
                     (m21 - m12) * s,
                     (m02 - m20) * s,
                     (m10 - m01) * s,
                     quarter     / s
-                );
+                    );
             }
 
             if (m00 >= m11 && m00 >= m22)
             {
                 T s = two * T.Sqrt(
                     T.One + m00 - m11 - m22
-                );
+                    );
 
                 return new Quat<T>(
                     quarter     * s,
                     (m01 + m10) / s,
                     (m02 + m20) / s,
                     (m21 - m12) / s
-                );
+                    );
             }
 
             if (m11 >= m22)
             {
                 T s = two * T.Sqrt(
                     T.One + m11 - m00 - m22
-                );
+                    );
 
                 return new Quat<T>(
                     (m01 + m10) / s,
                     quarter     * s,
                     (m12 + m21) / s,
                     (m02 - m20) / s
-                );
+                    );
             }
+
             else
             {
                 T s = two * T.Sqrt(
                     T.One + m22 - m00 - m11
-                );
+                    );
 
                 return new Quat<T>(
                     (m02 + m20) / s,
                     (m12 + m21) / s,
                     quarter     * s,
                     (m10 - m01) / s
-                );
+                    );
             }
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // LENGTH / NORMALIZATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets the squared quaternion length without calculating a square root.</summary>
         /// <returns>🚀 <i>The squared magnitude of the quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -279,14 +280,12 @@ namespace TKingEngine.Mathematics.Albredo
              + Z * Z
              + W * W;
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🚀 Gets the quaternion length.</summary>
         /// <returns>🚀 <i>The magnitude of the quaternion.</i></returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public T Length()
             => T.Sqrt(LengthSquared());
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🚀 Normalizes the quaternion to unit length while preserving its rotational meaning.
         /// </summary>
@@ -309,12 +308,12 @@ namespace TKingEngine.Mathematics.Albredo
                 Y / length,
                 Z / length,
                 W / length
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // CORE OPERATIONS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>👋 Calculates the dot product between this quaternion and another quaternion.</summary>
         /// <param name="other">📦 <i>The quaternion to compare against.</i></param>
         /// <returns>👋 <i>The scalar dot product value.</i></returns>
@@ -325,7 +324,6 @@ namespace TKingEngine.Mathematics.Albredo
              + Z * other.Z
              + W * other.W;
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Gets the conjugate quaternion by negating the vector part and keeping the scalar part unchanged.
         /// </summary>
@@ -340,9 +338,8 @@ namespace TKingEngine.Mathematics.Albredo
                 -Y,
                 -Z,
                  W
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Gets the true inverse quaternion.
         /// </summary>
@@ -365,10 +362,9 @@ namespace TKingEngine.Mathematics.Albredo
                 conjugate.Y / lengthSquared,
                 conjugate.Z / lengthSquared,
                 conjugate.W / lengthSquared
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Composes this quaternion with another quaternion.
         /// </summary>
@@ -384,9 +380,8 @@ namespace TKingEngine.Mathematics.Albredo
             W * other.Y - X * other.Z + Y * other.W + Z * other.X,
             W * other.Z + X * other.Y - Y * other.X + Z * other.W,
             W * other.W - X * other.X - Y * other.Y - Z * other.Z
-        );
+            );
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Rotates a vector by this quaternion.
         /// </summary>
@@ -402,7 +397,7 @@ namespace TKingEngine.Mathematics.Albredo
                 X,
                 Y,
                 Z
-            );
+                );
 
             T two = T.One + T.One;
 
@@ -411,9 +406,9 @@ namespace TKingEngine.Mathematics.Albredo
             return vector + (t * W) + qAxis.Cross(t);
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // INTERPOLATION
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Linearly interpolates between two quaternions and normalizes the result.
         /// </summary>
@@ -438,12 +433,11 @@ namespace TKingEngine.Mathematics.Albredo
                 a.Y * oneMinusT + b.Y * t,
                 a.Z * oneMinusT + b.Z * t,
                 a.W * oneMinusT + b.W * t
-            );
+                );
 
             return result.Normalize();
         }
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Spherically interpolates between two quaternions.
         /// </summary>
@@ -471,7 +465,7 @@ namespace TKingEngine.Mathematics.Albredo
 
             T dot = a.Dot(b);
 
-            // Take the shorter path around the hypersphere.
+            // ═══ Take the shorter path around the hypersphere.
             if (dot < T.Zero)
             {
                 b = new Quat<T>(
@@ -479,7 +473,7 @@ namespace TKingEngine.Mathematics.Albredo
                     -b.Y,
                     -b.Z,
                     -b.W
-                );
+                    );
 
                 dot = -dot;
             }
@@ -494,7 +488,7 @@ namespace TKingEngine.Mathematics.Albredo
                     a,
                     b,
                     t
-                );
+                    );
             }
 
             T theta0 = T.Acos(dot);
@@ -511,12 +505,12 @@ namespace TKingEngine.Mathematics.Albredo
                 a.Y * s0 + b.Y * s1,
                 a.Z * s0 + b.Z * s1,
                 a.W * s0 + b.W * s1
-            ).Normalize();
+                ).Normalize();
         }
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // OPERATORS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🔄 Composes two rotations.</summary>
         /// <param name="a">📦 <i>The first quaternion operand.</i></param>
         /// <param name="b">📦 <i>The second quaternion operand.</i></param>
@@ -526,7 +520,6 @@ namespace TKingEngine.Mathematics.Albredo
             *  (Quat<T> a, Quat<T> b)
             => a.Multiply(b);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>🔄 Rotates a vector by a quaternion.</summary>
         /// <param name="q">📦 <i>The quaternion used for rotation.</i></param>
         /// <param name="v">🧭 <i>The vector to rotate.</i></param>
@@ -536,7 +529,6 @@ namespace TKingEngine.Mathematics.Albredo
             *  (Quat<T> q, Vec3F<T> v)
             => q.RotateVector(v);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>✅ Determines whether two quaternions are equal.</summary>
         /// <param name="a">📦 <i>The first quaternion to compare.</i></param>
         /// <param name="b">📦 <i>The second quaternion to compare.</i></param>
@@ -546,7 +538,6 @@ namespace TKingEngine.Mathematics.Albredo
             == (Quat<T> a, Quat<T> b)
             => a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
         /// <summary>✅ Determines whether two quaternions are not equal.</summary>
         /// <param name="a">📦 <i>The first quaternion to compare.</i></param>
         /// <param name="b">📦 <i>The second quaternion to compare.</i></param>
@@ -556,9 +547,9 @@ namespace TKingEngine.Mathematics.Albredo
             != (Quat<T> a, Quat<T> b)
             => !a.Equals(b);
 
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // EQUALITY / DIAGNOSTICS
-        // ════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>✅ Determines whether this quaternion equals another quaternion.</summary>
         /// <param name="other">📦 <i>The quaternion to compare against.</i></param>
         /// <returns>✅ <i>True if all components are equal; otherwise false.</i></returns>
@@ -569,13 +560,11 @@ namespace TKingEngine.Mathematics.Albredo
             && Z == other.Z
             && W == other.W;
 
-        // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override bool Equals(object? obj)
             => obj is Quat<T> other
             && Equals(other);
 
-        // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override int GetHashCode()
             => HashCode.Combine(
@@ -583,9 +572,8 @@ namespace TKingEngine.Mathematics.Albredo
                 Y,
                 Z,
                 W
-        );
+                );
 
-        // ════════════════════════════════════════════════════════════
         /// <inheritdoc/>
         public override string ToString()
             => $"({X}, {Y}, {Z}, {W})";

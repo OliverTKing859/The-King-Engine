@@ -2,22 +2,26 @@ using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.UI;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
-
-using TKingEngine.Internal.Core.Threading;
-using TKingEngine.Internal.Core.Overlay;
 using TKingEngine.Internal.Core.Diagnostics;
+using TKingEngine.Internal.Core.Overlay;
+using TKingEngine.Internal.Core.Threading;
 
-using TKingEngine.UI.Facade;
-using TKingEngine.UI.Manager;
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
 
-namespace TKingEngine.UI;
+using TKingEngine.Modules.UserInterface.Contracts;
+using TKingEngine.Modules.UserInterface.Facade;
+using TKingEngine.Modules.UserInterface.Manager;
+
+namespace TKingEngine.Modules.UserInterface;
+
 
 /// <summary>Composition module that owns and wires the engine UI subsystem.</summary>
-internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
+internal sealed class UIModule :
+    IModule,
+    IBackendServiceRegistrar,
+    IUIContract,
+    IOverlayFrameSource
 {
     // ════════════════════════════════════════════════════════════════════════════════
     // FIELDS
@@ -30,10 +34,12 @@ internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
     // PROPERTIES
     // ════════════════════════════════════════════════════════════════════════════════
     public string Name => "UI";
-    public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+
+    public IReadOnlyCollection<string> Dependencies { get; } = [];
+    public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
         => Manager is not null && Manager.RequiresRenderDisposal
-            ? TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Render
-            : TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+            ? TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Render
+            : TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
     public IUIManager Manager { get; private set; } = null!;
     public UIFacade   Facade  { get; private set; } = null!;
@@ -50,35 +56,59 @@ internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
     }
 
     // ════════════════════════════════════════════════════════════════════════════════
+    // SERVICE REGISTRATION
+    // ════════════════════════════════════════════════════════════════════════════════
+    public void RegisterBackendServices(IServiceRegistry services)
+        => services.Register<IOverlayBackendFactory>(new TKingEngine.Infrastructure.ImGui.ImGuiOverlayBackendFactory());
+
+    // ════════════════════════════════════════════════════════════════════════════════
     // LIFECYCLE
     // ════════════════════════════════════════════════════════════════════════════════
     public void Build()
     {
-        _logger.Info(LogCategory, LogContext, "Build started");
+        _logger.Info(
+            LogCategory,
+            LogContext,
+            "Build started"
+            );
         var manager = new UIManager();
         Manager = manager;
         Facade  = new UIFacade(manager);
-        _logger.Info(LogCategory, LogContext, "Build completed");
+        _logger.Info(
+            LogCategory,
+            LogContext,
+            "Build completed"
+            );
     }
 
-    public void Configure(IServiceContext services) { }
+    public void Configure()
+    {
+    }
 
-    public void Wire(IServiceContext services)
+    public void Wire(IModuleContext modules, IServiceContext services)
     {
         ArgumentNullException.ThrowIfNull(services);
         Manager.BindThreadingContext(services.Get<IEngineThreadingContext>());
         Manager.BindDiagnosticsSink(services.Get<IEngineDiagnosticsSink>());
+        Manager.BindOverlayBackendFactory(services.Get<IOverlayBackendFactory>());
     }
 
     public void Validate()
     {
         if (Manager is null)
-            throw new InvalidOperationException("UI manager is not initialized.");
+            throw new InvalidOperationException(
+                "UI manager is not initialized."
+                );
+
         if (Facade is null)
-            throw new InvalidOperationException("UI facade is not initialized.");
+            throw new InvalidOperationException(
+                "UI facade is not initialized."
+                );
     }
 
-    public void Activate() { }
+    public void Activate()
+    {
+    }
 
     public void Runtime(IRuntimeRegistry registry)
     {
@@ -88,17 +118,28 @@ internal sealed class UIModule : IModule, IUIModuleServices, IOverlayFrameSource
 
     public void Shutdown()
     {
-        // The ImGui context is render-thread owned and disposed at the render boundary.
+        // ═══ The ImGui context is render-thread owned and disposed at the render boundary.
     }
 
     public void Disposed()
     {
-        _logger.Info(LogCategory, LogContext, "Dispose started");
+        _logger.Info(
+            LogCategory,
+            LogContext,
+            "Dispose started"
+            );
         Manager?.DisposeRenderResources();
         Manager = null!;
         Facade  = null!;
-        _logger.Info(LogCategory, LogContext, "Dispose completed");
+        _logger.Info(
+            LogCategory,
+            LogContext,
+            "Dispose completed"
+            );
     }
 
-    IUI IUIModuleServices.UI => UI;
+    // ════════════════════════════════════════════════════════════════════════════════
+    // CONTRACT SURFACE
+    // ════════════════════════════════════════════════════════════════════════════════
+    IUI IUIContract.UI => UI;
 }

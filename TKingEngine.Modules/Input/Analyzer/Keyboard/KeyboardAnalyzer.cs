@@ -1,10 +1,10 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input.Mapping.Keyboard;
 
-using TKingEngine.Modules.Device.Type;
 using TKingEngine.Modules.Input.Composition.Token;
 using TKingEngine.Modules.Input.Constant;
+using TKingEngine.Modules.Input.Device.Type;
 using TKingEngine.Modules.Input.State;
 
 namespace TKingEngine.Modules.Input.Analyzer.Keyboard
@@ -64,6 +64,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📦 <i>Logging category assigned to keyboard input analysis.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Input;
+
         /// <summary>🧭 <i>Logging context identifier for the keyboard analyzer.</i></summary>
         private static readonly string      LogContext  = nameof(KeyboardAnalyzer);
 
@@ -72,18 +73,19 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
 
         /// <summary>⌛ <i>Clamped frame delta time used for temporal input calculations.</i></summary>
         private double _deltaTime;
+
         /// <summary>⏱️ <i>Current accumulated engine runtime used for press timing.</i></summary>
         private double _currentTime;
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // STORAGE
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⌛ <i>Accumulated hold duration for each keyboard key in seconds.</i></summary>
         private readonly double[] _holdTimes;
+
         /// <summary>⏱️ <i>Timestamp of the most recently recorded press for each keyboard key.</i></summary>
         private readonly double[] _lastPressTime;
+
         /// <summary>🚩 <i>Tracks whether each keyboard key has an active previous press for double-press detection.</i></summary>
         private readonly bool[] _everPressed;
+
         /// <summary>🚩 <i>Stores double-press results generated during the current frame.</i></summary>
         private readonly bool[] _doublePressed;
 
@@ -99,8 +101,8 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// <param name="state">📦 <i>Input state providing current and previous keyboard states.</i></param>
         /// <param name="logger">🖨️ <i>Engine logger used to report analyzer initialization.</i></param>
         public KeyboardAnalyzer(
-        IInputState state,
-        ILogger    logger
+            IInputState state,
+            ILogger     logger
             )
         {
             ArgumentNullException.ThrowIfNull(state);
@@ -118,7 +120,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
                 LogCategory,
                 LogContext,
                 "KeyboardAnalyzer initialized"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -129,10 +131,7 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         /// </summary>
         /// <param name="delta">⌛ <i>Frame delta time in seconds.</i></param>
         /// <param name="time">⏱️ <i>Accumulated engine runtime in seconds.</i></param>
-        internal void Update(
-            double delta,
-            double time
-            )
+        internal void Update(double delta, double time)
         {
             // ═══ Clamp delta to protect timing logic against lag spikes
             _deltaTime   = Math.Min(delta, InputConstants.MaxDeltaTime);
@@ -144,7 +143,72 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // INTERNAL UPDATE
+        // STATE API
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔼 Determines whether a keyboard key is currently held down.</summary>
+        /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
+        internal bool IsDown(KeyCode key)
+            => _state.Keyboard.GetCurrentKey((int)key);
+
+        /// <summary>🚩 Determines whether a keyboard key transitioned to the pressed state during the current frame.</summary>
+        /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
+        internal bool IsPressed(KeyCode key)
+            => _state.Keyboard.GetCurrentKey((int)key)
+            && !_state.Keyboard.GetPreviousKey((int)key);
+
+        /// <summary>🔽 Determines whether a keyboard key transitioned to the released state during the current frame.</summary>
+        /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
+        internal bool IsReleased(KeyCode key)
+            => !_state.Keyboard.GetCurrentKey((int)key)
+            && _state.Keyboard.GetPreviousKey((int)key);
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // TOKEN API
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>🔼 Determines whether a keyboard input token is currently held.</summary>
+        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
+        internal bool IsDown(InputToken token)
+        {
+            return token.Device == InputDeviceType.Keyboard
+                && IsDown((KeyCode)token.Code);
+        }
+
+        /// <summary>🚩 Determines whether a keyboard input token was pressed during the current frame.</summary>
+        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
+        internal bool IsPressed(InputToken token)
+        {
+            return token.Device == InputDeviceType.Keyboard
+                && IsPressed((KeyCode)token.Code);
+        }
+
+        /// <summary>🔽 Determines whether a keyboard input token was released during the current frame.</summary>
+        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
+        internal bool IsReleased(InputToken token)
+        {
+            return token.Device == InputDeviceType.Keyboard
+                && IsReleased((KeyCode)token.Code);
+        }
+
+        /// <summary>
+        ///     🚩 Determines whether a keyboard input token has remained held
+        ///     for at least the configured long-press threshold.
+        /// </summary>
+        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
+        internal bool IsLongPressed(InputToken token)
+            => token.Device == InputDeviceType.Keyboard
+            && GetHoldTime(token) >= InputConstants.LongPressThreshold;
+
+        /// <summary>
+        ///     🚩 Determines whether a keyboard input token was detected as
+        ///     double-pressed during the current frame.
+        /// </summary>
+        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
+        internal bool IsDoublePressed(InputToken token)
+            => token.Device == InputDeviceType.Keyboard
+            && _doublePressed[token.Code];
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>
         ///     🔄 Updates the temporal analysis state of a specific keyboard key.
@@ -182,80 +246,6 @@ namespace TKingEngine.Modules.Input.Analyzer.Keyboard
             _lastPressTime[index] = _currentTime;
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════
-        // STATE API
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔼 Determines whether a keyboard key is currently held down.</summary>
-        /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
-        internal bool IsDown(KeyCode key)
-            => _state.Keyboard.GetCurrentKey((int)key);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Determines whether a keyboard key transitioned to the pressed state during the current frame.</summary>
-        /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
-        internal bool IsPressed(KeyCode key)
-            => _state.Keyboard.GetCurrentKey((int)key)
-            && !_state.Keyboard.GetPreviousKey((int)key);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔽 Determines whether a keyboard key transitioned to the released state during the current frame.</summary>
-        /// <param name="key">⌨️ <i>Keyboard key to evaluate.</i></param>
-        internal bool IsReleased(KeyCode key)
-            => !_state.Keyboard.GetCurrentKey((int)key)
-            && _state.Keyboard.GetPreviousKey((int)key);
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // TOKEN API
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔼 Determines whether a keyboard input token is currently held.</summary>
-        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
-        internal bool IsDown(InputToken token)
-        {
-            return token.Device == InputDeviceType.Keyboard
-                && IsDown((KeyCode)token.Code);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🚩 Determines whether a keyboard input token was pressed during the current frame.</summary>
-        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
-        internal bool IsPressed(InputToken token)
-        {
-            return token.Device == InputDeviceType.Keyboard
-                && IsPressed((KeyCode)token.Code);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>🔽 Determines whether a keyboard input token was released during the current frame.</summary>
-        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
-        internal bool IsReleased(InputToken token)
-        {
-            return token.Device == InputDeviceType.Keyboard
-                && IsReleased((KeyCode)token.Code);
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚩 Determines whether a keyboard input token has remained held
-        ///     for at least the configured long-press threshold.
-        /// </summary>
-        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
-        internal bool IsLongPressed(InputToken token)
-            => token.Device == InputDeviceType.Keyboard
-            && GetHoldTime(token) >= InputConstants.LongPressThreshold;
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🚩 Determines whether a keyboard input token was detected as
-        ///     double-pressed during the current frame.
-        /// </summary>
-        /// <param name="token">⌨️ <i>Input token identifying the keyboard input to evaluate.</i></param>
-        internal bool IsDoublePressed(InputToken token)
-            => token.Device == InputDeviceType.Keyboard
-            && _doublePressed[token.Code];
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // HELPER | TIMING API
-        // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>⏱️ Gets the accumulated hold duration of a keyboard input token in seconds.</summary>
         /// <param name="token">⌨️ <i>Input token whose hold duration is requested.</i></param>
         private double GetHoldTime(InputToken token)

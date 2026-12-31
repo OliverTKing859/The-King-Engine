@@ -3,8 +3,10 @@ using Silk.NET.Vulkan.Extensions.KHR;
 
 using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
-using TKingEngine.Graphics.Presentation;
-using TKingEngine.Graphics.Presentation.Targets;
+
+using TKingEngine.Infrastructure.Graphics.Presentation.Targets;
+
+using TKingEngine.Neutral.Graphics.Presentation;
 
 namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
 {
@@ -50,13 +52,16 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Console Logger.</i></summary>
         private readonly        ILogger     _logger;
+
         /// <summary>📦 <i>Logging Category.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Vulkan;
+
         /// <summary>🧭 <i>Logging Context.</i></summary>
         private static readonly string      LogContext  = "Surface";
 
         /// <summary>🛠️ <i>Silk.NET Vulkan API entry point reference.</i></summary>
         private readonly Vk       _vkApi;
+
         /// <summary>🪢 <i>Parent Vulkan instance owning this surface handle.</i></summary>
         private readonly Instance _vkInstance;
 
@@ -117,10 +122,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                     LogCategory,
                     LogContext,
                     "VK_KHR_surface extension is not available on this instance."
-                );
+                    );
 
                 throw new InvalidOperationException(
-                    $"{LogCategory}:{LogContext} VK_KHR_surface extension is not available on this instance.");
+                    $"{LogCategory}:{LogContext} VK_KHR_surface extension is not available on this instance."
+                    );
             }
 
             this._khrSurface = khrSurface;
@@ -131,7 +137,45 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                 LogCategory,
                 LogContext,
                 "Vulkan Surface created successfully."
-            );
+                );
+        }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <summary>
+        ///     🧹 Destroys the underlying native <see cref="SurfaceKHR"/> handle and releases associated surface resources.
+        /// </summary>
+        /// <remarks>
+        ///     <para>
+        ///         Safely invokes <c>DestroySurface</c> on the KHR surface extension dispatch table if the handle is valid.
+        ///         Guarantees idempotent execution through internal state protection.
+        ///     </para>
+        /// </remarks>
+        public void Dispose()
+        {
+            if (_isDisposed)
+                return;
+
+            if (Handle.Handle != 0)
+            {
+                // ═══ Destroy the VkSurfaceKHR handle via the KHR extension
+                _khrSurface.DestroySurface(
+                    _vkInstance,
+                    Handle,
+                    null
+                    );
+
+                Handle = default;
+            }
+
+            _isDisposed = true;
+
+            _logger.Debug(
+                LogCategory,
+                LogContext,
+                "Vulkan surface destroyed."
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -156,10 +200,11 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                 LogCategory,
                 LogContext,
                 $"Vulkan surface creation is not supported for presentation target type: {nativeTarget.GetType().Name}"
-            );
+                );
 
             throw new NotSupportedException(
-                $"{LogCategory}:{LogContext} Vulkan surface creation is not supported for presentation target type: {nativeTarget.GetType().Name}");
+                $"{LogCategory}:{LogContext} Vulkan surface creation is not supported for presentation target type: {nativeTarget.GetType().Name}"
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -187,12 +232,12 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                     "VK_KHR_win32_surface extension is not available." +
                     "Ensure it is included in the instance extension list."
 
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} VK_KHR_win32_surface extension is not available. " +
                     $"{LogCategory}:{LogContext} Ensure it is included in the instance extension list."
-                );
+                    );
             }
 
             // ═══ HWND and HINSTANCE are guaranteed non-zero by Win32PresentationTarget construction
@@ -218,58 +263,20 @@ namespace TKingEngine.Infrastructure.Graphics.Integration.Vulkan.VkSurface
                     LogCategory,
                     LogContext,
                     $"Failed to create Win32 Vulkan surface. Vulkan result: {result}"
-                );
+                    );
 
                 throw new InvalidOperationException(
                     $"{LogCategory}:{LogContext} Failed to create Win32 Vulkan surface. Vulkan result: {result}"
-                );
+                    );
             }
 
             _logger.Debug(
                 LogCategory,
                 LogContext,
                 "Win32 Vulkan surface created."
-            );
-
-            return surface;
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════
-        /// <summary>
-        ///     🧹 Destroys the underlying native <see cref="SurfaceKHR"/> handle and releases associated surface resources.
-        /// </summary>
-        /// <remarks>
-        ///     <para>
-        ///         Safely invokes <c>DestroySurface</c> on the KHR surface extension dispatch table if the handle is valid.
-        ///         Guarantees idempotent execution through internal state protection.
-        ///     </para>
-        /// </remarks>
-        public void Dispose()
-        {
-            if (_isDisposed)
-                return;
-
-            if (Handle.Handle != 0)
-            {
-                // ═══ Destroy the VkSurfaceKHR handle via the KHR extension
-                _khrSurface.DestroySurface(
-                    _vkInstance,
-                    Handle,
-                    null
                 );
 
-                Handle = default;
-            }
-
-            _isDisposed = true;
-
-            _logger.Debug(
-                LogCategory,
-                LogContext,
-                "Vulkan surface destroyed."
-            );
+            return surface;
         }
     }
 }

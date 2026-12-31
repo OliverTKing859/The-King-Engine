@@ -1,4 +1,4 @@
-﻿namespace TKingEngine.Modules.Input.Map.Set
+namespace TKingEngine.Modules.Input.Map.Set
 {
     /// <summary>
     ///     🤝 <b>Input context contract</b> defining a named set of action maps

@@ -1,7 +1,7 @@
-﻿using TKingEngine.Modules.Input.Action;
-using TKingEngine.Modules.Input.Analyzer;
-
 using TKingEngine.API.Module.Input.Action.Type;
+
+using TKingEngine.Modules.Input.Action;
+using TKingEngine.Modules.Input.Analyzer;
 
 namespace TKingEngine.Modules.Input.ActionMap
 {
@@ -32,8 +32,10 @@ namespace TKingEngine.Modules.Input.ActionMap
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>📄 Unique identifier of the input action map.</summary>
         string Name          { get; }
+
         /// <summary>📊 Priority used to determine the action map's evaluation order.</summary>
         int    Priority      { get; }
+
         /// <summary>⏱️ Deterministic creation index of the action map.</summary>
         ulong  CreationIndex { get; }
 

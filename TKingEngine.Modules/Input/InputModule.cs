@@ -1,33 +1,33 @@
-﻿using TKingEngine.API.Infrastructure.Logger;
+using TKingEngine.API.Infrastructure.Logger;
 using TKingEngine.API.Infrastructure.Logger.Category;
 using TKingEngine.API.Module.Input;
 using TKingEngine.API.Module.Window;
 
-using TKingEngine.Composition.Modules;
-using TKingEngine.Composition.Modules.Contracts;
-using TKingEngine.Composition.Runtime.Registry;
-using TKingEngine.Composition.Services.Context;
 using TKingEngine.Internal.Core.Lifecycle.Cycles;
 using TKingEngine.Internal.Core.Threading;
-
-using TKingEngine.Infrastructure.Input.Backend.Services;
-
-using TKingEngine.Internal.Input.Backend;
 using TKingEngine.Internal.Input.Backend.Config;
 using TKingEngine.Internal.Input.Backend.Settings;
+using TKingEngine.Internal.Input.Sink;
 using TKingEngine.Internal.Window;
 using TKingEngine.Internal.Window.Context.InputContext;
-using TKingEngine.Internal.Input.Sink;
 
+using TKingEngine.Core.Module;
+using TKingEngine.Core.Services;
+
+using TKingEngine.Infrastructure.Input.Backend;
+using TKingEngine.Infrastructure.Input.Backend.Services;
+
+using TKingEngine.Modules.Configuration.Contracts;
 using TKingEngine.Modules.Input.ActionMap.Set.Manager;
 using TKingEngine.Modules.Input.Analyzer;
+using TKingEngine.Modules.Input.Config;
+using TKingEngine.Modules.Input.Contracts;
 using TKingEngine.Modules.Input.Device;
 using TKingEngine.Modules.Input.Facade;
 using TKingEngine.Modules.Input.Manager;
 using TKingEngine.Modules.Input.Registry;
 using TKingEngine.Modules.Input.State;
-using TKingEngine.Modules.Input.Config;
-
+using TKingEngine.Modules.Window.Contracts;
 
 namespace TKingEngine.Modules.Input
 {
@@ -122,17 +122,22 @@ namespace TKingEngine.Modules.Input
     ///         <seealso cref="IWindowContext"/>
     ///     </para>
     /// </remarks>
-    internal sealed class InputModule : IModule, IInputPlatformServices
+    internal sealed class InputModule :
+        IModule,
+        IBackendServiceRegistrar,
+        IInputPlatformContract
     {
         // ════════════════════════════════════════════════════════════════════════════════
         // FIELDS
         // ════════════════════════════════════════════════════════════════════════════════
         /// <summary>🖨️ <i>Logger used for input subsystem lifecycle diagnostics.</i></summary>
-        private readonly        ILogger     _logger;
+        private readonly ILogger _logger;
+
         /// <summary>📦 <i>Logging category assigned to the input module.</i></summary>
         private static readonly LogCategory LogCategory = LogCategory.Root;
+
         /// <summary>🧭 <i>Logging context identifying this input module.</i></summary>
-        private static readonly string      LogContext  = nameof(InputModule);
+        private static readonly string LogContext  = nameof(InputModule);
 
         /// <summary>
         ///     🎮 <i>Input backend settings identifying the concrete backend implementation
@@ -144,16 +149,15 @@ namespace TKingEngine.Modules.Input
         ///     📦 <i>Input device configuration controlling which device types are activated
         ///     during <see cref="Activate"/>.</i>
         /// </summary>
-        private InputConfig _inputConfig;
+        private InputConfig                _inputConfig;
         private InputConfigurationService? _configuration;
-        private InputConfigurationService Configuration
-            => _configuration ?? throw new InvalidOperationException("Input configuration has not been configured.");
 
         /// <summary>
         ///     🛠️ <i>Owned concrete input backend resolved and initialized during <see cref="Activate"/>.
         ///     Disposed during <see cref="Dispose"/>.</i>
         /// </summary>
         private IInputBackend?        _inputBackend;
+
         /// <summary>
         ///     🏭 <i>Input backend service factory resolved during the <see cref="Wire"/>
         ///     phase and consumed during <see cref="Activate"/>.</i>
@@ -163,15 +167,17 @@ namespace TKingEngine.Modules.Input
         /// <summary>
         ///     🪟 <i>Wired window service used to obtain its input context after native load.</i>
         /// </summary>
-        private IWindowInputServices? _windowServices;
+        private IWindowInputContract? _windowServices;
 
         // ════════════════════════════════════════════════════════════════════════════════
         // PROPERTIES
         // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         public string Name => "Input";
-        public TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity DisposalAffinity
-            => TKingEngine.Composition.Modules.Lifecycle.ModuleDisposalAffinity.Platform;
+
+        public IReadOnlyCollection<string> Dependencies { get; } = ["Configuration", "Window"];
+        public TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity DisposalAffinity
+            => TKingEngine.Core.Module.Lifecycle.ModuleDisposalAffinity.Platform;
 
         /// <summary>
         ///     🔍 <i>Input processing layer responsible for detecting input transitions
@@ -180,7 +186,8 @@ namespace TKingEngine.Modules.Input
         /// <remarks>
         ///     Processes input state information supplied by <see cref="State"/>.
         /// </remarks>
-        public IInputAnalyzer      Analyzer       { get; private set; } = null!;
+        public IInputAnalyzer       Analyzer      { get; private set; } = null!;
+
         /// <summary>
         ///     🔀 <i>Input context manager responsible for active input contexts,
         ///     state isolation, and dynamic context switching.</i>
@@ -188,12 +195,14 @@ namespace TKingEngine.Modules.Input
         /// <remarks>
         ///     Operates on the registered input mappings provided by <see cref="Registry"/>.
         /// </remarks>
-        public IInputMapSetManager MapManager { get; private set; } = null!;
+        public IInputMapSetManager  MapManager    { get; private set; } = null!;
+
         /// <summary>
         ///     🎮 <i>Internal device manager responsible for input device lifecycle
         ///     and backend device integration.</i>
         /// </summary>
-        public IInputDeviceManager DeviceManager  { get; private set; } = null!;
+        public IInputDeviceManager  DeviceManager { get; private set; } = null!;
+
         /// <summary>
         ///     🧠 <i>Main input lifecycle manager driving per-frame device polling
         ///     and input update processing.</i>
@@ -201,17 +210,20 @@ namespace TKingEngine.Modules.Input
         /// <remarks>
         ///     The manager is registered with the runtime system during <see cref="Runtime"/>.
         /// </remarks>
-        public IInputManager       Manager        { get; private set; } = null!;
+        public IInputManager        Manager       { get; private set; } = null!;
+
         /// <summary>
         ///     💾 <i>Raw input state container tracking current-frame input data
         ///     across the attached input devices.</i>
         /// </summary>
-        public IInputState         State          { get; private set; } = null!;
+        public IInputState          State         { get; private set; } = null!;
+
         /// <summary>
         ///     📚 <i>Input registry maintaining abstract input bindings and
         ///     user-defined action mappings.</i>
         /// </summary>
-        public IInputRegistry      Registry       { get; private set; } = null!;
+        public IInputRegistry       Registry      { get; private set; } = null!;
+
         /// <summary>
         ///     🎮 <i>Internal input facade providing unified access to the
         ///     configured input state and mappings.</i>
@@ -220,8 +232,8 @@ namespace TKingEngine.Modules.Input
         ///     The facade is constructed from <see cref="Registry"/>,
         ///     <see cref="MapManager"/>, and <see cref="State"/>.
         /// </remarks>
-        public InputFacade         Facade         { get; private set; } = null!;
-        
+        public InputFacade         Facade        { get; private set; } = null!;
+
         /// <summary>
         ///     🛡️ <i>Public input API surface exposed to other engine modules.</i>
         /// </summary>
@@ -258,12 +270,17 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "InputModule constructed"
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
-        // LIFECYCLE
+        // SERVICE REGISTRATION
         // ════════════════════════════════════════════════════════════════════════════════
+        public void RegisterBackendServices(IServiceRegistry services)
+            => services.Register<IInputBackendServices>(
+                new InputBackendServices()
+                );
+
         // ════════════════════════════════════════════════════════════════════════════════
         // BUILD
         // ════════════════════════════════════════════════════════════════════════════════
@@ -288,7 +305,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Build started"
-            );
+                );
 
             DeviceManager = new InputDeviceManager(_logger);
 
@@ -297,20 +314,20 @@ namespace TKingEngine.Modules.Input
             Analyzer = new InputAnalyzer(
                 State,
                 _logger
-            );
+                );
 
             Registry = new InputRegistry(_logger);
 
             MapManager = new InputMapSetManager(
                 Registry,
                 _logger
-            );
+                );
 
             Facade = new InputFacade(
                 Registry,
                 MapManager,
                 State
-            );
+                );
 
             Manager = new InputManager(
                 _logger,
@@ -319,7 +336,7 @@ namespace TKingEngine.Modules.Input
                 Analyzer,
                 Registry,
                 Facade
-            );
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -331,20 +348,13 @@ namespace TKingEngine.Modules.Input
         ///     and device configuration are handled during runtime device attachment
         ///     and contextual setup phases.
         /// </remarks>
-        public void Configure(IServiceContext services)
+        public void Configure()
         {
-            ArgumentNullException.ThrowIfNull(services);
-            IConfigurationModuleServices configuration = services.Get<IConfigurationModuleServices>();
-            _configuration = new InputConfigurationService(
-                () => configuration.Configuration,
-                _inputConfig);
-            _inputConfig = Configuration.Prepare();
-
             _logger.Debug(
                 LogCategory,
                 LogContext,
-                "Input configuration accepted"
-            );
+                "Configuration preparation deferred to Wire"
+                );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -362,24 +372,33 @@ namespace TKingEngine.Modules.Input
         ///     </para>
         /// </remarks>
         /// <param name="services">🧷 <i>Shared service container used to resolve the input backend service factory.</i></param>
-        public void Wire(IServiceContext services)
+        public void Wire(
+            IModuleContext  modules,
+            IServiceContext services
+            )
         {
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Wire started"
-            );
+                );
 
-            IWindowInputServices windowServices = services.Get<IWindowInputServices>();
+            IConfigurationContracts configuration = modules.GetContract<IConfigurationContracts>();
+            _configuration = new InputConfigurationService(
+                () => configuration.Configuration,
+                _inputConfig
+                );
+            _inputConfig = Configuration.Prepare();
+
+            IWindowInputContract windowServices = modules.GetContract<IWindowInputContract>();
             _windowServices = windowServices;
 
             IEngineThreadingContext threading = services.Get<IEngineThreadingContext>();
             Manager.BindThreadingContext(threading);
             Facade.BindThreadingContext(threading);
-
             Facade.Associate(windowServices.WindowId);
 
-            _backendServices  = services.Get<IInputBackendServices>();
+            _backendServices = services.Get<IInputBackendServices>();
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -401,7 +420,7 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Validate input module"
-            );
+                );
 
             ArgumentNullException.ThrowIfNull(_windowServices);
             ArgumentNullException.ThrowIfNull(_backendServices);
@@ -409,42 +428,42 @@ namespace TKingEngine.Modules.Input
             if (DeviceManager is null)
                 throw new InvalidOperationException(
                     "Input device manager is not initialized."
-            );
+                    );
 
             if (State is null)
                 throw new InvalidOperationException(
                     "Input state is not initialized."
-            );
+                    );
 
             if (Analyzer is null)
                 throw new InvalidOperationException(
                     "Input analyzer is not initialized."
-            );
+                    );
 
             if (Registry is null)
                 throw new InvalidOperationException(
                     "Input registry is not initialized."
-            );
+                    );
 
             if (MapManager is null)
                 throw new InvalidOperationException(
                     "Input context manager is not initialized."
-            );
+                    );
 
             if (Facade is null)
                 throw new InvalidOperationException(
                     "Input facade is not initialized."
-            );
+                    );
 
             if (Manager is null)
                 throw new InvalidOperationException(
                     "Input manager is not initialized."
-            );
+                    );
 
             if (Input is null)
                 throw new InvalidOperationException(
                     "Input dependency is not initialized."
-            );
+                    );
         }
 
         // ════════════════════════════════════════════════════════════════════════════════
@@ -466,16 +485,20 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Activate started"
-            );
+                );
 
             IWindowInputContext inputContext = (_windowServices
-                ?? throw new InvalidOperationException("Window input services are not wired."))
+                ?? throw new InvalidOperationException(
+                    "Window input services are not wired."
+                    )
+                )
                 .GetInputContext();
+
             var resolver = _backendServices.CreateResolver(
                 inputContext,
                 _inputConfig,
                 _logger
-            );
+                );
 
             // ═══ Backend is resolved via abstraction — no direct API dependency
             _inputBackend = resolver.Resolve(_inputSettings);
@@ -484,18 +507,20 @@ namespace TKingEngine.Modules.Input
             _inputBackend.Initialize();
 
             DeviceManager.AttachDevices(_inputBackend.GetDevices());
-            Facade.BindNativeMouseDeltaReset(() => _inputBackend.GetMouseResetDelta()?.MouseResetDelta());
+            Facade.BindNativeMouseDeltaReset(
+                () => _inputBackend.GetMouseResetDelta()?.MouseResetDelta()
+                );
 
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Activate completed"
-            );
+                );
         }
 
-        // ════════════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         // RUNTIME
-        // ════════════════════════════════════════════════════════════════════════════════════════
+        // ════════════════════════════════════════════════════════════════════════════════
         /// <inheritdoc />
         /// <remarks>
         ///     🔁 Registers the <see cref="Manager"/> with the runtime registry
@@ -515,53 +540,24 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Runtime started"
-            );
+                );
 
             registry.RegisterInitializable(Manager);
             registry.RegisterPreUpdate(Manager);
             registry.RegisterPreUpdate(new WindowModeDeltaControl(
-                _windowServices?.Window ?? throw new InvalidOperationException("Window services are not wired."),
-                Input));
+                _windowServices?.Window ?? throw new InvalidOperationException(
+                    "Window services are not wired."
+                    ),
+
+                Input
+                )
+            );
             registry.RegisterPostUpdate(Manager);
         }
 
-        private sealed class WindowModeDeltaControl : IPreTickable
-        {
-            private readonly IWindow _window;
-            private readonly IMouseDeltaControl _deltaControl;
-            private WindowMode _lastMode;
-
-            public WindowModeDeltaControl(IWindow window, IInput input)
-            {
-                _window = window ?? throw new ArgumentNullException(nameof(window));
-                _deltaControl = input;
-                _lastMode = _window.Mode;
-            }
-
-            public void PreTick(double preDeltaTime)
-            {
-                if (_window.Mode == _lastMode)
-                    return;
-
-                _lastMode = _window.Mode;
-                _deltaControl.MouseDeltaControl();
-            }
-        }
-
-        // ════════════════════════════════════════════════════════════════════════════════════════
-        // DISPOSE
-        // ════════════════════════════════════════════════════════════════════════════════════════
-        /// <inheritdoc />
-        /// <remarks>
-        ///     🧹 Disposes the <see cref="Manager"/>, allowing the input lifecycle
-        ///     manager to release attached physical device resources and associated
-        ///     runtime state.
-        /// </remarks>
-        public void Shutdown()
-        {
-            // Input activity is owned by the Platform/Game runtimes, stopped before this phase.
-        }
-
+        // ════════════════════════════════════════════════════════════════════════════════
+        // PLATFORM CONTRACT
+        // ════════════════════════════════════════════════════════════════════════════════
         public void ApplyPlatformInputEvent(PlatformInputEvent inputEvent)
             => Manager.ApplyPlatformInputEvent(inputEvent);
 
@@ -571,13 +567,27 @@ namespace TKingEngine.Modules.Input
         public void BindPlatformInputDispatcher(Func<PlatformInputEvent, bool> dispatcher)
             => Manager.BindPlatformInputDispatcher(dispatcher);
 
+        // ════════════════════════════════════════════════════════════════════════════════
+        // DISPOSE
+        // ════════════════════════════════════════════════════════════════════════════════
+        /// <inheritdoc />
+        /// <remarks>
+        ///     🧹 Disposes the <see cref="Manager"/>, allowing the input lifecycle
+        ///     manager to release attached physical device resources and associated
+        ///     runtime state.
+        /// </remarks>
+        public void Shutdown()
+        {
+            // ═══ Input activity is owned by the Platform/Game runtimes, stopped before this phase.
+        }
+
         public void Disposed()
         {
             _logger.Info(
                 LogCategory,
                 LogContext,
                 "Dispose started"
-            );
+                );
 
             Manager?.Dispose();
             _inputBackend?.Dispose();
@@ -588,7 +598,15 @@ namespace TKingEngine.Modules.Input
                 LogCategory,
                 LogContext,
                 "Dispose completed"
-            );
+                );
         }
+
+        // ════════════════════════════════════════════════════════════════════════════════
+        // HELPER METHODS
+        // ════════════════════════════════════════════════════════════════════════════════
+        private InputConfigurationService Configuration
+            => _configuration ?? throw new InvalidOperationException(
+                "Input configuration has not been configured."
+                );
     }
 }

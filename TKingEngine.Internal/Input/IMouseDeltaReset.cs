@@ -4,7 +4,7 @@
     ///     🤝 <b>Mouse delta reset contract</b> for resetting the accumulated
     ///     mouse movement delta.
     /// </summary>
-    internal interface IMouseDeltaReset
+    public interface IMouseDeltaReset
     {
         /// <summary>🖱️ Resets the accumulated mouse movement delta.</summary>
         void MouseResetDelta();

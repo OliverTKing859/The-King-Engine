@@ -4,33 +4,43 @@ namespace TKingEngine.Modules.Shader.Program;
 
 internal interface IShaderProgramRegistry
 {
-    void Publish(IShaderProgram program);
-    bool TryGet(ShaderProgramId id, out IShaderProgram program);
+    void Publish(IComposedShaderProgram program);
+    bool TryGet(ShaderProgramDomainId id, out IComposedShaderProgram program);
     void Clear();
 }
 
 internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
 {
-    private readonly Dictionary<ShaderProgramId, IShaderProgram> _programs = new();
-    private readonly object _lock = new();
+    // ════════════════════════════════════════════════════════════════════════════════
+    // FIELDS
+    // ════════════════════════════════════════════════════════════════════════════════
+    private readonly Dictionary<ShaderProgramDomainId, IComposedShaderProgram> _programs = new();
+    private readonly object                                                    _lock = new();
 
-    public void Publish(IShaderProgram program)
+    // ════════════════════════════════════════════════════════════════════════════════
+    // PROGRAM REGISTRY
+    // ════════════════════════════════════════════════════════════════════════════════
+    public void Publish(IComposedShaderProgram program)
     {
         ArgumentNullException.ThrowIfNull(program);
         if (program.State != ShaderProgramState.Valid)
-            throw new InvalidOperationException("Only valid shader programs can be published.");
+            throw new InvalidOperationException(
+                "Only valid shader programs can be published."
+                );
 
         lock (_lock)
         {
-            if (_programs.TryGetValue(program.Id, out IShaderProgram? existing))
+            if (_programs.TryGetValue(program.Id, out IComposedShaderProgram? existing))
             {
                 if (!string.Equals(
                     existing.CompositionFingerprint,
                     program.CompositionFingerprint,
-                    StringComparison.Ordinal))
+                    StringComparison.Ordinal
+                    ))
                 {
                     throw new InvalidOperationException(
-                        $"Program identity '{program.Id}' is already registered with another composition.");
+                        $"Program identity '{program.Id}' is already registered with another composition."
+                        );
                 }
 
                 return;
@@ -40,12 +50,15 @@ internal sealed class ShaderProgramRegistry : IShaderProgramRegistry
         }
     }
 
-    public bool TryGet(ShaderProgramId id, out IShaderProgram program)
+    public bool TryGet(ShaderProgramDomainId id, out IComposedShaderProgram program)
     {
         lock (_lock)
             return _programs.TryGetValue(id, out program!);
     }
 
+    // ════════════════════════════════════════════════════════════════════════════════
+    // RESOURCE LIFECYCLE
+    // ════════════════════════════════════════════════════════════════════════════════
     public void Clear()
     {
         lock (_lock)
